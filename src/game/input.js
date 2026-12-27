@@ -27,7 +27,7 @@ addEventListener('keydown',e=>{
  keys.add(k)
 });
 addEventListener('keyup',e=>{if(keys.has(e.code))advanceSimulation();keys.delete(e.code)});
-function zoom(newDistance){distance=clamp(newDistance,p.riding?2.82:2.12,window.__sail?.aboard?18:8)}
+function zoom(newDistance){distance=clamp(newDistance,p.riding?2.82:2.12,window.__sail?.aboard?__sail.aboard.k.zoom:8)}
 canvas.onpointerdown=e=>{
  if(pinch)return;
  canvas.setPointerCapture(e.pointerId);
