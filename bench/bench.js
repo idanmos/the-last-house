@@ -7,4 +7,5 @@ B.blind=(v)=>{const R=window.__threeEng&&__threeEng.renderer;if(!R)return;B.R||=
 B.go=async(ms,upto)=>{const e=Date.now()+ms;let n=0;while(Date.now()<e){const s=Date.now();await B.frame();n++;if(upto&&upto())return n;if(Date.now()-s<8)await zz(4)}return n};
 await B.start();let last=0;const el=B.d.getElementById('load');
 await B.go(o.wait||300000,()=>{if(window.__threeEng&&!B.on&&!o.fake)B.blind(true);if(window.__threeEng&&!B.warm&&!o.warm){B.warm=1;__threeEng.warm=async()=>{}}if(Date.now()-last>10000){last=Date.now();say('..',B.d.getElementById('loadPhase').textContent,'heap',process.memoryUsage().heapUsed>>20)}return el.hidden});
+if(!window.__threeEng)B.errs.push('the 3D engine did not start: '+(window.__warns||[]).join(' | ').slice(0,600)); // the game goes on with its old renderer, and a test could pass without noticing
 say('loaded',el.hidden,'errors',B.errs.length,'missing',[...B.missing].filter(x=>!/^ui\/|mp3|wav/.test(x)));return B};
