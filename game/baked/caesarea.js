@@ -34,23 +34,25 @@
     if (a < 0.9 || r < 8.55 || r > 38.7) return null; const t = Math.atan2(b, a), q = r - 10;
     if (q < 0) return TH.stairs.some((k) => Math.abs(t - k) * r < 0.7) ? TH.y + (r > 9.25 ? 0.54 : 0.29) : null;
     if (q > 24.4 && q < 25.6 && Math.abs(((t + Math.PI / 2 - 0.06) / ((Math.PI - 0.12) / 24) + 0.5) % 1 - 0.5) * 0.1259 * r < 0.42) return 32767;
-    return TH.y + 0.8 + 0.4 * (q < 11.1 ? Math.floor(q / 0.74) : q < 13.3 ? 14 : Math.min(29, Math.floor((q - 2.2) / 0.74)));
+    const f = q < 13.3 ? (q < 10.36 ? q % 0.74 : q - 12.56) : (q - 2.2) % 0.74, up = f > 0.37 && q < 24 && TH.stairs.some((k) => Math.abs(t - k) * r < 0.5) ? 0.2 : 0; // on the stairs a half step lies before each row
+    return TH.y + up + 0.8 + 0.4 * (q < 11.1 ? Math.floor(q / 0.74) : q < 13.3 ? 14 : Math.min(29, Math.floor((q - 2.2) / 0.74)));
   }
   // The theatre is one closed building: on both sides of the stage a wall runs from the back of the stage building to the end of the outer wall,
   // as high as the stage building, with an arched gate. So the way in beside the stage (the aditus) leads through a court. That the two parts were joined
   // is how theatres of the Roman kind were built (Vitruvius 5.6); the height, the gate and its place are a guess.
   const GATE = -9, HIGH = 10.45;
-  function sides(site) {
-    const T = window.THREE, V = [], N = [], L = [], UV = [], C = [], I = [], SC = { 0: 1.6, 1: 1.8, 3: 2.2, 4: 1 }, LIME = [238, 228, 206], STONE = [224, 210, 178], OCHRE = [206, 168, 104], WOOD = [120, 86, 56], y0 = TH.y;
+  function* sides(site) {
+    const T = window.THREE, V = [], N = [], L = [], UV = [], C = [], I = [], SC = { 0: 1.6, 1: 1.8, 3: 2.2, 4: 1, 7: 0.8 }, LIME = [238, 228, 206], STONE = [224, 210, 178], OCHRE = [206, 168, 104], WOOD = [120, 86, 56], y0 = TH.y;
     const put = (a, b, h) => [TH.e + a * TH.c + b * TH.s, y0 + h, -(TH.n - a * TH.s + b * TH.c)];
-    const worn = (a, b, h) => 0.97 + 0.05 * Math.sin(a * 1.3 + b * 0.9 + h * 0.4) * Math.sin(h * 0.8 + b * 0.37) + 0.03 * Math.sin((a + b) * 3.1 + h * 0.3); // plaster that has seen some winters
+    const worn = (a, b, h) => 0.96 + 0.06 * Math.sin(a * 1.3 + b * 0.9 + h * 0.4) * Math.sin(h * 0.8 + b * 0.37) + 0.03 * Math.sin((a + b) * 3.1 + h * 0.3); // plaster that has seen some winters
     function quad(P, n, layer, tint, sky = 0.6) { // P: four corners [a, b, height] in order, n: the way it faces [a, b, up]
       const far = (i, j) => Math.hypot(...P[i].map((v, k) => v - P[j][k])), nu = layer === 3 ? Math.ceil(Math.max(far(0, 1), far(3, 2)) / 1.6) : 1, nv = layer === 3 ? Math.ceil(Math.max(far(0, 3), far(1, 2)) / 1.6) : 1;
       if (nu * nv > 1) { const at = (u, v) => P[0].map((q, k) => (q * (1 - u) + P[1][k] * u) * (1 - v) + (P[3][k] * (1 - u) + P[2][k] * u) * v); for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) tile([at(i / nu, j / nv), at((i + 1) / nu, j / nv), at((i + 1) / nu, (j + 1) / nv), at(i / nu, (j + 1) / nv)], n, layer, tint, sky); } else tile(P, n, layer, tint, sky); }
-    function tile(P, n, layer, tint, sky) {
-      const o = V.length / 3, q = P.map((v) => put(...v)), m = [n[0] * TH.c + n[1] * TH.s, n[2], n[0] * TH.s - n[1] * TH.c], u = q[1].map((v, i) => v - q[0][i]), w = q[2].map((v, i) => v - q[0][i]);
+    const turn = (n) => [n[0] * TH.c + n[1] * TH.s, n[2], n[0] * TH.s - n[1] * TH.c];
+    function tile(P, n, layer, tint, sky, uv) { // n and sky: one for the whole face, or one for each corner
+      const each = Array.isArray(n[0]), o = V.length / 3, q = P.map((v) => put(...v)), m = turn(each ? [0, 1, 2].map((k) => n[0][k] + n[1][k] + n[2][k]) : n), u = q[1].map((v, i) => v - q[0][i]), w = q[2].map((v, i) => v - q[0][i]);
       const x = (u[1] * w[2] - u[2] * w[1]) * m[0] + (u[2] * w[0] - u[0] * w[2]) * m[1] + (u[0] * w[1] - u[1] * w[0]) * m[2];
-      P.forEach(([a, b, h], i) => { V.push(...q[i]); N.push(...m); L.push(layer); const along = Math.abs(n[2]) > 0.7 ? [a, b] : [Math.abs(n[0]) > Math.abs(n[1]) ? b : a, h]; UV.push(along[0] / SC[layer] * 1500, along[1] / SC[layer] * 1500); const dust = layer === 3 ? worn(a, b, h) * (h < 0.9 ? 0.84 + 0.18 * Math.max(0, h) : 1) : 1; C.push(...tint.map((v) => Math.min(1, v / 255 * dust)), h < 0.5 ? sky * 0.85 : sky); });
+      P.forEach(([a, b, h], i) => { V.push(...q[i]); N.push(...(each ? turn(n[i]) : m)); L.push(layer); const light = Array.isArray(sky) ? sky[i] : sky, along = uv ? uv[i] : Math.abs(n[2]) > 0.7 ? [a, b] : [Math.abs(n[0]) > Math.abs(n[1]) ? b : a, h]; UV.push(along[0] / SC[layer] * 1500, along[1] / SC[layer] * 1500); const dust = layer === 3 ? worn(a, b, h) * (h < 0.9 ? 0.84 + 0.18 * Math.max(0, h) : 1) : 1; C.push(...tint.map((v) => Math.min(1, v / 255 * dust)), h < 0.5 ? light * 0.85 : light); });
       I.push(...(x > 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]).map((k) => o + k)); }
     function box(a0, a1, b0, b1, h0, h1, layer, tint, skip = '') { [a0, a1] = a0 < a1 ? [a0, a1] : [a1, a0]; [b0, b1] = b0 < b1 ? [b0, b1] : [b1, b0]; const R = h0 < 0.9 && h1 > 2 ? [[h0, 0.9], [0.9, h1]] : [[h0, h1]];
       for (const [p, q] of R) { quad([[a0, b0, p], [a0, b1, p], [a0, b1, q], [a0, b0, q]], [-1, 0, 0], layer, tint); quad([[a1, b0, p], [a1, b1, p], [a1, b1, q], [a1, b0, q]], [1, 0, 0], layer, tint); quad([[a0, b0, p], [a1, b0, p], [a1, b0, q], [a0, b0, q]], [0, -1, 0], layer, tint); quad([[a0, b1, p], [a1, b1, p], [a1, b1, q], [a0, b1, q]], [0, 1, 0], layer, tint); }
@@ -74,8 +76,61 @@
       for (const [h, k, d] of [[HIGH - 0.5, 0.16, 0.18], [HIGH - 0.32, 0.26, 0.16], [HIGH - 0.16, 0.36, 0.2]]) { box(-18 - k, -17 + k, S(20), S(40.5 + k), h, h + d, 1, STONE); box(-17 + k, 0.1, S(39.5 - k), S(40.5 + k), h, h + d, 1, STONE); } // the cornice
       box(-17, -16.97, S(20.1), S(39.5), 0.02, 1.35, 3, OCHRE); for (const [p, q] of [[-16.97, GATE - 2.3], [GATE + 2.3, 0]]) box(p, q, S(39.47), S(39.5), 0.02, 1.35, 3, OCHRE); // the painted foot of the walls inside, as in the rest of the town
     }
-    const G = new T.BufferGeometry(), n = L.length, F = (name, list, k) => G.setAttribute(name, new T.Float32BufferAttribute(list, k)); F('position', V, 3); F('normal', N, 3); F('aL', L, 1); F('aUV', UV, 2); F('aT', C, 4); F('aW0', new Float32Array(n), 1); F('aS', new Float32Array(n * 4).fill(0.42), 4); // sun that comes back from the ground and the walls across
-    F('aG', Float32Array.from({ length: n * 4 }, (v, i) => (i % 4 === 3 ? 1 : 0)), 4); G.setIndex(I); G.computeBoundingSphere(); const m = new T.Mesh(G, site.mat); m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = 'theatre sides'; site.root.add(m); m.updateMatrixWorld(true); return m;
+    yield* bowl(tile, box); yield;
+    const G = new T.BufferGeometry(), n = L.length, F = (name, list, k) => G.setAttribute(name, new T.Float32BufferAttribute(list, k)); F('position', V, 3); F('normal', N, 3); F('aL', L, 1); F('aUV', UV, 2); const B4 = (name, list) => G.setAttribute(name, new T.Uint8BufferAttribute(list, 4, true)); B4('aT', C.map((v) => v * 255)); F('aW0', new Float32Array(n), 1); B4('aS', new Uint8Array(n * 4).fill(107)); // sun that comes back from the ground and the walls across
+    B4('aG', Uint8Array.from({ length: n * 4 }, (v, i) => (i % 4 === 3 ? 255 : 0))); G.setIndex(I); G.computeBoundingSphere(); const m = new T.Mesh(G, site.mat); m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = 'theatre sides'; site.root.add(m); m.updateMatrixWorld(true); return m;
+  }
+  // The half circle of the seats, whole: rows, stairs, the gallery with its columns, back wall and roof, the two ends, and the outer wall with two rows of
+  // arches. The measures are those of the baked model (theatre() in its gen.py), so feet, columns and walls are where they were. The model itself is
+  // taken out there (cut, below): made lighter for the middle distance it tore, and one saw the sky between the rows. That the outside had two rows of
+  // arches between half columns is a guess after theatres of the time.
+  function* bowl(tile, box) { // it stops now and then, so that whoever walks or flies towards the town meanwhile feels nothing
+    const PI = Math.PI, WHITE = [230, 220, 197], TREAD = [222, 209, 181], STEP = [200, 185, 153], LIME = [229, 217, 192], STONE = [216, 201, 168], OCHRE = [208, 176, 122], RED = [148, 68, 48], ROOF = [170, 100, 72], WOOD = [120, 86, 56], shade = (c, k) => c.map((v) => v * k);
+    const at = (r, t, h) => [r * Math.cos(t), r * Math.sin(t), h], row = (i) => 10 + 0.74 * i + (i > 14 ? 2.2 : 0), TOP = 12.4, OUT = 40, ROW = 30;
+    function ring(p, q, way, layer, tint, sky, n = 64, t0 = -PI / 2, t1 = PI / 2) { // a band round the half circle from p to q, each [radius, height]; way: how it faces [outwards, up]
+      const s = Array.isArray(sky) ? sky : [sky, sky], steep = Math.abs(q[1] - p[1]) > Math.abs(q[0] - p[0]), l = Math.hypot(...way), v = (k) => (steep ? k[1] : k[0]), R = (p[0] + q[0]) / 2;
+      for (let i = 0; i < n; i++) { const a = t0 + (t1 - t0) * i / n, b = t0 + (t1 - t0) * (i + 1) / n, N = (t) => [way[0] / l * Math.cos(t), way[0] / l * Math.sin(t), way[1] / l];
+        tile([at(p[0], a, p[1]), at(p[0], b, p[1]), at(q[0], b, q[1]), at(q[0], a, q[1])], [N(a), N(b), N(b), N(a)], layer, tint, [s[0], s[0], s[1], s[1]], [[a * R, v(p)], [b * R, v(p)], [b * R, v(q)], [a * R, v(q)]]); } }
+    function turned(r, t, h, prof, layer, tint, sky, n = 10, half = 0) { // something turned on a wheel, at radius r and angle t; half: only the side that faces out
+      const [x, y] = at(r, t, 0), m = half ? n / 2 : n, g = (i) => (half ? t - PI / 2 + PI * i / m : 2 * PI * i / m);
+      for (let k = 0; k + 1 < prof.length; k++) { const [r0, h0] = prof[k], [r1, h1] = prof[k + 1], l = Math.hypot(h1 - h0, r1 - r0) || 1, N = (a) => [Math.cos(a) * (h1 - h0) / l, Math.sin(a) * (h1 - h0) / l, (r0 - r1) / l];
+        for (let i = 0; i < m; i++) { const a = g(i), b = g(i + 1), P = (q, w, z) => [x + Math.cos(w) * q, y + Math.sin(w) * q, h + z]; tile([P(r0, a, h0), P(r0, b, h0), P(r1, b, h1), P(r1, a, h1)], [N(a), N(b), N(b), N(a)], layer, tint, sky, [[a * r0, h0], [b * r0, h0], [b * r0, h1 + r1 - r0], [a * r0, h1 + r1 - r0]]); } } }
+    function block(t, r0, r1, w, h0, h1, layer, tint, sky = 0.6) { // a block whose middle lies at angle t, w wide
+      const c = Math.cos(t), s = Math.sin(t), P = (r, k, h) => [r * c - k * w / 2 * s, r * s + k * w / 2 * c, h], F = (q, n) => tile(q, n, layer, tint, sky, q.map((_, i) => [[0, 0], [1, 0], [1, 1], [0, 1]][i].map((v, j) => v * (j ? Math.max(h1 - h0, n[2] ? r1 - r0 : 0) : Math.abs(n[0] * c + n[1] * s) > 0.5 || n[2] ? w : r1 - r0))));
+      F([P(r0, -1, h0), P(r0, 1, h0), P(r0, 1, h1), P(r0, -1, h1)], [-c, -s, 0]); F([P(r1, -1, h0), P(r1, 1, h0), P(r1, 1, h1), P(r1, -1, h1)], [c, s, 0]); F([P(r0, -1, h1), P(r0, 1, h1), P(r1, 1, h1), P(r1, -1, h1)], [0, 0, 1]);
+      for (const k of [-1, 1]) F([P(r0, k, h0), P(r1, k, h0), P(r1, k, h1), P(r0, k, h1)], [-s * k, c * k, 0]); }
+    // the rows: a seat leans back under its edge
+    ring([10, -0.3], [10, 0.42], [-1, 0], 1, STONE, [0.4, 0.5]);
+    for (let i = 0; i < ROW; i++) { yield; const q = row(i), z = 0.4 + 0.4 * i, n = q > 22 ? 80 : 64, k = 0.97 + 0.05 * rnd(i * 3.7);
+      ring([q + 0.07, z], [q, z + 0.3], [-1, -0.2], 3, shade(WHITE, 0.92 * k), [0.36, 0.52], n); ring([q, z + 0.3], [q, z + 0.4], [-1, 0.25], 3, shade(WHITE, k), 0.7, n);
+      ring([q, z + 0.4], [q + 0.82, z + 0.4], [0, 1], 3, shade(TREAD, k), [0.8, 0.52], n); if (i === 14) ring([q + 0.8, z + 0.4], [q + 3.02, z + 0.4], [0, 1], 0, STEP, [0.76, 0.5], n);
+      for (const t of TH.stairs) { const w = 0.5 / q, e = row(i + 1); ring([q + 0.01, z + 0.408], [Math.min(q + 0.8, e), z + 0.408], [0, 1], 0, STEP, 0.62, 2, t - w, t + w); if (i < ROW - 1) block(t, e - 0.37, e + 0.06, 1, z + 0.38, z + 0.6, 0, STEP, 0.6); } }
+    // the gallery over the last row
+    ring([row(ROW), TOP], [39.45, TOP], [0, 1], 0, STEP, [0.6, 0.34], 64); ring([39.4, TOP], [39.4, TOP + 1.3], [-1, 0], 3, RED, [0.28, 0.36]); ring([39.4, TOP + 1.3], [39.4, 18.85], [-1, 0], 3, OCHRE, [0.36, 0.28]); ring([39.37, TOP + 1.28], [39.37, TOP + 1.38], [-1, 0], 1, STONE, 0.4);
+    for (let j = 0; j < 25; j++) { yield; turned(35, -PI / 2 + 0.06 + (PI - 0.12) * j / 24, TOP, [[0.42, -0.02], [0.42, 0.12], [0.33, 0.2], [0.3, 0.3], [0.3, 1.5], [0.26, 3.8], [0.3, 3.86], [0.42, 4.03], [0.42, 4.22]], 3, WHITE, 0.55); }
+    ring([34.6, 16.6], [34.6, 17.3], [-1, 0], 3, WHITE, 0.6); ring([34.6, 16.6], [35.4, 16.6], [0, -1], 3, WHITE, 0.4); ring([35.4, 16.6], [35.4, 17.7], [1, 0], 3, WHITE, 0.32);
+    ring([34.5, 17.18], [34.3, 17.32], [-1, -0.6], 1, STONE, 0.5); ring([34.3, 17.32], [34.3, 17.5], [-1, 0], 7, ROOF, 0.6); ring([34.6, 17.18], [34.5, 17.18], [0, -1], 1, STONE, 0.4); ring([34.3, 17.5], [40.62, 19.13], [-0.25, 1], 7, ROOF, 0.78, 96); ring([34.3, 17.32], [40.62, 18.95], [0.25, -1], 4, WOOD, 0.3); ring([40.62, 18.95], [40.62, 19.13], [1, 0], 7, ROOF, 0.6);
+    yield;
+    // the two ends beside the stage: walls that follow the rows, with a stone coping
+    for (const s of [-1, 1]) { for (let i = 0; i < ROW; i++) { const a = s * row(i), b = s * row(i + 1), h = 1.3 + 0.4 * i; box(0, 0.5, a, b, -1.6, h, 3, LIME); box(-0.06, 0.56, a - s * 0.06, b, h, h + 0.1, 1, STONE); } box(0, 0.5, s * row(ROW), s * 39.9, -1.6, 18.9, 3, LIME); }
+    // the outer wall
+    const B = 27, D = PI / B, W = 2 * OUT * Math.sin(D / 2), O = 2.6, S = (W - O) / 2, K = 10, DOORS = [4, 9, 13, 17, 22];
+    const foot = (t) => { const [X, Z] = inTheatre(41, t); return Math.min(1.5, ground(X, Z, TH.y, true) - TH.y); };
+    for (let j = 0; j < B; j++) { yield; const t0 = -PI / 2 + j * D, p0 = at(OUT, t0, 0), p1 = at(OUT, t0 + D, 0), u = [(p1[0] - p0[0]) / W, (p1[1] - p0[1]) / W], n = [Math.cos(t0 + D / 2), Math.sin(t0 + D / 2), 0], P = (s, h, d = 0) => [p0[0] + u[0] * s - n[0] * d, p0[1] + u[1] * s - n[1] * d, h];
+      const g = Math.min(foot(t0 + 0.01), foot(t0 + D / 2), foot(t0 + D - 0.01)), high = (19 - g) / 2, tone = 0.95 + 0.06 * rnd(j + 0.3), C = shade(LIME, tone), face = (Q, N, layer, tint, sky, flat) => tile(Q.map((q) => P(...q)), N, layer, tint, sky, Q.map((q) => (flat ? [q[0], q[2] || 0] : N === n ? [q[0], q[1]] : [q[2] || 0, q[1]])));
+      for (const v of [0, 1]) { const b = g + v * high, low = v ? b : g - 1.2, e = b + high, sp = e - 3.2, Z = v ? 0.5 : 1.5, arc = (i) => [S + O / 2 - O / 2 * Math.cos(PI * i / K), sp + O / 2 * Math.sin(PI * i / K)], floor = v ? b + 0.95 : low;
+        for (const [x0, x1] of [[0, S], [S + O, W]]) for (const [h0, h1] of [[low, b + 2], [b + 2, sp], [sp, e]]) face([[x0, h0], [x1, h0], [x1, h1], [x0, h1]], n, 3, C, 0.6); // the piers
+        if (v) { face([[S, low], [S + O, low], [S + O, floor], [S, floor]], n, 3, C, 0.6); face([[S, floor], [S + O, floor], [S + O, floor, Z], [S, floor, Z]], [0, 0, 1], 0, STEP, [0.6, 0.6, 0.35, 0.35], 1); } // a breast wall in the upper arches
+        face([[S, floor], [S, sp], [S, sp, Z], [S, floor, Z]], [u[0], u[1], 0], 3, C, [0.5, 0.5, 0.3, 0.3]); face([[S + O, floor], [S + O, sp], [S + O, sp, Z], [S + O, floor, Z]], [-u[0], -u[1], 0], 3, C, [0.5, 0.5, 0.3, 0.3]);
+        face([[S, floor, Z], [S + O, floor, Z], [S + O, sp, Z], [S, sp, Z]], n, 3, shade(OCHRE, 0.95), 0.34);
+        for (let i = 0; i < K; i++) { const [a, h] = arc(i), [a2, h2] = arc(i + 1), m = PI * (i + 0.5) / K, w = [u[0] * Math.cos(m), u[1] * Math.cos(m), -Math.sin(m)];
+          face([[a, h], [a2, h2], [a2, e], [a, e]], n, 3, C, 0.6); tile([P(a, h), P(a2, h2), P(a2, h2, Z), P(a, h, Z)], w, 3, C, [0.45, 0.45, 0.28, 0.28], [[i * 0.4, 0], [i * 0.4 + 0.4, 0], [i * 0.4 + 0.4, Z], [i * 0.4, Z]]); face([[a, sp, Z], [a2, sp, Z], [a2, h2, Z], [a, h, Z]], n, 3, shade(OCHRE, 0.95), 0.3);
+          const o = (q) => [S + O / 2 + (q[0] - S - O / 2) * 1.24, sp + (q[1] - sp) * 1.24], c = shade(STONE, 0.93 + 0.1 * rnd(i * 7 + j * 3 + v)), [k, y] = o([a, h]), [k2, y2] = o([a2, h2]); // the ring of cut stones
+          face([[a, h, -0.06], [a2, h2, -0.06], [k2, y2, -0.06], [k, y, -0.06]], n, 1, c, 0.64); tile([P(k, y, -0.06), P(k2, y2, -0.06), P(k2, y2, 0), P(k, y, 0)], w.map((q) => -q), 1, c, 0.6, [[0, 0], [0.4, 0], [0.4, 0.06], [0, 0.06]]); }
+        if (!v && DOORS.includes(j)) { const x = (W - 1.9) / 2, L = (x0, x1, h0, h1, d, layer, tint) => { face([[x0, h0, d], [x1, h0, d], [x1, h1, d], [x0, h1, d]], n, layer, tint, 0.4); }; L(x - 0.3, x + 2.2, g - 0.4, g + 3.5, Z - 0.06, 1, STONE); for (let i = 0; i < 8; i++) L(x + i * 0.2375 + 0.01, x + i * 0.2375 + 0.2275, g - 0.4, g + 3.1, Z - 0.1, 4, shade(WOOD, 0.85 + 0.25 * rnd(i + j * 9))); for (const h of [0.5, 2.5]) L(x, x + 1.9, g + h, g + h + 0.16, Z - 0.14, 4, shade(WOOD, 0.7)); } } }
+    for (let j = 0; j <= B; j++) { yield; const t = -PI / 2 + j * D, g = Math.min(foot(t - 0.02), foot(t + 0.02)), high = (19 - g) / 2; for (const v of [0, 1]) turned(39.98, t, g + v * high, [[0.55, v ? 0 : -1.2], [0.55, 0.22], [0.44, 0.34], [0.4, 0.5], [0.4, 2.4], [0.34, high - 1.7], [0.38, high - 1.62], [0.52, high - 1.42], [0.52, high - 1.2]], 3, LIME, 0.6, 12, 1); }
+    for (let j = 0; j < B; j++) { const t0 = -PI / 2 + j * D, g = Math.min(foot(t0 + 0.01), foot(t0 + D / 2), foot(t0 + D - 0.01)), high = (19 - g) / 2; // the beams over both rows
+      for (const v of [0, 1]) { const e = g + (v + 1) * high - (v ? 0.05 : 0), band = (p, q, way, layer, sky) => ring([p[0], e + p[1]], [q[0], e + q[1]], way, layer, STONE, sky, 1, t0, t0 + D); band([39.9, -1.2], [40.5, -1.2], [0, -1], 1, 0.4); band([40.5, -1.2], [40.5, -0.5], [1, 0], 3, 0.6); band([40.5, -0.5], [40.8, -0.24], [1, -1], 1, 0.5); band([40.8, -0.24], [40.8, 0], [1, 0], 1, 0.62); band([40.8, 0], [39.9, 0.05], [0, 1], 1, 0.7); } }
   }
   const inWall = (T) => T.some(([X, , Z], i) => { const q = T[(i + 1) % T.length], n = Math.ceil(Math.hypot(q[0] - X, q[2] - Z)); for (let k = 0; k <= n; k++) if (seats(X + (q[0] - X) * k / (n || 1), Z + (q[2] - Z) * k / (n || 1)) === 32767) return true; return false; });
   // people who go about: some alone, some two together, on closed walks through the streets
@@ -83,10 +138,10 @@
   function walkers(site) { const out = [], tours = (site.extra.tours || []).map((T) => T.map(([x, y, z]) => [GX - z, y + site.yOff, GZ + x])).filter((T) => !inWall(T));
     tours.forEach((T, i) => { const n = Math.min(14, Math.max(3, T.length / 3 | 0)), greek = tours[i][0][0] < GX + 370 ? 'greek' : ''; for (let k = 0; k < n; k++) { const id = i * 20 + k, leg = Math.floor(k / n * T.length), pace = 0.95 + rnd(id) * 0.4, side = 0.15 + rnd(id + 0.5) * 0.35, P = T[leg], add = (s) => out.push({ x: P[0], y: P[1], z: P[2], yaw: 0, tour: T, leg, pace, side: s, job: '', group: rnd(id + 0.2) < 0.6 ? greek : '' }); add(side); if (rnd(id + 0.7) < 0.3) add(side - 0.75); } });
     return out; }
-  let pool = null, stands = null, steps = null, wings = null; const fires = [];
-  if (window.__baked) window.__baked.add('caesarea', { gx: GX, gz: GZ, v: '654b447e', reach: 3500, sea: 1500, ahead: 280, over: seats,
+  let pool = null, stands = null, steps = null, wings = null, building = null; const fires = [];
+  if (window.__baked) window.__baked.add('caesarea', { gx: GX, gz: GZ, v: '654b447e', reach: 3500, sea: 1500, ahead: 280, over: seats, cut: { x: TH.e, z: -TH.n, y: TH.y, c: TH.c, s: TH.s, r: [9, 41.4] },
     group: (e, z) => (Math.hypot(e + 57, z + 480) > 110 && Math.abs(Math.sin(e * 12.99 + z * 78.2)) < 0.6 ? 'greek' : ''), // a mixed town: Greeks and Syrians the greater part, Jews round the synagogue (the shares are a guess)
-    ready(site) { const T = window.THREE; wings = sides(site); pool = new T.Group(); for (const w of WATER) { const sh = new T.Shape(w.poly.map(([x, z]) => new T.Vector2(x, z))), q = new T.ShapeGeometry(sh), P = q.attributes.position; for (let i = 0; i < P.count; i++) P.setXYZ(i, -P.getY(i), 0, P.getX(i)); q.computeVertexNormals(); if (q.attributes.normal.getY(0) < 0) { q.index.array.reverse(); q.computeVertexNormals(); }
+    ready(site) { const T = window.THREE, work = building = sides(site); { let r; const go = () => { const t0 = performance.now(); if (building !== work) return; do r = work.next(); while (!r.done && (window.__arriving || performance.now() - t0 < 4)); if (r.done) wings = r.value; else setTimeout(go, 16); }; go(); } pool = new T.Group(); for (const w of WATER) { const sh = new T.Shape(w.poly.map(([x, z]) => new T.Vector2(x, z))), q = new T.ShapeGeometry(sh), P = q.attributes.position; for (let i = 0; i < P.count; i++) P.setXYZ(i, -P.getY(i), 0, P.getX(i)); q.computeVertexNormals(); if (q.attributes.normal.getY(0) < 0) { q.index.array.reverse(); q.computeVertexNormals(); }
       const m = new T.Mesh(q, window.__matLib.get(7)); m.position.set(GX, w.y + site.yOff, GZ); m.renderOrder = 2; m.name = 'caesarea pool'; pool.add(m); } window.__scene.add(pool);
       const T3 = window.THREE, L = site.extra.lamps, at = new T3.Object3D(), g = new T3.LatheGeometry([[0.17, 0], [0.18, 0.04], [0.04, 0.1], [0.03, 1.3], [0.13, 1.37], [0.14, 1.43], [0, 1.4]].map(([x, y]) => new T3.Vector2(x, y)), 12); // lamps on bronze stands round the main places
       stands = new T3.InstancedMesh(g, new T3.MeshStandardMaterial({ color: 0x5b4426, roughness: 0.5, metalness: 0.6 }), L.length); stands.castShadow = stands.receiveShadow = true;
@@ -96,7 +151,7 @@
         for (const t of TH.stairs) for (const [r, d, h] of [[9.275, 1.45, 0.29], [9.625, 0.75, 0.54]]) { const [x, z] = inTheatre(r, t); at.position.set(x, TH.y + site.yOff + h / 2 - 0.05, z); at.rotation.set(0, Math.PI - Math.atan2(z - inTheatre(0, 0)[1], x - inTheatre(0, 0)[0]), 0); at.scale.set(d, h + 0.1, 1.4); at.updateMatrix(); M.setMatrixAt(i++, at.matrix); }
         M.castShadow = M.receiveShadow = true; M.computeBoundingSphere(); window.__scene.add(M); }
       if (window.__avenue && __avenue.guests) __avenue.guests('caesarea walks', walkers(site)); },
-    gone() { if (wings) { wings.geometry.dispose(); wings = null; } if (steps) { window.__scene.remove(steps); steps.geometry.dispose(); steps.material.dispose(); steps = null; }  if (window.__avenue && __avenue.guests) __avenue.guests('caesarea walks', null); if (pool) { window.__scene.remove(pool); pool.children.forEach((m) => m.geometry.dispose()); pool = null; } if (stands) { window.__scene.remove(stands); stands.geometry.dispose(); stands.material.dispose(); stands = null; } for (const q of fires.splice(0)) { const i = lamps.indexOf(q); if (i >= 0) lamps.splice(i, 1); } } });
+    gone() { building = null; if (wings) { wings.geometry.dispose(); wings = null; } if (steps) { window.__scene.remove(steps); steps.geometry.dispose(); steps.material.dispose(); steps = null; }  if (window.__avenue && __avenue.guests) __avenue.guests('caesarea walks', null); if (pool) { window.__scene.remove(pool); pool.children.forEach((m) => m.geometry.dispose()); pool = null; } if (stands) { window.__scene.remove(stands); stands.geometry.dispose(); stands.material.dispose(); stands = null; } for (const q of fires.splice(0)) { const i = lamps.indexOf(q); if (i >= 0) lamps.splice(i, 1); } } });
   (window.__villageKit ||= {}).caesarea = KIT;
   KIT.arrive = inTheatre(-6.8, 0); KIT.look = inTheatre(20, 0); // whoever comes to Caesarea stands on the stage
   __villageKit.theatre = { arrive: inTheatre(-6.8, 0), look: inTheatre(20, 0) }; // #theatre: on the stage, before the seats
