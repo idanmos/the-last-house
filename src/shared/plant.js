@@ -1,0 +1,2 @@
+  // The foot of a tree or a bush: the lowest ground under the trunk, so that no root hangs in the air on a slope. No ground, or ground under water: null, and nothing is planted.
+  window.__root = (x, z, r = 0.25) => { let y = Infinity; for (const [a, b] of [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]]) { const h = window.__regions.heightAt(x + a, z + b); if (h == null || !Number.isFinite(h)) return null; y = Math.min(y, h); } return y < window.__seaAt(x, z) + 0.2 ? null : y; };

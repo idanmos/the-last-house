@@ -1,0 +1,4 @@
+// aerial pictures of places: node air.js <out prefix> id,id,...
+const fs=require('fs');(async()=>{const B=globalThis.B=await require('./bench.js')({out:'/root/lh/out122',W:640,H:360});let k=0;
+for(const id of process.argv[3].split(',')){const s=__landSites.find(s=>s.id===id);if(!s)continue;if(__flight.on){for(let i=0;i<300&&__flight.on;i++){__flight.toggle();move(1/30)}}window.__arriveAt=null;travelLand(s.he,s.lat,s.lon);await B.go(1500);await B.go(30000,()=>!window.__arriving);const x=p.x,z=p.z;__flight.toggle();__flight.up=0;const a=.8;p.x=x-Math.sin(a)*120;p.z=z+Math.cos(a)*120;p.y=height(x,z,1e4)+70;__flight.was=[p.x,p.z];yaw=a;pitch=-.38;const q=[p.x,p.y,p.z];await B.go(2500);[p.x,p.y,p.z]=q;__flight.was=[p.x,p.z];yaw=a;pitch=-.38;B.blind(false);await B.frame();B.shot('/root/lh/h/'+process.argv[2]+'_'+id+'.jpg');B.blind(true);B.say(id,B.errs.length)}
+process.exit(0)})();
