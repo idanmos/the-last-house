@@ -56,19 +56,24 @@ The version number is `data-version` in `src/index.html`.
 - The way out without the model: close it in code, in `caesarea.js`, the way `sides()` already adds the side walls: the seating down to the ground, a curved outer wall with vaults, a whole back wall behind the gallery. Keep the real entrances (the passages at both sides, the stairs) open.
 - Done when: from the stage and from outside no sky shows through, one can still walk from the stage up the seats and out, and the owner agrees.
 
-**3. Sound of hobnails** under a soldier's sandals on stone. Where: `src/sound/synth.js` (steps), `src/people/crowd.js` (who walks). Found: hobnails of the period in excavations. Done when a patrol can be heard on paving and not on soil.
+**3. Sail from any ship or boat** (asked on 27 December). The player walks up to any vessel, the large sailing ships included, boards it and sails it, each with its own size, height and speed, and lands wherever it can.
+- Where: `src/shared/sail.js`, `src/content/berths.js`. Today only the fishing boat sails, from the 12 places in `__sail.berths`. The big ships of Caesarea are only drawn, and `__sail.ships` lists them as things to avoid. Other drawn boats: `__boat.placed`, and `boats` in the kits of the towns.
+- Mind: a ship that is baked into the stones of Caesarea would leave its picture behind when it sails away.
+- Done when: every vessel one can reach on foot in the harbours, on the coast, on the Sea of Galilee and on the Dead Sea can be boarded, sailed and left, and nothing is doubled or left hanging.
 
-**4. A coloured hair net** under the veil of some women, by the finds of Masada. Where: `src/people/human.js` (`veilMesh`, `fringe`). Done when some women show its edge at the forehead.
+**4. Sound of hobnails** under a soldier's sandals on stone. Where: `src/sound/synth.js` (steps), `src/people/crowd.js` (who walks). Found: hobnails of the period in excavations. Done when a patrol can be heard on paving and not on soil.
 
-**5. A shorter first arrival in Jerusalem.** 22.3 s on the owner's iPhone with version 127 (city 20.2, animals 9.4, houses 6.9). Version 128 already asks for the slow files earlier and fetches the map sheet once; it was not measured again. Where: `src/game/arrival.js`, `src/render/stream.js`. Done when a report from the iPhone shows a clearly shorter time.
+**5. A coloured hair net** under the veil of some women, by the finds of Masada. Where: `src/people/human.js` (`veilMesh`, `fringe`). Done when some women show its edge at the forehead.
 
-**6. Left to the models** (need the raw materials, section 12):
+**6. A shorter first arrival in Jerusalem.** 22.3 s on the owner's iPhone with version 127 (city 20.2, animals 9.4, houses 6.9). Version 128 already asks for the slow files earlier and fetches the map sheet once; it was not measured again. Where: `src/game/arrival.js`, `src/render/stream.js`. Done when a report from the iPhone shows a clearly shorter time.
+
+**7. Left to the models** (need the raw materials, section 12):
    1. The mill in the courts: a lever mill of basalt on a stone bench (Olynthus type), not a donkey mill. Lower slab 0.62 x 0.56 x 0.12 m, upper stone 0.46 x 0.42 x 0.17 m with a slit hopper, a pole 1.2 m long on a peg. Donkey mills only in bakeries of the Greek cities. Same shape in code: `baker()` in `src/city/artisan-lane.js`. Source: Frankel, AJA 107 (2003).
    2. Mezuzah cases on the doors of houses outside Jerusalem: right post, start of the upper third, about 0.10 x 0.02 m.
    3. Etrogs and fresh grapes only in their season, not in every basket all year.
    4. Real low steps in the theatre of Caesarea. Then take `seats()` and the twelve added steps out of `caesarea.js`.
 
-**7. Small open ideas from the sources**: the money changers' tables in the Temple by their dates (15 and 25 Adar), a glass workshop.
+**8. Small open ideas from the sources**: the money changers' tables in the Temple by their dates (15 and 25 Adar), a glass workshop.
 
 **Waits for the owner:** a performance report from the market of Jerusalem on his iPhone; how the wheel of the animals feels under a finger; sound and speed on a Mac.
 
@@ -267,6 +272,8 @@ Credits and licences of others' work: `game/credits.txt`, `licenses/`.
 - **134**: the wheel of animals, riding a camel and a donkey, direct climb, landing in a new place.
 
 ## 15. How the work was checked, and what never was
+
+A fresh clone was built, served and tested by section 7 alone on 27 December: the build, the server, the layout, the phone and link tests, the wheel and the ways to Caesarea passed. The page itself was not opened in a real browser from the clone.
 
 Checked on the bench only: everything since 122. Never checked: a real browser run of the full test list, sound, a Mac, an Android phone, the wheel under a real finger, taking off from a boat, sailing all the way from Caesarea to the open sea, the device's voice in Hebrew.
 
