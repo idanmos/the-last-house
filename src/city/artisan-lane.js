@@ -116,12 +116,16 @@ function artisanLane(){
     bread(x+(k-.5)*.536+range(-.012,.012),y+.049*j,-162.587+i*.425,.204);
   const u=X+3.13,v=-158.142;
   y=trestle(u,v,1.36,1.688,.68);
-  // A rotary hand mill with eye, tapered running stone, and wooden handle.
-  pillar(u,y,v-.24,.459,.142,.464,0x796854,8,18);
-  wareWheel(u,y+.143,v-.24,.442,[[0,.998,stone],[.276,.996,0x847567],
-    [.465,.92,0x927e69],[.43,.673,0x998875],[.176,.221,0x8b7963],[.01,.207,0x4a4135]],18,0,8,4);
-  pillar(u-.278,y+.271,v-.129,.043,.304,.039,pine,5,8);
-  pillar(u-.278,y+.551,v-.129,.049,.055,.047,cedar,5,8);
+  // A lever mill of basalt (the Olynthus mill): the upper stone has a hopper with a slit, and a long pole
+  // on a peg swings it from side to side. The round hand mill came with the legions (Frankel 2003).
+  const m=v-.24,basalt=0x57514a,dark=0x3f3a35;
+  box(u,y,m,.62,.12,.56,dark,8);
+  for(let i=0;i<7;i++)box(u-.27+i*.09,y+.12,m,.03,.008,.54,basalt,8);
+  for(let s of [-1,1]){box(u+s*.15,y+.128,m,.16,.17,.42,basalt,8);box(u,y+.128,m+s*.165,.14,.17,.09,basalt,8)}
+  box(u,y+.128,m,.14,.1,.24,0xd9b877,8);
+  pillar(u+.04,y,m-.52,.034,.42,.03,pine,5,7);
+  beam([u+.04,y+.33,m-.58],[u-.05,y+.33,m+.62],.031,cedar,5,7,.024);
+  for(let s of [-1,1])beam([u-.2,y+.3,m+s*.13],[u+.2,y+.3,m+s*.13],.012,hemp,27,5);
   bowl(u-.302,y,v+.518,.245,earth);
   pillar(u-.302,y+.122,v+.518,.206,.032,.172,0xedce96,8,13)
  }

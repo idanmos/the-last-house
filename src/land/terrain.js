@@ -11,7 +11,7 @@ window.createRegions = async function createRegions(THREE, scene, o = {}) {
   const fade = o.fade ?? 400;                           // metres to blend from city ground to real ground
   const cityH = o.cityHeight;                           // game height(x,z); null = no blending
   const yOff = o.heightOffset ?? (cityH ? cityH(anchor.x, anchor.z) - 743.3 : -743.3); // DEM is 743.3 m at the Temple
-  const J = (u) => fetch(base + u).then((r) => r.json());
+  const J = (u) => (window.__soon?.[u] || fetch(base + u)).then((r) => r.json()); // __soon: asked for in the first line of the page
   const meta = await J('meta.json?v=113');
   const T = meta.tile.size_m, S = meta.tile.samples, ST = meta.tile.spacing_m, CH = meta.chunk.tiles_per_side, packOf = (i) => Math.floor((i + meta.chunk.shift) / CH);
   function dec(b) {                     // heights in decimetres: each point is written as its difference from left + up - upleft (build: tools/land.py)
@@ -400,7 +400,7 @@ window.createRegions = async function createRegions(THREE, scene, o = {}) {
     const c = (x - ix * T) / ST, r = (z - iz * T) / ST, c0 = Math.min(S - 2, c | 0), r0 = Math.min(S - 2, r | 0), fc = c - c0, fr = r - r0, h = t.h, i = r0 * S + c0;
     return blend(gx, gz, tri(h[i], h[i + 1], h[i + S], h[i + S + 1], fc, fr) / 10);
   }
-  const sites = await J('sites.json?v=121'); if (sites.sea) window.__seaLevel = SEA = sites.sea.level + yOff; sites.hamlets = await J('hamlets.json?v=121').catch(() => []); // [id, lat, lon, houses, people, name]
+  const sites = await J('sites.json?v=129'); if (sites.sea) window.__seaLevel = SEA = sites.sea.level + yOff; sites.hamlets = await J('hamlets.json?v=121').catch(() => []); // [id, lat, lon, houses, people, name]
   for (const s of sites.sites) { [s.gx, s.gz] = toGame(s.x, s.z); s.gy = blend(s.gx, s.gz, s.y); }
   // the shore path stops at the foot of Masada's western ascent: no caravan goes up to the fortress, which has its own paths
   const toMasada = sites.roads.find((r) => r.id === 'r_engedi').xyz; if (toMasada.length === 2706) toMasada.splice(2682, 24, [10974.6, -38.4, 51195.9]);

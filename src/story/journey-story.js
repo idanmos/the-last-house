@@ -15,7 +15,7 @@ const tasks=[
  ['end','אלעזר קיבל את האיגרת. חותם הזית נשאר בתרמילכם, מזכרת מהמסע מירושלים אל ההר.','חזרה אל הרחוב']
 ];
 const speeches={
- potter:'הכד הזה נועד למרים. תוכל לקחת אותו אליה? הנה שתי פרוטות עבור כיכר אצל יואל, מולי. אחר כך תצטרך רצועה כדי להוריד את הכד למים.',
+ potter:'הכד הזה נועד למרים. תוכל לקחת אותו אליה? הנה שני איסרים עבור כיכר אצל יואל, מולי. אחר כך תצטרך רצועה כדי להוריד את הכד למים.',
  baker:'כיכר אחת בשביל מרים? היא יצאה מהתנור ממש עכשיו. אפשר לשלם, ואפשר לעזור לי להכין את הכיכר הבאה.',
  weaver:'אם תגיד לי מה מותח את חוטי השתי בנול שמאחוריי, אתן לך רצועה בשביל הכד.',
  keeper:'הגעתם בזמן. העבירו את הרצועה דרך הידיות וקשרו אותה לחבל. כעת נוכל להוריד את הכד אל הפיר.',
@@ -63,7 +63,7 @@ function writeQuest(){
  option('לכל המשימות',adventureBook,'secondary');
  option(tasks[n][2]+(n<7&&!marketOpen()?' · בבוקר':''),startObjective);
  if(n<7)option(tracking?'הסתרת היעד מהמסך':'סימון היעד בעולם',()=>{sealTarget="";tracking=!tracking;stopTour();panel.close();updateObjective()},'secondary');
- item('h3','התרמיל שלי');item('div',s.coins+' פרוטות','wallet');item('p',packText());
+ item('h3','התרמיל שלי');item('div',s.coins+' איסרים','wallet');item('p',packText());
  item('p','שעות המסחר במשחק הן 06:00 עד 18:00. המחירים והדמויות נועדו לסיפור. '+(canRemember?'ההתקדמות נשמרת בדפדפן הזה.':'אין אפשרות לשמור כשהאחסון חסום.'),'muted');
  if(n>0)option('התחלה מחדש',()=>{
    view.replaceChildren();item('p','לאפס את המשימות, התרמיל והמטבעות? המקומות שגילית יישמרו.');
@@ -80,7 +80,7 @@ function roleTalk(n,msg='',quiz=''){
  if(speaking!==n)return;
  n.talk=180;area.replaceChildren();$('speaker').textContent=n.name+' · '+n.job;
  $('words').textContent=msg||(focus?speeches[role]:locals[role][10]);
- $('purse').textContent=trip.state.coins+' פרוטות · '+packText();
+ $('purse').textContent=trip.state.coins+' איסרים · '+packText();
  function opt(label,fn,cls=''){
   const b=document.createElement('button');b.textContent=label;b.className=cls;
   b.onclick=()=>{if(speaking!==n)return;n.talk=180;fn()};area.appendChild(b)
@@ -114,13 +114,13 @@ function roleTalk(n,msg='',quiz=''){
  if(focus){
   if(role==='potter')opt('אקח את הכד',()=>action('accept','תודה. שמור היטב על שתי הידיות. הזדקקנו לשלושה ניסיונות עד שהן יצאו שלמות.'),'taskAction');
   if(role==='baker'){
-    opt('קניית לחם · 2 פרוטות',()=>sale(1),'taskAction');
+    opt('קניית לחם · 2 איסרים',()=>sale(1),'taskAction');
     opt('עזרה באפייה',()=>roleTalk(n,'על איזה חלק של התנור תצמיד את הבצק?','bake'))
   }
   if(role==='weaver')opt('אנסה לענות',()=>roleTalk(n,speeches[role],'loom'),'taskAction');
   if(role==='keeper')opt('לשאוב מים',()=>action('draw','הכד מלא. השאר את הרצועה קשורה לחבל. מרים מחכה בחצר שממזרח לבריכה הדרומית.'),'taskAction');
-  if(role==='host')opt('למסור את המים והלחם',()=>action('give','קח ארבע פרוטות ואת האיגרת החתומה. צא ברכיבה מן השער המזרחי וחצה את הקדרון.'),'taskAction');
-  if(role==='guide')opt('מסירת האיגרת',()=>action('finish','תודה לך! הנה שש פרוטות וחותם זית. הישאר כאן עוד רגע. בשקיעה האור צובע את ירושלים בזהב.'),'taskAction')
+  if(role==='host')opt('למסור את המים והלחם',()=>action('give','קח ארבעה איסרים ואת האיגרת החתומה. צא ברכיבה מן השער המזרחי וחצה את הקדרון.'),'taskAction');
+  if(role==='guide')opt('מסירת האיגרת',()=>action('finish','תודה לך! הנה שישה איסרים וחותם זית. הישאר כאן עוד רגע. בשקיעה האור צובע את ירושלים בזהב.'),'taskAction')
  }else if(tracking&&trip.step<7)opt(tasks[trip.step][2],startObjective,'taskAction');
  if(g){
   if(!(role==='baker'&&focus))opt('קנייה · '+Caravan.names[g]+' ב־'+Caravan.prices[g],()=>sale(1));

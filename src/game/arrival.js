@@ -19,9 +19,9 @@ async function settle(rec, show) {
 // out of any wall that was built round the player, looking down the open street
 function stand(id) {
   const k = id && window.__villageKit && window.__villageKit[id], q = k && (k.arrive || k.north || k.court);
-  if (q) { p.x = q[0] - (k.arrive ? 0 : 6); p.z = q[1]; p.y = height(p.x, p.z); if (k.mid) yaw = p.heading = Math.atan2(k.mid[0] - p.x, p.z - k.mid[1]); }
+  if (q) { p.x = q[0] - (k.arrive ? 0 : 6); p.z = q[1]; p.y = height(p.x, p.z); const to = k.look || k.mid; if (to) yaw = p.heading = Math.atan2(to[0] - p.x, p.z - to[1]); }
   if (typeof villageFolk === 'function') villageFolk();
-  if (!p.riding) { freeSpot(); faceOpen(); }
+  if (!p.riding && !(q && k.look && valid(p.x, p.z, p.y))) { freeSpot(); faceOpen(); } // a spot chosen by hand, with its view, is kept: the search for open ground led out of the theatre
 }
 // one look in every direction sends all that is seen from here to the graphics chip
 async function lookRound() { const y = yaw; for (let i = 1; i <= 6; i++) { yaw = y + i * Math.PI / 3; await frames(2); if (window.__threeEng) await window.__threeEng.settled(); } yaw = y; await frames(2); }

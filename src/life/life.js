@@ -3,11 +3,12 @@
 // stocks move prices, and what people say comes from the state of the city, not from fixed lines.
 // Runs after street.js and reads its globals: cal, hour, times, solar, feast, sabbathNow, calWeekday, calFeastName, Caravan.
 (() => {
-  // name: [Hebrew, base price in prutot, target stock]
+  // Loaf: a pundion, two issars (M. Peah 8:7). Sheep: a sela, with its libations (M. Menahot 13:8). Doves: a quarter denarius at the low (M. Keritot 1:7). The rest is a guess.
+  // name: [Hebrew, base price in issars (24 to the denarius, a day's wage), target stock]
   const G = {
     olives: ['זיתים', 1, 40], oil: ['כד שמן', 6, 20], clay: ['חומר', 1, 30], jars: ['כד חרס', 4, 30],
     grain: ['שעורה וחיטה', 1, 40], flour: ['קמח', 1, 30], bread: ['כיכר לחם', 2, 40],
-    wool: ['צמר', 2, 15], cloth: ['רצועה ארוגה', 3, 15], sheep: ['כבש', 48, 30], doves: ['זוג תורים', 4, 40],
+    wool: ['צמר', 2, 15], cloth: ['רצועה ארוגה', 3, 15], sheep: ['כבש', 96, 30], doves: ['זוג תורים', 6, 40],
   };
   const stock = {}; for (const k in G) stock[k] = G[k][2];
   const month = () => cal.m; // Nisan = 0
@@ -31,7 +32,7 @@
     const add = (g, n) => { stock[g] = Math.min(G[g][2] * 3, stock[g] + n * dh); };
     if (!sab) {
       add('olives', (h.olives ? 8 : 0.5) * cut); add('grain', (h.barley || h.wheat ? 5 : 1.5) * cut);
-      add('clay', 4 * cut); add('wool', 0.8 * cut); add('sheep', 2 * cut * (feast ? 3 : 1)); add('doves', 3 * cut * (feast ? 2 : 1));
+      add('clay', 4 * cut); add('wool', 0.8 * cut); add('sheep', 0.65 * cut * (feast ? 6 : 1)); add('doves', 0.95 * cut * (feast ? 4 : 1)); // about what is bought, so the price rests near its base
     }
     // workshops
     for (const s of shops) {
@@ -75,37 +76,39 @@
     if (who === 'potter') {
       if (st === 'short:clay') return siege() ? 'אין חומר. מאז שהרומאים חונים על הצופים, העגלות מגיא בן הינום לא עולות.' : 'אין חומר. העגלות מבורות החומר בגיא בן הינום עוד לא הגיעו.';
       if (st === 'full') return 'המדפים מלאים כדים. בית הבד עוד לא ביקש, אז אני מוכר בזול.';
-      return 'בית הבד מחכה לכדים לשמן, אז אני ליד האובניים מהבוקר. כד אחד ב־' + price('jars') + ' פרוטות.';
+      return 'בית הבד מחכה לכדים לשמן, אז אני ליד האובניים מהבוקר. כד אחד ב־' + price('jars') + ' איסרים.';
     }
     if (who === 'baker') {
       if (st === 'double') return 'ערב שבת, לחם כפול. עד השקיעה התנור לא נח.';
       if (st === 'short:flour') return 'הקמח נגמר. הטוחנים מחכים ל' + (harvest().barley ? 'שעורה החדשה' : 'שעורה ממישור החוף') + '.';
-      return 'כיכר ב־' + price('bread') + ' פרוטות' + (price('bread') > 2 ? '. הקמח התייקר, מה אעשה.' : '. הלחם עוד חם.');
+      return 'כיכר ב־' + price('bread') + ' איסרים' + (price('bread') > 2 ? '. הקמח התייקר, מה אעשה.' : '. הלחם עוד חם.');
     }
     if (who === 'weaver') {
       if (st === 'short:wool') return 'נגמר הצמר. הרועים מחכים לגזיזה.';
-      return 'רצועה ארוגה ב־' + price('cloth') + ' פרוטות. את הצמר צובעים לנו בשורש הפואה.';
+      return 'רצועה ארוגה ב־' + price('cloth') + ' איסרים. את הצמר צובעים לנו בשורש הפואה.';
     }
     if (who === 'merchant') {
-      if (siege()) return 'הדרכים סגורות מאז שקסטיוס עלה על העיר. מה שיש במחסן, זה מה שיש. שמן ב־' + price('oil') + ' פרוטות לכד.';
-      if (harvest().olives) return 'עונת המסיק. בכל הכפרים מוציאים שמן, וכד עולה רק ' + price('oil') + ' פרוטות.';
-      if (feast) return 'העיר מלאה עולי רגל. כבש לקורבן עולה עכשיו ' + price('sheep') + ' פרוטות, וזוג תורים ' + price('doves') + '.';
-      return 'שמן ב־' + price('oil') + ' פרוטות לכד, לחם ב־' + price('bread') + '. ' + (price('oil') > 6 ? 'השמן יקר השנה.' : 'המחירים הוגנים.');
+      if (siege()) return 'הדרכים סגורות מאז שקסטיוס עלה על העיר. מה שיש במחסן, זה מה שיש. שמן ב־' + price('oil') + ' איסרים לכד.';
+      if (harvest().olives) return 'עונת המסיק. בכל הכפרים מוציאים שמן, וכד עולה רק ' + price('oil') + ' איסרים.';
+      if (feast) return 'העיר מלאה עולי רגל. כבש לקורבן עולה עכשיו ' + price('sheep') + ' איסרים, וזוג תורים ' + price('doves') + '.';
+      return 'שמן ב־' + price('oil') + ' איסרים לכד, לחם ב־' + price('bread') + '. ' + (price('oil') > 6 ? 'השמן יקר השנה.' : 'המחירים הוגנים.');
     }
     if (who === 'local') {
-      if (siege()) return price('bread') > 2 ? 'שמעת? הרומאים על הר הצופים. הלחם כבר עולה ' + price('bread') + ' פרוטות.' : 'שמעת? הרומאים על הר הצופים. כולם קונים קמח ושמן למלאי.';
+      if (siege()) return price('bread') > 2 ? 'שמעת? הרומאים על הר הצופים. הלחם כבר עולה ' + price('bread') + ' איסרים.' : 'שמעת? הרומאים על הר הצופים. כולם קונים קמח ושמן למלאי.';
       if (erevShabbat() && hour > 12) return 'ערב שבת. כולם רצים לקנות לחם כפול לפני השקיעה.';
+      if (__marketDay()) return 'יום שוק היום. בני הכפרים באו לעיר למכור, וגם לשמוע את התורה בבית הכנסת.';
       if (harvest().olives) return 'כל המשפחה שלי במסיק בהר הזיתים. בעיר נשארו רק הזקנים.';
       if (harvest().barley) return 'הביאו את העומר למקדש. עכשיו מותר לאכול מהשעורה החדשה.';
       if (harvest().wheat) return 'קציר החיטים. עוד מעט שבועות, והכפרים יעלו עם הביכורים.';
       return null;
     }
     if (who === 'pilgrim') {
-      if (feast) return 'עלינו מהגליל לחג. את הכבש קנינו ב־' + price('sheep') + ' פרוטות, יקר מאוד.';
+      if (feast) return 'עלינו מהגליל לחג. את הכבש קנינו ב־' + price('sheep') + ' איסרים, יקר מאוד.';
       return null;
     }
     return null;
   }
+  window.__marketDay = () => (calWeekday() === 1 || calWeekday() === 4) && hour > 6 && hour < 14 && !feast; // the villages come to town on Monday and Thursday (M. Megillah 1:1)
   window.cityEcon = { stock, price, reason, state, name };
 })();
 

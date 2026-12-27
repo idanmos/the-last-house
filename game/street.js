@@ -4080,12 +4080,16 @@ function artisanLane(){
     bread(x+(k-.5)*.536+range(-.012,.012),y+.049*j,-162.587+i*.425,.204);
   const u=X+3.13,v=-158.142;
   y=trestle(u,v,1.36,1.688,.68);
-  // A rotary hand mill with eye, tapered running stone, and wooden handle.
-  pillar(u,y,v-.24,.459,.142,.464,0x796854,8,18);
-  wareWheel(u,y+.143,v-.24,.442,[[0,.998,stone],[.276,.996,0x847567],
-    [.465,.92,0x927e69],[.43,.673,0x998875],[.176,.221,0x8b7963],[.01,.207,0x4a4135]],18,0,8,4);
-  pillar(u-.278,y+.271,v-.129,.043,.304,.039,pine,5,8);
-  pillar(u-.278,y+.551,v-.129,.049,.055,.047,cedar,5,8);
+  // A lever mill of basalt (the Olynthus mill): the upper stone has a hopper with a slit, and a long pole
+  // on a peg swings it from side to side. The round hand mill came with the legions (Frankel 2003).
+  const m=v-.24,basalt=0x57514a,dark=0x3f3a35;
+  box(u,y,m,.62,.12,.56,dark,8);
+  for(let i=0;i<7;i++)box(u-.27+i*.09,y+.12,m,.03,.008,.54,basalt,8);
+  for(let s of [-1,1]){box(u+s*.15,y+.128,m,.16,.17,.42,basalt,8);box(u,y+.128,m+s*.165,.14,.17,.09,basalt,8)}
+  box(u,y+.128,m,.14,.1,.24,0xd9b877,8);
+  pillar(u+.04,y,m-.52,.034,.42,.03,pine,5,7);
+  beam([u+.04,y+.33,m-.58],[u-.05,y+.33,m+.62],.031,cedar,5,7,.024);
+  for(let s of [-1,1])beam([u-.2,y+.3,m+s*.13],[u+.2,y+.3,m+s*.13],.012,hemp,27,5);
   bowl(u-.302,y,v+.518,.245,earth);
   pillar(u-.302,y+.122,v+.518,.206,.032,.172,0xedce96,8,13)
  }
@@ -10143,9 +10147,9 @@ async function settle(rec, show) {
 // out of any wall that was built round the player, looking down the open street
 function stand(id) {
   const k = id && window.__villageKit && window.__villageKit[id], q = k && (k.arrive || k.north || k.court);
-  if (q) { p.x = q[0] - (k.arrive ? 0 : 6); p.z = q[1]; p.y = height(p.x, p.z); if (k.mid) yaw = p.heading = Math.atan2(k.mid[0] - p.x, p.z - k.mid[1]); }
+  if (q) { p.x = q[0] - (k.arrive ? 0 : 6); p.z = q[1]; p.y = height(p.x, p.z); const to = k.look || k.mid; if (to) yaw = p.heading = Math.atan2(to[0] - p.x, p.z - to[1]); }
   if (typeof villageFolk === 'function') villageFolk();
-  if (!p.riding) { freeSpot(); faceOpen(); }
+  if (!p.riding && !(q && k.look && valid(p.x, p.z, p.y))) { freeSpot(); faceOpen(); } // a spot chosen by hand, with its view, is kept: the search for open ground led out of the theatre
 }
 // one look in every direction sends all that is seen from here to the graphics chip
 async function lookRound() { const y = yaw; for (let i = 1; i <= 6; i++) { yaw = y + i * Math.PI / 3; await frames(2); if (window.__threeEng) await window.__threeEng.settled(); } yaw = y; await frames(2); }
@@ -10413,7 +10417,7 @@ async function start(){
   if(place!==undefined){chooseTime(600);visit(place)}
   else if(at==='caravan'){chooseTime(600);visit(12);window.__toCaravan=true;if(window.__caravan?.on)__caravan.go()} // caravan.js takes the player to the camels
   else if(/^sail-/.test(at))window.__sail?.go(at.slice(5));
-  else if(at){let n=0;const go=()=>{const s=(window.__landSites||[]).find(s=>s.id===at);if(s&&!s.outside_terrain&&window.travelLand){chooseTime(600);travelLand(s.he,s.lat,s.lon);window.__linkWait=false;window.__arriveAt=at}else if(n++<240)setTimeout(go,250);else window.__linkWait=false};window.__linkWait=true;go()}}
+  else if(at){let n=0;const go=()=>{const s=(window.__landSites||[]).find(s=>s.id===(/^theatre/.test(at)?'caesarea':at));if(s&&!s.outside_terrain&&window.travelLand){chooseTime(600);travelLand(s.he,s.lat,s.lon);window.__linkWait=false;window.__arriveAt=at}else if(n++<240)setTimeout(go,250);else window.__linkWait=false};window.__linkWait=true;go()}}
  if(location.hash==='#pasture'){chooseTime(549);startEastRide(false)}
  if(location.hash==='#vineyards'){chooseTime(555);startEastRide(true)}
  if(location.hash==='#well'){chooseTime(555);visit(31)}
@@ -10924,7 +10928,7 @@ function openTalk(){
    bandit:['הדרך הזאת שלנו. שים את הצרור על האבן והמשך ללכת, ואל תסתכל אחורה.','אנחנו לא שודדים, אנחנו אלה שהרומאים גירשו מהשדות. אבל את המעיל שלך בכל זאת תשאיר.'],
    kid:P==='samaritan'?['אבא אמר שמההר רואים את הים. אתה ראית פעם את הים?','הבאר עמוקה עמוקה. זרקתי אבן וספרתי עד שלוש.']:['שמעת את הלויים שרים? אחי הגדול לומד לשיר איתם.','אמא שלחה אותי להביא מים, ואני כבר הולך.','יש לי חמישה אגוזים. רוצה לשחק?','הרבי בבית הספר לימד אותנו היום את האות למ״ד.','ראית את החיילים? אבא אמר לא להתקרב אליהם.'],
    villager:P==='samaritan'?['שלום. מים יש בבאר, ולחם יש אצל השכן. מאיפה אתה בא?','אצלנו עולים להר גריזים. אבל אורח הוא אורח, שב בצל.']:P==='idumean'?['שלום. אבותינו קיבלו את התורה בימי הורקנוס. עכשיו גם אנחנו שומעים על המהומות בעיר.','היונים בשובך השמינו השנה. אם תרצה, אמכור לך זוג.']:['שלום עליך. הבן שלי ירד לירושלים ולא חזר עדיין. ראית שם מהומות?','ברוך הבא. התנור עוד חם, תיקח פת לדרך.','השנה הגשם איחר. בור המים שלנו חצי ריק, אז חוסכים.','אומרים שהמוכסים לא יעלו השנה לכפר. נראה מי יבוא במקומם.','שמור על הדרך. ליד המעלה ראו אנשים עם פגיונות.'],
-   beggar:['צדקה, אדוני. אין לי שדה ואין לי מי שיעזור לי.','ברוך אתה. גם פרוטה אחת תביא לחם הערב.'],
+   beggar:['צדקה, אדוני. אין לי שדה ואין לי מי שיעזור לי.','ברוך אתה. גם איסר אחד יביא לחם הערב.'],
    shepherd:P==='samaritan'?['שלום. אנחנו מבני שומרון, ואנחנו עולים להר גריזים, לא לירושלים.','שלום. היהודים העוברים כאן לא תמיד אוהבים אותנו. אבל הדרך פתוחה לכולם.']:P==='idumean'?['שלום. אנחנו אדומים, ומימי הורקנוס אנחנו נימולים ועולים לירושלים כמוכם.','שלום. העדר יורד אל הבאר לפני החום.']:['שלום לך. העדר יורד אל הבאר לפני הצהריים.','שלום. הכלב שומר על הכבשים יותר טוב ממני.']
   }[G];
   $('words').textContent=solar.alt<0?'שלום לך. כבר חשוך, אני ממהר הביתה.':L[n.id%L.length];tellPlan(n);
@@ -11596,7 +11600,7 @@ const tasks=[
  ['end','אלעזר קיבל את האיגרת. חותם הזית נשאר בתרמילכם, מזכרת מהמסע מירושלים אל ההר.','חזרה אל הרחוב']
 ];
 const speeches={
- potter:'הכד הזה נועד למרים. תוכל לקחת אותו אליה? הנה שתי פרוטות עבור כיכר אצל יואל, מולי. אחר כך תצטרך רצועה כדי להוריד את הכד למים.',
+ potter:'הכד הזה נועד למרים. תוכל לקחת אותו אליה? הנה שני איסרים עבור כיכר אצל יואל, מולי. אחר כך תצטרך רצועה כדי להוריד את הכד למים.',
  baker:'כיכר אחת בשביל מרים? היא יצאה מהתנור ממש עכשיו. אפשר לשלם, ואפשר לעזור לי להכין את הכיכר הבאה.',
  weaver:'אם תגיד לי מה מותח את חוטי השתי בנול שמאחוריי, אתן לך רצועה בשביל הכד.',
  keeper:'הגעתם בזמן. העבירו את הרצועה דרך הידיות וקשרו אותה לחבל. כעת נוכל להוריד את הכד אל הפיר.',
@@ -11644,7 +11648,7 @@ function writeQuest(){
  option('לכל המשימות',adventureBook,'secondary');
  option(tasks[n][2]+(n<7&&!marketOpen()?' · בבוקר':''),startObjective);
  if(n<7)option(tracking?'הסתרת היעד מהמסך':'סימון היעד בעולם',()=>{sealTarget="";tracking=!tracking;stopTour();panel.close();updateObjective()},'secondary');
- item('h3','התרמיל שלי');item('div',s.coins+' פרוטות','wallet');item('p',packText());
+ item('h3','התרמיל שלי');item('div',s.coins+' איסרים','wallet');item('p',packText());
  item('p','שעות המסחר במשחק הן 06:00 עד 18:00. המחירים והדמויות נועדו לסיפור. '+(canRemember?'ההתקדמות נשמרת בדפדפן הזה.':'אין אפשרות לשמור כשהאחסון חסום.'),'muted');
  if(n>0)option('התחלה מחדש',()=>{
    view.replaceChildren();item('p','לאפס את המשימות, התרמיל והמטבעות? המקומות שגילית יישמרו.');
@@ -11661,7 +11665,7 @@ function roleTalk(n,msg='',quiz=''){
  if(speaking!==n)return;
  n.talk=180;area.replaceChildren();$('speaker').textContent=n.name+' · '+n.job;
  $('words').textContent=msg||(focus?speeches[role]:locals[role][10]);
- $('purse').textContent=trip.state.coins+' פרוטות · '+packText();
+ $('purse').textContent=trip.state.coins+' איסרים · '+packText();
  function opt(label,fn,cls=''){
   const b=document.createElement('button');b.textContent=label;b.className=cls;
   b.onclick=()=>{if(speaking!==n)return;n.talk=180;fn()};area.appendChild(b)
@@ -11695,13 +11699,13 @@ function roleTalk(n,msg='',quiz=''){
  if(focus){
   if(role==='potter')opt('אקח את הכד',()=>action('accept','תודה. שמור היטב על שתי הידיות. הזדקקנו לשלושה ניסיונות עד שהן יצאו שלמות.'),'taskAction');
   if(role==='baker'){
-    opt('קניית לחם · 2 פרוטות',()=>sale(1),'taskAction');
+    opt('קניית לחם · 2 איסרים',()=>sale(1),'taskAction');
     opt('עזרה באפייה',()=>roleTalk(n,'על איזה חלק של התנור תצמיד את הבצק?','bake'))
   }
   if(role==='weaver')opt('אנסה לענות',()=>roleTalk(n,speeches[role],'loom'),'taskAction');
   if(role==='keeper')opt('לשאוב מים',()=>action('draw','הכד מלא. השאר את הרצועה קשורה לחבל. מרים מחכה בחצר שממזרח לבריכה הדרומית.'),'taskAction');
-  if(role==='host')opt('למסור את המים והלחם',()=>action('give','קח ארבע פרוטות ואת האיגרת החתומה. צא ברכיבה מן השער המזרחי וחצה את הקדרון.'),'taskAction');
-  if(role==='guide')opt('מסירת האיגרת',()=>action('finish','תודה לך! הנה שש פרוטות וחותם זית. הישאר כאן עוד רגע. בשקיעה האור צובע את ירושלים בזהב.'),'taskAction')
+  if(role==='host')opt('למסור את המים והלחם',()=>action('give','קח ארבעה איסרים ואת האיגרת החתומה. צא ברכיבה מן השער המזרחי וחצה את הקדרון.'),'taskAction');
+  if(role==='guide')opt('מסירת האיגרת',()=>action('finish','תודה לך! הנה שישה איסרים וחותם זית. הישאר כאן עוד רגע. בשקיעה האור צובע את ירושלים בזהב.'),'taskAction')
  }else if(tracking&&trip.step<7)opt(tasks[trip.step][2],startObjective,'taskAction');
  if(g){
   if(!(role==='baker'&&focus))opt('קנייה · '+Caravan.names[g]+' ב־'+Caravan.prices[g],()=>sale(1));
@@ -12028,7 +12032,7 @@ function adventureBook(){
  card('מרוץ השליחים',seal.won?seal.best?'שיא אישי · '+seal.best.toFixed(1)+' שניות':'אתגר ריצה מהגג אל הגשר':'ייפתח עם מציאת חותם האורגים',seal.won?relayPage:openMystery);
  add('p','בכל שלב אפשר לעזוב את הדרך ולחזור. הדמויות, המשימות והסיפורים בדיוניים. '+(sealStored&&canRemember?'ההתקדמות נשמרת בדפדפן הזה.':'אחסון הדפדפן חסום.'),'muted');
  if(tracking||sealTarget||tour)go('שיטוט ללא הכוונה',freeRoam,'secondary');
- go('התרמיל שלי · '+trip.state.coins+' פרוטות',writeQuest,'secondary')
+ go('התרמיל שלי · '+trip.state.coins+' איסרים',writeQuest,'secondary')
 }
 // Timed foot courier route. Start on the first step, count only active game
 // time, and reject map jumps and mounts instead of recording a shortcut.
@@ -12574,7 +12578,10 @@ const AAA_CODEX={
     {era:'כלכלה ומטבע',title:'מחצית השקל והשולחניים',text:'כל יהודי בוגר בארץ ובתפוצות העלה מדי שנה מחצית השקל לתרומת הלשכה במקדש. בסטיו המלכותי וליד קשת רובינסון ישבו חלפנים ("שולחניים") שהמירו מטבעות רומיים לשקל כסף צורי טהור.'},
     {era:'טהרה וארכיאולוגיה',title:'כלי אבן גיר ומקוואות טהרה',text:'בבתי ירושלים נמצאו אלפי כלי אבן גיר חרוטים ("קלל", ספלים וקערות) ומאות מקוואות מדורגים. לפי ההלכה כלי אבן אינם מקבלים טומאה — עדות מוחשית לאורח החיים בעיר המקדש.'},
     {era:'חברה ושפה',title:'עברית, ארמית ויוונית ברחוב אחד',text:'ברחובות ירושלים של שנת 66 נשמעו שלוש שפות במקביל: ארמית בשוק ובחיי היומיום, עברית בתפילה, במשפט ובמטבעות המרד, ויוונית בפי עולי רגל מאלכסנדריה, אנטיוכיה ורומא.'},
-    {era:'זרמים ומחלוקות',title:'פרושים, צדוקים, איסיים וקנאים',text:'ירושלים של ערב המרד תססה בוויכוחים רוחניים ופוליטיים: הפרושים הובילו את ההלכה העממית, הצדוקים היו מזוהים עם משפחות הכהונה האמידות, והקנאים קראו למרד חמוש בשלטון הרומי.'}
+    {era:'זרמים ומחלוקות',title:'פרושים, צדוקים, איסיים וקנאים',text:'ירושלים של ערב המרד תססה בוויכוחים רוחניים ופוליטיים: הפרושים הובילו את ההלכה העממית, הצדוקים היו מזוהים עם משפחות הכהונה האמידות, והקנאים קראו למרד חמוש בשלטון הרומי.'},
+    {era:'כלכלה ומטבע',title:'כמה עלה לחם',text:'פועל השתכר דינר ליום, שהם 24 איסרים. כיכר לחם עלתה פונדיון, שני איסרים (משנה, פאה ח׳ ז׳). כבש לקורבן עם נסכיו עלה סלע, ארבעה דינרים (מנחות י״ג ח׳). זוג תורים הגיע פעם לדינר זהב, עד שרבן שמעון בן גמליאל הוריד את המחיר ביום אחד לרבע דינר (כריתות א׳ ז׳). שאר המחירים במשחק הם השערה.'},
+    {era:'חוקי העיר',title:'מה לא עשו בירושלים',text:'לפי מסורת התלמוד לא גידלו בעיר תרנגולות, לא הניחו בה אשפות ולא הפעילו בה כבשנים, כדי לשמור על הקודשים ועל הטהרה, ושהעשן לא ישחיר את הבתים (בבא קמא פ״ב ע״ב). ובכל זאת נמצאו באשפה של העיר גם עצמות תרנגולת. קברים ובורסקאות הורחקו חמישים אמה מן העיר (בבא בתרא ב׳ ט׳).'},
+    {era:'מלאכות הבית',title:'ריחיים, נול וזכוכית',text:'בבתים טחנו באבן שחיקה, או בריחיים שמוט ארוך מזיז מצד לצד. הריחיים העגולות באו עם הלגיונות, והעדות הראשונה להן בארץ היא במצדה. שם נמצאו גם כ־110 משקולות נול ו־384 משקולות פלך. ברובע היהודי נמצאה פסולת של בית מלאכה לזכוכית, שבו ניפחו כלים ויצקו אותם בתבנית זה לצד זה.'}
   ],
   regions:[
     {site:2,era:'הר המוריה',title:'הר הבית והמקדש המאוחד (66 לספירה)',text:'לב העיר והעולם היהודי: הרחבה ההרודיאנית, הסורג, עזרת הנשים, שער ניקנור, המזבח וההיכל.'},

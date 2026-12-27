@@ -25,3 +25,4 @@ body.hc #jhud .goal{transform:translateX(-50%) rotate(45deg) scale(1.6);outline:
 #jReport{grid-column:1/-1;width:100%;margin-top:8px}#jReport summary{cursor:pointer;min-height:36px;font:700 17px Frank,serif;color:#E9C982}#jReport p{margin:4px 0 8px;font-size:14px}
 #jReport pre{margin:0 0 8px;padding:8px;max-height:180px;overflow:auto;white-space:pre-wrap;word-break:break-word;font:12px/1.45 ui-monospace,Menlo,monospace;text-align:left;background:#0003;border-radius:4px;user-select:text;-webkit-user-select:text}
 #jReport button{min-height:44px;padding:0 16px}
+@media (orientation:portrait){#jCap{bottom:calc(env(safe-area-inset-bottom,0px) + var(--u)*360)}} /* over the arc of buttons */

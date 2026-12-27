@@ -354,9 +354,9 @@ function speak(n, text, options) {
 function chat(n) {
   const T = TALK[n.line], S = H.data, used = n.used || (n.used = new Set()); clearInput(); p.pace = 0; speaking = n; cineOn(n);
   const root = (text) => { const o = T.q.map(([q, a], i) => [q, () => { if (!used.has(i)) { used.add(i); window.__prog?.add('speech', 2); window.__prog?.rep(T.rep || 'people', 1); } root(a); }]);
-    if (T.help && !n.helped) o.push([T.help[0], () => { n.helped = true; endChat(); work(n, T); }]); if (T.sell) o.push(['לקנות תאנים · פרוטה', () => { if (trip.state.coins < 1) return root('אין לך אפילו פרוטה. עזור למישהו ברחוב, ותחזור.'); trip.state.coins--; saveBag(); window.hudHP = 1; root('לבריאות. התאנים משיבות את הנפש, כך אומרים.'); }]);
+    if (T.help && !n.helped) o.push([T.help[0], () => { n.helped = true; endChat(); work(n, T); }]); if (T.sell) o.push(['לקנות חמש תאנים · איסר', () => { if (trip.state.coins < 1) return root('אין לך אפילו איסר. עזור למישהו ברחוב, ותחזור.'); trip.state.coins--; saveBag(); window.hudHP = 1; root('לבריאות. התאנים משיבות את הנפש, כך אומרים.'); }]);
     if (T.sell && window.__gear) o.push(['להראות לי נשק ובגדים', () => { window.__gear.page(true); }]);
-    if (T.sell && window.__prog) for (const [g, name, use, price] of __prog.shop()) o.push([name + ' · ' + price + ' פרוטות', () => { if (trip.state.coins < price) return root('זה עולה ' + price + ' פרוטות. אין לך מספיק.'); __prog.pay(-price); __prog.give(g); root('בחירה טובה. ' + use + '.'); }]);
+    if (T.sell && window.__prog) for (const [g, name, use, price] of __prog.shop()) o.push([name + ' · ' + price + ' איסרים', () => { if (trip.state.coins < price) return root('זה עולה ' + price + ' איסרים. אין לך מספיק.'); __prog.pay(-price); __prog.give(g); root('בחירה טובה. ' + use + '.'); }]);
     if (S.kind === 'farm' && n.line === 18 || S.kind === 'weaver' && n.line === 1) o.push(['אפשר לנוח כאן?', () => { endChat(); sleep(); }]); speak(n, text, o); };
   const night = typeof times !== 'undefined' && hour * 60 > times.set; root(typeof sabbathNow === 'function' && sabbathNow() && !n.kid ? 'שבת שלום. היום אין מלאכה בבית הזה. שב איתנו.' : night && !n.kid ? 'ערב טוב. מאוחר, אבל הנר עוד דולק. היכנס.' : T.hi);
 }
@@ -402,8 +402,8 @@ let last = performance.now(), scan = 0, close = null;
 });
 document.head.append(Object.assign(document.createElement('style'), { textContent: `
 #jhud #rAct{position:absolute;left:50%;bottom:calc(var(--u)*92);transform:translateX(-50%);min-width:calc(var(--u)*150);min-height:44px;padding:calc(var(--u)*8) calc(var(--u)*18);background:linear-gradient(180deg,rgba(38,30,22,.9),rgba(20,16,12,.92));border:1px solid var(--bronze);border-radius:4px;color:var(--fg);font:700 max(14px,calc(var(--u)*13)) Frank,serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;white-space:nowrap}
-#jhud.land #rAct,#jhud.port #rAct{left:auto;right:calc(env(safe-area-inset-right,0px) + var(--u)*20);bottom:calc(env(safe-area-inset-bottom,0px) + var(--u)*200);transform:none}#rAct i{position:absolute;inset:0;transform-origin:right;transform:scaleX(0);background:rgba(200,162,82,.42)}#rAct b{position:relative}#jhud #rAct kbd{position:static;display:inline-block;margin-inline-start:10px;transform:none;color:var(--gold);font:700 .85em Heebo,sans-serif}
-#jhud.port #rAct kbd,#jhud.land #rAct kbd,.cine #rAct,.cine #rSay{display:none!important}
+#jhud.land #rAct,#jhud.port #rAct{left:var(--act-l);right:var(--act-r);bottom:var(--act-b);transform:none}#rAct i{position:absolute;inset:0;transform-origin:right;transform:scaleX(0);background:rgba(200,162,82,.42)}#rAct b{position:relative}#jhud #rAct kbd{position:static;display:inline-block;margin-inline-start:10px;transform:none;color:var(--gold);font:700 .85em Heebo,sans-serif}
+@media (orientation:portrait){#rSay{bottom:calc(env(safe-area-inset-bottom,0px) + var(--u)*312)!important}}#jhud.port #rAct kbd,#jhud.land #rAct kbd,.cine #rAct,.cine #rSay{display:none!important}
 #rSay{position:absolute;left:12%;right:12%;bottom:calc(var(--u)*140);text-align:center;font:400 max(16px,calc(var(--u)*15))/1.4 David,serif;text-shadow:var(--tsh);opacity:0;transition:opacity .4s;background:radial-gradient(closest-side,rgba(10,7,4,.62),rgba(10,7,4,0));padding:14px 30px}#jhud.port #rSay{bottom:calc(var(--u)*318);left:6%;right:6%}` }));
 Object.assign(H, { enter, leave, doors: () => { listDoors(); return doors; }, kindOf, use, chat, press: (v) => { held = v; } });
 })();

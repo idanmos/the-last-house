@@ -163,7 +163,7 @@
 
   // ---- the walking grid: tiles of heights, unpacked near the player
   function cell(s, X, Z) { // undefined = not ours, null = not unpacked yet, 32767 = blocked
-    const w = s.walk, i = Math.floor((Z - s.gz - w.x0) / w.z), j = Math.floor((s.gx - X - w.z0) / w.z), a = Math.floor(i / w.n), b = Math.floor(j / w.n), row = w.tiles[b]; if (!row || a < 0 || a >= row.length) return;
+    const w = s.walk, i = Math.floor((Z - s.gz - w.x0) / w.z), j = Math.floor((s.gx - X - w.z0) / w.z), a = Math.floor(i / w.n), b = Math.floor(j / w.n), row = w.tiles[b]; if (!row || a < 0 || a >= row.length) return; const o = s.over && s.over(X, Z); if (o != null) return o === 32767 ? o : (o - w.base) * 50; // floors that the site's own file knows better than the grid
     const t = s.tiles.get(b * 4096 + a); if (t === undefined) return row[a] > 0 ? null : row[a] ? undefined : 32767; const v = t[(j - b * w.n) * w.n + i - a * w.n]; return v === -32768 ? undefined : v;
   }
   function tiles(s, X, Z) { const w = s.walk, T = w.n * w.z, a = (Z - s.gz - w.x0) / T, b = (s.gx - X - w.z0) / T, R = 90 / T, jobs = [];

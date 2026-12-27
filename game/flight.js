@@ -70,5 +70,6 @@ F.camera = (aspect) => { const back = aspect < 0.8 ? 5.2 : 4.3, c = Math.cos(pit
 const extra0 = window.__room.extra; window.__room.extra = () => (F.on ? (F.down || F.up > 0 ? null : { label: 'נחיתה', run: land }) : extra0 && extra0());
 const ride0 = toggleRide; toggleRide = function () { if (F.on) { toast('קודם נוחתים.'); return; } return ride0(); };
 addEventListener('keydown', (e) => { if (e.code === 'KeyZ' && !e.repeat && !panel.open && $('load').hidden && !window.__arriving && !e.metaKey && !e.ctrlKey && !e.altKey) F.toggle(); });
-if (location.hash === '#eagle') { const go = setInterval(() => { if (!$('load').hidden || window.__arriving || !window.__scene) return; clearInterval(go); start(); }, 400); }
+const byLink = () => { if (!/^#eagle(-|$)/.test(location.hash)) return; const go = setInterval(() => { if (!$('load').hidden || window.__arriving || window.__linkWait || window.__arriveAt || !window.__scene) return; clearInterval(go); start(); }, 400); }; // #eagle, or #eagle-theatre and the like: first there, then up
+byLink(); addEventListener('hashchange', byLink);
 })();

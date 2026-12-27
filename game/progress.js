@@ -5,7 +5,7 @@
 const KEY = 'house.prog', STEPS = [0, 20, 50, 95, 155, 230];
 const SKILLS = { speech: ['דיבור', 'נפתחות תשובות נוספות בשיחות'], stealth: ['הסתרה', 'שומרים מבחינים בך לאט יותר'], fight: ['לחימה', 'המכות חזקות יותר, והפגיעות בך קלות יותר'], craft: ['מלאכה', 'עבודת כפיים מסתיימת מהר יותר'], lore: ['ידע', 'רמזים נוספים בסיפורים'] };
 const GROUPS = { priests: 'הכוהנים', rebels: 'המורדים', romans: 'הרומאים', people: 'אנשי הארץ' };
-// gear: name, what it does, price in prutot (0 = only received in a story)
+// gear: name, what it does, price in issars (24 to the denarius, a day's wage) (0 = only received in a story)
 const GEAR = { cloak: ['גלימת צמר כהה', 'שומרים מבחינים בך פחות', 14], sandals: ['סנדלי עור כפולים', 'הכוח מתאושש מהר יותר', 10], bread: ['צידה לדרך', 'הכוח חוזר מהר יותר בקרב', 6], shield: ['מגן עץ ועור', 'פגיעות קלות יותר בקרב', 12], axe: ['גרזן', 'מכה כבדה', 9], spear: ['חנית', 'דקירה ארוכה', 16], bow: ['קשת מורכבת', 'פגיעה מרחוק', 26], cap: ['כובע לבד', 'כובע של עובדים', 4], knife: ['סכין של חוצב', 'מלאכה מהירה יותר', 0], ring: ['טבעת חותם', 'אנשים מקשיבים לך יותר', 0] };
 let D = { s: {}, r: {}, g: [] }; try { D = Object.assign(D, JSON.parse(localStorage.getItem(KEY)) || {}); } catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch {} };
@@ -25,7 +25,7 @@ const P = window.__prog = { k, level, has, tune, GEAR, get coins() { return trip
   page(skills) {
     if (skills !== true && window.__threeEng) return window.__gear.page();
     const { view, add, go } = sheetPage('כישורים ומוניטין');
-    go('חזרה לציוד', () => window.__gear.page(), 'secondary'); add('span', trip.state.coins + ' פרוטות', 'wallet');
+    go('חזרה לציוד', () => window.__gear.page(), 'secondary'); add('span', trip.state.coins + ' איסרים', 'wallet');
     add('h3', 'כישורים'); for (const s in SKILLS) { const l = level(s), row = add('div', '', 'pRow'), b = document.createElement('b'), i = document.createElement('i'), t = document.createElement('small'); b.textContent = SKILLS[s][0]; t.textContent = 'דרגה ' + l + ' · ' + SKILLS[s][1]; const lo = STEPS[l], hi = STEPS[Math.min(5, l + 1)]; i.style.setProperty('--v', l === 5 ? 1 : ((D.s[s] || 0) - lo) / (hi - lo)); row.append(b, i, t); }
     add('h3', 'איך רואים אותך'); for (const g in GROUPS) { const v = D.r[g] || 0, row = add('div', '', 'pRow rep'), b = document.createElement('b'), i = document.createElement('i'), t = document.createElement('small'); b.textContent = GROUPS[g]; t.textContent = mood(v); i.style.setProperty('--v', (v + 100) / 200); row.append(b, i, t); }
     const own = D.g.filter((g) => ['bread', 'knife', 'ring'].includes(g)); if (own.length) add('h3', 'בתרמיל');

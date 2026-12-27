@@ -241,7 +241,7 @@ const DYES = { linen: ['פשתן טבעי', 0xb89365], cream: ['צמר לבן', 
 const hex = (o, k, d) => (o[k] || o[d])[1];
 const SKINS = [0xc98c62, 0xd8a278, 0xbf8058, 0xad7652, 0xa86b47], HAIR = { dark: ['שחור', 0x2e1e17], brown: ['חום', 0x5a3a22], grey: ['אפור', 0x9a938a] }, CLAVI = { madder: ['אדמדם', 0x7a2a20], plum: ['סגול (פואה ואיסטיס)', 0x4a2338], blue: ['כחול', 0x263f63] };
 const STORY = 'מתקבל בפרקי המרד, אחרי ';
-// price in prutot (0 = never sold); step = chapters of the revolt behind him before it is his; owned from the start: free
+// price in issars (24 to the denarius, a day's wage) (0 = never sold); step = chapters of the revolt behind him before it is his; owned from the start: free
 // weapons: dmg, dur (seconds a blow), reach (metres), kind of movement, front = how much of a blow passes a shield, tire = strength it takes
 const ITEMS = {
   sica: { slot: 'melee', name: 'סיקה', free: 1, dmg: 1, dur: 0.92, reach: 1.9, front: 0.39, tire: 0.07, seen: 1, text: 'פגיון קצר ומעוקל. מהיר, וקל להסתיר אותו תחת הבגד.', src: 'יוסף בן מתתיהו, קדמוניות כ׳ 186. הידית והנדן משוערים.' },
@@ -332,14 +332,14 @@ function page(buy = false) {
       if (buying && !P().has('cloak')) sell(P().GEAR.cloak[0], P().GEAR.cloak[1], P().GEAR.cloak[2], 'cloak'); body.append(E('p', 'gSrc', 'צבעי צמר מצמחים היו מוכרים בתקופה, ופסים על הכתונת היו מקובלים. הגוונים המדויקים משוערים.' + (W.body ? ' מעל השריון לא לובשים טלית.' : ''))); }
     else if (slot === 'look') { chips('פנים', 'face', [['m0', 'צעיר'], ['m1', 'רחב'], ['m2', 'צר'], ['m3', 'מבוגר']]); chips('גוון העור', 'skin', SKINS.map((c, i) => [i, '', c])); chips('שיער', 'hair', dyes(HAIR)); chips('זקן', 'beard', [[0, 'מגולח'], [0.009, 'קצר'], [0.02, 'מלא'], [0.034, 'ארוך']]); }
     else {
-      const grid = E('div', 'gGrid'); for (const id in ITEMS) { const i = ITEMS[id]; if (i.slot !== slot) continue; const b = E('button', owns(id) ? '' : 'far'), p = pic(id); b.dataset.id = id; b.setAttribute('aria-pressed', String(view[slot] === id)); if (p) b.append(p); b.append(E('span', '', i.name)); if (!owns(id)) b.append(E('em', '', i.price ? i.price + ' פרוטות' : 'עוד לא שלך')); b.onclick = () => choose(id); grid.append(b); } body.append(grid);
+      const grid = E('div', 'gGrid'); for (const id in ITEMS) { const i = ITEMS[id]; if (i.slot !== slot) continue; const b = E('button', owns(id) ? '' : 'far'), p = pic(id); b.dataset.id = id; b.setAttribute('aria-pressed', String(view[slot] === id)); if (p) b.append(p); b.append(E('span', '', i.name)); if (!owns(id)) b.append(E('em', '', i.price ? i.price + ' איסרים' : 'עוד לא שלך')); b.onclick = () => choose(id); grid.append(b); } body.append(grid);
       const id = sel || view[slot], i = ITEMS[id]; if (!i) body.append(E('p', 'gSrc', 'עוד לא נבחר כאן דבר. בחרו פריט כדי לראות אותו על הדמות.'));
       else { body.append(E('h3', '', i.name), E('p', '', i.text), E('p', 'gSrc', i.src)); if (!owns(id)) { const how = [i.price && 'נמכר בחנויות', i.step && STORY + i.how, !i.step && i.how && 'מתקבל בסיפורי הארץ'].filter(Boolean).join(', או '); if (buying && i.price) sell(null, how, i.price, i.key || id, id); else body.append(E('p', 'gHow', how + '.')); } else if (W[slot] === id && SLOTS.find((q) => q[0] === slot)[2]) { const b = E('button', 'secondary', 'להוריד'); b.onclick = () => choose(id); body.append(b); } }
     }
     const a = sum(view), w = ITEMS[view.melee], rows = [['כוח המכה', w.dmg / 1.7], ['מהירות', 0.92 / w.dur / a.tire], ['הגנה', Math.min(1, (1 - a.hurt) * 1.35 + 0.05)], ['הסתרה', clamp(1.1 - (a.seen * (ITEMS[view.melee].seen || 1) - 0.8) * 0.75, 0.05, 1)]], bars = E('div', 'gBars');
     for (const [n, v] of rows) { const r = E('div'), i = E('i'); i.style.setProperty('--v', clamp(v, 0, 1)); r.append(E('b', '', n), i); bars.append(r); } body.append(bars);
   }
-  function sell(name, text, price, key, id) { if (name) body.append(E('h3', '', name)); body.append(E('p', 'gHow', text + '.')); const b = E('button', 'primary', 'לקנות · ' + price + ' פרוטות'); b.disabled = P().coins < price; b.onclick = () => { P().pay(-price); P().give(key, true); if (id) { W[slot] = id; } else W.mantle = 'dark'; view = { ...W }; save(); fill(); }; body.append(b); if (b.disabled) body.append(E('p', 'gSrc', 'יש לך ' + P().coins + ' פרוטות.')); }
+  function sell(name, text, price, key, id) { if (name) body.append(E('h3', '', name)); body.append(E('p', 'gHow', text + '.')); const b = E('button', 'primary', 'לקנות · ' + price + ' איסרים'); b.disabled = P().coins < price; b.onclick = () => { P().pay(-price); P().give(key, true); if (id) { W[slot] = id; } else W.mantle = 'dark'; view = { ...W }; save(); fill(); }; body.append(b); if (b.disabled) body.append(E('p', 'gSrc', 'יש לך ' + P().coins + ' איסרים.')); }
   loop(cv, ++looping); fill();
 }
 function loop(cv, n) {

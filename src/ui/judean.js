@@ -9,7 +9,7 @@
 
   // ---------- Elements ----------
   const eagles = el('div', 'a', ''); eagles.id = 'jEagles';
-  const coins = el('div', 'a jt', `${img('coin')}<span><span id="jCoinN">0</span> <small>פרוטות</small></span>`); coins.id = 'jCoins';
+  const coins = el('div', 'a jt', `${img('coin')}<span><span id="jCoinN">0</span> <small>איסרים</small></span>`); coins.id = 'jCoins';
   const when = el('div', 'a jt'); when.id = 'jWhen';
   const bar = (n, id) => { const b = el('div', 'a jbar', `${img(n)}<i></i>`); b.id = id; return b; };
   const hp = bar('bar_hp_m', 'jHp'), st = bar('bar_st_m', 'jSt'), fo = bar('bar_fo_m', 'jFo');
@@ -30,42 +30,45 @@
 
   // ---------- Layout ----------
   // Positions in mockup pixels: l/r/t/b offsets, w/h sizes, cx = centred horizontally.
-  // Laid out for a right-handed player: the left thumb has the joystick and nothing beside it. Everything pressed is on the right,
-  // in an arc round the main action, which lies under the right thumb. What is only read (vitals, purse, hour) is at the top left.
+  // The joystick is under the right thumb, in both ways of holding the phone. Upright, that one thumb does everything: the buttons stand
+  // in an arc round the stick, clear of its rim. Held sideways, the left thumb is free, so the buttons are under it.
+  // The settings can put the stick on the left (house.stick): then the buttons are on the right. What is only read is at the top.
   const READ = (l, t, w) => ({ eagles: { l, t }, hp: { l, t: t + 28, w }, st: { l, t: t + 43, w: w * 0.9 }, fo: { l, t: t + 58, w: w * 0.79 }, coins: { l, t: t + 76 }, when: { l, t: t + 95 } });
   const LAND = { ...READ(16, 12, 92),
     comp: { cx: 1, t: 8, w: 210, h: 30 }, dist: { cx: 1, t: 40, w: 210 },
     mini: { r: 16, t: 10, w: 104, h: 104 }, quest: { r: 128, t: 12, w: 134 }, small: { r: 128, t: 66 },
-    zone: { l: 36, b: 32, w: 122, h: 122 },
-    mHand: { r: 26, b: 34, w: 70 }, mFocus: { r: 108, b: 28, w: 50 }, mWhistle: { r: 100, b: 94, w: 50 }, mDis: { r: 100, b: 94, w: 50 },
-    mSpur: { r: 32, b: 122, w: 50 }, mLamp: { r: 170, b: 28, w: 46 },
     sub: { l: 176, r: 226, b: 16 }, keys: { r: 24, b: 18 },
   };
   const PORT = { ...READ(12, 46, 92),
     comp: { cx: 1, t: 4, w: 200, h: 28 }, dist: { cx: 1, t: 33, w: 150 }, // compass along the top edge, clear of the view
     mini: { r: 12, t: 46, w: 104, h: 104 }, quest: { r: 124, t: 46, w: 146 }, small: { r: 124, t: 100 },
-    zone: { l: 24, b: 36, w: 124, h: 124 },
-    mHand: { r: 20, b: 40, w: 72 }, mFocus: { r: 104, b: 34, w: 50 }, mWhistle: { r: 98, b: 100, w: 50 }, mDis: { r: 98, b: 100, w: 50 },
-    mSpur: { r: 30, b: 130, w: 50 }, mLamp: { r: 168, b: 34, w: 46 },
-    sub: { l: 12, r: 12, b: 262 }, keys: { r: 14, b: 14 },
+    sub: { l: 12, r: 12, b: 306 }, keys: { r: 14, b: 14 },
+  };
+  const THUMB = {
+    land: { right: { zone: { r: 36, b: 32, w: 122, h: 122 }, mHand: { l: 26, b: 34, w: 70 }, mFocus: { l: 108, b: 28, w: 50 }, mWhistle: { l: 100, b: 94, w: 50 }, mDis: { l: 100, b: 94, w: 50 }, mSpur: { l: 32, b: 122, w: 50 }, mLamp: { l: 170, b: 28, w: 46 }, sub: { l: 226, r: 176, b: 16 }, act: { l: 20, b: 200 } },
+      left: { zone: { l: 36, b: 32, w: 122, h: 122 }, mHand: { r: 26, b: 34, w: 70 }, mFocus: { r: 108, b: 28, w: 50 }, mWhistle: { r: 100, b: 94, w: 50 }, mDis: { r: 100, b: 94, w: 50 }, mSpur: { r: 32, b: 122, w: 50 }, mLamp: { r: 170, b: 28, w: 46 }, act: { r: 20, b: 200 } } },
+    port: { right: { zone: { r: 34, b: 44, w: 124, h: 124 }, mHand: { r: 141, b: 153, w: 72 }, mFocus: { r: 181, b: 89, w: 50 }, mWhistle: { r: 75, b: 191, w: 50 }, mDis: { r: 75, b: 191, w: 50 }, mSpur: { r: 13, b: 174, w: 50 }, mLamp: { r: 170, b: 24, w: 46 }, act: { r: 20, b: 254 } },
+      left: { zone: { l: 24, b: 36, w: 124, h: 124 }, mHand: { r: 20, b: 40, w: 72 }, mFocus: { r: 104, b: 34, w: 50 }, mWhistle: { r: 98, b: 100, w: 50 }, mDis: { r: 98, b: 100, w: 50 }, mSpur: { r: 30, b: 130, w: 50 }, mLamp: { r: 168, b: 34, w: 46 }, act: { r: 20, b: 200 } } },
   };
   // Desktop: the same places, and the medallions in one row at the bottom right, each with its key.
-  const DESK = { ...LAND,
+  const DESK = { ...LAND, zone: { r: 36, b: 32, w: 122, h: 122 },
     mini: { r: 16, t: 12, w: 124, h: 124 }, quest: { r: 150, t: 12, w: 170 }, small: { r: 150, t: 66 }, sub: { l: 200, r: 200, b: 44 },
     mHand: { r: 22, b: 30, w: 46 }, mFocus: { r: 80, b: 30, w: 46 }, mLamp: { r: 138, b: 30, w: 46 },
     mWhistle: { r: 196, b: 30, w: 46 }, mDis: { r: 196, b: 30, w: 46 }, mSpur: { r: 254, b: 30, w: 46 },
   };
   const nodes = { eagles, coins, when, hp, st, fo, comp, dist, quest, small, mini, zone, mSpur, mDis, mWhistle, mFocus, mLamp, mHand, sub, keys };
   const U = (n) => `calc(var(--u) * ${n})`;
-  let mode = '';
+  let mode = '', side = 'right'; try { if (localStorage.getItem('house.stick') === 'left') side = 'left'; } catch {}
+  window.__stickSide = (v) => { if (v) { side = v; try { localStorage.setItem('house.stick', v); } catch {} layout(); } return side; };
   function layout() {
     const W = innerWidth, H = innerHeight, touch = matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 1;
     mode = !touch && W > 900 ? 'desk' : H > W ? 'port' : 'land';
     const u = mode === 'port' ? Math.min(W / 390, H / 844) : mode === 'desk' ? Math.min(1.35, Math.min(W / 844, H / 390) * 0.78) : Math.min(W / 844, H / 390);
     document.documentElement.style.setProperty('--u', u.toFixed(4) + 'px');
     hud.className = mode; pauseBox.className = mode;
-    const T = mode === 'port' ? PORT : mode === 'desk' ? DESK : LAND;
-    const inset = (side) => `env(safe-area-inset-${side},0px)`;
+    const T = mode === 'desk' ? DESK : { ...(mode === 'port' ? PORT : LAND), ...THUMB[mode][side] };
+    const inset = (edge) => `env(safe-area-inset-${edge},0px)`;
+    if (T.act) for (const [k, v] of [['--act-l', T.act.l], ['--act-r', T.act.r], ['--act-b', T.act.b]]) hud.style.setProperty(k, v == null ? 'auto' : k === '--act-b' ? `calc(${inset('bottom')} + ${U(v)})` : `calc(${inset(k === '--act-l' ? 'left' : 'right')} + ${U(v)})`); // the button of what can be done here (missions.js, rooms.js)
     for (const [k, n] of Object.entries(nodes)) {
       const s = T[k], st = n.style; if (!s) continue;
       st.left = s.cx ? `calc(50% - ${U(s.w / 2)})` : s.l != null ? `calc(${inset('left')} + ${U(s.l)})` : 'auto';
@@ -167,7 +170,7 @@
     ['מגילה', 'יומן המסע', () => openPanel('journal')],
     ['ברדס', 'מסתיר את הפנים', () => { hood = !hood; toast(hood ? 'הברדס על הראש · קשה יותר לזהות אותך' : 'הברדס הוסר'); }],
     ['שריקה', 'קורא לסוס', whistle],
-    ['ארנק', 'הפרוטות והסחורה', () => openPanel('quests')],
+    ['ארנק', 'המטבעות והסחורה', () => openPanel('quests')],
   ];
   const wheel = el('div', '', `<div class="wheel">${img('wheel_m')}<i class="glow"></i><div class="center"><b></b><small></small></div></div><div class="hint">גרור כדי לבחור · שחרר כדי להשתמש</div>`);
   wheel.id = 'jWheel'; wheel.hidden = true; document.body.append(wheel);
@@ -176,7 +179,7 @@
     sel = (i + 8) % 8; const a = sel * Math.PI / 4, g = wheel.querySelector('.glow');
     g.style.left = (50 + Math.sin(a) * 39) + '%'; g.style.top = (50 - Math.cos(a) * 39) + '%';
     wheel.querySelector('.center b').textContent = ITEMS[sel][0];
-    wheel.querySelector('.center small').textContent = sel === 7 ? (trip?.state?.coins ?? 0) + ' פרוטות' : ITEMS[sel][1];
+    wheel.querySelector('.center small').textContent = sel === 7 ? (trip?.state?.coins ?? 0) + ' איסרים' : ITEMS[sel][1];
   }
   function aim(x, y) {
     const r = wheel.querySelector('.wheel').getBoundingClientRect(), dx = x - (r.left + r.width / 2), dy = y - (r.top + r.height / 2);

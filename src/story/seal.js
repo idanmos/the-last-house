@@ -275,7 +275,7 @@ function adventureBook(){
  card('מרוץ השליחים',seal.won?seal.best?'שיא אישי · '+seal.best.toFixed(1)+' שניות':'אתגר ריצה מהגג אל הגשר':'ייפתח עם מציאת חותם האורגים',seal.won?relayPage:openMystery);
  add('p','בכל שלב אפשר לעזוב את הדרך ולחזור. הדמויות, המשימות והסיפורים בדיוניים. '+(sealStored&&canRemember?'ההתקדמות נשמרת בדפדפן הזה.':'אחסון הדפדפן חסום.'),'muted');
  if(tracking||sealTarget||tour)go('שיטוט ללא הכוונה',freeRoam,'secondary');
- go('התרמיל שלי · '+trip.state.coins+' פרוטות',writeQuest,'secondary')
+ go('התרמיל שלי · '+trip.state.coins+' איסרים',writeQuest,'secondary')
 }
 // Timed foot courier route. Start on the first step, count only active game
 // time, and reject map jumps and mounts instead of recording a shortcut.

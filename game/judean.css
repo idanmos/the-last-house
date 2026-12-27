@@ -40,7 +40,7 @@
 #jCoins{display:flex;align-items:center;gap:calc(var(--u)*5);font:700 calc(var(--u)*13) Frank,serif}
 #jCoins img{width:calc(var(--u)*15)}
 #jCoins small{font-size:calc(var(--u)*11);color:var(--parch2)}
-#jWhen{font:700 calc(var(--u)*10.5) Frank,serif;color:var(--gold);letter-spacing:.6px;white-space:nowrap;opacity:.92}
+#jWhen{font:700 calc(var(--u)*10.5) Frank,serif;color:#F6E7C4;letter-spacing:.3px;white-space:nowrap;padding:calc(var(--u)*2.5) calc(var(--u)*7);margin-top:calc(var(--u)*1);background:rgba(16,12,9,.66);border-radius:calc(var(--u)*3)}
 /* Top center: a transparent compass on the world: fine ticks, light letters, bronze rosette at the centre. */
 #jComp{overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)}
 #jTicks{position:absolute;left:0;right:0;bottom:calc(var(--u)*5);height:calc(var(--u)*7);background-image:linear-gradient(90deg,rgba(243,227,190,.55) 1px,transparent 1px),linear-gradient(90deg,rgba(243,227,190,.95) 1.5px,transparent 1.5px);background-repeat:repeat-x}

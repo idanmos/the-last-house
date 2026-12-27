@@ -17,10 +17,11 @@
   css.textContent = `
   #jhud #mAct{position:absolute;left:50%;bottom:calc(var(--u)*92);transform:translateX(-50%);min-width:calc(var(--u)*150);min-height:44px;padding:calc(var(--u)*8) calc(var(--u)*18);
     background:linear-gradient(180deg,rgba(38,30,22,.9),rgba(20,16,12,.92));border:1px solid var(--bronze);border-radius:4px;color:var(--fg);font:700 max(14px,calc(var(--u)*13)) Frank,serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
-  #jhud.land #mAct,#jhud.port #mAct{left:auto;right:calc(env(safe-area-inset-right,0px) + var(--u)*20);bottom:calc(env(safe-area-inset-bottom,0px) + var(--u)*200);transform:none}
+  #jhud.land #mAct,#jhud.port #mAct{left:var(--act-l);right:var(--act-r);bottom:var(--act-b);transform:none}
   #jhud.port #mEye{top:calc(var(--u)*92)}
   #mAct i{position:absolute;inset:0;transform-origin:right;transform:scaleX(0);background:rgba(200,162,82,.42)}
   #mAct b{position:relative}#jhud #mAct kbd{position:static;display:inline-block;margin-inline-start:10px;transform:none;color:var(--gold);font:700 .85em Heebo,sans-serif}
+  @media (orientation:portrait){#mSay{bottom:calc(env(safe-area-inset-bottom,0px) + var(--u)*312)!important}}
   #jhud.port #mAct kbd,#jhud.land #mAct kbd{display:none!important}
   #mEye{position:absolute;left:50%;top:calc(var(--u)*62);transform:translateX(-50%);width:calc(var(--u)*150);text-align:center;font:700 max(12px,calc(var(--u)*11)) Heebo,sans-serif;text-shadow:var(--tsh)}
   #mEye s{display:block;height:4px;margin-top:3px;background:rgba(20,16,12,.7);border-radius:2px;overflow:hidden}#mEye i{display:block;height:100%;width:0;background:var(--gold)}#mEye.hot i{background:#c4402f}

@@ -57,7 +57,7 @@ async function start(){
   if(place!==undefined){chooseTime(600);visit(place)}
   else if(at==='caravan'){chooseTime(600);visit(12);window.__toCaravan=true;if(window.__caravan?.on)__caravan.go()} // caravan.js takes the player to the camels
   else if(/^sail-/.test(at))window.__sail?.go(at.slice(5));
-  else if(at){let n=0;const go=()=>{const s=(window.__landSites||[]).find(s=>s.id===at);if(s&&!s.outside_terrain&&window.travelLand){chooseTime(600);travelLand(s.he,s.lat,s.lon);window.__linkWait=false;window.__arriveAt=at}else if(n++<240)setTimeout(go,250);else window.__linkWait=false};window.__linkWait=true;go()}}
+  else if(at){let n=0;const go=()=>{const s=(window.__landSites||[]).find(s=>s.id===(/^theatre/.test(at)?'caesarea':at));if(s&&!s.outside_terrain&&window.travelLand){chooseTime(600);travelLand(s.he,s.lat,s.lon);window.__linkWait=false;window.__arriveAt=at}else if(n++<240)setTimeout(go,250);else window.__linkWait=false};window.__linkWait=true;go()}}
  if(location.hash==='#pasture'){chooseTime(549);startEastRide(false)}
  if(location.hash==='#vineyards'){chooseTime(555);startEastRide(true)}
  if(location.hash==='#well'){chooseTime(555);visit(31)}

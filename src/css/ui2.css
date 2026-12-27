@@ -195,7 +195,7 @@ html #codexModal h2,html #codexModal h3{font-family:var(--fr)!important;color:va
 #clockPanel{border:30px solid transparent!important;border-image:url(ui/frame_stone.webp) 150 / 30px stretch!important;background:rgba(24,20,17,.95) padding-box!important;border-radius:0!important}
 #clockPanel *{font-family:var(--fr)}
 /* wave 6 (play.js): save mark, lost-context message, hints, debug panel, calm motion, text size */
-#jUnsaved{position:fixed;left:calc(var(--u)*12);bottom:calc(var(--u)*10);z-index:60;padding:calc(var(--u)*4) calc(var(--u)*12);background:url(ui/plaque_b.webp) center/100% 100% no-repeat;color:#F3E3BE;font:500 calc(var(--u)*12) Heebo,sans-serif;pointer-events:none}
+#jUnsaved{position:fixed;left:calc(env(safe-area-inset-left,0px) + var(--u)*12);top:calc(env(safe-area-inset-top,0px) + var(--u)*134);z-index:60;padding:calc(var(--u)*4) calc(var(--u)*12);background:url(ui/plaque_b.webp) center/100% 100% no-repeat;color:#F3E3BE;font:500 calc(var(--u)*12) Heebo,sans-serif;pointer-events:none}
 #jLost{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:rgba(9,7,5,.82)}
 #jLost>div{width:min(86vw,calc(var(--u)*360));padding:calc(var(--u)*26);background:url(ui/frame_parch.webp) center/100% 100% no-repeat;color:#2B2118;text-align:center;font:400 calc(var(--u)*15)/1.45 David,serif}
 #jLost b{display:block;font:700 calc(var(--u)*22) 'Frank Ruhl Libre',serif;margin-bottom:calc(var(--u)*6)}
@@ -204,7 +204,8 @@ html #codexModal h2,html #codexModal h3{font-family:var(--fr)!important;color:va
 #jDebug{position:fixed;left:50%;transform:translateX(-50%);top:64px;z-index:300;margin:0;padding:6px 9px;background:rgba(0,0,0,.65);color:#cfe;font:11px/1.35 ui-monospace,monospace;direction:rtl;pointer-events:none}
 body.calm *,body.calm *:before,body.calm *:after{animation:none!important;transition:none!important}
 #chat,#cineSub,#toast,#panel p,#panel li{zoom:var(--jText,1)}
-@media (orientation:portrait){#jHint{bottom:auto;top:56vh}}
+body #jHint{bottom:auto;top:calc(env(safe-area-inset-top,0px) + var(--u)*66);max-width:min(80vw,calc(var(--u)*270))} /* in the sky: the middle of the screen belongs to the player's figure */
+@media (orientation:portrait){body #jHint{top:calc(env(safe-area-inset-top,0px) + var(--u)*164);max-width:80vw}#jUnsaved{top:calc(env(safe-area-inset-top,0px) + var(--u)*216)}}
 #slowNet{display:flex;align-items:center;gap:12px;margin-top:10px;color:#F3E3BE;font:400 14px/1.3 Heebo,sans-serif}
 #slowNet button{padding:7px 16px;border:0;background:url(ui/btn_gold_b.webp) center/100% 100% no-repeat;color:#2B2118;font:600 13px Heebo,sans-serif}
 /* opening: the painting stays on screen until the first 3D frame, then zooms in and opens onto the city */
@@ -212,7 +213,7 @@ body.calm *,body.calm *:before,body.calm *:after{animation:none!important;transi
 #jReveal i{position:absolute;inset:0;background:var(--paint);transition:transform 1.5s cubic-bezier(.5,0,.75,0),opacity 1.5s ease-in}
 #jReveal.go i{transform:scale(1.6);opacity:0}
 /* fast travel: the parchment map of the land, centred on where you are going, while the place is built */
-#jVeil{position:fixed;inset:0;z-index:150;background:#d9c7a0 url(ui/map_land.webp) no-repeat;pointer-events:none;opacity:0;transition:opacity .35s,background-size 1.1s cubic-bezier(.5,0,.75,0)}
+#jVeil{position:fixed;inset:0;z-index:150;background:#d9c7a0 url(ui/map_land.webp?v=107) no-repeat;pointer-events:none;opacity:0;transition:opacity .35s,background-size 1.1s cubic-bezier(.5,0,.75,0)}
 #jVeil.on{opacity:1;pointer-events:auto;touch-action:none}
 #jVeil i{position:absolute;left:50%;top:calc(50% + 78px);width:min(260px,56vw);height:4px;margin-left:calc(min(260px,56vw)/-2);border-radius:2px;background:rgba(58,42,18,.22);overflow:hidden}
 #jVeil s{display:block;height:100%;width:0;background:#8E2F2A;transition:width .3s}
