@@ -1,6 +1,7 @@
 // const T = await require('./bench.js')({ hash, search, ... }): the game up and running, with helpers
 const mk=require('./env.js'),zz=(n)=>new Promise(r=>setTimeout(r,n));
-module.exports=async(o={})=>{const B=mk({out:'/root/lh/out122',W:320,H:180,log:false,...o}),t0=Date.now(),say=(...a)=>process.stdout.write(((Date.now()-t0)/1000).toFixed(1)+'s '+a.map(x=>typeof x==='string'?x:JSON.stringify(x)).join(' ')+'\n');B.say=say;B.zz=zz;
+require('fs').mkdirSync(__dirname+'/out',{recursive:true});
+module.exports=async(o={})=>{const B=mk({W:320,H:180,log:false,...o}),t0=Date.now(),say=(...a)=>process.stdout.write(((Date.now()-t0)/1000).toFixed(1)+'s '+a.map(x=>typeof x==='string'?x:JSON.stringify(x)).join(' ')+'\n');B.say=say;B.zz=zz;
 // while blind nothing is rasterised: frames cost only the game's own work
 B.blind=(v)=>{const R=window.__threeEng&&__threeEng.renderer;if(!R)return;B.R||=R.render;R.render=v?()=>{}:B.R;B.on=v};
 B.go=async(ms,upto)=>{const e=Date.now()+ms;let n=0;while(Date.now()<e){const s=Date.now();await B.frame();n++;if(upto&&upto())return n;if(Date.now()-s<8)await zz(4)}return n};

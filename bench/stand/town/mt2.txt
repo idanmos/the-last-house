@@ -1,0 +1,2 @@
+{"t": {"sc": 0.0006234375, "org": [14.5, 3.8, 0.0], "box": [[-0.5, -3.4, -20], [30, 12, 20]], "c": [0.51, 0.41, 0.27], "l": [[24, 36, 1], [24, 36, 1], [24, 36, 1]], "deep": 29, "h": 11}}
+U2NgYNgCxD5AEoyh1FKg2FYg9gaSYAylHlsxHGMAYSCwAmIIx4rhUjTDUgYQBoJoIIZwQCzsoJnhFwMbCEMpkNgvBtLBCwGGDwxAHLWGIYQBiPd5MOxgAOL0wwy2DEB8QI3hFgMQ3yxk6GcAYicGiEIhBojCBQwQA9QZIAo3M0AUfmOAGNAItOMfEDfisJ9YeWziyHQ9Hv3I8s9wqHuIQ/w6DnFc5uThELfBIa5BojlROMSnjbpnWLiHgen/f+b/TIyM/4AYB5uB4f9/hv9AtSBMYzYA

@@ -1,0 +1,10 @@
+{
+  "name": "last-house-bench",
+  "private": true,
+  "description": "Runs the built game in Node, without a browser",
+  "dependencies": {
+    "@napi-rs/canvas": "1.2.1",
+    "gl": "10.0.0-rc.3",
+    "jsdom": "31.3.0"
+  }
+}

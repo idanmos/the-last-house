@@ -1,7 +1,0 @@
-// parts of the old city that hang in the air: joined pieces (corners within 6 cm) whose lowest point is above the ground
-const [x0,z0,x1,z1,lift]=[X0,Z0,X1,Z1,.35];const T=[];
-for(const e of __cells.values())for(const [id,b] of e.buckets){const P=b.pos;for(let i=0;i<P.length;i+=9){const x=(P[i]+P[i+3]+P[i+6])/3,z=(P[i+2]+P[i+5]+P[i+8])/3;if(x>x0&&x<x1&&z>z0&&z<z1)T.push([id,P,i])}}
-const K=new Map(),par=T.map((_,i)=>i),f=(i)=>{while(par[i]!==i)i=par[i]=par[par[i]];return i};
-T.forEach(([id,P,i],t)=>{for(let k=0;k<9;k+=3){const a=Math.floor(P[i+k]/.12),b=Math.floor(P[i+k+1]/.12),c=Math.floor(P[i+k+2]/.12);for(let u=0;u<2;u++)for(let v=0;v<2;v++)for(let w=0;w<2;w++){const q=(a+u)+','+(b+v)+','+(c+w),o=K.get(q);if(o===undefined)K.set(q,t);else par[f(t)]=f(o)}}});
-const G=new Map();T.forEach(([id,P,i],t)=>{const r=f(t);let g=G.get(r);if(!g)G.set(r,g={n:0,ids:{},lo:[1e9,1e9,1e9],hi:[-1e9,-1e9,-1e9],up:1e9});g.n++;g.ids[id]=(g.ids[id]||0)+1;for(let k=0;k<9;k+=3){for(let j=0;j<3;j++){g.lo[j]=Math.min(g.lo[j],P[i+k+j]);g.hi[j]=Math.max(g.hi[j],P[i+k+j])}g.up=Math.min(g.up,P[i+k+1]-height(P[i+k],P[i+k+2],-1e4))}});
-const L=[...G.values()].filter(g=>g.up>lift).sort((a,b)=>b.n-a.n);return T.length+' tris, '+G.size+' pieces, hanging '+L.length+'\n'+L.slice(0,N).map(g=>g.n+' ids '+JSON.stringify(g.ids)+' '+g.lo.map(v=>v.toFixed(1))+' .. '+g.hi.map(v=>v.toFixed(1))+' up '+g.up.toFixed(1)).join('\n');
