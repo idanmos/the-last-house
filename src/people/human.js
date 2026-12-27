@@ -144,6 +144,7 @@ const SKIN = `#include <lights_fragment_end>
 #endif`;
 // robe = { on, hem, dye }: a seated person's robe lies tight over the legs, so the legs themselves are drawn as robe down to the hem
 const HERE = { value: 0 }, melt = (mat, s) => { s.uniforms.uGone = mat.userData.gone || HERE; s.fragmentShader = 'uniform float uGone;\n' + s.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n { vec2 q = mod(floor(gl_FragCoord.xy), 4.0); if (uGone > mod(q.x * 2.0 + q.y * 3.0 + floor(q.x * 0.5) * 7.0 + floor(q.y * 0.5) * 5.0, 16.0) / 16.0 + 0.03) discard; }'); }; // uGone: 1 nothing to be seen, 0 all of it, in a fine dither
+const melting = (m) => { const c = m.clone(); c.onBeforeCompile = (s) => melt(c, s); c.customProgramCacheKey = () => 'melting'; return c; }; // a copy of a material that many share, for the one who can melt away
 function skinShader(mat, face, robe) {
   mat.onBeforeCompile = s => {
     if (face) { s.uniforms.uFace = face; s.vertexShader = FACE_PARS + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n' + FACE); }

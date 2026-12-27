@@ -32,7 +32,7 @@ const tilt = (dt, more = 0) => { S.pitch = ease(S.pitch, cl(Math.atan2(S.vy, Mat
 
 // ---------- up ----------
 const dir = (h, f, r = 0) => [Math.sin(h) * f + Math.cos(h) * r, -Math.cos(h) * f + Math.sin(h) * r], openSky = (x, z, y) => valid(x, z, y, 1) && ground(x, z) < height(x, z, y) + 1.5;
-const way = (x, z, y, h0) => { let best = h0, most = -1; for (let i = 0; i < 16; i++) { const h = h0 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * Math.PI / 8; let d = 1; while (d < 14 && valid(x + Math.sin(h) * d, z - Math.cos(h) * d, y + 1, 0.7)) d++; d -= i * 0.35; if (d > most) { most = d; best = h; } } return best; }; // the clearest way out, nearest to the view
+const way = (x, z, y, h0) => { let best = h0, most = -1; for (let i = 0; i < 16; i++) { const h = h0 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * Math.PI / 8; let d = 1; while (d < 14 && valid(x + Math.sin(h) * d, z - Math.cos(h) * d, y + 1, d < 3 ? 0.7 : 1.35)) d++; d -= i * 0.35; if (d > most) { most = d; best = h; } } return best; }; // the clearest way out, nearest to the view, and wide enough for the wings: not through a door
 async function start() {
   if (F.on || F.wait || window.__arriving) return; if (p.fall || window.__battle?.on) { toast('קודם מסיימים את הקרב.'); return; }
   if (panel.open) panel.close(); if (window.__sail?.aboard) __sail.leave(); if (window.__room?.on) { F.wait = true; await __room.leave(); F.wait = false; if (__room.on) return; }
@@ -134,6 +134,8 @@ function chase(aspect, now) { // behind the bird: it draws away as it gathers sp
 F.view = (aspect, walk) => { const now = performance.now(), M = F.mix; let c, show = false; if (F.on && stage !== 'come') c = chase(aspect, now); else { clock = now; [c, show] = walk(aspect); }
   if (M) { const k = (now - M.t0) / M.long; if (k >= 1) F.mix = null; else { const w = soft(cl(k, 0, 1)), a = M.a, m = (n) => a[n] + (c[n] - a[n]) * w, y0 = Math.atan2(a.si, a.co); c = camAt(m('x'), m('y'), m('z'), y0 + deltaTurn(y0, Math.atan2(c.si, c.co)) * w, Math.asin(cl(m('sp'), -1, 1)), m('fh'), aspect); } }
   F.last = c; const B = F.body || p; if (F.on || F.mix) show = GONE.value < 1 && Math.hypot(c.x - B.x, c.y - B.y - (B.riding ? 2.3 : 1.5), c.z - B.z) > 1.1 && (B.x - c.x) ** 2 + (B.z - c.z) ** 2 < 67600; F.seen = show; return [c, show]; };
+const make = () => { bird = window.__bird.build(window.THREE); bird.visible = false; window.__scene.add(bird); };
+(window.__areaBusy ||= []).push(() => { if (window.THREE && window.__scene && window.__threeEng && !bird) make(); return bird ? '' : 'eagle'; }); // the bird is made behind the first curtain, so that its shaders are ready before it is called
 (window.__frameFX ||= []).push((t) => {
   if (F.fresh && !F.on && performance.now() < F.fresh && !valid(p.x, p.z, p.y) && p.pace < 0.05) freeSpot(); // houses that were still on their way when the bird came down
   const flown = F.on && (stage === 'spring' ? T > 0.12 : stage === 'down' ? path.D - path.t > 0.3 : stage !== 'come' && stage !== 'run'), g = cl((performance.now() - (F.g ?? 0)) / 1000, 0, 0.05); F.g = performance.now(); if (flown || GONE.value) GONE.value = cl(GONE.value + (flown ? g / 0.6 : -g / 0.7), 0, 1); // the player goes up with the bird, and comes back out of it where it lands
@@ -142,7 +144,7 @@ F.view = (aspect, walk) => { const now = performance.now(), M = F.mix; let c, sh
   const now = performance.now(), dt = cl((now - (F.t ?? now)) / 1000, 0, 0.1); F.t = now;
   if (F.on) between(cl(simAcc / SIM_H, 0, 1)); else { T += dt; // the bird after the landing: it folds its wings, looks about, and goes its own way
     if (stage === 'stand') { runOut(dt); if (T > 9 || T > 2.5 && Math.hypot(S.x - p.x, S.z - p.z) > 8) { F.way = way(S.x, S.z, S.y - HIP, S.h); enter('away'); } } else if (stage === 'away') away(dt); if (window.__room?.on || Math.hypot(S.x - p.x, S.z - p.z) > 260 || T > 40) { stage = ''; return; } Object.assign(V, S); }
-  if (!bird) { bird = window.__bird.build(window.THREE); window.__scene.add(bird); } bird.visible = true; window.__bird.pose(bird, V, t); });
+  if (!bird) make(); bird.visible = true; window.__bird.pose(bird, V, t); });
 const extra0 = window.__room.extra; window.__room.extra = () => (F.on ? null : extra0 && extra0()); // in the air there is one button, the eagle's
 const ride0 = toggleRide; toggleRide = function () { if (F.on) { toast('קודם נוחתים.'); return; } return ride0(); };
 addEventListener('keydown', (e) => { if (e.code === 'KeyZ' && !e.repeat && !panel.open && $('load').hidden && !window.__arriving && !e.metaKey && !e.ctrlKey && !e.altKey) F.toggle(); });
