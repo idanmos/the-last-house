@@ -5,7 +5,7 @@
 'use strict';
 const MODE = [0, 2, 3, 5, 7, 9, 10], ROOT = 146.83; // D dorian
 const hz = (d, o = 0) => ROOT * 2 ** (o + Math.floor(d / 7) + MODE[((d % 7) + 7) % 7] / 12);
-let A = null, out, room, lyreBuf, noiseBuf, state = '', since = 0, next = 0, beat = 0, deg = 4, tick0 = 0, tame = null;
+let A = null, out, room, lyreBuf, noiseBuf, state = '', since = 0, next = 0, beat = 0, deg = 4, tick0 = 0;
 const rnd = (a = 1, b = 0) => b + Math.random() * (a - b), pick = a => a[Math.floor(Math.random() * a.length)];
 const gain = v => { const g = A.createGain(); g.gain.value = v; return g; };
 const filt = (type, f, q = 0.7) => { const b = A.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; return b; };
@@ -52,6 +52,7 @@ const BARS = {
   battle(t) { const b = 0.2; for (const [i, v, e] of [[0, 0.62, 0], [3, 0.38, 0], [4, 0.3, 1], [6, 0.55, 0], [8, 0.62, 0], [10, 0.32, 1], [11, 0.3, 1], [12, 0.5, 0], [14, 0.36, 1]]) drum(t + i * b, v * rnd(1.08, 0.9), e); drone(t, hz(0, -1), b * 15, 0.13);
     if (beat % 2) for (const [i, d] of [[0, 4], [3, 5], [6, 4], [8, 3], [11, 1]]) pipe(t + i * b, hz(d), b * 2.2, 0.13); else for (let i = 0; i < 16; i += 2) lyre(t + i * b, hz([0, 0, 4, 0, 3, 0, 2, 1][i / 2], -1), 0.42); return b * 16; },
 };
+const THEME = 0.3; // the recording is some 9 dB louder than the music played live, so it is brought down to it
 const LEVEL = { city: 2.4, temple: 3.6, land: 3.4, night: 1.2, stealth: 1.1, battle: 0.8 }; // evens the states out to about -28 dB, battle at -20
 
 function pickState() {
@@ -64,15 +65,13 @@ function pickState() {
 (window.__frameFX || (window.__frameFX = [])).push(() => {
   if (typeof audio === 'undefined' || !audio || !musicMix || audio.state !== 'running' || muted || performance.now() - tick0 < 120) return; tick0 = performance.now();
   if (!A) init();
-  // the recorded theme opens the game, then steps back and returns only by day in the city
-  if (!tame && ascentNode) { try { ascentNode.disconnect(); tame = gain(1); ascentNode.connect(tame); tame.connect(musicMix); } catch { tame = null; } }
   const now = A.currentTime, want = pickState();
   if (want !== state && (!state || want === 'battle' || now > since)) { // a fight cuts in; other changes wait, so the music does not flip at a border
     state = want; since = now + 14; beat = 0; next = Math.max(now + 0.05, want === 'battle' ? 0 : now + 1.5); out.gain.cancelScheduledValues(now); out.gain.setTargetAtTime(0, now, want === 'battle' ? 0.08 : 0.5); out.gain.setTargetAtTime(LEVEL[want], next, 0.3);
   }
   const theme = state === 'city' && Math.floor(now / 96) % 2 === 0; // the theme and the live lyre take turns
-  if (tame) tame.gain.setTargetAtTime(theme ? 0.8 : 0, now, 1.6);
-  if (now > next - 0.25) { const t = Math.max(next, now + 0.03); next = t + (theme && tame ? 3 : BARS[state](t)); beat++; }
+  A._theme.gain.setTargetAtTime(theme ? THEME : 0, now, theme ? 5 : 1.6);
+  if (now > next - 0.25) { const t = Math.max(next, now + 0.03); next = t + (theme && ascentNode ? 3 : BARS[state](t)); beat++; }
 });
 window.__score = { get state() { return state; }, force(s) { state = s; beat = 0; since = 1e9; next = A ? A.currentTime + 0.05 : 0; if (A) { out.gain.cancelScheduledValues(0); out.gain.setTargetAtTime(LEVEL[s], A.currentTime, 0.05); } }, bars: BARS, out: () => out };
 })();
