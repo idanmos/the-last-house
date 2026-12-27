@@ -10531,7 +10531,8 @@ function blendBus(bus,value,fade=.068){
 }
 function applyMix(){
  if(!audio)return;
- blendBus(master,muted||document.hidden?0:.89,.023);
+ const quiet=muted||document.hidden;
+ blendBus(master,quiet?0:.89,quiet?.023:audio.currentTime<9?2.6:.25); // the first sound of all comes up from nothing, slowly
  blendBus(volume,Number($('foley').value)*.01);
  blendBus(musicMix,Number($('score').value)*.01);
  $('sound').querySelector('use').setAttribute('href',muted?'#soundOff':'#soundOn');
@@ -10568,7 +10569,7 @@ function joinParts(){
  if(decoded.ascent&&scoreEpoch===null){
    scoreEpoch=audio.currentTime+.045;
    if(decoded.ascent===ascentEl){syncAscentPlay()}
-   else{playTrack('ascent',musicMix,96)}
+   else{playTrack('ascent',audio._theme,96)}
    if(outputProbe&&!probeTimer)probeTimer=setInterval(verifySignal,110)
  }
  if(decoded.pulse&&scoreEpoch!==null&&!pulseOn){
@@ -10583,7 +10584,7 @@ function loadPart(name){
  if(name==='ascent'&&typeof Audio==='function'&&audio?.createMediaElementSource){
    try{
      ascentEl=new Audio('ascent.mp3');ascentEl.loop=true;ascentEl.preload='auto';ascentEl.crossOrigin='anonymous';
-     ascentNode=audio.createMediaElementSource(ascentEl);ascentNode.connect(musicMix);
+     ascentNode=audio.createMediaElementSource(ascentEl);ascentNode.connect(audio._theme);
      const ready=()=>{if(decoded.ascent)return;decoded.ascent=ascentEl;joinParts()};
      ascentEl.addEventListener('canplay',ready,{once:true});
      ascentEl.addEventListener('error',()=>{ascentEl=null;ascentNode=null;loading.ascent=false;attempt++;audioStatus()},{once:true});
@@ -10619,7 +10620,8 @@ function unlockAudio(){
   volume=bus(master);
   // mix buses (after Sandline): ambience and music each pass a ducker that drops them to half while someone speaks
   audio._duckM=bus(master,1);audio._amb=bus(volume,1);
-  musicMix=bus(audio._duckM);rhythmMix=bus(musicMix);hall=bus(volume);
+  musicMix=bus(audio._duckM);rhythmMix=bus(musicMix);audio._theme=bus(musicMix); // the recorded theme: score.js alone opens it
+  hall=bus(volume);
   for(let [lag,gain,side] of [[.046,.52,-.49],[.085,.33,.55],[.124,.27,.17],[.181,.15,-.39]]){
    let echo=audio.createDelay(.3);echo.delayTime.value=lag;
    let low=audio.createBiquadFilter();low.frequency.value=1830;

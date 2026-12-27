@@ -32,7 +32,7 @@ const tilt = (dt, more = 0) => { S.pitch = ease(S.pitch, cl(Math.atan2(S.vy, Mat
 
 // ---------- up ----------
 const dir = (h, f, r = 0) => [Math.sin(h) * f + Math.cos(h) * r, -Math.cos(h) * f + Math.sin(h) * r], openSky = (x, z, y) => valid(x, z, y, 1) && ground(x, z) < height(x, z, y) + 1.5;
-const way = (x, z, y, h0) => { let best = h0, most = -1; for (let i = 0; i < 16; i++) { const h = h0 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * Math.PI / 8; let d = 1; while (d < 14 && valid(x + Math.sin(h) * d, z - Math.cos(h) * d, y + 1, d < 3 ? 0.7 : 1.35)) d++; d -= i * 0.35; if (d > most) { most = d; best = h; } } return best; }; // the clearest way out, nearest to the view, and wide enough for the wings: not through a door
+const way = (x, z, y, h0) => { let best = h0, most = -1; for (let i = 0; i < 16; i++) { const h = h0 + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * Math.PI / 8; let d = 1; while (d < 14 && valid(x + Math.sin(h) * d, z - Math.cos(h) * d, y + 1, d < 3 ? 0.7 : 1.35) && ground(x + Math.sin(h) * d, z - Math.cos(h) * d) < y + 2.4) d++; d -= i * 0.35; if (d > most) { most = d; best = h; } } return best; }; // the clearest way out, nearest to the view, wide enough for the wings and under the open sky: not through a door
 async function start() {
   if (F.on || F.wait || window.__arriving) return; if (p.fall || window.__battle?.on) { toast('קודם מסיימים את הקרב.'); return; }
   if (panel.open) panel.close(); if (window.__sail?.aboard) __sail.leave(); if (window.__room?.on) { F.wait = true; await __room.leave(); F.wait = false; if (__room.on) return; }
@@ -43,8 +43,10 @@ async function start() {
   if (near) { F.way = way(S.x, S.z, height(S.x, S.z, S.y), yaw); enter('spring'); F.glide(2.4); return; }
   // where the bird touches the ground: three steps ahead of the player, or the nearest place under the open sky
   let q = null; const from = F.last ? [F.last.x, F.last.y, F.last.z] : [p.x, p.y + 2, p.z];
-  for (const [f, r] of [[3.4, 1.7], [3.4, -1.7], [3.2, 0.9], [3.2, -0.9], [4.5, 0.5], [2, 1.8], [2, -1.8], [6, 0], [0.5, 2.2], [0.5, -2.2]]) { const [a, b] = dir(yaw, f + (riding ? 1 : 0), r), x = p.x + a, z = p.z + b, y = height(x, z, p.y); if (Math.abs(y - p.y) < 1.4 && openSky(x, z, y)) { q = [x, y + HIP, z]; break; } }
-  for (let r = 3; r <= 40 && !q; r += 1.5) for (let k = 0; k < 16 && !q; k++) { const [a, b] = dir(yaw + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * Math.PI / 8, r), y = height(p.x + a, p.z + b, p.y); if (Math.abs(y - p.y) < 5 && openSky(p.x + a, p.z + b, y)) q = [p.x + a, y + HIP, p.z + b]; }
+  const rest = (a, b, up, wide) => { const x = p.x + a, z = p.z + b, y = height(x, z, p.y); if (Math.abs(y - p.y) < up && openSky(x, z, y) && (!wide || [0.4, 0.6, 0.8, 1].every((k) => valid(p.x + a * k, p.z + b * k, p.y + 1, 1.35)))) q = [x, y + HIP, z]; };
+  for (const wide of [true, false]) { // first where it is open all the way from the player and as wide as the wings: not in the passage of a house he looks into
+    for (const [f, r] of [[3.4, 1.7], [3.4, -1.7], [3.2, 0.9], [3.2, -0.9], [4.5, 0.5], [2, 1.8], [2, -1.8], [6, 0], [0.5, 2.2], [0.5, -2.2]]) if (!q) rest(...dir(yaw, f + (riding ? 1 : 0), r), 1.4, wide);
+    for (let r = 3; r <= (wide ? 8 : 40) && !q; r += 1.5) for (let k = 0; k < 16 && !q; k++) rest(...dir(yaw + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * Math.PI / 8, r), 5, wide); }
   q ||= [p.x, ground(p.x, p.z) + HIP, p.z]; F.way = way(q[0], q[2], q[1] - HIP, yaw); F.roof = Math.hypot(q[0] - p.x, q[2] - p.z) > 9 || q[1] > p.y + 3;
   if (F.roof) { place(q, F.way); enter('spring'); F.glide(3); return; } // from under a roof: the bird waits outside, and the view goes out to it
   const e = dir(F.way, 4.5), hand = Math.cos(yaw) * (q[0] - p.x) + Math.sin(yaw) * (q[2] - p.z); let c = null; for (const [bk, up, side] of [[7, 2.6, 1.9], [7, 2.6, -1.9], [6, 4.5, 1.3], [6, 4.5, -1.3], [4, 7, 0], [1, 9, 0]].sort((u, w) => (w[2] * hand > 0) - (u[2] * hand > 0))) { const [a, b] = dir(yaw, -bk, side), P = [from[0] + a, from[1] + up, from[2] + b], sp = 11, l = Math.hypot(q[0] - P[0], q[2] - P[2]) || 1; c = curve(P, [(q[0] - P[0]) / l * sp, -1, (q[2] - P[2]) / l * sp], q, [e[0], -1.2, e[1]], 1.45); if (!blocked(c, bk > 4 ? 0.5 : 0.1)) break; }
@@ -87,7 +89,7 @@ const spot = (X, Z) => { // the nearest place to stand to X, Z: there, or else o
   [p.x, p.y, p.z] = keep; return q; };
 const ahead = (x, z) => Math.abs(deltaTurn(S.h, Math.atan2(x - S.x, S.z - z))) < 0.9 && Math.hypot(x - S.x, z - S.z) > 16;
 function land() {
-  if (!F.on || F.down) return; if (stage !== 'air') { F.soon = true; return; } F.soon = false; const h = S.y - ground(S.x, S.z), seen = Math.max(0.08, 0.1 - pitch), m = cl(Math.min(h / Math.tan(seen), h * 1.6), 24, 230), [a, b] = dir(yaw, m); // where one looks, but not far: the player goes on from there, never from where the flight began
+  if (!F.on || F.down) return; if (stage !== 'air') { F.soon = true; return; } F.soon = false; const h = S.y - ground(S.x, S.z), seen = Math.max(0.08, 0.1 - pitch), m = cl(Math.min(h / Math.tan(seen), h * 1.6), 24, 230), [a, b] = dir(Math.abs(deltaTurn(S.h, yaw)) < 0.8 ? yaw : S.h, m); // where one looks, or straight on while the bird is still turning there, but not far: the player goes on from there, never from where the flight began
   const q = spot(S.x + a, S.z + b); if (!q) { toast('עוד רחוק מהחוף. מתקרבים אליו ונוחתים.'); return; }
   const far = Math.hypot(q[0] - S.x, q[2] - S.z); F.out = false; if (far > 300) toast('הנשר נוחת על הקרקע הקרובה.'); F.down = q; if (far > 300 || !ahead(q[0], q[2])) enter('cross'); else glideTo(q); }
 function glideTo(q) { // the bird comes to rest two steps ahead of the player and to one side; of all the ways in, the one that is clear and asks for the smallest turn

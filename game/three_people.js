@@ -601,5 +601,5 @@ class ThreeHuman {
   isBelow(k, i) { const par = this.spec.parents; while (k >= 0) { if (k === i) return true; k = par[k]; } return false; }
 }
 
-window.__people = { ThreeHuman, geo, tex, cut, cached, frustum(cam) { cam.updateMatrixWorld(); _fr.setFromProjectionMatrix(_m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); } };
+window.__people = { ThreeHuman, melting, geo, tex, cut, cached, frustum(cam) { cam.updateMatrixWorld(); _fr.setFromProjectionMatrix(_m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); } };
 })();

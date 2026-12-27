@@ -4,7 +4,7 @@
 const M = window.__mounts, btn = document.getElementById('jMount'), KINDS = ['eagle', 'horse', 'donkey', 'camel'], NAME = ['נשר', 'סוס', 'חמור', 'גמל']; // clockwise from the top
 const SAY = ['ממריאים ונוחתים בכל מקום', 'המהיר ביותר בדרך', 'נוח בסמטה הצרה', 'מושב גבוה, צעד ארוך'], OFF = ['', 'מהסוס', 'מהחמור', 'מהגמל'];
 const box = document.createElement('div'); box.id = 'mWheel'; box.hidden = true;
-box.innerHTML = '<div class="wheel"><img src="ui/mounts_w.webp" alt=""><img class="lit" src="ui/mounts_l.webp" alt="">' + KINDS.map((k, i) => `<button class="s${i}"><img src="ui/an_${k}.webp" alt=""><b>${NAME[i]}</b></button>`).join('') + '<button class="mid"><b></b><small></small></button></div>';
+box.innerHTML = '<div class="wheel"><img src="ui/mounts_w.webp" alt=""><img class="lit" src="ui/mounts_l.webp" alt="">' + KINDS.map((k, i) => `<button class="s${i}"><img src="ui/an_${k}.webp?v=135" alt=""><b>${NAME[i]}</b></button>`).join('') + '<button class="mid"><b></b><small></small></button></div>';
 document.body.append(box); for (const q of box.querySelectorAll('img')) q.draggable = false;
 const ring = box.firstChild, lit = box.querySelector('.lit'), cells = [...box.querySelectorAll('button')], mid = cells[4], [head, note] = mid.children;
 let sel = -1, held = null, from = 0; // sel: 0..3 an animal, 4 the middle, -1 nothing; held: where the press on the button began

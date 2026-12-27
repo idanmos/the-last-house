@@ -2,7 +2,7 @@
   const humanRoot = new THREE.Group();
   scene.add(humanRoot);
   const heroRig = new ThreeHuman(shared, false, true, false, true);
-  { const own = new Map([heroRig.beltMat, heroRig.eyes.material].map((m) => [m, melting(m)])); heroRig.root.traverse((o) => { if (own.has(o.material)) o.material = own.get(o.material); }); heroRig.beltMat = own.get(heroRig.beltMat); }
+  { const own = new Map([heroRig.beltMat, heroRig.eyes.material].map((m) => [m, window.__people.melting(m)])); heroRig.root.traverse((o) => { if (own.has(o.material)) o.material = own.get(o.material); }); heroRig.beltMat = own.get(heroRig.beltMat); }
   heroRig.root.traverse((o) => { for (const m of [].concat(o.material || [])) m.userData.gone = window.__heroGone ||= { value: 0 }; }); // so that the player can melt in where the eagle lands
   humanRoot.add(heroRig.root);
   const npcPoolMale = [];
