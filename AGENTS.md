@@ -35,33 +35,28 @@ The owner writes in Hebrew. Answer in Hebrew, short and without jargon.
 
 | | |
 |---|---|
-| Live | **version 136**, 27 December 2026 |
+| Live | **version 137**, 28 December 2026 |
 | Where | https://claude.ai/artifact/WgfgJgLeETfBJxJiCDE2SP (public page, published by Claude) |
-| `main` | version 136, file for file what is live (checked by hash), except what section 12 lists |
+| `main` | version 137, file for file what is live (checked by hash), except what section 12 lists |
 | In work | nothing half done. Next: item 1 of section 4 |
 
 The version number is `data-version` in `src/index.html`.
 
 ## 4. Open list, in order
 
-**1. Sail from any ship or boat** (asked on 27 December). The player walks up to any vessel, the large sailing ships included, boards it and sails it, each with its own size, height and speed, and lands wherever it can.
-- Where: `src/shared/sail.js`, `src/content/berths.js`. Today only the fishing boat sails, from the 12 places in `__sail.berths`. The big ships of Caesarea are only drawn, and `__sail.ships` lists them as things to avoid. Other drawn boats: `__boat.placed`, and `boats` in the kits of the towns.
-- Mind: a ship that is baked into the stones of Caesarea would leave its picture behind when it sails away.
-- Done when: every vessel one can reach on foot in the harbours, on the coast, on the Sea of Galilee and on the Dead Sea can be boarded, sailed and left, and nothing is doubled or left hanging.
+**1. Sound of hobnails** under a soldier's sandals on stone. Where: `src/sound/synth.js` (steps), `src/people/crowd.js` (who walks). Found: hobnails of the period in excavations. Done when a patrol can be heard on paving and not on soil.
 
-**2. Sound of hobnails** under a soldier's sandals on stone. Where: `src/sound/synth.js` (steps), `src/people/crowd.js` (who walks). Found: hobnails of the period in excavations. Done when a patrol can be heard on paving and not on soil.
+**2. A coloured hair net** under the veil of some women, by the finds of Masada. Where: `src/people/human.js` (`veilMesh`, `fringe`). Done when some women show its edge at the forehead.
 
-**3. A coloured hair net** under the veil of some women, by the finds of Masada. Where: `src/people/human.js` (`veilMesh`, `fringe`). Done when some women show its edge at the forehead.
+**3. A shorter first arrival in Jerusalem.** 22.3 s on the owner's iPhone with version 127 (city 20.2, animals 9.4, houses 6.9). Version 128 already asks for the slow files earlier and fetches the map sheet once; it was not measured again. Where: `src/game/arrival.js`, `src/render/stream.js`. Done when a report from the iPhone shows a clearly shorter time.
 
-**4. A shorter first arrival in Jerusalem.** 22.3 s on the owner's iPhone with version 127 (city 20.2, animals 9.4, houses 6.9). Version 128 already asks for the slow files earlier and fetches the map sheet once; it was not measured again. Where: `src/game/arrival.js`, `src/render/stream.js`. Done when a report from the iPhone shows a clearly shorter time.
-
-**5. Left to the models** (need the raw materials, section 12):
+**4. Left to the models** (need the raw materials, section 12):
    1. The mill in the courts: a lever mill of basalt on a stone bench (Olynthus type), not a donkey mill. Lower slab 0.62 x 0.56 x 0.12 m, upper stone 0.46 x 0.42 x 0.17 m with a slit hopper, a pole 1.2 m long on a peg. Donkey mills only in bakeries of the Greek cities. Same shape in code: `baker()` in `src/city/artisan-lane.js`. Source: Frankel, AJA 107 (2003).
    2. Mezuzah cases on the doors of houses outside Jerusalem: right post, start of the upper third, about 0.10 x 0.02 m.
    3. Etrogs and fresh grapes only in their season, not in every basket all year.
    4. The theatre of Caesarea in the model itself: the middle and far versions of thin curved walls are torn when they are made lighter. Until then `bowl()` and `cut` stand in for it. If the model is mended, take both out together.
 
-**6. Small open ideas from the sources**: the money changers' tables in the Temple by their dates (15 and 25 Adar), a glass workshop.
+**5. Small open ideas from the sources**: the money changers' tables in the Temple by their dates (15 and 25 Adar), a glass workshop.
 
 **Waits for the owner:** a performance report from the market of Jerusalem on his iPhone; how the wheel of the animals feels under a finger; sound and speed on a Mac.
 
@@ -132,6 +127,8 @@ node tests.js link                 # ?at=herodium
 node wheelt.js                     # the wheel of the animals: finger, keys, gamepad
 node mountc.js city|story          # calling and riding each animal
 node newp.js market,upper,pool     # flights and landings: the player goes on from where the bird came down. Also hills, kinneret, theatre
+node sail.js caesarea-ship [pics]  # aboard, out of the harbour, under sail, into the small boat and back; also caesarea, caesarea-3; LINK=dora node sail.js dora-2
+node model.js ship|coaster [sail]  # a vessel alone, from several sides, without the game; FAR=1 the light one
 node climb.js                      # the stick in the air
 node theatre.js                    # the theatre of Caesarea from ten places (pictures); cut.js: what is left out of the stones; climbseats.js: up a stair and down
 node sound.js                      # the sound code on a stand-in: no errors, a slow start; python3 opening.py: how loud the theme comes in
@@ -176,7 +173,7 @@ node still.js                      # the bird alone, close up
 | `__lodAt` | `engine/frame.js` | the point from which every distance for detail is measured. Never the camera itself |
 | shader gate | `engine/shader-gate.js` | new materials in play go through it, so nothing freezes |
 | `__boat`, `__root` | `shared/boat.js`, `shared/plant.js` | a boat with a closed floor; the foot of a plant |
-| sailing | `shared/sail.js`, `content/berths.js` | one line in `berths.js` adds a boat |
+| sailing | `shared/sail.js`, `shared/ship.js` (the merchantman and the cargo boat, built in code), `shared/boat.js`, `content/berths.js` | `S.moor(id, x, z, heading, kind, length)` adds a vessel; every vessel can be boarded and sailed |
 | `MOUNTS` | `core/motion.js`, `game/mounts.js` | one table of traits for horse, camel and donkey |
 | `__areaBusy` | `game/arrival.js` | anything that loads adds a function here; the curtain waits for it |
 | `__frameFX` | `engine/frame.js` | work to do once a frame |
@@ -185,7 +182,7 @@ node still.js                      # the bird alone, close up
 
 **Units.** Metres. **x runs north, z runs east**, y up: `landGame(lat, lon)` gives `[6 + (lat - 31.7781) * 111000, 25 + (lon - 35.2354) * 94370]`. The Temple Mount is near the origin. A heading of 0 looks to -z.
 
-**Links into the game:** `#market`, `#temple`, `#street`, `#caravan`, `#theatre` (stage), `#theatre-seats`, `#at-<site id>`, `#sail-<berth>`, `#eagle`, `#eagle-<place>`; `?at=<site id>`. The list is in `src/game/start.js`.
+**Links into the game:** `#market`, `#temple`, `#street`, `#caravan`, `#theatre` (stage), `#theatre-seats`, `#at-<site id>`, `#sail-<vessel>` (`#sail-caesarea-ship` = the large ship, `#sail-caesarea` = the fishing boat), `#eagle`, `#eagle-<place>`; `?at=<site id>`. The list is in `src/game/start.js`.
 
 **Keys:** H opens the wheel (hold and choose with arrows, or 1 to 4), Z the eagle. Gamepad: Y the wheel.
 
@@ -247,7 +244,7 @@ Credits and licences of others' work: `game/credits.txt`, `licenses/`.
   - Climb and landing: done in 134. The bird: rebuilt in 135. The theatre: rebuilt in 136.
 - **v134:** "When the game opens there is some loud, annoying sound." It was the recorded theme (`ascent.mp3`): full volume from the first touch, and some 9 dB louder than all the other music. In 135 it is brought down to the rest and comes up over about ten seconds (`THEME` in `sound/score.js`, `applyMix()` in `sound/ambience.js`; `bench/opening.py`, `bench/sound.js`). Only his ear can say whether that is enough.
 - **v135:** "The eagle is amazing." Nothing yet about the opening sound.
-- **v136:** no word yet.
+- **v136, v137:** no word yet.
 
 ## 14. Versions
 
@@ -265,6 +262,7 @@ Credits and licences of others' work: `game/credits.txt`, `licenses/`.
 - **134**: the wheel of animals, riding a camel and a donkey, direct climb, landing in a new place.
 - **135**: a real griffon vulture (`game/bird.js`): body, ruff, hooked beak, legs, and wings whose feathers fold on the bones; it takes off from open ground and never through the passage of a house; the opening music is soft and rises slowly.
 - **136**: the seats of the theatre at Caesarea are whole. `bowl()` in `game/baked/caesarea.js` builds the half circle with the measures of the baked model: rows, stairs with half steps, gallery, roof, end walls, and an outer wall with two rows of arches. The baked stones there are left out while they are unpacked (`cut` in `engine/sites/baked.js`), because their lighter versions were torn.
+- **137**: every ship and boat can be sailed. The 22 vessels in the harbour of Caesarea, the boats at the moles of Dora and Ptolemais and those of Magdala belong to `sail.js` now, which draws all that lie still in a few draws. The ones baked into the stones of Caesarea are left out (`hulls` in `engine/sites/baked.js`), those of Magdala are taken out of the town (`moor` in `stone-town-page.js`). A large ship lowers its own small boat to reach a beach.
 
 ## 15. How the work was checked, and what never was
 
@@ -281,5 +279,6 @@ Checked on the bench only: everything since 122. Never checked: a real browser r
 | 2026-12-27 | Claude | version 134 as it is live, build that works from a clone, bench, 10 big files | 8d42630 to 88dae85 |
 | 2026-12-27 | Claude | unfinished vulture, branch `eagle-v135` | 94ca9a7 |
 | 2026-12-27 | Claude | version 135: the vulture finished, a soft opening; branch merged into `main` | 6b37572 to aebf8ed |
-| 2026-12-27 | Claude | version 136: the theatre of Caesarea made whole | see `git log` |
+| 2026-12-27 | Claude | version 136: the theatre of Caesarea made whole | 99ef9dc to 6b5c323 |
+| 2026-12-28 | Claude | version 137: sailing from any ship or boat | see `git log` |
 | 2026-12-27 | Claude | this file | see `git log AGENTS.md` |
