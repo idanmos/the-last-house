@@ -35,45 +35,39 @@ The owner writes in Hebrew. Answer in Hebrew, short and without jargon.
 
 | | |
 |---|---|
-| Live | **version 134**, 27 December 2026 |
+| Live | **version 135**, 27 December 2026 |
 | Where | https://claude.ai/artifact/WgfgJgLeETfBJxJiCDE2SP (public page, published by Claude) |
-| `main` | version 134, file for file what is live (checked by hash), except what section 12 lists |
-| In work | branch **`eagle-v135`**: the vulture is rebuilt. Not finished, not live |
+| `main` | version 135, file for file what is live (checked by hash), except what section 12 lists |
+| In work | nothing half done. Next: item 1 of section 4 |
 
 The version number is `data-version` in `src/index.html`.
 
 ## 4. Open list, in order
 
-**1. The vulture must look real (branch `eagle-v135`).** The owner on version 133: the flight is really beautiful, but the bird is ugly and looks like a box.
-- Where: `src/game/bird.js` (body and pose), `game/ui/feathers.webp` (made by `tools/feathers.py`), `src/game/flight.js` (when it shows).
-- Done on the branch: a new body, ruff, head with hooked beak, feathered legs with talons, and wings whose feathers are laid one by one on the bones, so the wing folds as a real one. Compared with photographs of *Gyps fulvus* in standing, take-off, glide and landing (`node bench/still.js`). The player's belt and sandals now melt away with the rest at take-off (`melting()` in `src/people/human.js`). The way out at take-off no longer leads through a door (`way()` in `flight.js`).
-- Left: run `bench/newp.js` and `bench/eagle.js` on it, make the wheel's picture of the bird again (`bench/snap.js eagle`, `bench/snap.py`, `tools/wheel-art.py`), publish as 135, merge into `main`.
-- Done when: close pictures of all four poses stand beside the photographs without looking like a model of boxes, 18 of 18 landings pass, and the owner agrees on his iPhone.
-
-**2. The theatre of Caesarea is hollow.** From the stage the seats float in the air. Under and behind the rows there is nothing but thin loose pillars, and one sees houses, sand and sky through it. The back wall behind the upper colonnade is torn into slanted triangles, and shards hang under the gallery.
+**1. The theatre of Caesarea is hollow.** From the stage the seats float in the air. Under and behind the rows there is nothing but thin loose pillars, and one sees houses, sand and sky through it. The back wall behind the upper colonnade is torn into slanted triangles, and shards hang under the gallery.
 - Where: the baked town, `game/baked/caesarea.js` (records, `seats()`, `sides()`) and `game/baked/caesarea*.txt` (the stones, **not in the repository**, see section 12). Drawn by `src/engine/sites/baked.js`. The model is made by `theatre()` in `gen.py`, which is not here either.
 - What is known: each piece has three levels: near (`caesarea_nX`), middle (`caesarea_mX`), far (`caesarea.txt`). The middle one keeps about a sixth of the triangles, which probably tears the wall. On a phone the near level is drawn only within about 10 m, the middle one to about 50 m, the far one beyond (`stream()` in `baked.js`, `R0` and `R1`), so from the stage the seats are always middle or far. The space under the seats was probably never modelled. Neither is proved: nobody has looked at the real stones outside the live game yet.
 - The way out without the model: close it in code, in `caesarea.js`, the way `sides()` already adds the side walls: the seating down to the ground, a curved outer wall with vaults, a whole back wall behind the gallery. Keep the real entrances (the passages at both sides, the stairs) open.
 - Done when: from the stage and from outside no sky shows through, one can still walk from the stage up the seats and out, and the owner agrees.
 
-**3. Sail from any ship or boat** (asked on 27 December). The player walks up to any vessel, the large sailing ships included, boards it and sails it, each with its own size, height and speed, and lands wherever it can.
+**2. Sail from any ship or boat** (asked on 27 December). The player walks up to any vessel, the large sailing ships included, boards it and sails it, each with its own size, height and speed, and lands wherever it can.
 - Where: `src/shared/sail.js`, `src/content/berths.js`. Today only the fishing boat sails, from the 12 places in `__sail.berths`. The big ships of Caesarea are only drawn, and `__sail.ships` lists them as things to avoid. Other drawn boats: `__boat.placed`, and `boats` in the kits of the towns.
 - Mind: a ship that is baked into the stones of Caesarea would leave its picture behind when it sails away.
 - Done when: every vessel one can reach on foot in the harbours, on the coast, on the Sea of Galilee and on the Dead Sea can be boarded, sailed and left, and nothing is doubled or left hanging.
 
-**4. Sound of hobnails** under a soldier's sandals on stone. Where: `src/sound/synth.js` (steps), `src/people/crowd.js` (who walks). Found: hobnails of the period in excavations. Done when a patrol can be heard on paving and not on soil.
+**3. Sound of hobnails** under a soldier's sandals on stone. Where: `src/sound/synth.js` (steps), `src/people/crowd.js` (who walks). Found: hobnails of the period in excavations. Done when a patrol can be heard on paving and not on soil.
 
-**5. A coloured hair net** under the veil of some women, by the finds of Masada. Where: `src/people/human.js` (`veilMesh`, `fringe`). Done when some women show its edge at the forehead.
+**4. A coloured hair net** under the veil of some women, by the finds of Masada. Where: `src/people/human.js` (`veilMesh`, `fringe`). Done when some women show its edge at the forehead.
 
-**6. A shorter first arrival in Jerusalem.** 22.3 s on the owner's iPhone with version 127 (city 20.2, animals 9.4, houses 6.9). Version 128 already asks for the slow files earlier and fetches the map sheet once; it was not measured again. Where: `src/game/arrival.js`, `src/render/stream.js`. Done when a report from the iPhone shows a clearly shorter time.
+**5. A shorter first arrival in Jerusalem.** 22.3 s on the owner's iPhone with version 127 (city 20.2, animals 9.4, houses 6.9). Version 128 already asks for the slow files earlier and fetches the map sheet once; it was not measured again. Where: `src/game/arrival.js`, `src/render/stream.js`. Done when a report from the iPhone shows a clearly shorter time.
 
-**7. Left to the models** (need the raw materials, section 12):
+**6. Left to the models** (need the raw materials, section 12):
    1. The mill in the courts: a lever mill of basalt on a stone bench (Olynthus type), not a donkey mill. Lower slab 0.62 x 0.56 x 0.12 m, upper stone 0.46 x 0.42 x 0.17 m with a slit hopper, a pole 1.2 m long on a peg. Donkey mills only in bakeries of the Greek cities. Same shape in code: `baker()` in `src/city/artisan-lane.js`. Source: Frankel, AJA 107 (2003).
    2. Mezuzah cases on the doors of houses outside Jerusalem: right post, start of the upper third, about 0.10 x 0.02 m.
    3. Etrogs and fresh grapes only in their season, not in every basket all year.
    4. Real low steps in the theatre of Caesarea. Then take `seats()` and the twelve added steps out of `caesarea.js`.
 
-**8. Small open ideas from the sources**: the money changers' tables in the Temple by their dates (15 and 25 Adar), a glass workshop.
+**7. Small open ideas from the sources**: the money changers' tables in the Temple by their dates (15 and 25 Adar), a glass workshop.
 
 **Waits for the owner:** a performance report from the market of Jerusalem on his iPhone; how the wheel of the animals feels under a finger; sound and speed on a Mac.
 
@@ -218,6 +212,7 @@ node still.js                      # the bird alone, close up
 - `freeSpot()` moves the player to open ground. It must not run for a spot that has a view of its own (`k.look`), or one is led out of the theatre.
 - Measure distances for detail from `__lodAt`. From the camera, houses flicker when the view turns.
 - Faces without a direction in the city packs turn black; `engine/city-cells.js` gives them one.
+- A name in one add-on (`people/human.js` is a closed function) is not seen in another. An error while the 3D engine starts does not stop the game: it goes on, without a word, with its old renderer. `bench/bench.js` now counts that as an error.
 - `english.json` is large. Add single lines; do not reorder it.
 - Pictures from the bench never showed the stones of Caesarea, Masada or Gamla. A clean picture there proves nothing about those towns. The owner's screenshots showed faults the bench could not.
 
@@ -253,8 +248,9 @@ Credits and licences of others' work: `game/credits.txt`, `licenses/`.
 - **v133, with two screenshots.** Words: "See the empty space in Caesarea? The bird's flight is really beautiful. Make the eagle real. It is ugly and looks like a box. Pulling the joystick up does not make it climb accordingly." And: landing takes you to the new place, realistic, not back to where the person was.
   - Screenshot 1, from the stage towards the seats: the rows of seats hang in the air on thin loose pillars. Behind and under them one sees houses, sand and sky. The wall behind the upper colonnade is torn into slanted triangles with sky between them. Loose shards hang under the gallery.
   - Screenshot 2, on the stage: the bird beside the player is a flat angular body with a white stick for a neck and thin sheets for wings, without legs.
-  - Climb and landing: done in 134. The bird and the theatre: items 1 and 2 of section 4.
-- **v134:** no word yet.
+  - Climb and landing: done in 134. The bird: rebuilt in 135, he has not seen it yet. The theatre: item 1 of section 4.
+- **v134:** "When the game opens there is some loud, annoying sound." It was the recorded theme (`ascent.mp3`): full volume from the first touch, and some 9 dB louder than all the other music. In 135 it is brought down to the rest and comes up over about ten seconds (`THEME` in `sound/score.js`, `applyMix()` in `sound/ambience.js`; `bench/opening.py`, `bench/sound.js`). Only his ear can say whether that is enough.
+- **v135:** no word yet.
 
 ## 14. Versions
 
@@ -270,6 +266,7 @@ Credits and licences of others' work: `game/credits.txt`, `licenses/`.
 - **132**: walls with arched gates at both sides of the theatre.
 - **133**: natural take-off, flight and landing; the caravan's materials are made behind the curtain.
 - **134**: the wheel of animals, riding a camel and a donkey, direct climb, landing in a new place.
+- **135**: a real griffon vulture (`game/bird.js`): body, ruff, hooked beak, legs, and wings whose feathers fold on the bones; it takes off from open ground and never through the passage of a house; the opening music is soft and rises slowly.
 
 ## 15. How the work was checked, and what never was
 
@@ -285,4 +282,5 @@ Checked on the bench only: everything since 122. Never checked: a real browser r
 | 2026-12-27 | Claude | versions 128 to 130 | 7de525d |
 | 2026-12-27 | Claude | version 134 as it is live, build that works from a clone, bench, 10 big files | 8d42630 to 88dae85 |
 | 2026-12-27 | Claude | unfinished vulture, branch `eagle-v135` | 94ca9a7 |
+| 2026-12-27 | Claude | version 135: the vulture finished, a soft opening; branch merged into `main` | see `git log` |
 | 2026-12-27 | Claude | this file | see `git log AGENTS.md` |
