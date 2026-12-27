@@ -1,4 +1,5 @@
 node_modules/
-bench/out/
+bench/out/*
+!bench/out/.gitkeep
 dist-artifact/
 .DS_Store
