@@ -72,8 +72,11 @@
     return { a, b, c, I: J, tiles: new Float64Array(tiles) };
   }
   const jobs = {
-    async piece({ url, line, text, n, ni }) {
-      return unpackPiece(await inflate(text || (await lines(url))[line]), n, ni);
+    async piece({ url, line, text, n, ni, cut }) {
+      const o = unpackPiece(await inflate(text || (await lines(url))[line]), n, ni); if (!cut) return o;
+      // a half ring that the site's own file builds itself (the seats of a theatre): the stones there are left out. What lies on the ground stays
+      const A = new Int16Array(o.a.buffer), N = new Int8Array(o.b.buffer), { sc, org } = cut, keep = o.I.filter((_, i, I) => { const t = i - i % 3, m = [0, 1, 2].map((k) => (A[I[t] * 6 + k] + A[I[t + 1] * 6 + k] + A[I[t + 2] * 6 + k]) / 3 * sc + org[k]), x = m[0] - cut.x, z = m[2] - cut.z, r = Math.hypot(x, z);
+        if (r < cut.r[0] || r > cut.r[1] || x * cut.c + z * cut.s < -0.07) return true; const up = N[I[t] * 8 + 1] > 64; return up && (A[I[t] * 6 + 3] === 6 || r < 10.1 && m[1] < cut.y + 0.15); }); o.I = keep; return o;
     },
     async stones({ o, sc, pat }) { return lay(o, sc, pat); },
     async under(o) { return under(o); }, // what a foot stands on
@@ -137,6 +140,7 @@
   let THREE = null, tri = 0, tick = 0; const eng = () => window.__threeEng;
   const U = { uMapD: { value: null }, uMapN: { value: null }, uDayT: { value: 0.5 }, uLite: { value: 0 } };
   const B = window.__baked = { sites: new Map(), stats: {}, off: /[?&]baked=0/.test(location.search),
+    // cut: { x, z, y, c, s, r: [from, to] } = a half ring round x, z (mesh axes) that opens towards -c, -s and is built by the site's own file
     // laid: true = stones are laid on the pattern walls and on open ground near the player (lay)
     // ahead: how many metres round the player the middle level is kept (left out: the whole site)
     // add('masada', { gx, gz, reach, laid, ready(site), gone(site) }): called by the site's own file; the data is loaded when the player comes within reach metres
@@ -187,8 +191,9 @@
 
   // ---- pieces, streamed by distance. The middle one also stands in for the finest in every shadow
   let pat = null; const pattern = () => pat || (pat = unpack('line', { url: abs('baked/rock.txt' + V), line: 8 }).then((r) => r.t ? JSON.parse(r.t) : null, (e) => { pat = null; throw e; })); // how the stones lie: read once, handed to every worker
+  const cutOf = (s, c) => { const k = s.cut; return k && c.box[0][0] < k.x + k.r[1] && c.box[1][0] > k.x - k.r[1] && c.box[0][2] < k.z + k.r[1] && c.box[1][2] > k.z - k.r[1] ? { ...k, sc: c.sc, org: c.org } : null; };
   async function piece(s, c, l, text) {
-    const q = c.l[l]; let o = await unpack('piece', { ...(text ? { text } : { url: abs(`baked/${q.f}.txt?v=${s.v || 1}`), line: q.line }), n: q.n, ni: q.i }); if (l === 0 && s.laid) { const pat = await pattern(); if (pat) o = await unpack('stones', { o, sc: c.sc, pat }); } const { a, b, c: tints, I, tiles: near } = o;
+    const q = c.l[l]; let o = await unpack('piece', { ...(text ? { text } : { url: abs(`baked/${q.f}.txt?v=${s.v || 1}`), line: q.line }), n: q.n, ni: q.i, cut: cutOf(s, c) }); if (l === 0 && s.laid) { const pat = await pattern(); if (pat) o = await unpack('stones', { o, sc: c.sc, pat }); } const { a, b, c: tints, I, tiles: near } = o;
     if (l === 0) unpack('under', { a, I, sc: c.sc, org: c.org, y: s.yOff }).then((r) => { if (s.root && c.m[0]) window.__ground.skin(`baked ${s.id} ${s.list.indexOf(c)}`, { x: s.gx, z: s.gz, own: true }).add(r.P); });
     const g = tracedGeometry(THREE, new Int16Array(a.buffer), new Int8Array(b.buffer), tints, a.length < 65536 * 12 ? new Uint16Array(I) : I); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), c.r / c.sc);
     const m = new THREE.Mesh(g, near ? [s.mat] : s.mat); let I3 = I.length / 3;
