@@ -2,6 +2,14 @@
 'use strict';
 // The trail is optional. A single steering input cancels the reins assist.
 // Steering follows a point ahead of the horse, never snapping it to a spline.
+// The mounts. walk, fast: metres a second; turn: radians a second standing, round: how wide it turns at speed; push, grip: how it gathers and loses speed;
+// size: against the horse; tall: room it needs with its rider; pivot, eye: the camera's and the rider's own height; far: the camera's distance; stride, cycle: steps; feet: side, hind, fore; tone, loud: hooves
+const MOUNTS={
+ horse:{he:'הסוס',walk:4.12,fast:10.84,turn:2.2,round:6.8,push:4.94,grip:8.65,size:1,tall:2.52,pivot:2.03,eye:2.39,far:5.47,stride:v=>strideLength(v),cycle:(v,i)=>hoofCycle(v,i),reach:v=>reachAt(v),feet:[.171,-.627,.684],tone:1,loud:1,came:5.6},
+ donkey:{he:'החמור',walk:2.35,fast:4.7,turn:2.7,round:5.4,push:3.4,grip:7,size:.74,tall:2.15,pivot:1.68,eye:1.98,far:4.6,stride:v=>.74*strideLength(v/.74),cycle:(v,i)=>hoofCycle(v/.74,i),reach:v=>.74*reachAt(v/.74),feet:[.127,-.464,.506],tone:1.34,loud:.62,came:3.4},
+ camel:{he:'הגמל',walk:3.05,fast:7.4,turn:1.25,round:4.3,push:2.6,grip:4.4,size:1.22,tall:3.25,pivot:2.72,eye:3.02,far:6.7,stride:v=>window.__caravan.stride(v),cycle:(v,i)=>window.__caravan.step(v,i),reach:()=>.4,feet:[.12,-.6,.53],tone:.7,loud:.42,came:4.2},
+};
+const mountOf=q=>MOUNTS[(q||p).mount]||MOUNTS.horse;
 let trailEnd=744,trailSign=0,freeLook=0,waitOnTrail=0,restingHorse=null,rideReady=0;
 const pad={x:0,y:0,dash:false,buttons:[],lookX:0,lookY:0};
 const footfalls=[],particles=[];
@@ -64,6 +72,7 @@ function keyTurnGain(side,dt){
 // not feed its own rotation back into the movement vector.
 function aimFromStick(a,b,walking){
  let angle=atan2(a,b);
+ if(abs(angle)<PI/2)angle*=.6+.4*abs(angle)/(PI/2); // a little to the side turns only a little; straight to the side is still a quarter turn
  if(!autoLook||!walking){stickBasis=null;return yaw+angle}
  if(stickBasis===null)stickBasis=yaw;
  // Returning a turned stick to the forward sector takes over the heading.
@@ -81,8 +90,8 @@ function followMovement(dt,walking,looking){
  followTail=max(0,followTail-dt);
  if(!walking&&followTail<=0)return;
  let t=smooth(0,.48,1.05-manualLook);
- let d=deltaTurn(yaw,p.heading),rate=first?7.3:p.riding?4.45:5.82;
- yaw+=clamp(d*(1-Math.exp(-dt*rate*t)),-4.1*dt,4.1*dt);
+ let d=deltaTurn(yaw,p.heading),rate=first?5.6:p.riding?3.4:3.6; // the view follows the body calmly
+ yaw+=clamp(d*(1-Math.exp(-dt*rate*t)),-2.5*dt,2.5*dt);
  let slope=Math.atan(p.grade||0),home=first?-.009:window.__sail?.aboard?-.13:p.riding?-.088:-.049;
  pitch=mix(pitch,home+clamp(slope*.48,-.155,.175),1-Math.exp(-dt*3.68*t))
 }
@@ -114,12 +123,16 @@ function readPad(){
  pad.x=dz(gp?.axes[0]);pad.y=-dz(gp?.axes[1]);pad.lookX=dz(gp?.axes[2]);pad.lookY=dz(gp?.axes[3]);pad.dash=!!gp?.buttons[7]?.pressed;
  if(!gp){pad.buttons=[];return}
  let press=i=>gp.buttons[i]?.pressed&&!pad.buttons[i];
+ const wheel=window.__mounts.stick(pad); // the wheel of the animals is open: the stick chooses on it
+ if(pad.buttons[3]&&!gp.buttons[3]?.pressed)window.__mounts.key(false);
  if(panel.open){
    if(press(1)||press(9)||press(8))panel.close()
- }else if(press(9))openPanel('options');
+ }else if(wheel&&press(0))window.__mounts.pick();
+ else if(wheel&&(press(1)||press(3)))window.__mounts.shut();
+ else if(press(9))openPanel('options');
  else if(press(8))openPanel('chart');
  else if(press(0))interact();
- else if(press(3))toggleRide();
+ else if(press(3))window.__mounts.key(true);
  else if(press(2))cycleCamera();
  else if(press(1)&&p.riding)trailSwitch();
  else if(press(1)&&speaking)endChat();
@@ -127,8 +140,8 @@ function readPad(){
 }
 function stepImpact(index,delay=0){
  const side=index%2?1:-1,s=sin(p.heading),c=cos(p.heading);
- let offset=side*(p.riding?.171:.099);
- let fore=p.riding?(index<2?-.627:.684)+reachAt(p.pace):.5*mix(.565,.333,smooth(2,4.6,p.pace))*mix(1.48,2.47,smooth(1.4,4.5,p.pace));
+ const M=mountOf();let offset=side*(p.riding?M.feet[0]:.099);
+ let fore=p.riding?(index<2?M.feet[1]:M.feet[2])+M.reach(p.pace):.5*mix(.565,.333,smooth(2,4.6,p.pace))*mix(1.48,2.47,smooth(1.4,4.5,p.pace));
  let x=p.x+offset*c+s*fore,z=p.z+offset*s-c*fore,y=height(x,z,p.y),ground=surfaceAt(x,z);
  if(typeof hoofSound==='function')hoofSound(side,ground,delay,index>=2);
  if(ground==='stone')return;
@@ -186,8 +199,8 @@ function innerBounds(x,z){return abs(x)<29&&z<22&&z> -54}
 let gateNote=-10,pressed=0;
 // Nobody walks through a person or an animal. Whoever is hemmed in for two seconds may squeeze past people.
 function canPass(x,z){
- const r=p.riding?.42:.24;let ok=true;
- for(const f of p.riding?[-.75,0,.75]:[0]){const u=sin(p.heading)*f,v=-cos(p.heading)*f;
+ const r=p.riding?.42:.24,z1=.75*mountOf().size;let ok=true;
+ for(const f of p.riding?[-z1,0,z1]:[0]){const u=sin(p.heading)*f,v=-cos(p.heading)*f;
   __way.near(x+u,z+v,p.y,r,p,(b,d)=>{if(b.o===p||pressed>2&&!b.o.beast&&!b.o.goal)return;const was=hypot(p.x+u-b.o.x-b.dx,p.z+v-b.o.z-b.dz)-b.r-r;if(d<was-1e-4)ok=false})}
  return ok
 }
@@ -213,12 +226,13 @@ function move(dt){
  if(window.__flight?.on&&__flight.move(dt)){sounds(false,false,dt);return} // game/flight.js
  if(window.__sail?.aboard&&__sail.move(dt)){sounds(false,false,dt);return} // shared/sail.js
  if(p.grade===undefined)resetMotion();
+ const mount=mountOf(),held=p.riding&&window.__mounts?.hold();
  const side=down('KeyD','ArrowRight')-down('KeyA','ArrowLeft'),steer=keyTurnGain(side,dt);
  let a=side+dx+pad.x,b=down('KeyW','ArrowUp')-down('KeyS','ArrowDown')+dz+pad.y;
  let turnLook=(down('KeyE')-down('KeyQ'))*.91+pad.lookX*1.32;
  yaw+=turnLook*dt*1.91;pitch=clamp(pitch-dt*pad.lookY*1.64,-1.12,1.14);
  freeLook=drag||turnLook||pad.lookY?3:max(0,freeLook-dt);
- let k=hypot(a,b),fast=(running||down('ShiftLeft','ShiftRight')||pad.dash)&&!(window.hudTired&&!p.riding),walking=k>.12;window.hudSprint=fast&&walking&&!p.riding;
+ let k=hypot(a,b),fast=(running||down('ShiftLeft','ShiftRight')||pad.dash)&&!(window.hudTired&&!p.riding),walking=k>.12&&!held;window.hudSprint=fast&&walking&&!p.riding;
  if(trailSign&&(walking||!p.riding||!trailLocation()))trailSign=0;
  let target=aimFromStick(a,b,walking),bend=0;
  if(trailSign){
@@ -255,18 +269,18 @@ function move(dt){
  const count=max(1,ceil(dt*90)),step=dt/count;
  for(let j=0;j<count;j++){
   let diff=deltaTurn(p.heading,target);
-  let rate=p.riding?min(2.62,7.85/max(1,p.pace)):10.6;
+  let rate=p.riding?min(mount.turn,mount.round*mount.turn/2.2/max(1,p.pace)):6.4;
   let w=walking?clamp(diff*6,-rate,rate)*steer:0;
-  p.turn=mix(p.turn,w,1-Math.exp(-step*(p.riding?10:28)));
+  p.turn=mix(p.turn,w,1-Math.exp(-step*(p.riding?8:16)));
   let da=clamp(p.turn*step,-abs(diff),abs(diff));
   if(!p.riding||horseClear(p.x,p.z,p.heading+da))p.heading+=da;
   let s=sin(p.heading),c=cos(p.heading),Y=height(p.x,p.z,p.y);
   // the horse reads the ground under its fore and hind hooves (±1.1 m) and a little ahead at speed (after Vesper)
-  const hs=p.riding?1.1:.78,ah=p.riding?min(1.2,p.pace*.12):0;
+  const hs=p.riding?1.1*mount.size:.78,ah=p.riding?min(1.2,p.pace*.12):0;
   let rise=height(p.x+s*(hs+ah),p.z-c*(hs+ah),p.y)-height(p.x-s*(hs-ah),p.z+c*(hs-ah),p.y);
   let grade=clamp(rise/(2*hs),-.67,.67);
   p.grade=mix(p.grade,grade,1-Math.exp(-step*10));
-  let speed=p.riding?(fast?10.84:4.12):(fast?4.62:1.61);
+  let speed=p.riding?(fast?mount.fast:mount.walk):(fast?4.62:1.61);
   let terrain=surfaceAt(p.x,p.z),inWater=terrain==='water';
   speed*=walking?min(k,1)*max(0,cos(diff)*(p.riding?1:.75)+(p.riding?0:.25)):0;
   if(guided)speed*=abs(diff)>.18?0:cos(diff)**3;
@@ -276,7 +290,7 @@ function move(dt){
     speed*=1-.52*min(1,bend);if(footTraffic)speed=min(speed,2.35);
     if(abs(diff)>.55)speed*=.64
   }
-  let drive=clamp((speed-p.pace)*5,-(p.riding?8.65:11),p.riding?4.94:7.5);
+  let drive=clamp((speed-p.pace)*5,-(p.riding?mount.grip:11),p.riding?mount.push:7.5);
   let gravity=-9.81*p.grade/sqrt(1+p.grade*p.grade);
   const previousSpeed=p.pace;
   p.pace=max(0,p.pace+(drive+gravity*clamp(p.pace*.29,0,.51))*step);
@@ -306,12 +320,12 @@ function move(dt){
   if(abs(p.y-h)<.0003&&abs(p.vy)<.02){p.y=h;p.vy=0}
   let use=hypot(travel,min(travel*.65,abs(h-Y)));
   dist+=use;
-  let stride=p.riding?strideLength(p.pace):window.__stride?__stride(p.id,p.pace):mix(1.48,2.47,smooth(1.4,4.5,p.pace));
+  let stride=p.riding?mount.stride(p.pace):window.__stride?__stride(p.id,p.pace):mix(1.48,2.47,smooth(1.4,4.5,p.pace));
   let oldPhase=p.phase;
   p.phase+=TAU*use/stride;
   for(let i=0;i<(p.riding?4:2);i++){
-    const now=p.riding?hoofCycle(p.pace,i):.25+i*.5;
-    const prior=p.riding?hoofCycle(previousSpeed,i):now;
+    const now=p.riding?mount.cycle(p.pace,i):.25+i*.5;
+    const prior=p.riding?mount.cycle(previousSpeed,i):now;
     const last=oldPhase/TAU-prior,next=p.phase/TAU-now;
     if(travel>0&&floor(next)>floor(last)){
       let delay=step*(j+(floor(next)-last)/max(.00001,next-last));

@@ -90,7 +90,7 @@
     const from = snap || saved, s = from && from.pos; if (!s || Date.now() - from.t > 60 * 864e5) return false;
     const inCity = s.x > -937 && s.x < 325 && s.z > -980 && s.z < 1550;
     if (inCity) { p.x = s.x; p.z = s.z; if (typeof height === 'function') p.y = height(s.x, s.z); yaw = s.yaw; if (typeof freeSpot === 'function') freeSpot(); }
-    else if (typeof travelLand === 'function') travelLand(s.here || 'המקום האחרון', 31.7781 + (s.x - 6) / 111000, 35.2354 + (s.z - 25) / 94370);
+    else if (typeof travelLand === 'function') travelLand(s.here || 'המקום האחרון', 31.7781 + (s.x - 6) / 111000, 35.2354 + (s.z - 25) / 94370, [s.x, s.z, s.yaw]);
     return true;
   }
   const pause = $id('jPause');

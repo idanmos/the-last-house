@@ -11,9 +11,9 @@
     g = o; if (window.__regions && window.__regions.repatch) window.__regions.repatch();
   })();
   const c = Math.cos(0.20246), s = Math.sin(0.20246); // the streets are turned 11.6 degrees
-  function ground(X, Z, base) {
+  function ground(X, Z, base, own) { // own = the town's own floor, without the step down under it
     if (!g) return base; const n = X - GX, e = Z - GZ, u = (e - E0) / S, v = (n - N0) / S, i = Math.max(0, Math.min(W - 2, u | 0)), j = Math.max(0, Math.min(H - 2, v | 0)), a = u - i, b = v - j, k = j * W + i;
-    const y = ((g[k] * (1 - a) + g[k + 1] * a) * (1 - b) + (g[k + W] * (1 - a) + g[k + W + 1] * a) * b) / 50;
+    const y = ((g[k] * (1 - a) + g[k + 1] * a) * (1 - b) + (g[k + W] * (1 - a) + g[k + W + 1] * a) * b) / 50; if (own) return y;
     for (const w of WATER) { const [x, z] = w.poly[0], [x2, z2] = w.poly[2]; if (Math.hypot(e - (x + x2) / 2, -n - (z + z2) / 2) < 75) return Math.min(y - 1.3, w.y - 1.5); } // deep enough under the palace pool
     const p = (e + 130) * c - (n + 12) * s, q = (e + 130) * s + (n + 12) * c; // inside the walls our own stones are the ground: the land stays a little under them
     return p < 390.5 && q < 699.5 && q > -560.5 && y > -1 ? y - 1.3 : y;
@@ -28,20 +28,65 @@
     if (a > -11 && a < -6.02 && side < 20) return TH.y + 1.27; // the boards of the stage
     if (a > -9.5 && a < -7 && side >= 20 && side < 22.2) return TH.y + 1.27 * (22.2 - side) / 2.2; // the steps at its two ends
     if (a > -9.5 && a < -5.5 && side >= 22.2 && side < 24) return TH.y + 0.03; // from the foot of the steps to the passage before the seats
+    if (a > -18 && a < 0.2 && side > 20 && side < 43) { // the side courts, their walls and gates (sides)
+      const gate = Math.abs(a - GATE) < 1.7; if (side < 40.5 && (a < -17 || side > 39.5 && !gate)) return 32767;
+      if (side > 24 && (side < 39.5 || gate)) return a > -6 && side < 34 ? TH.y + 0.02 : ground(X, Z, TH.y, true) + 0.02; }
     if (a < 0.9 || r < 8.55 || r > 38.7) return null; const t = Math.atan2(b, a), q = r - 10;
     if (q < 0) return TH.stairs.some((k) => Math.abs(t - k) * r < 0.7) ? TH.y + (r > 9.25 ? 0.54 : 0.29) : null;
     if (q > 24.4 && q < 25.6 && Math.abs(((t + Math.PI / 2 - 0.06) / ((Math.PI - 0.12) / 24) + 0.5) % 1 - 0.5) * 0.1259 * r < 0.42) return 32767;
     return TH.y + 0.8 + 0.4 * (q < 11.1 ? Math.floor(q / 0.74) : q < 13.3 ? 14 : Math.min(29, Math.floor((q - 2.2) / 0.74)));
   }
+  // The theatre is one closed building: on both sides of the stage a wall runs from the back of the stage building to the end of the outer wall,
+  // as high as the stage building, with an arched gate. So the way in beside the stage (the aditus) leads through a court. That the two parts were joined
+  // is how theatres of the Roman kind were built (Vitruvius 5.6); the height, the gate and its place are a guess.
+  const GATE = -9, HIGH = 10.45;
+  function sides(site) {
+    const T = window.THREE, V = [], N = [], L = [], UV = [], C = [], I = [], SC = { 0: 1.6, 1: 1.8, 3: 2.2, 4: 1 }, LIME = [238, 228, 206], STONE = [224, 210, 178], OCHRE = [206, 168, 104], WOOD = [120, 86, 56], y0 = TH.y;
+    const put = (a, b, h) => [TH.e + a * TH.c + b * TH.s, y0 + h, -(TH.n - a * TH.s + b * TH.c)];
+    const worn = (a, b, h) => 0.97 + 0.05 * Math.sin(a * 1.3 + b * 0.9 + h * 0.4) * Math.sin(h * 0.8 + b * 0.37) + 0.03 * Math.sin((a + b) * 3.1 + h * 0.3); // plaster that has seen some winters
+    function quad(P, n, layer, tint, sky = 0.6) { // P: four corners [a, b, height] in order, n: the way it faces [a, b, up]
+      const far = (i, j) => Math.hypot(...P[i].map((v, k) => v - P[j][k])), nu = layer === 3 ? Math.ceil(Math.max(far(0, 1), far(3, 2)) / 1.6) : 1, nv = layer === 3 ? Math.ceil(Math.max(far(0, 3), far(1, 2)) / 1.6) : 1;
+      if (nu * nv > 1) { const at = (u, v) => P[0].map((q, k) => (q * (1 - u) + P[1][k] * u) * (1 - v) + (P[3][k] * (1 - u) + P[2][k] * u) * v); for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) tile([at(i / nu, j / nv), at((i + 1) / nu, j / nv), at((i + 1) / nu, (j + 1) / nv), at(i / nu, (j + 1) / nv)], n, layer, tint, sky); } else tile(P, n, layer, tint, sky); }
+    function tile(P, n, layer, tint, sky) {
+      const o = V.length / 3, q = P.map((v) => put(...v)), m = [n[0] * TH.c + n[1] * TH.s, n[2], n[0] * TH.s - n[1] * TH.c], u = q[1].map((v, i) => v - q[0][i]), w = q[2].map((v, i) => v - q[0][i]);
+      const x = (u[1] * w[2] - u[2] * w[1]) * m[0] + (u[2] * w[0] - u[0] * w[2]) * m[1] + (u[0] * w[1] - u[1] * w[0]) * m[2];
+      P.forEach(([a, b, h], i) => { V.push(...q[i]); N.push(...m); L.push(layer); const along = Math.abs(n[2]) > 0.7 ? [a, b] : [Math.abs(n[0]) > Math.abs(n[1]) ? b : a, h]; UV.push(along[0] / SC[layer] * 1500, along[1] / SC[layer] * 1500); const dust = layer === 3 ? worn(a, b, h) * (h < 0.9 ? 0.84 + 0.18 * Math.max(0, h) : 1) : 1; C.push(...tint.map((v) => Math.min(1, v / 255 * dust)), h < 0.5 ? sky * 0.85 : sky); });
+      I.push(...(x > 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]).map((k) => o + k)); }
+    function box(a0, a1, b0, b1, h0, h1, layer, tint, skip = '') { [a0, a1] = a0 < a1 ? [a0, a1] : [a1, a0]; [b0, b1] = b0 < b1 ? [b0, b1] : [b1, b0]; const R = h0 < 0.9 && h1 > 2 ? [[h0, 0.9], [0.9, h1]] : [[h0, h1]];
+      for (const [p, q] of R) { quad([[a0, b0, p], [a0, b1, p], [a0, b1, q], [a0, b0, q]], [-1, 0, 0], layer, tint); quad([[a1, b0, p], [a1, b1, p], [a1, b1, q], [a1, b0, q]], [1, 0, 0], layer, tint); quad([[a0, b0, p], [a1, b0, p], [a1, b0, q], [a0, b0, q]], [0, -1, 0], layer, tint); quad([[a0, b1, p], [a1, b1, p], [a1, b1, q], [a0, b1, q]], [0, 1, 0], layer, tint); }
+      quad([[a0, b0, h1], [a1, b0, h1], [a1, b1, h1], [a0, b1, h1]], [0, 0, 1], layer, tint, 0.74); if (h0 > 0.5) quad([[a0, b0, h0], [a1, b0, h0], [a1, b1, h0], [a0, b1, h0]], [0, 0, -1], layer, tint, 0.4); }
+    for (const s of [-1, 1]) {
+      const D = -1.6, S = (v) => s * v; // the footing goes into the ground
+      box(-18, -17, S(20), S(40.5), D, HIGH, 3, LIME); // along the back, in line with the stage building
+      box(-17, GATE - 1.8, S(39.5), S(40.5), D, HIGH, 3, LIME); box(GATE + 1.8, 0.1, S(39.5), S(40.5), D, HIGH, 3, LIME); // the side, left and right of the gate
+      const K = 14, at = (i) => { const t = Math.PI * i / K; return [GATE - 1.8 * Math.cos(t), 3 + 1.8 * Math.sin(t)]; };
+      for (let i = 0; i < K; i++) { const [a, h] = at(i), [a2, h2] = at(i + 1), t = Math.PI * (i + 0.5) / K;
+        for (const [b, n] of [[39.5, -1], [40.5, 1]]) { quad([[a, S(b), h], [a2, S(b), h2], [a2, S(b), HIGH], [a, S(b), HIGH]], [0, S(n), 0], 3, LIME);
+          const o = (q) => [GATE + (q[0] - GATE) * 1.26, 3 + (q[1] - 3) * 1.26], f = b + n * 0.07, tone = STONE.map((v) => v * (0.94 + 0.1 * rnd(i * 7 + b + s))); // the ring of cut stones
+          quad([[a, S(f), h], [a2, S(f), h2], [o([a2])[0], S(f), o([a2, h2])[1]], [o([a])[0], S(f), o([a, h])[1]]], [0, S(n), 0], 1, tone); quad([[o([a])[0], S(f), o([a, h])[1]], [o([a2])[0], S(f), o([a2, h2])[1]], [o([a2])[0], S(b), o([a2, h2])[1]], [o([a])[0], S(b), o([a, h])[1]]], [-Math.cos(t), 0, Math.sin(t)], 1, tone); }
+        quad([[a, S(39.43), h], [a2, S(39.43), h2], [a2, S(40.57), h2], [a, S(40.57), h]], [Math.cos(t), 0, -Math.sin(t)], 1, STONE, 0.5); }
+      quad([[GATE - 1.8, S(39.5), HIGH], [GATE + 1.8, S(39.5), HIGH], [GATE + 1.8, S(40.5), HIGH], [GATE - 1.8, S(40.5), HIGH]], [0, 0, 1], 3, LIME, 0.74);
+      for (const j of [-1, 1]) { const e = GATE + j * 1.8; box(e, e + j * 0.47, S(39.43), S(40.57), D, 3, 1, STONE); box(e - j * 0.04, e + j * 0.55, S(39.36), S(40.64), 2.82, 3.04, 1, STONE); // the posts and their caps
+        box(e - j * 0.1, e - j * 0.02, S(37.75), S(39.45), 0.06, 2.95, 4, WOOD); for (const h of [0.5, 1.5, 2.5]) box(e - j * 0.13, e - j * 0.1, S(37.8), S(39.4), h, h + 0.14, 4, WOOD.map((v) => v * 0.8)); } // the leaves stand open
+      box(GATE - 1.8, GATE + 1.8, S(39.4), S(40.7), D, 0.05, 1, STONE); // the sill
+      for (let i = 0; i <= 4; i++) box(-18.22, -18, S(20 + i * 5.03) - 0.4, S(20 + i * 5.03) + 0.4, D, HIGH - 0.5, 3, LIME); // flat pillars, like those on the back of the stage building
+      for (const a of [-17.6, -13.4, -4.6, -0.4]) box(a - 0.4, a + 0.4, S(40.5), S(40.72), D, HIGH - 0.5, 3, LIME);
+      for (const [h, k, d] of [[HIGH - 0.5, 0.16, 0.18], [HIGH - 0.32, 0.26, 0.16], [HIGH - 0.16, 0.36, 0.2]]) { box(-18 - k, -17 + k, S(20), S(40.5 + k), h, h + d, 1, STONE); box(-17 + k, 0.1, S(39.5 - k), S(40.5 + k), h, h + d, 1, STONE); } // the cornice
+      box(-17, -16.97, S(20.1), S(39.5), 0.02, 1.35, 3, OCHRE); for (const [p, q] of [[-16.97, GATE - 2.3], [GATE + 2.3, 0]]) box(p, q, S(39.47), S(39.5), 0.02, 1.35, 3, OCHRE); // the painted foot of the walls inside, as in the rest of the town
+    }
+    const G = new T.BufferGeometry(), n = L.length, F = (name, list, k) => G.setAttribute(name, new T.Float32BufferAttribute(list, k)); F('position', V, 3); F('normal', N, 3); F('aL', L, 1); F('aUV', UV, 2); F('aT', C, 4); F('aW0', new Float32Array(n), 1); F('aS', new Float32Array(n * 4).fill(0.42), 4); // sun that comes back from the ground and the walls across
+    F('aG', Float32Array.from({ length: n * 4 }, (v, i) => (i % 4 === 3 ? 1 : 0)), 4); G.setIndex(I); G.computeBoundingSphere(); const m = new T.Mesh(G, site.mat); m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; m.name = 'theatre sides'; site.root.add(m); m.updateMatrixWorld(true); return m;
+  }
+  const inWall = (T) => T.some(([X, , Z], i) => { const q = T[(i + 1) % T.length], n = Math.ceil(Math.hypot(q[0] - X, q[2] - Z)); for (let k = 0; k <= n; k++) if (seats(X + (q[0] - X) * k / (n || 1), Z + (q[2] - Z) * k / (n || 1)) === 32767) return true; return false; });
   // people who go about: some alone, some two together, on closed walks through the streets
   const rnd = (n) => { const q = Math.sin(n * 91.7 + 3.1) * 43758.5453; return q - Math.floor(q); };
-  function walkers(site) { const out = [], tours = (site.extra.tours || []).map((T) => T.map(([x, y, z]) => [GX - z, y + site.yOff, GZ + x]));
+  function walkers(site) { const out = [], tours = (site.extra.tours || []).map((T) => T.map(([x, y, z]) => [GX - z, y + site.yOff, GZ + x])).filter((T) => !inWall(T));
     tours.forEach((T, i) => { const n = Math.min(14, Math.max(3, T.length / 3 | 0)), greek = tours[i][0][0] < GX + 370 ? 'greek' : ''; for (let k = 0; k < n; k++) { const id = i * 20 + k, leg = Math.floor(k / n * T.length), pace = 0.95 + rnd(id) * 0.4, side = 0.15 + rnd(id + 0.5) * 0.35, P = T[leg], add = (s) => out.push({ x: P[0], y: P[1], z: P[2], yaw: 0, tour: T, leg, pace, side: s, job: '', group: rnd(id + 0.2) < 0.6 ? greek : '' }); add(side); if (rnd(id + 0.7) < 0.3) add(side - 0.75); } });
     return out; }
-  let pool = null, stands = null, steps = null; const fires = [];
+  let pool = null, stands = null, steps = null, wings = null; const fires = [];
   if (window.__baked) window.__baked.add('caesarea', { gx: GX, gz: GZ, v: '654b447e', reach: 3500, sea: 1500, ahead: 280, over: seats,
     group: (e, z) => (Math.hypot(e + 57, z + 480) > 110 && Math.abs(Math.sin(e * 12.99 + z * 78.2)) < 0.6 ? 'greek' : ''), // a mixed town: Greeks and Syrians the greater part, Jews round the synagogue (the shares are a guess)
-    ready(site) { const T = window.THREE; pool = new T.Group(); for (const w of WATER) { const sh = new T.Shape(w.poly.map(([x, z]) => new T.Vector2(x, z))), q = new T.ShapeGeometry(sh), P = q.attributes.position; for (let i = 0; i < P.count; i++) P.setXYZ(i, -P.getY(i), 0, P.getX(i)); q.computeVertexNormals(); if (q.attributes.normal.getY(0) < 0) { q.index.array.reverse(); q.computeVertexNormals(); }
+    ready(site) { const T = window.THREE; wings = sides(site); pool = new T.Group(); for (const w of WATER) { const sh = new T.Shape(w.poly.map(([x, z]) => new T.Vector2(x, z))), q = new T.ShapeGeometry(sh), P = q.attributes.position; for (let i = 0; i < P.count; i++) P.setXYZ(i, -P.getY(i), 0, P.getX(i)); q.computeVertexNormals(); if (q.attributes.normal.getY(0) < 0) { q.index.array.reverse(); q.computeVertexNormals(); }
       const m = new T.Mesh(q, window.__matLib.get(7)); m.position.set(GX, w.y + site.yOff, GZ); m.renderOrder = 2; m.name = 'caesarea pool'; pool.add(m); } window.__scene.add(pool);
       const T3 = window.THREE, L = site.extra.lamps, at = new T3.Object3D(), g = new T3.LatheGeometry([[0.17, 0], [0.18, 0.04], [0.04, 0.1], [0.03, 1.3], [0.13, 1.37], [0.14, 1.43], [0, 1.4]].map(([x, y]) => new T3.Vector2(x, y)), 12); // lamps on bronze stands round the main places
       stands = new T3.InstancedMesh(g, new T3.MeshStandardMaterial({ color: 0x5b4426, roughness: 0.5, metalness: 0.6 }), L.length); stands.castShadow = stands.receiveShadow = true;
@@ -51,8 +96,9 @@
         for (const t of TH.stairs) for (const [r, d, h] of [[9.275, 1.45, 0.29], [9.625, 0.75, 0.54]]) { const [x, z] = inTheatre(r, t); at.position.set(x, TH.y + site.yOff + h / 2 - 0.05, z); at.rotation.set(0, Math.PI - Math.atan2(z - inTheatre(0, 0)[1], x - inTheatre(0, 0)[0]), 0); at.scale.set(d, h + 0.1, 1.4); at.updateMatrix(); M.setMatrixAt(i++, at.matrix); }
         M.castShadow = M.receiveShadow = true; M.computeBoundingSphere(); window.__scene.add(M); }
       if (window.__avenue && __avenue.guests) __avenue.guests('caesarea walks', walkers(site)); },
-    gone() { if (steps) { window.__scene.remove(steps); steps.geometry.dispose(); steps.material.dispose(); steps = null; }  if (window.__avenue && __avenue.guests) __avenue.guests('caesarea walks', null); if (pool) { window.__scene.remove(pool); pool.children.forEach((m) => m.geometry.dispose()); pool = null; } if (stands) { window.__scene.remove(stands); stands.geometry.dispose(); stands.material.dispose(); stands = null; } for (const q of fires.splice(0)) { const i = lamps.indexOf(q); if (i >= 0) lamps.splice(i, 1); } } });
+    gone() { if (wings) { wings.geometry.dispose(); wings = null; } if (steps) { window.__scene.remove(steps); steps.geometry.dispose(); steps.material.dispose(); steps = null; }  if (window.__avenue && __avenue.guests) __avenue.guests('caesarea walks', null); if (pool) { window.__scene.remove(pool); pool.children.forEach((m) => m.geometry.dispose()); pool = null; } if (stands) { window.__scene.remove(stands); stands.geometry.dispose(); stands.material.dispose(); stands = null; } for (const q of fires.splice(0)) { const i = lamps.indexOf(q); if (i >= 0) lamps.splice(i, 1); } } });
   (window.__villageKit ||= {}).caesarea = KIT;
+  KIT.arrive = inTheatre(-6.8, 0); KIT.look = inTheatre(20, 0); // whoever comes to Caesarea stands on the stage
   __villageKit.theatre = { arrive: inTheatre(-6.8, 0), look: inTheatre(20, 0) }; // #theatre: on the stage, before the seats
   __villageKit['theatre-seats'] = { arrive: inTheatre(34, (Math.PI - 0.12) / 48), look: inTheatre(-12, 0) }; // #theatre-seats: the gallery over the last row, between two columns, looking at the stage and the sea behind it
   (window.__siteBuild ||= {}).caesarea = () => null; // everything is drawn by baked.js

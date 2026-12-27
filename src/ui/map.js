@@ -78,9 +78,13 @@ function markExplored(){
  if(!landSeen.has(k)){landSeen.add(k);clearTimeout(exploredSave);exploredSave=setTimeout(()=>{try{localStorage.setItem('house.explored',JSON.stringify([...landSeen]))}catch{}},2000)}
 }
 setInterval(()=>{if(typeof p!=='undefined')markExplored()},2000);
-function travelLand(name,la,lo){
+function travelLand(name,la,lo,keep){ // keep: [x, z, view] of a saved game
  if(name==='ירושלים'){visit(2);return}
- let [gx,gz]=landGame(la,lo);const trip=++landTrip;window.__arriveName=name;
+ let [gx,gz]=landGame(la,lo);const trip=++landTrip;window.__arriveName=name;window.__keepSpot=keep&&hypot(p.x-gx,p.z-gz)>120?keep:null;
+ if(name==='קיסריה'&&!keep&&hypot(gx-80192,gz+32335)<120){ // one always comes to Caesarea on the stage of its theatre
+  const k=window.__villageKit?.theatre;if(k)[gx,gz]=k.arrive;
+  if(k&&hypot(p.x-gx,p.z-gz)<120){if(panel.open)panel.close();dismount(false);p.x=gx;p.z=gz;p.y=height(gx,gz);yaw=p.heading=atan2(k.look[0]-gx,gz-k.look[1]);return}
+  window.__arriveAt='theatre'}
  if(name==='מערת המכפלה'){gx-=34;yaw=p.heading=PI/2} // its wall has no gate, so one arrives in front of it
  if(typeof triggerTravelFade==='function')triggerTravelFade(name);
  stopTour();resetMotion();dismount(false);endChat();running=false;p.pace=0;

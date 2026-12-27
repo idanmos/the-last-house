@@ -10,19 +10,20 @@ function note(from,to,duration,strength=.07,delay=0){
  g.gain.setValueAtTime(.0001,at);g.gain.linearRampToValueAtTime(strength,at+.016);g.gain.exponentialRampToValueAtTime(.0001,at+duration);
  o.connect(g).connect(volume);o.start(at);o.stop(at+duration)
 }
-function horseClear(x,z,angle){
+function horseClear(x,z,angle,M=mountOf()){
  if(footOnly(x,z))return false;
- for(let v of [-1.18,-.56,0,.62,1.46]){
+ for(let v of [-1.18,-.56,0,.62,1.46]){v*=M.size;
   let a=x+sin(angle)*v,b=z-cos(angle)*v,h=height(a,b);
-  if(onMount(a,b)||!valid(a,b,h,.436,2.52)||abs(h-height(x,z))>.86)return false
+  if(onMount(a,b)||!valid(a,b,h,.436*M.size,M.tall)||abs(h-height(x,z))>.86)return false
  }return true
 }
 function leaveMount(required){
  let a=p.heading;
+ const M=mountOf(),wide=max(1,M.size*1.08);
  for(let [right,front] of [[1.18,0],[-1.18,0],[1.4,.4],[-1.4,.4],[0,1.87],[0,-1.8]]){
-   let x=p.x+right*cos(a)+front*sin(a),z=p.z+right*sin(a)-front*cos(a),y=height(x,z,p.y);
+   right*=wide;front*=wide;let x=p.x+right*cos(a)+front*sin(a),z=p.z+right*sin(a)-front*cos(a),y=height(x,z,p.y);
    if(!valid(x,z,y)||!sight(p.x,p.z,p.y,x,z))continue;
-   restingHorse={x:p.x,y:height(p.x,p.z,p.y),z:p.z,heading:a,phase:0,gait:0,pace:0,idle:true,bank:0,grade:p.grade||0};
+   restingHorse={mount:p.mount||'horse',x:p.x,y:height(p.x,p.z,p.y),z:p.z,heading:a,phase:0,gait:0,pace:0,idle:true,bank:0,grade:p.grade||0};
    p.x=x;p.z=z;p.y=y;return true
  }
  return required
@@ -30,24 +31,24 @@ function leaveMount(required){
 function dismount(warn=false){
  if(warn&&p.riding)leaveMount(true);
  trailSign=0;p.turn=0;p.vy=0;p.grade=0;p.bank=0;p.accel=0;
- p.riding=false;p.pace=0;p.gait=0;p.phase=0;
+ p.riding=false;p.mount='';p.pace=0;p.gait=0;p.phase=0;
  $('ride').classList.remove('on');$('ride').setAttribute('aria-label','רכיבה על סוס');$('ride').title='רכיבה (H)';
  if(warn){distance=4.45;running=false;$('run').classList.remove('on');toast('מכאן ממשיכים ברגל')}
 }
 function toggleRide(){
  if(tour?.auto)guideFoot(false);
  if(p.riding){
-   if(!leaveMount(false)){toast('צריך מקום פנוי לצד הסוס');return}
-   dismount();running=false;$('run').classList.remove('on');distance=4.45;toast('הסוס מחכה כאן');return
+   const M0=mountOf();if(!leaveMount(false)){toast('צריך מקום פנוי לצד הסוס');return}
+   dismount();running=false;$('run').classList.remove('on');distance=4.45;toast(M0.he+' מחכה כאן');return
  }
  if(footOnly(p.x,p.z)){toast('הכניסה לאזור הזה ברגל בלבד');return}
  if(sabbathNow()){toast('שבת היום. בשבת לא רוכבים, ממשיכים ברגל.');return}
- if(restingHorse&&hypot(restingHorse.x-p.x,restingHorse.z-p.z)<3.1&&sight(p.x,p.z,p.y,restingHorse.x,restingHorse.z)&&horseClear(restingHorse.x,restingHorse.z,restingHorse.heading)){
+ if(restingHorse&&(restingHorse.mount||'horse')==='horse'&&hypot(restingHorse.x-p.x,restingHorse.z-p.z)<3.1&&sight(p.x,p.z,p.y,restingHorse.x,restingHorse.z)&&horseClear(restingHorse.x,restingHorse.z,restingHorse.heading)){
   let {x,y,z,heading}=restingHorse;Object.assign(p,{x,y,z,heading});yaw=heading
  }
  if(!horseClear(p.x,p.z,p.heading)){toast('צריך מקום פנוי לסוס');return}
  endChat();note(987,1568,.28,.067);note(1397,1109,.27,.055,.21);
- restingHorse=null;resetMotion();p.riding=true;p.phase=0;p.pace=0;distance=5.47;pitch=clamp(pitch,-.22,-.043);
+ restingHorse=null;resetMotion();p.riding=true;p.mount='horse';p.phase=0;p.pace=0;distance=5.47;pitch=clamp(pitch,-.22,-.043);
  $('ride').classList.add('on');$('ride').setAttribute('aria-label','ירידה מהסוס');$('ride').title='ירידה מהסוס (H)';toast('רכיבה · לחיצה נוספת לירידה')
 }
 $('ride').onclick=toggleRide;

@@ -2515,6 +2515,7 @@ window.createThreeRenderer = function createThreeRenderer(canvas, hooks) {
   const humanRoot = new THREE.Group();
   scene.add(humanRoot);
   const heroRig = new ThreeHuman(shared, false, true, false, true);
+  heroRig.root.traverse((o) => { for (const m of [].concat(o.material || [])) m.userData.gone = window.__heroGone ||= { value: 0 }; }); // so that the player can melt in where the eagle lands
   humanRoot.add(heroRig.root);
   const npcPoolMale = [];
   const npcPoolFemale = [];
@@ -2682,24 +2683,26 @@ window.createThreeRenderer = function createThreeRenderer(canvas, hooks) {
 
     // 5. Render Hero (On Foot OR Seated in Horse Saddle!) + All Visible NPCs as 23-bone MakeHuman SkinnedMeshes!
     const skins = [0xc98c62, 0xc9966e, 0xad7652, 0xd8a278, 0xa86b47, 0xbf8058];
+    const me = window.__flight?.body || player; // see people/draw.js
     if (showHero) {
       const isGuard = persona === 'fighter';
-      if (window.__gear) window.__gear.dress(heroRig, onMount(player.x, player.z)); else heroRig.configure(
+      if (window.__gear) window.__gear.dress(heroRig, onMount(me.x, me.z)); else heroRig.configure(
         skins[0],
         isGuard ? 0x415565 : 0xb89365,
         0x2e1e17,
         isGuard ? 0x963c29 : 0xf4e8c4,
         true,
-        onMount(player.x, player.z)
+        onMount(me.x, me.z)
       );
-      if (player.riding && window.__THREE_RIDER__) {
+      if (me.riding && window.__THREE_RIDER__) {
         const rd = window.__THREE_RIDER__;
-        heroRig.animate(rd.x, rd.y, rd.z, rd.heading, 0, 0, 1.0, t, 0, { rider: true, bank: rd.bank, cycle: rd.cycle, power: rd.power, idle: rd.idle, lean: rd.lean });
-      } else if (!player.riding) {
-        heroRig.animate(player.x, player.y, player.z, player.heading, player.phase, player.gait, 1.0, t, 0, player);
+        heroRig.animate(rd.x, rd.y, rd.z, rd.heading, 0, 0, 1.0, t, 0, { rider: true, bank: rd.bank, cycle: rd.cycle, power: rd.power, idle: rd.idle, lean: rd.lean, tip: rd.tip });
+      } else if (!me.riding) {
+        heroRig.animate(me.x, me.y, me.z, me.heading, me.phase, me.gait, 1.0, t, 0, me);
       } else {
         heroRig.root.visible = false;
       }
+      heroRig.bones[4].visible = !(window.__heroGone?.value > 0.5); // hair and beard come with the second half
     } else {
       heroRig.root.visible = false;
     }

@@ -101,6 +101,7 @@ function leave(b, moved) { // moved: something else took the player away (the ma
   S.aboard = null; b.hop = b.cast = null; b.v = b.row = b.heel = 0; p.house = null; p.vy = 0; [distance, pitch] = S.view; if (moved) S.boats.delete(b.id), hide(b); else S.shore = null;
 }
 function hide(b) { crew(b, false); if (b.root) { window.__scene.remove(b.root); window.__noDepth = window.__noDepth.filter((o) => o !== b.lid); b.root = null; } }
+S.leave = () => S.aboard && leave(S.aboard, false);
 S.move = (dt) => { // in place of the walk (core/motion.js), one step of the world
   const b = S.aboard; if (S.was && Math.hypot(p.x - S.was[0], p.z - S.was[1]) > 3) { S.was = null; leave(b, true); return false; }
   const turnBy = (down('KeyE') - down('KeyQ')) * 0.91 + pad.lookX * 1.32; yaw += turnBy * dt * 1.91; pitch = cl(pitch - dt * pad.lookY * 1.64, -1.12, 1.14);

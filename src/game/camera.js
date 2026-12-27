@@ -4,8 +4,9 @@
 // the need to rise is judged on the camera's own plain height, not on the raised one, or the two would chase each other;
 // and the passage between the shoulder and the eyes (eye: 0..1) is a short glide with a margin, not a switch.
 const camAuto={tilt:0,free:1,t:-1,up:0,eye:0,hid:false,yaw:0,spin:0};
-function camera(aspect){
- if(window.__flight?.on)return __flight.camera(aspect);
+function camera(aspect){return window.__flight?__flight.view(aspect,walkerCamera):walkerCamera(aspect)} // the eagle's own view, and the way to it and back (game/flight.js)
+function walkerCamera(aspect){
+ const M=mountOf(),sunk=p.riding?window.__mounts?.lift()||0:0; // sunk: a camel that kneels takes the rider down with it
  const [reach,lift,dip,scale]=first?lenses.first.shape:cameraShape();
  const cdt=camAuto.t<0?0:clamp(time-camAuto.t,0,.1);camAuto.t=time;
  let fh=aspect<.8?.906:aspect<1.2?.76:.62;
@@ -28,9 +29,9 @@ function camera(aspect){
    const breadth=abs(sin(yaw-p.heading));
    d=max(d,(.82+1.04*breadth)/(fh*aspect))
  }
- const offFor=tl=>{let o=p.riding?max(.54,1.31+d*(.079-tl)):max(.61,1.01+d*(.161-tl));if(current===1&&!p.riding)o=d*max(.137,.458-tl);return o};
+ const offFor=tl=>{let o=p.riding?max(.54,M.pivot-.72+sunk+d*(.079-tl)):max(.61,1.01+d*(.161-tl));if(current===1&&!p.riding)o=d*max(.137,.458-tl);return o};
  let offH=offFor(tilt);
- let pivot=(p.riding?2.03:1.58)+(p.riding||first?0:.32*smooth(3.9,1.6,camAuto.free*d)),X=p.x,Y=p.y+pivot,Z=p.z;
+ let pivot=(p.riding?M.pivot+sunk:1.58)+(p.riding||first?0:.32*smooth(3.9,1.6,camAuto.free*d)),X=p.x,Y=p.y+pivot,Z=p.z;
  let dist=d*cos(tilt*.66),shoulder=.245*d*clamp((p.z-7)/16,0,1)*clamp((32-abs(p.x))/10,0,1)*clamp((49-p.z)/9,0,1);
  if(!first&&!p.riding&&p.x< -321&&p.x> -855&&abs(p.z-pilgrimZ(p.x))<3)shoulder=.081*d;
  // AC-style Over-the-Shoulder cinematic framing & subtle organic stride cadence weight
@@ -70,7 +71,7 @@ function camera(aspect){
  camAuto.eye=first||!cdt?+camAuto.hid:clamp(camAuto.eye+(camAuto.hid?1:-1)*cdt*4.5,0,1);
  let show=!camAuto.hid;const eye=smooth(0,1,camAuto.eye);
  Y=max(p.y+.22,Y)+p.gait*.009*sin(p.phase*2-.62);
- X=mix(X,p.x,eye);Z=mix(Z,p.z,eye);Y=mix(Y,p.y+(p.riding?2.39:1.62)+.02*p.gait*sin(2*p.phase),eye);
+ X=mix(X,p.x,eye);Z=mix(Z,p.z,eye);Y=mix(Y,p.y+(p.riding?M.eye+sunk:1.62)+.02*p.gait*sin(2*p.phase),eye);
  if(p.riding&&eye){
    X+=sin(p.heading)*.185*eye;Z-=cos(p.heading)*.185*eye;Y+=(.035*cos(p.phase*2)*p.gait+.038*p.grade)*eye
  }

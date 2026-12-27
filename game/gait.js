@@ -6,6 +6,7 @@
 const N = 16, W = 2048, R = 3, TAU = Math.PI * 2, CAP = 10; // poses in a ring, texture width, half size of the box that holds an animal (m), animals of one look
 const LOOKS = {
   horse: { states: [[0, 0], [1.5, 1], [4, 1], [7.3, 1], [10, 1], [0, 0, true]], paces: [0, 1.5, 4, 7.3, 10] }, // [pace, gait, resting]
+  ass: { states: [[0, 0, true], [1.6, 1], [4.6, 1]], paces: [0, 1.6, 4.6] }, // a donkey that is ridden
   beast: { states: [[0, 0, true], [1.2, 1]], paces: [0, 1.2] },
 };
 const kinds = new Map(), queue = [], meshes = new Map();
@@ -81,7 +82,7 @@ function meshOf(K, coat) { const key = K.key + '|' + coat; let m = meshes.get(ke
   const a0 = new THREE.InstancedBufferAttribute(new Float32Array(CAP * 4), 4).setUsage(THREE.DynamicDrawUsage), a1 = new THREE.InstancedBufferAttribute(new Float32Array(CAP * 4), 4).setUsage(THREE.DynamicDrawUsage); g.setAttribute('aG0', a0); g.setAttribute('aG1', a1);
   m = new THREE.InstancedMesh(g, K.mats, CAP); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.customDepthMaterial = K.depth; m.frustumCulled = false; m.castShadow = m.receiveShadow = true; m.count = 0; m.name = 'gait ' + key; window.__scene.add(m); m = { m, a0, a1, n: 0 }; meshes.set(key, m); return m; }
 
-const lookOf = (p) => p.beast ? [p.beast === 'camel' ? 'camel' : p.beast + (p.load ?? 0), LOOKS.beast, p.coat || 0] : ['horse', LOOKS.horse, livery];
+const lookOf = (p) => p.beast ? [p.beast === 'camel' ? 'camel' : p.beast + (p.load ?? 0), p.load === 'ride' ? LOOKS.ass : LOOKS.beast, p.coat || 0] : ['horse', LOOKS.horse, livery];
 function want(p) { const [key, look, coat] = lookOf(p); let K = kinds.get(key); if (!K) { K = { key, look, beast: p.beast, load: p.load ?? 0, coat, at: 0 }; kinds.set(key, K); p.beast ? queue.push(K) : queue.unshift(K); } return K; }
 function blend(K, pace, q) { const L = K.look.paces; if (q < 0.98) { let i = 1; while (i + 1 < L.length && pace > (L[i] + L[i + 1]) / 2) i++; return [0, i, q]; } let i = 1; while (i + 2 < L.length && pace > L[i + 1]) i++; if (L.length < 3) return [0, 1, 1]; return [i, i + 1, cl((pace - L[i]) / (L[i + 1] - L[i]), 0, 1)]; }
 
@@ -95,7 +96,7 @@ function put(p, t) { if (!G.on || !window.__threeEng || !window.THREE) return fa
   const c = Math.cos(p.heading), s = Math.sin(p.heading); M.m.instanceMatrix.array.set([c, 0, s, 0, 0, 1, 0, 0, -s, 0, c, 0, p.x, p.y, p.z, 1], i * 16); return true; }
 
 // what still has to be worked out every frame: where the rider sits
-function extras(p, t) { const K = kinds.get('horse'), q = p.gait, a = p.phase, [s0, s1, k] = blend(K, p.pace, q), P = K.look.paces;
+function extras(p, t) { const K = kinds.get('horse') || { look: LOOKS.horse }, q = p.gait, a = p.phase, [s0, s1, k] = blend(K, p.pace, q), P = K.look.paces;
   const at = (pace, g) => { const gl = sm(4.8, 7.2, pace), tr = sm(1.8, 3.23, pace) * (1 - gl); return [g * ((0.023 + 0.029 * tr) * Math.cos(a * 2) + gl * 0.064 * Math.sin(a - 1.13)), 0.05 * gl * Math.sin(a - 0.24) + tr * g * 0.042 * Math.cos(2 * a - 0.68), -0.073 * gl + 0.029 * g * Math.sin(a - 0.59)]; };
   const A = at(P[s0], s0 ? 1 : 0), B = at(P[s1], 1), bob = mx(A[0], B[0], k), rise = mx(A[1], B[1], k), shift = mx(A[2], B[2], k);
   const bank = p.bank || 0, slope = cl(p.grade || 0, -0.52, 0.52), roll = -bank * 0.51 + 0.019 * q * Math.cos(a) + 0.012 * Math.sin(t * 0.83 + 0.4) * (1 - q), si = Math.sin(p.heading), co = Math.cos(p.heading);
@@ -103,6 +104,7 @@ function extras(p, t) { const K = kinds.get('horse'), q = p.gait, a = p.phase, [
   return { bob, slope, rider: { x: p.x + co * roll - si * shift, y: p.y + 0.678 + bob + rise, z: p.z + si * roll + co * shift, heading: p.heading, bank, cycle: a, power: q, idle: !!p.idle, lean, pace: p.pace, accel: p.accel || 0, grade: slope, t } }; }
 
 G.prepare = () => { const K = kinds.get('horse'); if (K && K.ready) { meshOf(K, livery); window.__threeEng.renderer.initTexture(K.tex); } };
+G.want = (q) => { const K = want(q); return K.ready; };
 G.ready = (k) => { const K = kinds.get(k); return !!K && !!K.ready; };
 // The pack animals within R metres of a place, made ready before anyone sees them. The old way of drawing one costs 10 ms and 5 MB in
 // every frame, and it used to begin when the camera first turned to the animal. ms = time to spend now; true while some are missing.

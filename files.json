@@ -41,7 +41,10 @@
   "yodfat.js": "engine/sites/yodfat.js",
   "cities.js": "engine/sites/city-plan.js",
   "sail.js": "content/berths.js",
+  "bird.js": "game/bird.js",
   "flight.js": "game/flight.js",
+  "mounts.js": "game/mounts.js",
+  "wheel.js": "ui/wheel.js",
   "npc.js": "life/npc.js"
  }
 }

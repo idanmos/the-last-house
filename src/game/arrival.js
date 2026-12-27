@@ -18,6 +18,7 @@ async function settle(rec, show) {
 }
 // out of any wall that was built round the player, looking down the open street
 function stand(id) {
+  const keep = window.__keepSpot; window.__keepSpot = null; if (keep) { [p.x, p.z] = keep; p.y = height(p.x, p.z); yaw = p.heading = keep[2]; if (typeof villageFolk === 'function') villageFolk(); if (!valid(p.x, p.z, p.y)) { freeSpot(); faceOpen(); } return; } // a saved game: the same spot and the same view
   const k = id && window.__villageKit && window.__villageKit[id], q = k && (k.arrive || k.north || k.court);
   if (q) { p.x = q[0] - (k.arrive ? 0 : 6); p.z = q[1]; p.y = height(p.x, p.z); const to = k.look || k.mid; if (to) yaw = p.heading = Math.atan2(to[0] - p.x, p.z - to[1]); }
   if (typeof villageFolk === 'function') villageFolk();

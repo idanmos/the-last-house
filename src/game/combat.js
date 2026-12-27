@@ -101,7 +101,7 @@
       st.textContent = `#jFight{position:absolute;inset:0;pointer-events:none;z-index:6}#jFight .med{position:absolute;pointer-events:auto;width:calc(var(--u,1px)*64);height:calc(var(--u,1px)*64)}
         
         #jHurt{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 45%,rgba(120,10,0,.55));opacity:0;transition:opacity .35s}
-        #jhud.fight #jHand,#jhud.fight #jLamp,#jhud.fight #jFocus,#jhud.fight #jWhistle,#jhud.fight #jSpur,#jhud.fight #jDis{visibility:hidden}`;
+        #jhud.fight #jHand,#jhud.fight #jLamp,#jhud.fight #jFocus,#jhud.fight #jMount,#jhud.fight #jSpur{visibility:hidden}`;
       document.head.append(st);
       const tap = (id, f) => $(id).addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); f(); });
       tap('jStrike', press); tap('jParry', parry); tap('jWeapon', () => { B.weapon = B.weapon === 'sword' ? 'sling' : 'sword'; weaponMesh(); buttons(true); });

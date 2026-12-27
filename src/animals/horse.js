@@ -336,12 +336,18 @@ function horse(p,t,eyes=false){
  }
  }else{
   // Pack saddle (a felt pad on a wooden frame), girth, and two loads hanging on the flanks.
+  const cloth=p.load==='ride';
+  if(cloth){ // the donkey's cloth (Mishnah Shabbat 5:2), folded and tied with a girth: this is what one sat on
+   const lay=(i,d,up)=>{const u=PI*(i/20*1.24-.12),drop=1-smooth(-.2,.37,sin(u));return [(.395+up-.03*d+.01*drop)*cos(u),h-.013+(.387+up)*sin(u)-.03*d,d+.012*drop*q*sin(a+d*9),.94+.05*sin(u),i*.4,d*6]};
+   for(const [up,z0,z1,c] of [[0,-.42,.4,0x6d4a33],[.022,-.3,.3,0xb09a72]])for(let i=0;i<20;i++)for(let j=0;j<6;j++){const lo=mix(z0,z1,j/6),hi=mix(z0,z1,(j+1)/6),k=min(i,19-i);face(lay(i,lo,up),lay(i+1,lo,up),lay(i+1,hi,up),lay(i,hi,up),j===0||j===5||k===1?tone(c,.62):c,21)}
+  }else{
   oval(0,h+.36,-.06,.31,.07,.37,0x4d3c2f,12);
   for(const zz of [-.3,.18])rod([-.22,h+.42,zz],[.22,h+.42,zz],.022,0x6a4a2e,.022,6);
+  }
   for(let s of [-1,1]){
    const girth=i=>[s*(.384+.012*sin(i*.27))*cos(i*PI/24),h-.012-.389*sin(i*PI/24),-.2];
    for(let j=0;j<12;j++)rod(girth(j),girth(j+1),.02,0x5a4330,.02,5);
-   const L=p.load||0;if(L<0)continue;
+   const L=p.load||0;if(L<0||cloth)continue;
    if(L===0){oval(s*.45,h+.06,-.06,.15,.25,.27,0x9a7646,12);for(let k=0;k<5;k++)rod([s*.6,h-.15+k*.1,-.3],[s*.6,h-.15+k*.1,.18],.006,0x6f5232,.006,4)} // wicker basket
    else if(L===1){oval(s*.43,h+.1,-.06,.13,.2,.3,0x7a6a55,10);oval(s*.43,h+.3,-.06,.09,.05,.22,0x6a5a46,8)} // goat-hair sack
    else{for(const zz of [-.22,.12]){oval(s*.42,h+.05,zz,.13,.22,.13,0xa7643c,12);oval(s*.42,h+.29,zz,.05,.05,.05,0x8e5332,7)}} // two jars

@@ -52,12 +52,13 @@ async function start(){
   westStart();chooseTime(545);chooseRole(location.hash.slice(1));distance=3.22;pitch=-.074
  }
  if(stable.open)stable.close();
- {const at=__at();
+ const byLink=(at)=>{
   const place={huldah:4,pools:6,market:16}[at];
   if(place!==undefined){chooseTime(600);visit(place)}
   else if(at==='caravan'){chooseTime(600);visit(12);window.__toCaravan=true;if(window.__caravan?.on)__caravan.go()} // caravan.js takes the player to the camels
   else if(/^sail-/.test(at))window.__sail?.go(at.slice(5));
-  else if(at){let n=0;const go=()=>{const s=(window.__landSites||[]).find(s=>s.id===(/^theatre/.test(at)?'caesarea':at));if(s&&!s.outside_terrain&&window.travelLand){chooseTime(600);travelLand(s.he,s.lat,s.lon);window.__linkWait=false;window.__arriveAt=at}else if(n++<240)setTimeout(go,250);else window.__linkWait=false};window.__linkWait=true;go()}}
+  else if(at){let n=0;const go=()=>{const s=(window.__landSites||[]).find(s=>s.id===(/^theatre/.test(at)?'caesarea':at));if(s&&!s.outside_terrain&&window.travelLand){chooseTime(600);travelLand(s.he,s.lat,s.lon);window.__linkWait=false;window.__arriveAt=at}else if(n++<240)setTimeout(go,250);else window.__linkWait=false};window.__linkWait=true;go()}};
+ byLink(__at());if(!enterLocation.on){enterLocation.on=true;addEventListener('hashchange',()=>{if(__at()&&!window.__arriving&&!window.__battle?.on)byLink(__at())})} // a link opened while the game is already open
  if(location.hash==='#pasture'){chooseTime(549);startEastRide(false)}
  if(location.hash==='#vineyards'){chooseTime(555);startEastRide(true)}
  if(location.hash==='#well'){chooseTime(555);visit(31)}

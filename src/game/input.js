@@ -20,7 +20,7 @@ addEventListener('keydown',e=>{
  if(k==='KeyC')toggleLook();
  if(k==='KeyR'){if(p.riding)trailSwitch();else if(tour)guideFoot(!tour.auto)}
  if(k==='KeyG')passageMenu();
- if(k==='KeyH')toggleRide();if(k==='KeyF')interact();if(k==='KeyJ')openPanel('journal');if(k==='KeyB')stories();
+ if(k==='KeyH'&&!e.repeat)window.__mounts.key(true);if(k==='KeyF')interact();if(k==='KeyJ')openPanel('journal');if(k==='KeyB')stories();
  if(k==='KeyM')openPanel('chart');if(k==='KeyV')cycleCamera();if(k==='KeyI')openPanel('information');
  if(k==='Escape'){if(speaking)endChat();else if(window.hudPause)hudPause();else openPanel('options')}
  }

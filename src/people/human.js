@@ -143,6 +143,7 @@ const SKIN = `#include <lights_fragment_end>
   { float nl = dot(normal, directionalLights[0].direction); reflectedLight.directDiffuse *= mix(vec3(1.2, 0.9, 0.82), vec3(1.0), smoothstep(0.0, 0.45, nl)); }
 #endif`;
 // robe = { on, hem, dye }: a seated person's robe lies tight over the legs, so the legs themselves are drawn as robe down to the hem
+const HERE = { value: 0 }, melt = (mat, s) => { s.uniforms.uGone = mat.userData.gone || HERE; s.fragmentShader = 'uniform float uGone;\n' + s.fragmentShader.replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n { vec2 q = mod(floor(gl_FragCoord.xy), 4.0); if (uGone > mod(q.x * 2.0 + q.y * 3.0 + floor(q.x * 0.5) * 7.0 + floor(q.y * 0.5) * 5.0, 16.0) / 16.0 + 0.03) discard; }'); }; // uGone: 1 nothing to be seen, 0 all of it, in a fine dither
 function skinShader(mat, face, robe) {
   mat.onBeforeCompile = s => {
     if (face) { s.uniforms.uFace = face; s.vertexShader = FACE_PARS + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n' + FACE); }
@@ -152,7 +153,7 @@ function skinShader(mat, face, robe) {
         vRobe = uSeat * step(abs(position.x), 0.32) * step(position.y, 1.0) * (position.y - uHem); if (vRobe > 0.0) transformed += normal * (0.012 + 0.016 * smoothstep(0.0, 0.05, vRobe) + 0.005 * sin(position.y * 46.0 + position.x * 30.0));`);
       s.fragmentShader = 'uniform vec3 uDye; varying float vRobe;\n' + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n if (vRobe > 0.0) diffuseColor.rgb = uDye * (0.82 + 0.18 * smoothstep(0.0, 0.02, vRobe));');
     }
-    s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', SKIN);
+    s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_end>', SKIN); melt(mat, s);
   };
   mat.customProgramCacheKey = () => 'skin' + !!face + !!robe; return mat;
 }
@@ -185,7 +186,7 @@ function clothShader(mat, U, hold, bands) {
     if (bands && bands.value) { s.uniforms.uClavi = bands; s.vertexShader = 'varying vec3 vCl;\n' + s.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n vCl = position;'); s.fragmentShader = 'uniform vec4 uClavi; varying vec3 vCl;\n' + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n { float e = abs(abs(vCl.x) - 0.098); diffuseColor.rgb = mix(diffuseColor.rgb, uClavi.rgb * 1.6 * diffuseColor.g / max(diffuse.g, 0.05), uClavi.a * (1.0 - smoothstep(0.013, 0.015, e))); }'); }
     else if (bands) { s.vertexShader = 'varying float vBand;\n' + s.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n vBand = uv.y;'); s.fragmentShader = 'varying float vBand;\n' + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n { float e = min(vBand, 2.06 - vBand); if (vBand > 0.01 && e > 0.1 && e < 0.135) diffuseColor.rgb = vec3(0.035, 0.055, 0.115); }'); }
     const v = s.vertexShader.replace('#include <begin_vertex>', SWAY).replace('#include <skinning_vertex>', LEGS.replaceAll('HOLD', hold.toFixed(3)));
-    s.vertexShader = CLOTH_PARS + v;
+    s.vertexShader = CLOTH_PARS + v; melt(mat, s);
   };
   mat.customProgramCacheKey = () => 'cloth' + hold + (bands && bands.value ? 'clavi' : !!bands); return mat;
 }
@@ -346,7 +347,14 @@ class ThreeHuman {
     if (this.headCloth) { const on = !!(look && look.headCloth); this.headCloth.visible = this.cord.visible = on; this.noFuzz = on; if (on) this.fuzz.visible = false; if (on) this.veilMat.color.setHex(look.headCloth); this.tefillin.visible = !!(look && look.tefillin); }
   }
 
+  // The player's pose; from the ground to the saddle and back they swing over in most of a second (from: the pose they leave).
   animate(x, y, z, heading, stridePhase, gait, scale, t, id, pose) {
+    if (!this.isHero) return this.stand(x, y, z, heading, stridePhase, gait, scale, t, id, pose);
+    const up = !!pose?.rider, now = performance.now(), R = this.root.position; if (this.up !== undefined && up !== this.up && Math.hypot(R.x - x, R.z - z) < 4) this.from = { t: now, p: R.clone(), h: this.root.rotation.y, y: this.bones[0].position.clone(), q: this.bones.map(b => b.quaternion.clone()) }; this.up = up;
+    this.stand(x, y, z, heading, stridePhase, gait, scale, t, id, pose); const f = this.from; if (!f) return; const k = (now - f.t) / 750; if (k >= 1) { this.from = null; return; }
+    const w = k * k * (3 - 2 * k), v = Math.min(1, w * 1.25), h = this.root.rotation.y; R.lerpVectors(f.p, _v1.copy(R), w); R.y += Math.sin(Math.PI * w) * 0.28; this.root.rotation.y = f.h + Math.atan2(Math.sin(h - f.h), Math.cos(h - f.h)) * w;
+    this.bones.forEach((b, i) => { _qa.copy(b.quaternion); b.quaternion.slerpQuaternions(f.q[i], _qa, v); }); _v1.copy(this.bones[0].position); this.bones[0].position.lerpVectors(f.y, _v1, v); this.updateLegs(); }
+  stand(x, y, z, heading, stridePhase, gait, scale, t, id, pose) {
     const E = window.__threeEng, cam = E && E.camera, sc = (scale || 1) * (this.isFemale ? 0.95 : 1), dc = cam ? Math.hypot(cam.position.x - x, cam.position.z - z) : 9;
     // a passer-by who walks right into the camera would fill the screen with a head: hide people that close to the lens
     this.root.visible = this.isHero || !cam || dc > 0.9 || cam.position.y > y + 2.4 || cam.position.y < y - 0.3;
@@ -382,7 +390,7 @@ class ThreeHuman {
     if (pose?.rider) {
       const bank = -(pose.bank || 0), cyc = pose.cycle || 0, rPwr = pose.power || 0;
       b[0].position.y = this.restLocal[0].y + 0.02 + Math.sin(cyc * 2) * 0.012 * rPwr;
-      b[0].rotation.set(-0.04 - rPwr * 0.05, 0, -bank * 0.30);
+      b[0].rotation.set(-0.04 - rPwr * 0.05 + (pose.tip || 0), 0, -bank * 0.30);
       b[1].rotation.set(0.04 + rPwr * 0.10 + Math.sin(cyc) * 0.03 * rPwr, 0, -bank * 0.18); b[2].rotation.set(0.03 + breath, 0, 0);
       this.updateBodyQuats();
       const reinY = (pose.idle ? 0.84 : 1.15 - 0.025 * rPwr * Math.cos(cyc)), reinZ = -0.415 + (pose.lean || 0) * 0.38; // the hands close on the reins

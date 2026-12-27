@@ -1,9 +1,12 @@
 const visibleCrowd=[];
+function idleMount(a,t,gait){const q=window.__mounts?__mounts.shape(a):a;if(q&&!(gait&&gait.put(q,t)))horse(q,t)} // a camel is drawn by life/camels.js
 function actors(p,t,cam,show){
  const limited=economy(),gait=gpu&&window.__gait;dynamic=streamMesh;dynamic.used=0;if(gait)gait.start();
- if(p.riding){if(gait&&gait.put(p,t))ridden(p,t,!show,gait);else horse(p,t,!show)}
+ const me=window.__flight?.body||p; // where the player stood when the bird took off, and where it lets them down
+ if(me.riding&&!(window.__mounts&&__mounts.draw(me,t,!show,gait))){if(gait&&gait.put(me,t))ridden(me,t,!show,gait);else horse(me,t,!show)}
  else if(show&&!window.__THREE_ACTIVE__)person(p.x,p.y,p.z,p.heading,p.phase,p.gait,1,white,true,t,0,p);
- if(restingHorse){const rx=restingHorse.x-p.x,rz=restingHorse.z-p.z;if(rx*rx+rz*rz<2209&&!(gait&&gait.put(restingHorse,t)))horse(restingHorse,t)}
+ if(restingHorse){const rx=restingHorse.x-p.x,rz=restingHorse.z-p.z;if(rx*rx+rz*rz<(window.__flight?.on?14400:2209))idleMount(restingHorse,t,gait)}
+ for(const a of window.__mounts?.loose||[])idleMount(a,t,gait);
  {let drawn=0;const cap=economy()?1:portable?2:4,near=[];
   for(const b of beasts){const dx=b.x-cam.x,dz=b.z-cam.z,r2=dx*dx+dz*dz;if(r2<1600&&(r2>1.7||cam.y>b.y+2.6)&&dx*cam.si-dz*cam.co>-3&&(b.leader.kind==='camel'||activeWalker(b.leader))&&(b.beast==='camel'||!sabbathNow())&&!(b.x>-310&&b.x<134&&b.z>-58&&b.z<124))near.push([r2,b])}
   near.sort((a,b)=>a[0]-b[0]);for(const [,b] of near){if(gait&&gait.on){if(gait.put(b,t))halter(b,t);continue}if(b.beast==='camel'){camel(b,t);continue}if(drawn++>=cap)continue;horse(b,t)}}

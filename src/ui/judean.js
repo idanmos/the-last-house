@@ -18,14 +18,14 @@
   const quest = el('div', 'a jt', '<b></b><small></small>'); quest.id = 'jQuest';
   const small = el('div', 'a', ''); small.id = 'jSmall';
   const med = (n, label, id, key) => { const b = el('button', 'a med', `${img(n)}<span>${label}</span><kbd>${key}</kbd>`); b.id = id; b.setAttribute('aria-label', label); return b; };
-  const mSpur = med('m_spur', 'דרבן', 'jSpur', 'Shift'), mDis = med('m_dismount', 'ירידה מהסוס', 'jDis', 'H'), mWhistle = med('m_dismount', 'סוס', 'jWhistle', 'H');
+  const mSpur = med('m_spur', 'דרבן', 'jSpur', 'Shift'), mMount = med('m_dismount', 'חיות', 'jMount', 'H'); // the wheel of the animals (ui/wheel.js)
   const mFocus = med('m_focus', 'מיקוד', 'jFocus', 'Q'), mLamp = med('m_lamp', 'נר שמן', 'jLamp', 'L'), mHand = med('m_hand', 'שיחה', 'jHand', 'E');
   const sub = el('div', 'a', '<span class="jt"></span>'); sub.id = 'jSub'; sub.hidden = true;
   const keys = el('div', 'a', '<span><kbd>[E]</kbd>שיחה</span><span><kbd>[M]</kbd>מפה</span><span><kbd>[Tab]</kbd>גלגל</span><span><kbd>[Q]</kbd>מיקוד</span><span><kbd>[L]</kbd>נר</span><span><kbd>[Esc]</kbd>תפריט</span>'); keys.id = 'jKeys';
   for (const [n, t, f, k] of [['m_map', 'מפה (M)', () => openPanel('chart'), 'M'], ['m_scroll3', 'משימות (J)', () => openPanel('quests'), 'J'], ['m_pause', 'תפריט (Esc)', () => openPause(), 'Esc']]) {
     const b = el('button', '', img(n) + `<kbd>${k}</kbd>`); b.title = t; b.setAttribute('aria-label', t); b.onclick = f; small.append(b);
   }
-  hud.append(eagles, coins, when, hp, st, fo, comp, dist, quest, small, mSpur, mDis, mWhistle, mFocus, mLamp, mHand, sub, keys);
+  hud.append(eagles, coins, when, hp, st, fo, comp, dist, quest, small, mSpur, mMount, mFocus, mLamp, mHand, sub, keys);
   const mini = $id('mini'), zone = $id('zone');
 
   // ---------- Layout ----------
@@ -45,18 +45,18 @@
     sub: { l: 12, r: 12, b: 306 }, keys: { r: 14, b: 14 },
   };
   const THUMB = {
-    land: { right: { zone: { r: 36, b: 32, w: 122, h: 122 }, mHand: { l: 26, b: 34, w: 70 }, mFocus: { l: 108, b: 28, w: 50 }, mWhistle: { l: 100, b: 94, w: 50 }, mDis: { l: 100, b: 94, w: 50 }, mSpur: { l: 32, b: 122, w: 50 }, mLamp: { l: 170, b: 28, w: 46 }, sub: { l: 226, r: 176, b: 16 }, act: { l: 20, b: 200 } },
-      left: { zone: { l: 36, b: 32, w: 122, h: 122 }, mHand: { r: 26, b: 34, w: 70 }, mFocus: { r: 108, b: 28, w: 50 }, mWhistle: { r: 100, b: 94, w: 50 }, mDis: { r: 100, b: 94, w: 50 }, mSpur: { r: 32, b: 122, w: 50 }, mLamp: { r: 170, b: 28, w: 46 }, act: { r: 20, b: 200 } } },
-    port: { right: { zone: { r: 34, b: 44, w: 124, h: 124 }, mHand: { r: 141, b: 153, w: 72 }, mFocus: { r: 181, b: 89, w: 50 }, mWhistle: { r: 75, b: 191, w: 50 }, mDis: { r: 75, b: 191, w: 50 }, mSpur: { r: 13, b: 174, w: 50 }, mLamp: { r: 170, b: 24, w: 46 }, act: { r: 20, b: 254 } },
-      left: { zone: { l: 24, b: 36, w: 124, h: 124 }, mHand: { r: 20, b: 40, w: 72 }, mFocus: { r: 104, b: 34, w: 50 }, mWhistle: { r: 98, b: 100, w: 50 }, mDis: { r: 98, b: 100, w: 50 }, mSpur: { r: 30, b: 130, w: 50 }, mLamp: { r: 168, b: 34, w: 46 }, act: { r: 20, b: 200 } } },
+    land: { right: { zone: { r: 36, b: 32, w: 122, h: 122 }, mHand: { l: 26, b: 34, w: 70 }, mFocus: { l: 108, b: 28, w: 50 }, mMount: { l: 100, b: 94, w: 50 }, mSpur: { l: 32, b: 122, w: 50 }, mLamp: { l: 170, b: 28, w: 46 }, sub: { l: 226, r: 176, b: 16 }, act: { l: 20, b: 200 } },
+      left: { zone: { l: 36, b: 32, w: 122, h: 122 }, mHand: { r: 26, b: 34, w: 70 }, mFocus: { r: 108, b: 28, w: 50 }, mMount: { r: 100, b: 94, w: 50 }, mSpur: { r: 32, b: 122, w: 50 }, mLamp: { r: 170, b: 28, w: 46 }, act: { r: 20, b: 200 } } },
+    port: { right: { zone: { r: 34, b: 44, w: 124, h: 124 }, mHand: { r: 141, b: 153, w: 72 }, mFocus: { r: 181, b: 89, w: 50 }, mMount: { r: 75, b: 191, w: 50 }, mSpur: { r: 13, b: 174, w: 50 }, mLamp: { r: 170, b: 24, w: 46 }, act: { r: 74, b: 254 } },
+      left: { zone: { l: 24, b: 36, w: 124, h: 124 }, mHand: { r: 20, b: 40, w: 72 }, mFocus: { r: 104, b: 34, w: 50 }, mMount: { r: 98, b: 100, w: 50 }, mSpur: { r: 30, b: 130, w: 50 }, mLamp: { r: 168, b: 34, w: 46 }, act: { r: 20, b: 200 } } },
   };
   // Desktop: the same places, and the medallions in one row at the bottom right, each with its key.
   const DESK = { ...LAND, zone: { r: 36, b: 32, w: 122, h: 122 },
     mini: { r: 16, t: 12, w: 124, h: 124 }, quest: { r: 150, t: 12, w: 170 }, small: { r: 150, t: 66 }, sub: { l: 200, r: 200, b: 44 },
     mHand: { r: 22, b: 30, w: 46 }, mFocus: { r: 80, b: 30, w: 46 }, mLamp: { r: 138, b: 30, w: 46 },
-    mWhistle: { r: 196, b: 30, w: 46 }, mDis: { r: 196, b: 30, w: 46 }, mSpur: { r: 254, b: 30, w: 46 },
+    mMount: { r: 196, b: 30, w: 46 }, mSpur: { r: 254, b: 30, w: 46 },
   };
-  const nodes = { eagles, coins, when, hp, st, fo, comp, dist, quest, small, mini, zone, mSpur, mDis, mWhistle, mFocus, mLamp, mHand, sub, keys };
+  const nodes = { eagles, coins, when, hp, st, fo, comp, dist, quest, small, mini, zone, mSpur, mMount, mFocus, mLamp, mHand, sub, keys };
   const U = (n) => `calc(var(--u) * ${n})`;
   let mode = '', side = 'right'; try { if (localStorage.getItem('house.stick') === 'left') side = 'left'; } catch {}
   window.__stickSide = (v) => { if (v) { side = v; try { localStorage.setItem('house.stick', v); } catch {} layout(); } return side; };
@@ -131,7 +131,8 @@
     set('dist', m != null ? ammot(m) : '', (v) => { dist.textContent = v; });
     // Context medallions.
     const riding = !!p.riding;
-    mSpur.hidden = mDis.hidden = !riding; mWhistle.hidden = riding;
+    const flying = !!window.__flight?.on; mSpur.hidden = !riding;
+    set('mount', flying ? 'eagle' : riding ? p.mount || 'horse' : '', (v) => { const [n, t] = { eagle: ['m_eagle', 'נחיתה'], donkey: ['m_donkey', 'חמור'], camel: ['m_camel', 'גמל'], horse: ['m_dismount', 'סוס'] }[v] || ['m_dismount', 'חיות']; mMount.querySelector('img').src = `ui/${n}.webp`; mMount.querySelector('span').textContent = t; mMount.setAttribute('aria-label', t); mMount.classList.toggle('on', flying); });
     mSpur.classList.toggle('on', typeof running !== 'undefined' && running);
     mHand.classList.toggle('hot', !$id('speak').hidden);
     mFocus.classList.toggle('on', focusing); mLamp.classList.toggle('on', lampOn);
@@ -153,8 +154,7 @@
     if (lamp) lamp.visible = lampOn;
     toast(lampOn ? 'נר השמן דולק' : 'נר השמן כבה');
   }
-  const whistle = () => { if (!p.riding) toggleRide(); };
-  mHand.onclick = talk; mFocus.onclick = doFocus; mWhistle.onclick = whistle; mDis.onclick = () => toggleRide(); mSpur.onclick = () => $id('run').click();
+  mHand.onclick = talk; mFocus.onclick = doFocus; mSpur.onclick = () => $id('run').click();
   // נר שמן: tap toggles the light, a long press opens the wheel.
   let pressT = 0, pressed = false;
   mLamp.addEventListener('pointerdown', (e) => { pressed = false; clearTimeout(pressT); pressT = setTimeout(() => { pressed = true; openWheel(e); }, 450); });
@@ -169,7 +169,7 @@
     ['פגיון', 'שמור לשעת סכנה', () => toast('הנשק יוצא מן הנדן רק בקרב')],
     ['מגילה', 'יומן המסע', () => openPanel('journal')],
     ['ברדס', 'מסתיר את הפנים', () => { hood = !hood; toast(hood ? 'הברדס על הראש · קשה יותר לזהות אותך' : 'הברדס הוסר'); }],
-    ['שריקה', 'קורא לסוס', whistle],
+    ['שריקה', 'קורא לחיות', () => window.__mounts.open()],
     ['ארנק', 'המטבעות והסחורה', () => openPanel('quests')],
   ];
   const wheel = el('div', '', `<div class="wheel">${img('wheel_m')}<i class="glow"></i><div class="center"><b></b><small></small></div></div><div class="hint">גרור כדי לבחור · שחרר כדי להשתמש</div>`);

@@ -2,6 +2,7 @@
   const humanRoot = new THREE.Group();
   scene.add(humanRoot);
   const heroRig = new ThreeHuman(shared, false, true, false, true);
+  heroRig.root.traverse((o) => { for (const m of [].concat(o.material || [])) m.userData.gone = window.__heroGone ||= { value: 0 }; }); // so that the player can melt in where the eagle lands
   humanRoot.add(heroRig.root);
   const npcPoolMale = [];
   const npcPoolFemale = [];

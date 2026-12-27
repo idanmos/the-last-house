@@ -8056,11 +8056,14 @@ function booth(q){
  for(let k=0;k<9;k++){const w=-1+k/4;beam(T(-1,0,w),T(-1,1.4+.1*sin(k*3),w),.02,0x9a8a5a,0,3)}
 }
 const visibleCrowd=[];
+function idleMount(a,t,gait){const q=window.__mounts?__mounts.shape(a):a;if(q&&!(gait&&gait.put(q,t)))horse(q,t)} // a camel is drawn by life/camels.js
 function actors(p,t,cam,show){
  const limited=economy(),gait=gpu&&window.__gait;dynamic=streamMesh;dynamic.used=0;if(gait)gait.start();
- if(p.riding){if(gait&&gait.put(p,t))ridden(p,t,!show,gait);else horse(p,t,!show)}
+ const me=window.__flight?.body||p; // where the player stood when the bird took off, and where it lets them down
+ if(me.riding&&!(window.__mounts&&__mounts.draw(me,t,!show,gait))){if(gait&&gait.put(me,t))ridden(me,t,!show,gait);else horse(me,t,!show)}
  else if(show&&!window.__THREE_ACTIVE__)person(p.x,p.y,p.z,p.heading,p.phase,p.gait,1,white,true,t,0,p);
- if(restingHorse){const rx=restingHorse.x-p.x,rz=restingHorse.z-p.z;if(rx*rx+rz*rz<2209&&!(gait&&gait.put(restingHorse,t)))horse(restingHorse,t)}
+ if(restingHorse){const rx=restingHorse.x-p.x,rz=restingHorse.z-p.z;if(rx*rx+rz*rz<(window.__flight?.on?14400:2209))idleMount(restingHorse,t,gait)}
+ for(const a of window.__mounts?.loose||[])idleMount(a,t,gait);
  {let drawn=0;const cap=economy()?1:portable?2:4,near=[];
   for(const b of beasts){const dx=b.x-cam.x,dz=b.z-cam.z,r2=dx*dx+dz*dz;if(r2<1600&&(r2>1.7||cam.y>b.y+2.6)&&dx*cam.si-dz*cam.co>-3&&(b.leader.kind==='camel'||activeWalker(b.leader))&&(b.beast==='camel'||!sabbathNow())&&!(b.x>-310&&b.x<134&&b.z>-58&&b.z<124))near.push([r2,b])}
   near.sort((a,b)=>a[0]-b[0]);for(const [,b] of near){if(gait&&gait.on){if(gait.put(b,t))halter(b,t);continue}if(b.beast==='camel'){camel(b,t);continue}if(drawn++>=cap)continue;horse(b,t)}}
@@ -8451,12 +8454,18 @@ function horse(p,t,eyes=false){
  }
  }else{
   // Pack saddle (a felt pad on a wooden frame), girth, and two loads hanging on the flanks.
+  const cloth=p.load==='ride';
+  if(cloth){ // the donkey's cloth (Mishnah Shabbat 5:2), folded and tied with a girth: this is what one sat on
+   const lay=(i,d,up)=>{const u=PI*(i/20*1.24-.12),drop=1-smooth(-.2,.37,sin(u));return [(.395+up-.03*d+.01*drop)*cos(u),h-.013+(.387+up)*sin(u)-.03*d,d+.012*drop*q*sin(a+d*9),.94+.05*sin(u),i*.4,d*6]};
+   for(const [up,z0,z1,c] of [[0,-.42,.4,0x6d4a33],[.022,-.3,.3,0xb09a72]])for(let i=0;i<20;i++)for(let j=0;j<6;j++){const lo=mix(z0,z1,j/6),hi=mix(z0,z1,(j+1)/6),k=min(i,19-i);face(lay(i,lo,up),lay(i+1,lo,up),lay(i+1,hi,up),lay(i,hi,up),j===0||j===5||k===1?tone(c,.62):c,21)}
+  }else{
   oval(0,h+.36,-.06,.31,.07,.37,0x4d3c2f,12);
   for(const zz of [-.3,.18])rod([-.22,h+.42,zz],[.22,h+.42,zz],.022,0x6a4a2e,.022,6);
+  }
   for(let s of [-1,1]){
    const girth=i=>[s*(.384+.012*sin(i*.27))*cos(i*PI/24),h-.012-.389*sin(i*PI/24),-.2];
    for(let j=0;j<12;j++)rod(girth(j),girth(j+1),.02,0x5a4330,.02,5);
-   const L=p.load||0;if(L<0)continue;
+   const L=p.load||0;if(L<0||cloth)continue;
    if(L===0){oval(s*.45,h+.06,-.06,.15,.25,.27,0x9a7646,12);for(let k=0;k<5;k++)rod([s*.6,h-.15+k*.1,-.3],[s*.6,h-.15+k*.1,.18],.006,0x6f5232,.006,4)} // wicker basket
    else if(L===1){oval(s*.43,h+.1,-.06,.13,.2,.3,0x7a6a55,10);oval(s*.43,h+.3,-.06,.09,.05,.22,0x6a5a46,8)} // goat-hair sack
    else{for(const zz of [-.22,.12]){oval(s*.42,h+.05,zz,.13,.22,.13,0xa7643c,12);oval(s*.42,h+.29,zz,.05,.05,.05,0x8e5332,7)}} // two jars
@@ -8526,6 +8535,14 @@ function horse(p,t,eyes=false){
 'use strict';
 // The trail is optional. A single steering input cancels the reins assist.
 // Steering follows a point ahead of the horse, never snapping it to a spline.
+// The mounts. walk, fast: metres a second; turn: radians a second standing, round: how wide it turns at speed; push, grip: how it gathers and loses speed;
+// size: against the horse; tall: room it needs with its rider; pivot, eye: the camera's and the rider's own height; far: the camera's distance; stride, cycle: steps; feet: side, hind, fore; tone, loud: hooves
+const MOUNTS={
+ horse:{he:'הסוס',walk:4.12,fast:10.84,turn:2.2,round:6.8,push:4.94,grip:8.65,size:1,tall:2.52,pivot:2.03,eye:2.39,far:5.47,stride:v=>strideLength(v),cycle:(v,i)=>hoofCycle(v,i),reach:v=>reachAt(v),feet:[.171,-.627,.684],tone:1,loud:1,came:5.6},
+ donkey:{he:'החמור',walk:2.35,fast:4.7,turn:2.7,round:5.4,push:3.4,grip:7,size:.74,tall:2.15,pivot:1.68,eye:1.98,far:4.6,stride:v=>.74*strideLength(v/.74),cycle:(v,i)=>hoofCycle(v/.74,i),reach:v=>.74*reachAt(v/.74),feet:[.127,-.464,.506],tone:1.34,loud:.62,came:3.4},
+ camel:{he:'הגמל',walk:3.05,fast:7.4,turn:1.25,round:4.3,push:2.6,grip:4.4,size:1.22,tall:3.25,pivot:2.72,eye:3.02,far:6.7,stride:v=>window.__caravan.stride(v),cycle:(v,i)=>window.__caravan.step(v,i),reach:()=>.4,feet:[.12,-.6,.53],tone:.7,loud:.42,came:4.2},
+};
+const mountOf=q=>MOUNTS[(q||p).mount]||MOUNTS.horse;
 let trailEnd=744,trailSign=0,freeLook=0,waitOnTrail=0,restingHorse=null,rideReady=0;
 const pad={x:0,y:0,dash:false,buttons:[],lookX:0,lookY:0};
 const footfalls=[],particles=[];
@@ -8588,6 +8605,7 @@ function keyTurnGain(side,dt){
 // not feed its own rotation back into the movement vector.
 function aimFromStick(a,b,walking){
  let angle=atan2(a,b);
+ if(abs(angle)<PI/2)angle*=.6+.4*abs(angle)/(PI/2); // a little to the side turns only a little; straight to the side is still a quarter turn
  if(!autoLook||!walking){stickBasis=null;return yaw+angle}
  if(stickBasis===null)stickBasis=yaw;
  // Returning a turned stick to the forward sector takes over the heading.
@@ -8605,8 +8623,8 @@ function followMovement(dt,walking,looking){
  followTail=max(0,followTail-dt);
  if(!walking&&followTail<=0)return;
  let t=smooth(0,.48,1.05-manualLook);
- let d=deltaTurn(yaw,p.heading),rate=first?7.3:p.riding?4.45:5.82;
- yaw+=clamp(d*(1-Math.exp(-dt*rate*t)),-4.1*dt,4.1*dt);
+ let d=deltaTurn(yaw,p.heading),rate=first?5.6:p.riding?3.4:3.6; // the view follows the body calmly
+ yaw+=clamp(d*(1-Math.exp(-dt*rate*t)),-2.5*dt,2.5*dt);
  let slope=Math.atan(p.grade||0),home=first?-.009:window.__sail?.aboard?-.13:p.riding?-.088:-.049;
  pitch=mix(pitch,home+clamp(slope*.48,-.155,.175),1-Math.exp(-dt*3.68*t))
 }
@@ -8638,12 +8656,16 @@ function readPad(){
  pad.x=dz(gp?.axes[0]);pad.y=-dz(gp?.axes[1]);pad.lookX=dz(gp?.axes[2]);pad.lookY=dz(gp?.axes[3]);pad.dash=!!gp?.buttons[7]?.pressed;
  if(!gp){pad.buttons=[];return}
  let press=i=>gp.buttons[i]?.pressed&&!pad.buttons[i];
+ const wheel=window.__mounts.stick(pad); // the wheel of the animals is open: the stick chooses on it
+ if(pad.buttons[3]&&!gp.buttons[3]?.pressed)window.__mounts.key(false);
  if(panel.open){
    if(press(1)||press(9)||press(8))panel.close()
- }else if(press(9))openPanel('options');
+ }else if(wheel&&press(0))window.__mounts.pick();
+ else if(wheel&&(press(1)||press(3)))window.__mounts.shut();
+ else if(press(9))openPanel('options');
  else if(press(8))openPanel('chart');
  else if(press(0))interact();
- else if(press(3))toggleRide();
+ else if(press(3))window.__mounts.key(true);
  else if(press(2))cycleCamera();
  else if(press(1)&&p.riding)trailSwitch();
  else if(press(1)&&speaking)endChat();
@@ -8651,8 +8673,8 @@ function readPad(){
 }
 function stepImpact(index,delay=0){
  const side=index%2?1:-1,s=sin(p.heading),c=cos(p.heading);
- let offset=side*(p.riding?.171:.099);
- let fore=p.riding?(index<2?-.627:.684)+reachAt(p.pace):.5*mix(.565,.333,smooth(2,4.6,p.pace))*mix(1.48,2.47,smooth(1.4,4.5,p.pace));
+ const M=mountOf();let offset=side*(p.riding?M.feet[0]:.099);
+ let fore=p.riding?(index<2?M.feet[1]:M.feet[2])+M.reach(p.pace):.5*mix(.565,.333,smooth(2,4.6,p.pace))*mix(1.48,2.47,smooth(1.4,4.5,p.pace));
  let x=p.x+offset*c+s*fore,z=p.z+offset*s-c*fore,y=height(x,z,p.y),ground=surfaceAt(x,z);
  if(typeof hoofSound==='function')hoofSound(side,ground,delay,index>=2);
  if(ground==='stone')return;
@@ -8710,8 +8732,8 @@ function innerBounds(x,z){return abs(x)<29&&z<22&&z> -54}
 let gateNote=-10,pressed=0;
 // Nobody walks through a person or an animal. Whoever is hemmed in for two seconds may squeeze past people.
 function canPass(x,z){
- const r=p.riding?.42:.24;let ok=true;
- for(const f of p.riding?[-.75,0,.75]:[0]){const u=sin(p.heading)*f,v=-cos(p.heading)*f;
+ const r=p.riding?.42:.24,z1=.75*mountOf().size;let ok=true;
+ for(const f of p.riding?[-z1,0,z1]:[0]){const u=sin(p.heading)*f,v=-cos(p.heading)*f;
   __way.near(x+u,z+v,p.y,r,p,(b,d)=>{if(b.o===p||pressed>2&&!b.o.beast&&!b.o.goal)return;const was=hypot(p.x+u-b.o.x-b.dx,p.z+v-b.o.z-b.dz)-b.r-r;if(d<was-1e-4)ok=false})}
  return ok
 }
@@ -8737,12 +8759,13 @@ function move(dt){
  if(window.__flight?.on&&__flight.move(dt)){sounds(false,false,dt);return} // game/flight.js
  if(window.__sail?.aboard&&__sail.move(dt)){sounds(false,false,dt);return} // shared/sail.js
  if(p.grade===undefined)resetMotion();
+ const mount=mountOf(),held=p.riding&&window.__mounts?.hold();
  const side=down('KeyD','ArrowRight')-down('KeyA','ArrowLeft'),steer=keyTurnGain(side,dt);
  let a=side+dx+pad.x,b=down('KeyW','ArrowUp')-down('KeyS','ArrowDown')+dz+pad.y;
  let turnLook=(down('KeyE')-down('KeyQ'))*.91+pad.lookX*1.32;
  yaw+=turnLook*dt*1.91;pitch=clamp(pitch-dt*pad.lookY*1.64,-1.12,1.14);
  freeLook=drag||turnLook||pad.lookY?3:max(0,freeLook-dt);
- let k=hypot(a,b),fast=(running||down('ShiftLeft','ShiftRight')||pad.dash)&&!(window.hudTired&&!p.riding),walking=k>.12;window.hudSprint=fast&&walking&&!p.riding;
+ let k=hypot(a,b),fast=(running||down('ShiftLeft','ShiftRight')||pad.dash)&&!(window.hudTired&&!p.riding),walking=k>.12&&!held;window.hudSprint=fast&&walking&&!p.riding;
  if(trailSign&&(walking||!p.riding||!trailLocation()))trailSign=0;
  let target=aimFromStick(a,b,walking),bend=0;
  if(trailSign){
@@ -8779,18 +8802,18 @@ function move(dt){
  const count=max(1,ceil(dt*90)),step=dt/count;
  for(let j=0;j<count;j++){
   let diff=deltaTurn(p.heading,target);
-  let rate=p.riding?min(2.62,7.85/max(1,p.pace)):10.6;
+  let rate=p.riding?min(mount.turn,mount.round*mount.turn/2.2/max(1,p.pace)):6.4;
   let w=walking?clamp(diff*6,-rate,rate)*steer:0;
-  p.turn=mix(p.turn,w,1-Math.exp(-step*(p.riding?10:28)));
+  p.turn=mix(p.turn,w,1-Math.exp(-step*(p.riding?8:16)));
   let da=clamp(p.turn*step,-abs(diff),abs(diff));
   if(!p.riding||horseClear(p.x,p.z,p.heading+da))p.heading+=da;
   let s=sin(p.heading),c=cos(p.heading),Y=height(p.x,p.z,p.y);
   // the horse reads the ground under its fore and hind hooves (±1.1 m) and a little ahead at speed (after Vesper)
-  const hs=p.riding?1.1:.78,ah=p.riding?min(1.2,p.pace*.12):0;
+  const hs=p.riding?1.1*mount.size:.78,ah=p.riding?min(1.2,p.pace*.12):0;
   let rise=height(p.x+s*(hs+ah),p.z-c*(hs+ah),p.y)-height(p.x-s*(hs-ah),p.z+c*(hs-ah),p.y);
   let grade=clamp(rise/(2*hs),-.67,.67);
   p.grade=mix(p.grade,grade,1-Math.exp(-step*10));
-  let speed=p.riding?(fast?10.84:4.12):(fast?4.62:1.61);
+  let speed=p.riding?(fast?mount.fast:mount.walk):(fast?4.62:1.61);
   let terrain=surfaceAt(p.x,p.z),inWater=terrain==='water';
   speed*=walking?min(k,1)*max(0,cos(diff)*(p.riding?1:.75)+(p.riding?0:.25)):0;
   if(guided)speed*=abs(diff)>.18?0:cos(diff)**3;
@@ -8800,7 +8823,7 @@ function move(dt){
     speed*=1-.52*min(1,bend);if(footTraffic)speed=min(speed,2.35);
     if(abs(diff)>.55)speed*=.64
   }
-  let drive=clamp((speed-p.pace)*5,-(p.riding?8.65:11),p.riding?4.94:7.5);
+  let drive=clamp((speed-p.pace)*5,-(p.riding?mount.grip:11),p.riding?mount.push:7.5);
   let gravity=-9.81*p.grade/sqrt(1+p.grade*p.grade);
   const previousSpeed=p.pace;
   p.pace=max(0,p.pace+(drive+gravity*clamp(p.pace*.29,0,.51))*step);
@@ -8830,12 +8853,12 @@ function move(dt){
   if(abs(p.y-h)<.0003&&abs(p.vy)<.02){p.y=h;p.vy=0}
   let use=hypot(travel,min(travel*.65,abs(h-Y)));
   dist+=use;
-  let stride=p.riding?strideLength(p.pace):window.__stride?__stride(p.id,p.pace):mix(1.48,2.47,smooth(1.4,4.5,p.pace));
+  let stride=p.riding?mount.stride(p.pace):window.__stride?__stride(p.id,p.pace):mix(1.48,2.47,smooth(1.4,4.5,p.pace));
   let oldPhase=p.phase;
   p.phase+=TAU*use/stride;
   for(let i=0;i<(p.riding?4:2);i++){
-    const now=p.riding?hoofCycle(p.pace,i):.25+i*.5;
-    const prior=p.riding?hoofCycle(previousSpeed,i):now;
+    const now=p.riding?mount.cycle(p.pace,i):.25+i*.5;
+    const prior=p.riding?mount.cycle(previousSpeed,i):now;
     const last=oldPhase/TAU-prior,next=p.phase/TAU-now;
     if(travel>0&&floor(next)>floor(last)){
       let delay=step*(j+(floor(next)-last)/max(.00001,next-last));
@@ -9604,9 +9627,13 @@ function markExplored(){
  if(!landSeen.has(k)){landSeen.add(k);clearTimeout(exploredSave);exploredSave=setTimeout(()=>{try{localStorage.setItem('house.explored',JSON.stringify([...landSeen]))}catch{}},2000)}
 }
 setInterval(()=>{if(typeof p!=='undefined')markExplored()},2000);
-function travelLand(name,la,lo){
+function travelLand(name,la,lo,keep){ // keep: [x, z, view] of a saved game
  if(name==='ירושלים'){visit(2);return}
- let [gx,gz]=landGame(la,lo);const trip=++landTrip;window.__arriveName=name;
+ let [gx,gz]=landGame(la,lo);const trip=++landTrip;window.__arriveName=name;window.__keepSpot=keep&&hypot(p.x-gx,p.z-gz)>120?keep:null;
+ if(name==='קיסריה'&&!keep&&hypot(gx-80192,gz+32335)<120){ // one always comes to Caesarea on the stage of its theatre
+  const k=window.__villageKit?.theatre;if(k)[gx,gz]=k.arrive;
+  if(k&&hypot(p.x-gx,p.z-gz)<120){if(panel.open)panel.close();dismount(false);p.x=gx;p.z=gz;p.y=height(gx,gz);yaw=p.heading=atan2(k.look[0]-gx,gz-k.look[1]);return}
+  window.__arriveAt='theatre'}
  if(name==='מערת המכפלה'){gx-=34;yaw=p.heading=PI/2} // its wall has no gate, so one arrives in front of it
  if(typeof triggerTravelFade==='function')triggerTravelFade(name);
  stopTour();resetMotion();dismount(false);endChat();running=false;p.pace=0;
@@ -9924,7 +9951,7 @@ addEventListener('keydown',e=>{
  if(k==='KeyC')toggleLook();
  if(k==='KeyR'){if(p.riding)trailSwitch();else if(tour)guideFoot(!tour.auto)}
  if(k==='KeyG')passageMenu();
- if(k==='KeyH')toggleRide();if(k==='KeyF')interact();if(k==='KeyJ')openPanel('journal');if(k==='KeyB')stories();
+ if(k==='KeyH'&&!e.repeat)window.__mounts.key(true);if(k==='KeyF')interact();if(k==='KeyJ')openPanel('journal');if(k==='KeyB')stories();
  if(k==='KeyM')openPanel('chart');if(k==='KeyV')cycleCamera();if(k==='KeyI')openPanel('information');
  if(k==='Escape'){if(speaking)endChat();else if(window.hudPause)hudPause();else openPanel('options')}
  }
@@ -9985,8 +10012,9 @@ const down=(a,b)=>keys.has(a)||keys.has(b)?1:0;
 // the need to rise is judged on the camera's own plain height, not on the raised one, or the two would chase each other;
 // and the passage between the shoulder and the eyes (eye: 0..1) is a short glide with a margin, not a switch.
 const camAuto={tilt:0,free:1,t:-1,up:0,eye:0,hid:false,yaw:0,spin:0};
-function camera(aspect){
- if(window.__flight?.on)return __flight.camera(aspect);
+function camera(aspect){return window.__flight?__flight.view(aspect,walkerCamera):walkerCamera(aspect)} // the eagle's own view, and the way to it and back (game/flight.js)
+function walkerCamera(aspect){
+ const M=mountOf(),sunk=p.riding?window.__mounts?.lift()||0:0; // sunk: a camel that kneels takes the rider down with it
  const [reach,lift,dip,scale]=first?lenses.first.shape:cameraShape();
  const cdt=camAuto.t<0?0:clamp(time-camAuto.t,0,.1);camAuto.t=time;
  let fh=aspect<.8?.906:aspect<1.2?.76:.62;
@@ -10009,9 +10037,9 @@ function camera(aspect){
    const breadth=abs(sin(yaw-p.heading));
    d=max(d,(.82+1.04*breadth)/(fh*aspect))
  }
- const offFor=tl=>{let o=p.riding?max(.54,1.31+d*(.079-tl)):max(.61,1.01+d*(.161-tl));if(current===1&&!p.riding)o=d*max(.137,.458-tl);return o};
+ const offFor=tl=>{let o=p.riding?max(.54,M.pivot-.72+sunk+d*(.079-tl)):max(.61,1.01+d*(.161-tl));if(current===1&&!p.riding)o=d*max(.137,.458-tl);return o};
  let offH=offFor(tilt);
- let pivot=(p.riding?2.03:1.58)+(p.riding||first?0:.32*smooth(3.9,1.6,camAuto.free*d)),X=p.x,Y=p.y+pivot,Z=p.z;
+ let pivot=(p.riding?M.pivot+sunk:1.58)+(p.riding||first?0:.32*smooth(3.9,1.6,camAuto.free*d)),X=p.x,Y=p.y+pivot,Z=p.z;
  let dist=d*cos(tilt*.66),shoulder=.245*d*clamp((p.z-7)/16,0,1)*clamp((32-abs(p.x))/10,0,1)*clamp((49-p.z)/9,0,1);
  if(!first&&!p.riding&&p.x< -321&&p.x> -855&&abs(p.z-pilgrimZ(p.x))<3)shoulder=.081*d;
  // AC-style Over-the-Shoulder cinematic framing & subtle organic stride cadence weight
@@ -10051,7 +10079,7 @@ function camera(aspect){
  camAuto.eye=first||!cdt?+camAuto.hid:clamp(camAuto.eye+(camAuto.hid?1:-1)*cdt*4.5,0,1);
  let show=!camAuto.hid;const eye=smooth(0,1,camAuto.eye);
  Y=max(p.y+.22,Y)+p.gait*.009*sin(p.phase*2-.62);
- X=mix(X,p.x,eye);Z=mix(Z,p.z,eye);Y=mix(Y,p.y+(p.riding?2.39:1.62)+.02*p.gait*sin(2*p.phase),eye);
+ X=mix(X,p.x,eye);Z=mix(Z,p.z,eye);Y=mix(Y,p.y+(p.riding?M.eye+sunk:1.62)+.02*p.gait*sin(2*p.phase),eye);
  if(p.riding&&eye){
    X+=sin(p.heading)*.185*eye;Z-=cos(p.heading)*.185*eye;Y+=(.035*cos(p.phase*2)*p.gait+.038*p.grade)*eye
  }
@@ -10146,6 +10174,7 @@ async function settle(rec, show) {
 }
 // out of any wall that was built round the player, looking down the open street
 function stand(id) {
+  const keep = window.__keepSpot; window.__keepSpot = null; if (keep) { [p.x, p.z] = keep; p.y = height(p.x, p.z); yaw = p.heading = keep[2]; if (typeof villageFolk === 'function') villageFolk(); if (!valid(p.x, p.z, p.y)) { freeSpot(); faceOpen(); } return; } // a saved game: the same spot and the same view
   const k = id && window.__villageKit && window.__villageKit[id], q = k && (k.arrive || k.north || k.court);
   if (q) { p.x = q[0] - (k.arrive ? 0 : 6); p.z = q[1]; p.y = height(p.x, p.z); const to = k.look || k.mid; if (to) yaw = p.heading = Math.atan2(to[0] - p.x, p.z - to[1]); }
   if (typeof villageFolk === 'function') villageFolk();
@@ -10203,7 +10232,7 @@ function advanceSimulation(){
  }
  if(n===12)simAcc=0; // a long stall is not repaid as motion
  if(n){tickSeal();updateJourney()}
- if(simPrev&&hypot(p.x-simPrev[0],p.z-simPrev[2])<3){
+ if(simPrev&&hypot(p.x-simPrev[0],p.z-simPrev[2])<(window.__flight?.on?7:3)){
   const a=simAcc/SIM_H,x=simPrev[0]+(p.x-simPrev[0])*a,y=simPrev[1]+(p.y-simPrev[1])*a,z=simPrev[2]+(p.z-simPrev[2])*a;
   simShown=[p.x,p.y,p.z,x,y,z];p.x=x;p.y=y;p.z=z
  }
@@ -10243,7 +10272,7 @@ function setupView(){
      gpu=true;liveShadows=true;
      uploadMaterials=ids=>threeEng.uploadMaterials(ids);
      render=(c,parts,figs,t)=>threeEng.renderFrame(c,parts,figs,t,{
-       light,player:p,showHero:!first&&!window.__flight?.on&&hypot(c.x-p.x,c.y-p.y-(p.riding?2.3:1.5),c.z-p.z)>.75,visibleCrowd,onMount,npcDress,ivory,persona
+       light,player:p,showHero:window.__flight&&(__flight.on||__flight.mix)?__flight.seen:!first&&hypot(c.x-p.x,c.y-p.y-(p.riding?2.3:1.5),c.z-p.z)>.75,visibleCrowd,onMount,npcDress,ivory,persona
      });
      return;
    }catch(err){console.warn('Three.js init fallback:',err);window.__THREE_ACTIVE__=false}
@@ -10412,12 +10441,13 @@ async function start(){
   westStart();chooseTime(545);chooseRole(location.hash.slice(1));distance=3.22;pitch=-.074
  }
  if(stable.open)stable.close();
- {const at=__at();
+ const byLink=(at)=>{
   const place={huldah:4,pools:6,market:16}[at];
   if(place!==undefined){chooseTime(600);visit(place)}
   else if(at==='caravan'){chooseTime(600);visit(12);window.__toCaravan=true;if(window.__caravan?.on)__caravan.go()} // caravan.js takes the player to the camels
   else if(/^sail-/.test(at))window.__sail?.go(at.slice(5));
-  else if(at){let n=0;const go=()=>{const s=(window.__landSites||[]).find(s=>s.id===(/^theatre/.test(at)?'caesarea':at));if(s&&!s.outside_terrain&&window.travelLand){chooseTime(600);travelLand(s.he,s.lat,s.lon);window.__linkWait=false;window.__arriveAt=at}else if(n++<240)setTimeout(go,250);else window.__linkWait=false};window.__linkWait=true;go()}}
+  else if(at){let n=0;const go=()=>{const s=(window.__landSites||[]).find(s=>s.id===(/^theatre/.test(at)?'caesarea':at));if(s&&!s.outside_terrain&&window.travelLand){chooseTime(600);travelLand(s.he,s.lat,s.lon);window.__linkWait=false;window.__arriveAt=at}else if(n++<240)setTimeout(go,250);else window.__linkWait=false};window.__linkWait=true;go()}};
+ byLink(__at());if(!enterLocation.on){enterLocation.on=true;addEventListener('hashchange',()=>{if(__at()&&!window.__arriving&&!window.__battle?.on)byLink(__at())})} // a link opened while the game is already open
  if(location.hash==='#pasture'){chooseTime(549);startEastRide(false)}
  if(location.hash==='#vineyards'){chooseTime(555);startEastRide(true)}
  if(location.hash==='#well'){chooseTime(555);visit(31)}
@@ -10689,7 +10719,7 @@ function sounds(){
      const sun=light.direct[0]+light.direct[1]+light.direct[2],day=clamp((sun-.5)/1.1,0,1),out=!enclosed;
      const open=onRidge||p.z>60||current===13||current===14||current===29||current===30;
      const mix={
-       wind:(out?(open?.15:.06):.015)*(isRain?1.6:1),
+       wind:(out?(open?.15:.06):.015)*(isRain?1.6:1)+(window.__flight?.wind||0)*.5,
        birds:out&&!isRain?day*(open?.14:inMarket?.03:.07):0,
        cicadas:out&&!isRain&&open?day*day*.12:0,
        night:out?(1-day)*(open?.3:.16):0,
@@ -10701,11 +10731,12 @@ function sounds(){
 function hoofSound(side,ground,delay=0,fore=false,subject=p){
  if(muted||!audio||!contacts||audio.state!=='running')return;
  let ride=subject.study||subject.riding,bare=!ride&&onMount(p.x,p.z),hard=ground==='stone';
+ const M=ride&&subject===p?mountOf():MOUNTS.horse;
  let type=ground==='water'?3:ground==='grass'?2:ground==='earth'?1:bare?4:0;
  let idx=(ride?20:0)+type*4+((beatSerial++ + (side<0?2:0))%4);
  let snd=audio.createBufferSource(),g=audio.createGain();snd.buffer=contacts;
- snd.playbackRate.value=(side<0?.971:1.039)*(fore?1.08:.97)*(.954+Math.random()*.092)*(ride?1:1+.1*smooth(2,4,subject.pace));
- g.gain.value=(ride?.49:.36)*(hard&&bare?.77:1)*clamp(.38+subject.pace*(ride?.076:.137),.39,1.03)*(.86+.14*Math.random());
+ snd.playbackRate.value=(side<0?.971:1.039)*(fore?1.08:.97)*(.954+Math.random()*.092)*(ride?M.tone:1+.1*smooth(2,4,subject.pace));
+ g.gain.value=(ride?.49*M.loud:.36)*(hard&&bare?.77:1)*clamp(.38+subject.pace*(ride?.076:.137),.39,1.03)*(.86+.14*Math.random());
  snd.connect(g);
  if(audio.createStereoPanner){
   let pan=audio.createStereoPanner();pan.pan.value=side*(first?.235:.129);g.connect(pan).connect(volume)
@@ -10821,19 +10852,20 @@ function note(from,to,duration,strength=.07,delay=0){
  g.gain.setValueAtTime(.0001,at);g.gain.linearRampToValueAtTime(strength,at+.016);g.gain.exponentialRampToValueAtTime(.0001,at+duration);
  o.connect(g).connect(volume);o.start(at);o.stop(at+duration)
 }
-function horseClear(x,z,angle){
+function horseClear(x,z,angle,M=mountOf()){
  if(footOnly(x,z))return false;
- for(let v of [-1.18,-.56,0,.62,1.46]){
+ for(let v of [-1.18,-.56,0,.62,1.46]){v*=M.size;
   let a=x+sin(angle)*v,b=z-cos(angle)*v,h=height(a,b);
-  if(onMount(a,b)||!valid(a,b,h,.436,2.52)||abs(h-height(x,z))>.86)return false
+  if(onMount(a,b)||!valid(a,b,h,.436*M.size,M.tall)||abs(h-height(x,z))>.86)return false
  }return true
 }
 function leaveMount(required){
  let a=p.heading;
+ const M=mountOf(),wide=max(1,M.size*1.08);
  for(let [right,front] of [[1.18,0],[-1.18,0],[1.4,.4],[-1.4,.4],[0,1.87],[0,-1.8]]){
-   let x=p.x+right*cos(a)+front*sin(a),z=p.z+right*sin(a)-front*cos(a),y=height(x,z,p.y);
+   right*=wide;front*=wide;let x=p.x+right*cos(a)+front*sin(a),z=p.z+right*sin(a)-front*cos(a),y=height(x,z,p.y);
    if(!valid(x,z,y)||!sight(p.x,p.z,p.y,x,z))continue;
-   restingHorse={x:p.x,y:height(p.x,p.z,p.y),z:p.z,heading:a,phase:0,gait:0,pace:0,idle:true,bank:0,grade:p.grade||0};
+   restingHorse={mount:p.mount||'horse',x:p.x,y:height(p.x,p.z,p.y),z:p.z,heading:a,phase:0,gait:0,pace:0,idle:true,bank:0,grade:p.grade||0};
    p.x=x;p.z=z;p.y=y;return true
  }
  return required
@@ -10841,24 +10873,24 @@ function leaveMount(required){
 function dismount(warn=false){
  if(warn&&p.riding)leaveMount(true);
  trailSign=0;p.turn=0;p.vy=0;p.grade=0;p.bank=0;p.accel=0;
- p.riding=false;p.pace=0;p.gait=0;p.phase=0;
+ p.riding=false;p.mount='';p.pace=0;p.gait=0;p.phase=0;
  $('ride').classList.remove('on');$('ride').setAttribute('aria-label','רכיבה על סוס');$('ride').title='רכיבה (H)';
  if(warn){distance=4.45;running=false;$('run').classList.remove('on');toast('מכאן ממשיכים ברגל')}
 }
 function toggleRide(){
  if(tour?.auto)guideFoot(false);
  if(p.riding){
-   if(!leaveMount(false)){toast('צריך מקום פנוי לצד הסוס');return}
-   dismount();running=false;$('run').classList.remove('on');distance=4.45;toast('הסוס מחכה כאן');return
+   const M0=mountOf();if(!leaveMount(false)){toast('צריך מקום פנוי לצד הסוס');return}
+   dismount();running=false;$('run').classList.remove('on');distance=4.45;toast(M0.he+' מחכה כאן');return
  }
  if(footOnly(p.x,p.z)){toast('הכניסה לאזור הזה ברגל בלבד');return}
  if(sabbathNow()){toast('שבת היום. בשבת לא רוכבים, ממשיכים ברגל.');return}
- if(restingHorse&&hypot(restingHorse.x-p.x,restingHorse.z-p.z)<3.1&&sight(p.x,p.z,p.y,restingHorse.x,restingHorse.z)&&horseClear(restingHorse.x,restingHorse.z,restingHorse.heading)){
+ if(restingHorse&&(restingHorse.mount||'horse')==='horse'&&hypot(restingHorse.x-p.x,restingHorse.z-p.z)<3.1&&sight(p.x,p.z,p.y,restingHorse.x,restingHorse.z)&&horseClear(restingHorse.x,restingHorse.z,restingHorse.heading)){
   let {x,y,z,heading}=restingHorse;Object.assign(p,{x,y,z,heading});yaw=heading
  }
  if(!horseClear(p.x,p.z,p.heading)){toast('צריך מקום פנוי לסוס');return}
  endChat();note(987,1568,.28,.067);note(1397,1109,.27,.055,.21);
- restingHorse=null;resetMotion();p.riding=true;p.phase=0;p.pace=0;distance=5.47;pitch=clamp(pitch,-.22,-.043);
+ restingHorse=null;resetMotion();p.riding=true;p.mount='horse';p.phase=0;p.pace=0;distance=5.47;pitch=clamp(pitch,-.22,-.043);
  $('ride').classList.add('on');$('ride').setAttribute('aria-label','ירידה מהסוס');$('ride').title='ירידה מהסוס (H)';toast('רכיבה · לחיצה נוספת לירידה')
 }
 $('ride').onclick=toggleRide;
@@ -11273,13 +11305,15 @@ function put(o, b, y, z, p, x = J[b][0], yaw = 0, roll = 0) { // writes the 3x4 
 const at = (o, b, v) => { const k = o + b * 12; return [0, 4, 8].map(r => bones[k + r] * v[0] + bones[k + r + 1] * v[1] + bones[k + r + 2] * v[2] + bones[k + r + 3]); };
 const DUTY = 0.63, FALL = { 17: 0, 9: 0.17, 21: 0.5, 13: 0.67 }; // the feet of one side move almost together: hind, then fore
 C.stride = v => 1.45 + 0.4 * v;
+const quick = v => sm(1.5, 3.8, v || 1), early = v => mx(0.17, 0.06, quick(v)), duty = v => mx(DUTY, 0.42, quick(v)) - 0.1 * sm(5, 7.5, v || 1); // from the walk to the pace: both feet of a side swing as one, and there is a moment when none is on the ground
+C.step = (v, i) => [0, 0.5, 1 - early(v), 0.5 - early(v)][i];
 // c: phase (turns), gait 0..1, pace, sit 0..1, t, id, slope, foot[4] ground heights under the feet, look (yaw), graze
 function pose(c, slot) {
-  const o = slot * NB * 12, q = c.gait, t = c.t + c.id * 7.3, ph = c.phase, s = c.sit || 0, w = Math.sin(TAU * ph * 2 + 0.6), S = C.stride(c.pace || 1.1);
+  const o = slot * NB * 12, run = quick(c.pace), Du = duty(c.pace), q = c.gait, t = c.t + c.id * 7.3, ph = c.phase, s = c.sit || 0, w = Math.sin(TAU * ph * 2 + 0.6), S = C.stride(c.pace || 1.1);
   // down: first on the front knees, then the hind legs fold, then the chest settles
   const f = 0.56 * sm(0, 0.36, s) + 0.44 * sm(0.62, 1, s), r = 0.06 * sm(0, 0.3, s) + 0.94 * sm(0.38, 0.8, s), breath = Math.sin(t * 1.1) * 0.004 * (1 - q);
   const fore = c.foot ? (c.foot[0] + c.foot[2]) / 2 : 0, hind = c.foot ? (c.foot[1] + c.foot[3]) / 2 : 0, yF = fore - f * 1.0, yR = hind - r * 1.0;
-  const pit = Math.atan((yF - yR) / 1.05) + q * 0.014 * Math.sin(TAU * ph * 2 + 1.9), Y = 1.5 + (yF * 0.57 + yR * 0.43) + q * (0.014 * w - 0.022), sway = q * 0.018 * Math.sin(TAU * ph + 0.5), roll = q * 0.034 * Math.sin(TAU * ph + 0.9) + (c.tilt || 0);
+  const pit = Math.atan((yF - yR) / 1.05) + q * 0.014 * Math.sin(TAU * ph * 2 + 1.9), Y = 1.5 + (yF * 0.57 + yR * 0.43) + q * ((0.014 + 0.034 * run) * w - 0.022), sway = q * (0.018 + 0.016 * run) * Math.sin(TAU * ph + 0.5), roll = q * (0.034 + 0.02 * run) * Math.sin(TAU * ph + 0.9) + (c.tilt || 0);
   const cp = Math.cos(pit), sp = Math.sin(pit), R = (y, z) => [Y + (y - 1.5) * cp - (z + 0.1) * sp, -0.1 + (y - 1.5) * sp + (z + 0.1) * cp]; // from the rest pose to the moving trunk
   put(o, 0, Y, -0.1, pit, sway, 0, roll); { const [y, z] = R(1.62, 0.4); put(o, 1, y, z, pit + breath, sway, q * 0.03 * Math.sin(TAU * ph + 2), roll * 0.7); }
   { const [y, z] = R(1.75, 0); put(o, 25, y + q * 0.008 * Math.sin(TAU * ph * 2 - 0.4), z, pit, sway * 1.15, 0, roll * 1.25 + q * 0.012 * Math.sin(TAU * ph + 0.2)); }
@@ -11291,8 +11325,8 @@ function pose(c, slot) {
   const chew = c.chew ?? (Math.sin(t * 0.21 + c.id) > -0.2 ? 1 : 0), cy = t * 5.2; [x, y, z] = at(o, 5, J[6]); put(o, 6, y, z, p - 0.045 * chew * (1 + Math.sin(cy)) - (c.call || 0) * 0.32, x, yaw + 0.05 * chew * Math.cos(cy));
   const tw = 0.10 * q * Math.sin(TAU * ph) + 0.12 * Math.max(0, Math.sin(t * 0.9)) * Math.sin(t * 5); [y, z] = R(J[7][1], J[7][2]); put(o, 7, y, z, -0.12 * s, sway, tw * 0.6, tw); [x, y, z] = at(o, 7, J[8]); put(o, 8, y, z, -0.5 * s, x, tw, tw * 1.6);
   // legs: the foot is worked out first, then the knee between it and the trunk
-  for (const b of [9, 13, 17, 21]) { const front = b < 17, k = front ? (b === 9 ? 0 : 2) : (b === 17 ? 1 : 3), u = (((ph + FALL[b]) % 1) + 1) % 1, G = c.foot ? c.foot[k] : 0, j = J[b], e = J[b + 1], n = J[b + 2], h = J[b + 3], mid = front ? -0.53 : 0.60;
-    const st = u < DUTY, v = (u - DUTY) / (1 - DUTY), X = S * DUTY / 2, z0 = st ? mx(-X, X, u / DUTY) : mx(X, -X, v - 0.12 * Math.sin(TAU * v)), lift = st ? 0 : (front ? 0.13 : 0.11) * Math.sin(Math.PI * v) ** 1.2;
+  for (const b of [9, 13, 17, 21]) { const front = b < 17, k = front ? (b === 9 ? 0 : 2) : (b === 17 ? 1 : 3), u = (((ph + (front ? early(c.pace) + (b === 13 ? 0.5 : 0) : FALL[b])) % 1) + 1) % 1, G = c.foot ? c.foot[k] : 0, j = J[b], e = J[b + 1], n = J[b + 2], h = J[b + 3], mid = front ? -0.53 : 0.60;
+    const st = u < Du, v = (u - Du) / (1 - Du), X = S * Du / 2, z0 = st ? mx(-X, X, u / Du) : mx(X, -X, v - 0.12 * Math.sin(TAU * v)), lift = st ? 0 : (front ? 0.13 : 0.11) * (1 + 0.9 * run) * Math.sin(Math.PI * v) ** 1.2;
     let tz = mx(h[2], mid + z0, q), ty = 0.10 + G + lift * q, foot = st ? 0 : -q * (front ? 0.75 : 0.5) * Math.sin(Math.PI * Math.min(1, v * 1.25)); const swing = q * -z0 / X;
     let up1 = pit * 0.5 + (front ? 0.36 : 0.40) * swing + (front ? 0 : 0.04 * q); const [jy, jz] = R(j[1], j[2]), sit = front ? 0 : 0.9 * sm(0.4, 0.8, s); up1 = mx(up1, sit, sm(0.05, 0.6, s));
     const c1 = Math.cos(up1), s1 = Math.sin(up1), ey = jy + (e[1] - j[1]) * c1 - (e[2] - j[2]) * s1, ez = jz + (e[1] - j[1]) * s1 + (e[2] - j[2]) * c1, l1 = Math.hypot(n[1] - e[1], n[2] - e[2]), l2 = Math.hypot(h[1] - n[1], h[2] - n[2]);
@@ -11430,7 +11464,7 @@ function caravan(path, strings, o) { const V = { path: Object.assign(lineOf(path
   for (const n of strings) { const L = man(0, 0); L.off = off; V.men.push(L); off += 2.7; let head = null; for (let i = 0; i < n; i++) { const c = camel(k, k % 4, { off, bell: i === n - 1, lead: head ? null : L, tie: head }); k++; V.camels.push(c); head = c; off += STEP; } off += 0.4; }
   const G = man(0, 0); G.off = off - 0.5; V.men.push(G); V.len = G.off; V.home = path.camp != null ? path.camp : 1e9; for (const q of [...V.camels, ...V.men]) q.herd = V; C.list.push(V); return V; }
 function ground(c, fast, dt = 1) { const si = Math.sin(c.heading), co = Math.cos(c.heading), Y = (u, w) => height(c.x + co * u - si * w, c.z + si * u + co * w, c.y);
-  if (fast || dt > 0.04 || (C.tick + c.k) % 4 === 0) { const h = Y(0, 0), g = c.goal; c.h = h; [[0.12, -0.53], [0.12, 0.6], [-0.12, -0.53], [-0.12, 0.6]].forEach(([u, w], i) => g[i] = cl(Y(u, w), h - 0.5, h + 0.5)); }
+  if (fast || c.h == null || dt > 0.04 || (C.tick + c.k) % 4 === 0) { const h = Y(0, 0), g = c.goal; c.h = h; [[0.12, -0.53], [0.12, 0.6], [-0.12, -0.53], [-0.12, 0.6]].forEach(([u, w], i) => g[i] = cl(Y(u, w), h - 0.5, h + 0.5)); }
   const k = fast ? 1 : Math.min(1, dt * 11); c.y = ease(c.y, c.h, k); for (let i = 0; i < 4; i++) c.foot[i] = ease(c.foot[i], c.goal[i] - c.y, k); }
 const groan = c => { if (c.call < 0.05) { c.call = 1; animalCall('camel', c.x, c.z, 0.5); } };
 function kneel(c, dt) { // about six seconds down, seven up
@@ -11532,6 +11566,11 @@ function pitchCamp(D) { for (const [k, M] of [['camp', set.camp], ['campFar', se
 const SOLID = [[0, 0, 0.55], [-3.5, -2.3, 0.95], [3.7, -2, 0.6], [3.2, -3.35, 0.6], [2.3, 3, 0.6], [1.9, 4.45, 0.6], ...[-2.7, -2, -1.3, -0.6, 0.1, 0.8, 1.5, 2.2, 2.9].map(u => [u, 5.2, 0.45]), ...[2.4, 3.1, 3.8, 4.5].flatMap(w => [[3, w, 0.4], [-3, w, 0.4]])];
 const campThings = () => { const si = Math.sin(camp.h), co = Math.cos(camp.h); W.things('camp of the caravans', SOLID.map(([u, w, r]) => ({ shape: W.disc(r), x: camp.x + co * u - si * w, y: camp.y, z: camp.z + si * u + co * w }))); };
 
+// the camels that the player rides or that wait for them (game/mounts.js)
+C.mine = []; C.fresh = () => camel(2, 4, { k: 2, off: 0 });
+C.keep = (c, a, t, dt) => { Object.assign(c, { x: a.x, z: a.z, y: a.y, heading: a.heading, phase: a.phase / TAU, pace: a.pace, gait: a.gait, tilt: -(a.bank || 0) * 0.8, slope: 0 }); c.t = t; if (dt > 0) { ground(c, false, dt); swing(c, dt); c.call = Math.max(0, c.call - dt * 0.6); } c.y = a.y; c.sit = a.sit || 0; };
+C.groan = c => groan(c); C.tip = c => { const o = slotOf(c), f = C.point(o, 25, [0, 2.1, -0.4]), b = C.point(o, 25, [0, 2.1, 0.4]); return Math.atan2(f[1] - b[1], b[2] - f[2]); }; // how far the saddle is tilted, front up
+
 // the bells: a dull bronze note at each step of the last camel of a string (Mishnah Shabbat 5:4)
 function bell(c) { const a = typeof audio !== 'undefined' && audio, d = Math.hypot(c.x - p.x, c.z - p.z), g = 0.05 * cl(1 - d / 38) ** 2; if (!a || muted || a.state !== 'running' || g < 0.001) return; const now = a.currentTime, out = a.createGain(), pan = a.createStereoPanner ? a.createStereoPanner() : null; out.gain.value = g; if (pan) { pan.pan.value = cl(((c.x - p.x) * Math.cos(yaw) + (c.z - p.z) * Math.sin(yaw)) / Math.max(d, 1), -1, 1) * 0.8; out.connect(pan); pan.connect(volume); } else out.connect(volume);
   const f = 410 + (c.k * 53) % 190; for (const [m, v, l] of [[1, 1, 0.5], [2.41, 0.55, 0.28], [3.9, 0.3, 0.14], [5.6, 0.16, 0.07]]) { const o = a.createOscillator(), e = a.createGain(); o.frequency.value = f * m * (1 + Math.random() * 0.006); e.gain.setValueAtTime(v, now); e.gain.exponentialRampToValueAtTime(0.0008, now + l); o.connect(e); e.connect(out); o.start(now); o.stop(now + l); } }
@@ -11556,6 +11595,7 @@ function frame(t, cam, player, day) { pace += (Math.min(0.1, t) - pace) * 0.02; 
   const e = cam.position, M = cam.matrixWorld.elements, fx = -M[8], fz = -M[10], fl = Math.hypot(fx, fz) || 1, O = [Math.round(e.x), Math.round(e.y), Math.round(e.z)], all = [], see = (x, z, r) => ((x - e.x) * fx + (z - e.z) * fz) / fl > -r;
   if (!off) { for (const V of C.list) if (V.seen) for (const c of V.camels) { c.d2 = (c.x - e.x) ** 2 + (c.z - e.z) ** 2; if (c.d2 < SEE * SEE && see(c.x, c.z, 6)) all.push(c); }
     const mc = C.malchu; if (mc && near(mc, p, 70) && activeWalker(townsfolk.caravaner)) { life(mc, dt, t, true); swing(mc, dt); mc.d2 = (mc.x - e.x) ** 2 + (mc.z - e.z) ** 2; if (see(mc.x, mc.z, 6)) all.push(mc); } }
+  if (!off) for (const c of C.mine) { c.d2 = (c.x - e.x) ** 2 + (c.z - e.z) ** 2; if (c.d2 < SEE * SEE && see(c.x, c.z, 6)) all.push(c); }
   all.sort((a, b) => a.d2 - b.d2); all.length = Math.min(all.length, CAP - 2); C.draw(all, O, cd(e, off, see), t);
   shades(all, null, O); dress(dt, e, O, off);
   ropes.n = 0; const has = new Set(all); for (const c of all) { if (c.d2 > 2500) continue; if (c.lead && !c.lead.house && near(c.lead, c, 5)) rope(spot(c, c.slot, 5, [0, 1.76, -1.58]), hand(c.lead), 1.9, O); else if (c.tie && has.has(c.tie)) rope(spot(c, c.slot, 5, [0, 1.76, -1.58]), spot(c.tie, c.tie.slot, 0, [0.02, 1.66, 0.52]), 2.5, O); if (c.rider && c.rider.rider) for (const s of [0.05, -0.05]) rope(spot(c, c.slot, 5, [s, 1.78, -1.60]), rein(c.rider, s * 2.2), 1.75, O); }
@@ -11575,8 +11615,9 @@ function cityRoad() { const lane = 1.35, far = [], back = [], R = 9, Z = 370; ca
 C.go = () => { const V = C.list[0]; window.__toCaravan = false; if (!V) return; V.state = 'walk'; V.home = V.path.camp; V.s = V.path.camp - 160; V.v = SPEED; V.seen = false; for (const c of V.camels) { c.sit = c.want = 0; c.gait = 1; } for (const n of V.men) { n.house = null; n.home2 = false; } camp.guest = V;
   const a = V.path.at(V.s + 4), b = V.path.at(V.s + 3), h = Math.atan2(a[0] - b[0], b[1] - a[1]); if (typeof dismount === 'function') dismount(false); if (first) changeView(false); for (const r of [-4.6, -5.6, -3.8, 4.5]) { const x = a[0] + Math.cos(h) * r, z = a[1] + Math.sin(h) * r; if (valid(x, z, height(x, z), 0.5)) { p.x = x; p.z = z; break; } } p.y = height(p.x, p.z); p.gait = p.pace = 0; const m = V.path.at(V.s - 3); yaw = p.heading = Math.atan2(m[0] - p.x, p.z - m[1]); pitch = -0.04; distance = 4.6; };
 async function data() { const s = window.__CARAVAN_DATA; delete window.__CARAVAN_DATA; const r = new Response(new Blob([bin(s)]).stream().pipeThrough(new DecompressionStream('deflate-raw'))); return r.json(); }
-(async () => { const nap = s => new Promise(r => setTimeout(r, s * 1000)); while (!window.__CARAVAN_DATA || !window.__scene || !window.__THREE_ACTIVE__ || !document.getElementById('load')?.hidden || !townsfolk.caravaner) await nap(0.5);
-  const D = await data(); await nap(0.05); C.build(window.THREE, D, window.__scene); ropeMesh(window.THREE, window.__scene); shadeMesh(window.THREE, window.__scene); cloakMesh(window.THREE, window.__scene); (window.__noDepth ||= []).push(...C.meshes, ropes.M, shade.M, cloaks.M);
+(async () => { const nap = s => new Promise(r => setTimeout(r, s * 1000)); while (!window.__CARAVAN_DATA || !window.__scene || !window.__THREE_ACTIVE__ || !townsfolk.caravaner) await nap(0.25);
+  let made = false; (window.__areaBusy ||= []).push(() => (made ? '' : 'caravan')); // the first curtain waits for the camels, so that their shaders are built with all the others and not in play
+  const D = await data(); await nap(0.05); C.build(window.THREE, D, window.__scene); ropeMesh(window.THREE, window.__scene); shadeMesh(window.THREE, window.__scene); cloakMesh(window.THREE, window.__scene); (window.__noDepth ||= []).push(...C.meshes, ropes.M, shade.M, cloaks.M); made = true;
   for (let i = 0; i < 24 && !(window.__regions && __regions.sites); i++) await nap(0.5); // the road beyond the Mount of Olives comes with the land
   const P = cityRoad(), n = phone ? [3, 3] : [4, 3]; pitchCamp(D); caravan(P, n, { seed: 1, seat: 0 }).s = P.camp - 190; const B = caravan(P, n, { seed: 13, seat: 0 }); B.s = P.camp + 520; B.home = -1;
   const m = townsfolk.caravaner; for (const [u, w] of [[2.4, 2.2], [2.4, -2.2], [-2.4, 2.2], [-2.4, -2.2], [0, 3], [0, -3]]) { const x = m.x + u, z = m.z + w; if (valid(x, z, height(x, z, m.y), 0.9)) { const c = C.malchu = camel(3, 0, { x, z, y: height(x, z, m.y), heading: 0, sit: 1, want: 1 }); ground(c, true); break; } }

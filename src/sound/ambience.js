@@ -209,7 +209,7 @@ function sounds(){
      const sun=light.direct[0]+light.direct[1]+light.direct[2],day=clamp((sun-.5)/1.1,0,1),out=!enclosed;
      const open=onRidge||p.z>60||current===13||current===14||current===29||current===30;
      const mix={
-       wind:(out?(open?.15:.06):.015)*(isRain?1.6:1),
+       wind:(out?(open?.15:.06):.015)*(isRain?1.6:1)+(window.__flight?.wind||0)*.5,
        birds:out&&!isRain?day*(open?.14:inMarket?.03:.07):0,
        cicadas:out&&!isRain&&open?day*day*.12:0,
        night:out?(1-day)*(open?.3:.16):0,
@@ -221,11 +221,12 @@ function sounds(){
 function hoofSound(side,ground,delay=0,fore=false,subject=p){
  if(muted||!audio||!contacts||audio.state!=='running')return;
  let ride=subject.study||subject.riding,bare=!ride&&onMount(p.x,p.z),hard=ground==='stone';
+ const M=ride&&subject===p?mountOf():MOUNTS.horse;
  let type=ground==='water'?3:ground==='grass'?2:ground==='earth'?1:bare?4:0;
  let idx=(ride?20:0)+type*4+((beatSerial++ + (side<0?2:0))%4);
  let snd=audio.createBufferSource(),g=audio.createGain();snd.buffer=contacts;
- snd.playbackRate.value=(side<0?.971:1.039)*(fore?1.08:.97)*(.954+Math.random()*.092)*(ride?1:1+.1*smooth(2,4,subject.pace));
- g.gain.value=(ride?.49:.36)*(hard&&bare?.77:1)*clamp(.38+subject.pace*(ride?.076:.137),.39,1.03)*(.86+.14*Math.random());
+ snd.playbackRate.value=(side<0?.971:1.039)*(fore?1.08:.97)*(.954+Math.random()*.092)*(ride?M.tone:1+.1*smooth(2,4,subject.pace));
+ g.gain.value=(ride?.49*M.loud:.36)*(hard&&bare?.77:1)*clamp(.38+subject.pace*(ride?.076:.137),.39,1.03)*(.86+.14*Math.random());
  snd.connect(g);
  if(audio.createStereoPanner){
   let pan=audio.createStereoPanner();pan.pan.value=side*(first?.235:.129);g.connect(pan).connect(volume)

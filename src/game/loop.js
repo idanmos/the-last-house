@@ -20,7 +20,7 @@ function advanceSimulation(){
  }
  if(n===12)simAcc=0; // a long stall is not repaid as motion
  if(n){tickSeal();updateJourney()}
- if(simPrev&&hypot(p.x-simPrev[0],p.z-simPrev[2])<3){
+ if(simPrev&&hypot(p.x-simPrev[0],p.z-simPrev[2])<(window.__flight?.on?7:3)){
   const a=simAcc/SIM_H,x=simPrev[0]+(p.x-simPrev[0])*a,y=simPrev[1]+(p.y-simPrev[1])*a,z=simPrev[2]+(p.z-simPrev[2])*a;
   simShown=[p.x,p.y,p.z,x,y,z];p.x=x;p.y=y;p.z=z
  }
@@ -60,7 +60,7 @@ function setupView(){
      gpu=true;liveShadows=true;
      uploadMaterials=ids=>threeEng.uploadMaterials(ids);
      render=(c,parts,figs,t)=>threeEng.renderFrame(c,parts,figs,t,{
-       light,player:p,showHero:!first&&!window.__flight?.on&&hypot(c.x-p.x,c.y-p.y-(p.riding?2.3:1.5),c.z-p.z)>.75,visibleCrowd,onMount,npcDress,ivory,persona
+       light,player:p,showHero:window.__flight&&(__flight.on||__flight.mix)?__flight.seen:!first&&hypot(c.x-p.x,c.y-p.y-(p.riding?2.3:1.5),c.z-p.z)>.75,visibleCrowd,onMount,npcDress,ivory,persona
      });
      return;
    }catch(err){console.warn('Three.js init fallback:',err);window.__THREE_ACTIVE__=false}
