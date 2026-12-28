@@ -1,0 +1,8 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});for(const port of [8768,8771]){const pg=await b.newPage({viewport:{width:640,height:360}});
+await pg.goto(`http://localhost:${port}/index.html#at-bethany`);await pg.waitForFunction(()=>document.getElementById('load')?.hidden,null,{timeout:150000});await pg.waitForTimeout(40000);
+console.log(port,await pg.evaluate(async()=>{const E=__threeEng,ri=E.renderer.info;ri.autoReset=false;const f=()=>new Promise(r=>requestAnimationFrame(r));
+const M=async()=>{const a=[],q=[];await f();for(let i=0;i<11;i++){ri.reset();const l=performance.now();await f();a.push(performance.now()-l);q.push(ri.render.triangles/1000|0)}a.sort((p,q)=>p-q);q.sort((a,b)=>a-b);return [a[5]|0,q[0],q[5],q[10]]};
+const W=t=>new Promise(r=>setTimeout(r,t)),o={all:await M(),px:[innerWidth,innerHeight,E.renderer.getPixelRatio()]};
+if(window.__wild){for(const n of['fine','wide']){const g=__wild[n].mesh;g.layers.set(5);o['no '+n]=await M();g.layers.set(0);const m=g.material;g.material=new THREE.MeshLambertMaterial({color:0x887755});await W(1500);o['plain '+n]=await M();g.material=m;await W(500)}
+const all=Object.keys(__wild.kit).flatMap(k=>[__wild.kit[k]].flat(3)).filter(p=>p&&p.im).map(p=>p.im);all.forEach(i=>i.layers.set(5));o.noKit=await M();all.forEach(i=>i.layers.set(0));__sky.layers.set(5);o.noSky=await M();__sky.layers.set(0)}else{__sky.layers.set(5);o.noSky=await M();__sky.layers.set(0)}
+o.all2=await M();return JSON.stringify(o)}));await pg.close()}await b.close()})()

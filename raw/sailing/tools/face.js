@@ -1,0 +1,1 @@
+const R=__threeEng.renderer;let bad=0,made=0;for(const H of [__threeEng.heroRig,...__peopleRigs.male,...__peopleRigs.female]){const c=R.properties.get(H.headMat).currentProgram;if(!c)continue;made++;if(!/USE_MAP\b/.test(R.getContext().getShaderSource(c.fragmentShader).slice(0,6000)))bad++}return 'faces '+made+' without picture '+bad

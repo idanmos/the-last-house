@@ -1,0 +1,829 @@
+{
+ "generated": "2026-12-17",
+ "note": "All files here are CC0 from Poly Haven: free for commercial use, no attribution required (credit given anyway in the game credits).",
+ "items": [
+  {
+   "file": "props/carved_wooden_plate.glb",
+   "kind": "model",
+   "name": "Carved Wooden Plate",
+   "use": "wooden platter",
+   "triangles": 1000,
+   "bytes": 79700,
+   "size_m": [
+    0.27,
+    0.04,
+    0.27
+   ],
+   "source": "https://polyhaven.com/a/carved_wooden_plate",
+   "license": "CC0 1.0 (public domain, commercial OK, no attribution required)",
+   "authors": [
+    "Jan Martens"
+   ]
+  },
+  {
+   "file": "props/food_pomegranate_01.glb",
+   "kind": "model",
+   "name": "Food Pomegranate 01",
+   "use": "market produce (pomegranate, rimmon) for stalls and baskets",
+   "triangles": 1498,
+   "bytes": 107392,
+   "size_m": [
+    0.11,
+    0.11,
+    0.12
+   ],
+   "source": "https://polyhaven.com/a/food_pomegranate_01",
+   "license": "CC0 1.0 (public domain, commercial OK, no attribution required)",
+   "authors": [
+    "Oliver Harries"
+   ]
+  },
+  {
+   "file": "props/marble_bust_01.glb",
+   "kind": "model",
+   "name": "Marble Bust 01",
+   "use": "Roman portrait bust for Caesarea, Sebaste and pagan cities only",
+   "triangles": 5998,
+   "bytes": 401488,
+   "size_m": [
+    0.27,
+    0.51,
+    0.3
+   ],
+   "source": "https://polyhaven.com/a/marble_bust_01",
+   "license": "CC0 1.0 (public domain, commercial OK, no attribution required)",
+   "authors": [
+    "Rico Cilliers"
+   ]
+  },
+  {
+   "file": "props/stone_fire_pit.glb",
+   "kind": "model",
+   "name": "Stone Fire Pit",
+   "use": "stone-ring hearth for courtyards, shepherds, Roman camp",
+   "triangles": 1998,
+   "bytes": 504668,
+   "size_m": [
+    1.45,
+    0.39,
+    1.43
+   ],
+   "source": "https://polyhaven.com/a/stone_fire_pit",
+   "license": "CC0 1.0 (public domain, commercial OK, no attribution required)",
+   "authors": [
+    "Sebastian Platen"
+   ]
+  },
+  {
+   "file": "props/wicker_basket_02.glb",
+   "kind": "model",
+   "name": "Wicker Basket 02",
+   "use": "lidded woven basket (market, carriers)",
+   "triangles": 4000,
+   "bytes": 624088,
+   "size_m": [
+    0.35,
+    0.2,
+    0.25
+   ],
+   "source": "https://polyhaven.com/a/wicker_basket_02",
+   "license": "CC0 1.0 (public domain, commercial OK, no attribution required)",
+   "authors": [
+    "Kuutti Siitonen"
+   ]
+  },
+  {
+   "file": "props/wooden_bowl_01.glb",
+   "kind": "model",
+   "name": "Wooden Bowl 01",
+   "use": "carved wooden bowl for houses and stalls",
+   "triangles": 2498,
+   "bytes": 122000,
+   "size_m": [
+    0.31,
+    0.09,
+    0.31
+   ],
+   "source": "https://polyhaven.com/a/wooden_bowl_01",
+   "license": "CC0 1.0 (public domain, commercial OK, no attribution required)",
+   "authors": [
+    "Oliver Harries"
+   ]
+  },
+  {
+   "file": "props/wooden_bowl_02.glb",
+   "kind": "model",
+   "name": "Wooden Bowl 02",
+   "use": "small wooden bowl / cup",
+   "triangles": 1500,
+   "bytes": 186860,
+   "size_m": [
+    0.13,
+    0.07,
+    0.12
+   ],
+   "source": "https://polyhaven.com/a/wooden_bowl_02",
+   "license": "CC0 1.0 (public domain, commercial OK, no attribution required)",
+   "authors": [
+    "Kuutti Siitonen"
+   ]
+  },
+  {
+   "file": "props/wooden_bucket_01.glb",
+   "kind": "model",
+   "name": "Wooden Bucket 01",
+   "use": "coopered water bucket with rope handle (wells, Siloam)",
+   "triangles": 2500,
+   "bytes": 179688,
+   "size_m": [
+    0.37,
+    0.55,
+    0.34
+   ],
+   "source": "https://polyhaven.com/a/wooden_bucket_01",
+   "license": "CC0 1.0 (public domain, commercial OK, no attribution required)",
+   "authors": [
+    "James Ray Cock"
+   ]
+  },
+  {
+   "file": "props/wooden_bucket_02.glb",
+   "kind": "model",
+   "name": "Wooden Bucket 02",
+   "use": "wooden tub (laundry, dyers, stalls)",
+   "triangles": 2499,
+   "bytes": 203468,
+   "size_m": [
+    0.61,
+    0.35,
+    0.61
+   ],
+   "source": "https://polyhaven.com/a/wooden_bucket_02",
+   "license": "CC0 1.0 (public domain, commercial OK, no attribution required)",
+   "authors": [
+    "James Ray Cock"
+   ]
+  },
+  {
+   "file": "props/wooden_cutting_board.glb",
+   "kind": "model",
+   "name": "Wooden Cutting Board",
+   "use": "kneading/cutting board for bakers and kitchens",
+   "triangles": 800,
+   "bytes": 87168,
+   "size_m": [
+    0.45,
+    0.04,
+    0.25
+   ],
+   "source": "https://polyhaven.com/a/wooden_cutting_board",
+   "license": "CC0 1.0 (public domain, commercial OK, no attribution required)",
+   "authors": [
+    "Kuutti Siitonen"
+   ]
+  },
+  {
+   "file": "props/wooden_spoon.glb",
+   "kind": "model",
+   "name": "Wooden Spoon",
+   "use": "wooden ladle/spoon for kitchens",
+   "triangles": 598,
+   "bytes": 78756,
+   "size_m": [
+    0.09,
+    0.02,
+    0.28
+   ],
+   "source": "https://polyhaven.com/a/wooden_spoon",
+   "license": "CC0 1.0 (public domain, commercial OK, no attribution required)",
+   "authors": [
+    "Ronnie Barter"
+   ]
+  },
+  {
+   "file": "props/wooden_stool_02.glb",
+   "kind": "model",
+   "name": "Wooden Stool 02",
+   "use": "rough wooden bench/stool for courtyards and shops",
+   "triangles": 2500,
+   "bytes": 185376,
+   "size_m": [
+    0.26,
+    0.18,
+    0.18
+   ],
+   "source": "https://polyhaven.com/a/wooden_stool_02",
+   "license": "CC0 1.0 (public domain, commercial OK, no attribution required)",
+   "authors": [
+    "Kuutti Siitonen"
+   ]
+  },
+  {
+   "file": "props/wooden_table_02.glb",
+   "kind": "model",
+   "name": "Wooden Table 02",
+   "use": "plain work table for shops",
+   "triangles": 196,
+   "bytes": 213496,
+   "size_m": [
+    1.13,
+    0.8,
+    0.71
+   ],
+   "source": "https://polyhaven.com/a/wooden_table_02",
+   "license": "CC0 1.0 (public domain, commercial OK, no attribution required)",
+   "authors": [
+    "Serhii Khromov"
+   ]
+  },
+  {
+   "file": "props/yellow_onion.glb",
+   "kind": "model",
+   "name": "Yellow Onion",
+   "use": "market produce (onions, Num 11:5) for stalls",
+   "triangles": 1000,
+   "bytes": 88544,
+   "size_m": [
+    0.07,
+    0.09,
+    0.07
+   ],
+   "source": "https://polyhaven.com/a/yellow_onion",
+   "license": "CC0 1.0 (public domain, commercial OK, no attribution required)",
+   "authors": [
+    "Kuutti Siitonen"
+   ]
+  },
+  {
+   "file": "nature/dead_tree_trunk.glb",
+   "kind": "model",
+   "name": "Dead Tree Trunk",
+   "use": "fallen dry trunk (wadis, desert fringe)",
+   "triangles": 4990,
+   "bytes": 581340,
+   "size_m": [
+    3.05,
+    0.29,
+    0.28
+   ],
+   "source": "https://polyhaven.com/a/dead_tree_trunk",
+   "license": "CC0 1.0 (public domain, commercial OK, no attribution required)",
+   "authors": [
+    "Rob Tuytel"
+   ]
+  },
+  {
+   "file": "nature/dry_branches_medium_01.glb",
+   "kind": "model",
+   "name": "Dry Branches Medium 01",
+   "use": "dry branches (firewood, ground litter)",
+   "triangles": 2997,
+   "bytes": 711576,
+   "size_m": [
+    1.06,
+    0.34,
+    1.3
+   ],
+   "source": "https://polyhaven.com/a/dry_branches_medium_01",
+   "license": "CC0 1.0 (public domain, commercial OK, no attribution required)",
+   "authors": [
+    "Rico Cilliers"
+   ]
+  },
+  {
+   "file": "nature/namaqualand_boulder_03.glb",
+   "kind": "model",
+   "name": "Namaqualand Boulder 03",
+   "use": "large pale boulder for hills and desert",
+   "triangles": 6002,
+   "bytes": 549888,
+   "size_m": [
+    2.4,
+    1.47,
+    3.06
+   ],
+   "source": "https://polyhaven.com/a/namaqualand_boulder_03",
+   "license": "CC0 1.0 (public domain, commercial OK, no attribution required)",
+   "authors": [
+    "Jenelle van Heerden",
+    "Dario Barresi"
+   ]
+  },
+  {
+   "file": "nature/namaqualand_boulder_05.glb",
+   "kind": "model",
+   "name": "Namaqualand Boulder 05",
+   "use": "medium flat limestone-like boulder",
+   "triangles": 5000,
+   "bytes": 684952,
+   "size_m": [
+    1.36,
+    0.53,
+    0.75
+   ],
+   "source": "https://polyhaven.com/a/namaqualand_boulder_05",
+   "license": "CC0 1.0 (public domain, commercial OK, no attribution required)",
+   "authors": [
+    "Jenelle van Heerden",
+    "Dario Barresi"
+   ]
+  },
+  {
+   "file": "nature/namaqualand_boulders_01.glb",
+   "kind": "model",
+   "name": "Namaqualand Boulders 01",
+   "use": "pair of small boulders (terraces, field edges)",
+   "triangles": 3998,
+   "bytes": 644504,
+   "size_m": [
+    1.06,
+    0.25,
+    0.58
+   ],
+   "source": "https://polyhaven.com/a/namaqualand_boulders_01",
+   "license": "CC0 1.0 (public domain, commercial OK, no attribution required)",
+   "authors": [
+    "Greg Zaal",
+    "Jenelle van Heerden"
+   ]
+  },
+  {
+   "file": "nature/namaqualand_rocks_01.glb",
+   "kind": "model",
+   "name": "Namaqualand Rocks 01",
+   "use": "rock scatter (instanced on slopes)",
+   "triangles": 4002,
+   "bytes": 693152,
+   "size_m": [
+    1.45,
+    0.15,
+    0.22
+   ],
+   "source": "https://polyhaven.com/a/namaqualand_rocks_01",
+   "license": "CC0 1.0 (public domain, commercial OK, no attribution required)",
+   "authors": [
+    "Greg Zaal",
+    "Jenelle van Heerden"
+   ]
+  },
+  {
+   "file": "nature/namaqualand_stones_01.glb",
+   "kind": "model",
+   "name": "Namaqualand Stones 01",
+   "use": "small stone scatter (paths, fields)",
+   "triangles": 3000,
+   "bytes": 559912,
+   "size_m": [
+    1.02,
+    0.08,
+    0.11
+   ],
+   "source": "https://polyhaven.com/a/namaqualand_stones_01",
+   "license": "CC0 1.0 (public domain, commercial OK, no attribution required)",
+   "authors": [
+    "Greg Zaal",
+    "Jenelle van Heerden"
+   ]
+  },
+  {
+   "file": "nature/shrub_04.glb",
+   "kind": "model",
+   "name": "Shrub 04",
+   "use": "low shrub sprigs (garrigue understory near paths)",
+   "triangles": 3969,
+   "bytes": 303360,
+   "size_m": [
+    0.58,
+    0.22,
+    0.15
+   ],
+   "source": "https://polyhaven.com/a/shrub_04",
+   "license": "CC0 1.0 (public domain, commercial OK, no attribution required)",
+   "authors": [
+    "Rico Cilliers"
+   ]
+  },
+  {
+   "file": "nature/street_rat.glb",
+   "kind": "model",
+   "name": "Street Rat",
+   "use": "static rat prop for alleys (ambient life)",
+   "triangles": 2001,
+   "bytes": 171932,
+   "size_m": [
+    0.03,
+    0.03,
+    0.15
+   ],
+   "source": "https://polyhaven.com/a/street_rat",
+   "license": "CC0 1.0 (public domain, commercial OK, no attribution required)",
+   "authors": [
+    "Sean Buckley"
+   ]
+  },
+  {
+   "file": "textures/sandstone_blocks_08/",
+   "kind": "pbr-texture",
+   "maps": "diff.webp (sRGB colour), nor.webp (OpenGL normal), arm.webp (R=AO G=roughness B=metal)",
+   "resolution": "1024x1024, tileable",
+   "name": "Sandstone Blocks 08",
+   "use": "Herodian ashlar (Temple Mount walls, palaces, towers): large smooth dressed blocks",
+   "real_size_m": [
+    3000,
+    3000
+   ],
+   "source": "https://polyhaven.com/a/sandstone_blocks_08",
+   "license": "CC0 1.0",
+   "authors": [
+    "Rob Tuytel"
+   ]
+  },
+  {
+   "file": "textures/large_sandstone_blocks_01/",
+   "kind": "pbr-texture",
+   "maps": "diff.webp (sRGB colour), nor.webp (OpenGL normal), arm.webp (R=AO G=roughness B=metal)",
+   "resolution": "1024x1024, tileable",
+   "name": "Large Sandstone Blocks 01",
+   "use": "weathered ashlar (older walls, Hasmonean work, ruins)",
+   "real_size_m": [
+    3000,
+    3000
+   ],
+   "source": "https://polyhaven.com/a/large_sandstone_blocks_01",
+   "license": "CC0 1.0",
+   "authors": [
+    "Rob Tuytel"
+   ]
+  },
+  {
+   "file": "textures/sandstone_blocks_05/",
+   "kind": "pbr-texture",
+   "maps": "diff.webp (sRGB colour), nor.webp (OpenGL normal), arm.webp (R=AO G=roughness B=metal)",
+   "resolution": "1024x1024, tileable",
+   "name": "Sandstone Blocks 05",
+   "use": "small dressed limestone (upper-city houses, Greek-city houses)",
+   "real_size_m": [
+    3000,
+    3000
+   ],
+   "source": "https://polyhaven.com/a/sandstone_blocks_05",
+   "license": "CC0 1.0",
+   "authors": [
+    "Rob Tuytel"
+   ]
+  },
+  {
+   "file": "textures/old_stone_wall/",
+   "kind": "pbr-texture",
+   "maps": "diff.webp (sRGB colour), nor.webp (OpenGL normal), arm.webp (R=AO G=roughness B=metal)",
+   "resolution": "1024x1024, tileable",
+   "name": "Old Stone Wall",
+   "use": "field-stone rubble masonry (village houses, terraces, courtyard walls)",
+   "real_size_m": [
+    2000,
+    2000
+   ],
+   "source": "https://polyhaven.com/a/old_stone_wall",
+   "license": "CC0 1.0",
+   "authors": [
+    "Charlotte Baglioni"
+   ]
+  },
+  {
+   "file": "textures/clay_plaster/",
+   "kind": "pbr-texture",
+   "maps": "diff.webp (sRGB colour), nor.webp (OpenGL normal), arm.webp (R=AO G=roughness B=metal)",
+   "resolution": "1024x1024, tileable",
+   "name": "Clay Plaster",
+   "use": "mud plaster (village houses, roofs, Idumean houses)",
+   "real_size_m": [
+    1999.9996423721313,
+    1999.9996423721313
+   ],
+   "source": "https://polyhaven.com/a/clay_plaster",
+   "license": "CC0 1.0",
+   "authors": [
+    "Amal Kumar"
+   ]
+  },
+  {
+   "file": "textures/patterned_clay_plaster/",
+   "kind": "pbr-texture",
+   "maps": "diff.webp (sRGB colour), nor.webp (OpenGL normal), arm.webp (R=AO G=roughness B=metal)",
+   "resolution": "1024x1024, tileable",
+   "name": "Patterned Clay Plaster",
+   "use": "hand-smoothed lime/mud plaster (interiors, mikvaot walls)",
+   "real_size_m": [
+    2000,
+    2000
+   ],
+   "source": "https://polyhaven.com/a/patterned_clay_plaster",
+   "license": "CC0 1.0",
+   "authors": [
+    "Amal Kumar"
+   ]
+  },
+  {
+   "file": "textures/marble_01/",
+   "kind": "pbr-texture",
+   "maps": "diff.webp (sRGB colour), nor.webp (OpenGL normal), arm.webp (R=AO G=roughness B=metal)",
+   "resolution": "1024x1024, tileable",
+   "name": "Marble 01",
+   "use": "large pale limestone paving slabs (stepped street, Temple courts, plazas)",
+   "real_size_m": [
+    1500,
+    1500
+   ],
+   "source": "https://polyhaven.com/a/marble_01",
+   "license": "CC0 1.0",
+   "authors": [
+    "Rob Tuytel"
+   ]
+  },
+  {
+   "file": "textures/dry_ground_rocks/",
+   "kind": "pbr-texture",
+   "maps": "diff.webp (sRGB colour), nor.webp (OpenGL normal), arm.webp (R=AO G=roughness B=metal)",
+   "resolution": "1024x1024, tileable",
+   "name": "Dry Ground Rocks",
+   "use": "Judean hill-country ground (terrain base)",
+   "real_size_m": [
+    4000,
+    4000
+   ],
+   "source": "https://polyhaven.com/a/dry_ground_rocks",
+   "license": "CC0 1.0",
+   "authors": [
+    "Rob Tuytel"
+   ]
+  },
+  {
+   "file": "textures/dirt_floor/",
+   "kind": "pbr-texture",
+   "maps": "diff.webp (sRGB colour), nor.webp (OpenGL normal), arm.webp (R=AO G=roughness B=metal)",
+   "resolution": "1024x1024, tileable",
+   "name": "Dirt Floor",
+   "use": "reddish desert soil (Jericho plain, Negev edge)",
+   "real_size_m": [
+    2069.9996948242188,
+    2069.9996948242188
+   ],
+   "source": "https://polyhaven.com/a/dirt_floor",
+   "license": "CC0 1.0",
+   "authors": [
+    "eye-candy.xyz"
+   ]
+  },
+  {
+   "file": "textures/mud_cracked_dry_03/",
+   "kind": "pbr-texture",
+   "maps": "diff.webp (sRGB colour), nor.webp (OpenGL normal), arm.webp (R=AO G=roughness B=metal)",
+   "resolution": "1024x1024, tileable",
+   "name": "Mud Cracked Dry 03",
+   "use": "cracked salt/mud flats (Dead Sea shore)",
+   "real_size_m": [
+    1500,
+    1500.0001192092896
+   ],
+   "source": "https://polyhaven.com/a/mud_cracked_dry_03",
+   "license": "CC0 1.0",
+   "authors": [
+    "Dario Barresi",
+    "Dimitrios Savva"
+   ]
+  },
+  {
+   "file": "textures/rocky_trail/",
+   "kind": "pbr-texture",
+   "maps": "diff.webp (sRGB colour), nor.webp (OpenGL normal), arm.webp (R=AO G=roughness B=metal)",
+   "resolution": "1024x1024, tileable",
+   "name": "Rocky Trail",
+   "use": "packed roads and paths",
+   "real_size_m": [
+    2000,
+    2000
+   ],
+   "source": "https://polyhaven.com/a/rocky_trail",
+   "license": "CC0 1.0",
+   "authors": [
+    "Amal Kumar"
+   ]
+  },
+  {
+   "file": "textures/coast_sand_01/",
+   "kind": "pbr-texture",
+   "maps": "diff.webp (sRGB colour), nor.webp (OpenGL normal), arm.webp (R=AO G=roughness B=metal)",
+   "resolution": "1024x1024, tileable",
+   "name": "Coast Sand 01",
+   "use": "coastal sand (Caesarea, Jaffa, Ashkelon coast)",
+   "real_size_m": [
+    15000,
+    15000
+   ],
+   "source": "https://polyhaven.com/a/coast_sand_01",
+   "license": "CC0 1.0",
+   "authors": [
+    "Rob Tuytel"
+   ]
+  },
+  {
+   "file": "textures/brown_mud_dry/",
+   "kind": "pbr-texture",
+   "maps": "diff.webp (sRGB colour), nor.webp (OpenGL normal), arm.webp (R=AO G=roughness B=metal)",
+   "resolution": "1024x1024, tileable",
+   "name": "Brown Mud Dry",
+   "use": "ploughed fields and threshing floors",
+   "real_size_m": [
+    1299.996018409729,
+    1299.996018409729
+   ],
+   "source": "https://polyhaven.com/a/brown_mud_dry",
+   "license": "CC0 1.0",
+   "authors": [
+    "Rob Tuytel"
+   ]
+  },
+  {
+   "file": "textures/rock_boulder_dry/",
+   "kind": "pbr-texture",
+   "maps": "diff.webp (sRGB colour), nor.webp (OpenGL normal), arm.webp (R=AO G=roughness B=metal)",
+   "resolution": "1024x1024, tileable",
+   "name": "Rock Boulder Dry",
+   "use": "exposed limestone bedrock and cliffs (Judean hills)",
+   "real_size_m": [
+    1799.9999523162842,
+    1800.0001907348633
+   ],
+   "source": "https://polyhaven.com/a/rock_boulder_dry",
+   "license": "CC0 1.0",
+   "authors": [
+    "Dimitrios Savva",
+    "Rico Cilliers"
+   ]
+  },
+  {
+   "file": "textures/cliff_side/",
+   "kind": "pbr-texture",
+   "maps": "diff.webp (sRGB colour), nor.webp (OpenGL normal), arm.webp (R=AO G=roughness B=metal)",
+   "resolution": "1024x1024, tileable",
+   "name": "Cliff Side",
+   "use": "Judean desert cliffs (Masada, Qumran, wadis)",
+   "real_size_m": [
+    1830.0000429153442,
+    1830.0000429153442
+   ],
+   "source": "https://polyhaven.com/a/cliff_side",
+   "license": "CC0 1.0",
+   "authors": [
+    "James Ray Cock",
+    "Jenelle van Heerden",
+    "Dario Barresi"
+   ]
+  },
+  {
+   "file": "textures/clay_roof_tiles/",
+   "kind": "pbr-texture",
+   "maps": "diff.webp (sRGB colour), nor.webp (OpenGL normal), arm.webp (R=AO G=roughness B=metal)",
+   "resolution": "1024x1024, tileable",
+   "name": "Clay Roof Tiles",
+   "use": "terracotta tiles for Greek/Roman cities only (Caesarea, Sebaste, Scythopolis)",
+   "real_size_m": [
+    4000,
+    4000
+   ],
+   "source": "https://polyhaven.com/a/clay_roof_tiles",
+   "license": "CC0 1.0",
+   "authors": [
+    "Amal Kumar"
+   ]
+  },
+  {
+   "file": "textures/raw_plank_wall/",
+   "kind": "pbr-texture",
+   "maps": "diff.webp (sRGB colour), nor.webp (OpenGL normal), arm.webp (R=AO G=roughness B=metal)",
+   "resolution": "1024x1024, tileable",
+   "name": "Raw Plank Wall",
+   "use": "wood: doors, beams, shutters, stall frames",
+   "real_size_m": [
+    1870.0001239776611,
+    1870.0001239776611
+   ],
+   "source": "https://polyhaven.com/a/raw_plank_wall",
+   "license": "CC0 1.0",
+   "authors": [
+    "Dimitrios Savva"
+   ]
+  },
+  {
+   "file": "textures/rough_linen/",
+   "kind": "pbr-texture",
+   "maps": "diff.webp (sRGB colour), nor.webp (OpenGL normal), arm.webp (R=AO G=roughness B=metal)",
+   "resolution": "1024x1024, tileable",
+   "name": "Rough Linen",
+   "use": "linen weave normal/roughness for clothing and awnings (tint to colour)",
+   "real_size_m": [
+    270.7081392676629,
+    271.29998803138733
+   ],
+   "source": "https://polyhaven.com/a/rough_linen",
+   "license": "CC0 1.0",
+   "authors": [
+    "colormass",
+    "Rico Cilliers"
+   ]
+  },
+  {
+   "file": "textures/leather_white/",
+   "kind": "pbr-texture",
+   "maps": "diff.webp (sRGB colour), nor.webp (OpenGL normal), arm.webp (R=AO G=roughness B=metal)",
+   "resolution": "1024x1024, tileable",
+   "name": "Leather White",
+   "use": "leather (belts, sandals, Roman tents with tint)",
+   "real_size_m": [
+    300.00001192092896,
+    300.00001192092896
+   ],
+   "source": "https://polyhaven.com/a/leather_white",
+   "license": "CC0 1.0",
+   "authors": [
+    "Rob Tuytel"
+   ]
+  },
+  {
+   "file": "textures/bark_brown_02/",
+   "kind": "pbr-texture",
+   "maps": "diff.webp (sRGB colour), nor.webp (OpenGL normal), arm.webp (R=AO G=roughness B=metal)",
+   "resolution": "1024x1024, tileable",
+   "name": "Bark Brown 02",
+   "use": "tree bark (oaks, terebinths)",
+   "real_size_m": [
+    999.9990463256836,
+    999.998927116394
+   ],
+   "source": "https://polyhaven.com/a/bark_brown_02",
+   "license": "CC0 1.0",
+   "authors": [
+    "Rob Tuytel"
+   ]
+  },
+  {
+   "file": "hdri/qwantani_morning_puresky.hdr",
+   "kind": "hdri",
+   "use": "sky + image-based lighting (PMREM) for morning",
+   "resolution": "1024x512 RGBE",
+   "source": "https://polyhaven.com/a/qwantani_morning_puresky",
+   "license": "CC0 1.0",
+   "authors": [
+    "Jarod Guest"
+   ]
+  },
+  {
+   "file": "hdri/qwantani_noon_puresky.hdr",
+   "kind": "hdri",
+   "use": "sky + image-based lighting (PMREM) for noon",
+   "resolution": "1024x512 RGBE",
+   "source": "https://polyhaven.com/a/qwantani_noon_puresky",
+   "license": "CC0 1.0",
+   "authors": [
+    "Greg Zaal",
+    "Jarod Guest"
+   ]
+  },
+  {
+   "file": "hdri/qwantani_late_afternoon_puresky.hdr",
+   "kind": "hdri",
+   "use": "sky + image-based lighting (PMREM) for late afternoon",
+   "resolution": "1024x512 RGBE",
+   "source": "https://polyhaven.com/a/qwantani_late_afternoon_puresky",
+   "license": "CC0 1.0",
+   "authors": [
+    "Greg Zaal",
+    "Jarod Guest"
+   ]
+  },
+  {
+   "file": "hdri/qwantani_sunset_puresky.hdr",
+   "kind": "hdri",
+   "use": "sky + image-based lighting (PMREM) for sunset",
+   "resolution": "1024x512 RGBE",
+   "source": "https://polyhaven.com/a/qwantani_sunset_puresky",
+   "license": "CC0 1.0",
+   "authors": [
+    "Greg Zaal",
+    "Jarod Guest"
+   ]
+  },
+  {
+   "file": "hdri/qwantani_night_puresky.hdr",
+   "kind": "hdri",
+   "use": "sky + image-based lighting (PMREM) for night (moonless clear stars)",
+   "resolution": "1024x512 RGBE",
+   "source": "https://polyhaven.com/a/qwantani_night_puresky",
+   "license": "CC0 1.0",
+   "authors": [
+    "Greg Zaal",
+    "Jarod Guest"
+   ]
+  }
+ ]
+}

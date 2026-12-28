@@ -1,0 +1,3 @@
+const S=__sail,b=S.aboard,R=v=>+v.toFixed(1),q0=S.berths.find(q=>q[0]==arg);const o=[JSON.stringify([R(b.x-q0[1]),R(b.z-q0[2]),R(b.h),'yaw',R(yaw)])];
+for(const [n,L] of [['ship',S.ships],['placed',__boat.placed]])for(const q of L)if(Math.hypot(q[0]-b.x,q[1]-b.z)<q[3]/2+14)o.push([n,R(q[0]-b.x),R(q[1]-b.z),...q.slice(2)].join(' '));
+for(let i=20;i>=-20;i-=2){let s='';for(let j=-20;j<=20;j++){const x=b.x+i,z=b.z+j,t=__seaAt(x,z)-.42,h=__regions.heightAt(x,z),f=__siteFloor(x,z);const u=Math.hypot(i,j)<1?'B':h==null?'n':h>t?'h':(f!=null&&f>t)?'f':S.dry(x,z)?'D':S.ships.some(q=>{const u=x-q[0],v=z-q[1];return Math.abs(u*Math.sin(q[2])-v*Math.cos(q[2]))<q[3]/2&&Math.abs(u*Math.cos(q[2])+v*Math.sin(q[2]))<q[4]/2})?'S':'.';s+=u}o.push(s)}return o.join('\n')

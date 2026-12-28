@@ -1,0 +1,7 @@
+// go back to the berth and land there; before: voy.js. Then board and land again at once
+const id=arg,b=__sail.aboard;if(!b)return 'not aboard';const q=__sail.berths.find(q=>q[0]==id),o={id};b.x=q[1]+0;b.z=q[2]+0;b.h=q[3];
+// put the boat 14 m off the berth on its open side and row in like a player would: toward the quay, then let go
+const sh=(__sail.shore[0]-q[1])*Math.cos(q[3])+(__sail.shore[2]-q[2])*Math.sin(q[3])>0?-1:1;let k=10;for(;k>3;k--){b.x=q[1]+Math.cos(q[3])*sh*k;b.z=q[2]+Math.sin(q[3])*sh*k;if(__sail.free({...b,self:b}))break}b.v=0;__sail.was=null;p.x=b.x;p.z=b.z;p.y=__seaAt(b.x,b.z)+.6;
+let Y=0;const st=k=>{for(let i=0;i<k*60&&__sail.aboard;i++){time+=1/60;if(keys.size)yaw=Y;__sail.move(1/60)}};
+o.start=k;await new Promise(r=>setTimeout(r,3000));if(!__sail.aboard)return 'lost after the jump';Y=q[3]-sh*Math.PI/2;keys.add('KeyW');let s=null,t=0;while(t++<30){st(1);s=__sail.standBy(b);if(s&&t>4)break}keys.clear();st(8);s=__sail.standBy(b);o.t=t;o.v=+b.v.toFixed(2);{const t0=performance.now();s=__sail.standBy(b);o.ms=+(performance.now()-t0).toFixed(1)}o.spot=s&&[s[0]-b.x,s[1]-__seaAt(b.x,b.z),s[2]-b.z].map(v=>+v.toFixed(2));if(!s)return JSON.stringify(o);await new Promise(r=>setTimeout(r,400));const e=__room.extra();o.label=e?.label;if(e)e.run();st(9);await new Promise(r=>setTimeout(r,1500));
+o.ashore=!__sail.aboard;o.y=+(p.y-__seaAt(p.x,p.z)).toFixed(2);o.valid=valid(p.x,p.z,p.y);o.again=__room.extra()?.label;o.house=p.house;o.distance=distance;return JSON.stringify(o)

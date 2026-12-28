@@ -1,0 +1,3 @@
+// the open sail in play: a steady wind and the key held, real frames. arg: heading
+const h=+arg;Object.defineProperty(window,'__wind',{configurable:true,get:()=>({x:Math.sin(h),z:-Math.cos(h),speed:4.5}),set(){}});const b=__sail.aboard;for(let r=0;r<40;r++){const x=116236+70+r,z=26550+90;b.x=x;b.z=z;b.h=h;if(__sail.free({...b,self:b}))break}__sail.was=null;p.x=b.x;p.z=b.z;b.v=1.5;keys.add('KeyW');yaw=h;for(let i=0;i<900;i++){time+=1/60;yaw=h;__sail.move(1/60)}
+distance=11;pitch=-.1;yaw=h+(+(window.__pv??.6));drag=true;const t=performance.now();while(performance.now()-t<9000)await new Promise(r=>setTimeout(r,200));return JSON.stringify([!!__sail.aboard,b.v,b.up,b.fill,b.row,b.heel])

@@ -1,0 +1,4 @@
+const S=__sail,b=S.boats.get('caesarea'),out={};if(!S.aboard)S.board(b);for(let i=0;i<400;i++)S.move(1/30);
+const put=()=>{b.x=80506;b.z=-32598;b.h=0;b.v=0;b.turn=0;b.up=0;const q=[b.x-Math.sin(b.h)*2.95,b.z+Math.cos(b.h)*2.95];S.was=[p.x=q[0],p.z=q[1]]};
+const run=(name,key,h0,each)=>{put();yaw=h0;keys.add(key);const l=[];for(let s=0;s<40;s++){each&&each(s);for(let i=0;i<30;i++)S.move(1/30);if(s%5==4)l.push([s+1,+b.h.toFixed(2),+b.v.toFixed(2),+yaw.toFixed(2),Math.round(b.x-80506),Math.round(b.z+32598)])}keys.delete(key);out[name]=l};
+run('W, camera held back','KeyW',Math.PI,()=>{yaw=Math.PI;b.course=null});run('W, camera turned once','KeyW',Math.PI);run('W, camera 120 held','KeyW',2.1,()=>{yaw=2.1;b.course=null});run('A','KeyA',0);run('S','KeyS',0);return Object.entries(out).map(([k,v])=>k+'\n'+v.map(JSON.stringify).join(' ')).join('\n')

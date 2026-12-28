@@ -1,0 +1,7 @@
+<!DOCTYPE html><meta charset=utf8><body style="margin:0;background:#000"><script src="decode.js"></script><script type="module">
+import * as T from './three.module.min.js'; import {World,SunMap,U,loadTextures,skyMesh,setSun,worldMat,depthMat} from './world.js';
+const q=new URLSearchParams(location.search),R=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.outputColorSpace=T.LinearSRGBColorSpace;R.setSize(innerWidth,innerHeight);R.autoClear=true;document.body.append(R.domElement);
+setSun(+q.get('az')||228,+q.get('el')||36);const S=new T.Scene(),W=new World(S);S.add(skyMesh());const c=(q.get('c')||'0,665,-100,0,664,-130').split(',').map(Number),cam=new T.PerspectiveCamera(+q.get('fov')||60,innerWidth/innerHeight,.08,1500);cam.position.set(c[0],c[1],c[2]);cam.lookAt(c[3],c[4],c[5]);
+await Promise.all([loadTextures(R,1024),W.load()]);const p=cam.position.clone();W.update(p);while(!W.ready(p)||W.list.some(c=>Object.values(c.busy).some(Boolean)))await new Promise(r=>setTimeout(r,50));W.update(p);
+const f=new T.Vector3(c[3],c[4],c[5]).sub(p).setLength(16).add(p);const a=new SunMap(U.uSh0,U.uM0,2048,26,1),b=new SunMap(U.uSh1,U.uM1,2048,110,1),d=new SunMap(U.uShP,U.uMP,64,1,1);a.draw(R,S,f,1,depthMat);b.draw(R,S,p,1,depthMat);d.draw(R,new T.Scene(),p,1,depthMat);U.uCam.value.copy(p);R.render(S,cam);window.info=R.info.render.triangles+' tris '+R.info.render.calls;document.title='done';
+</script>

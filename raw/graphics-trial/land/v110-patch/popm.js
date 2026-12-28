@@ -1,0 +1,11 @@
+// how many plants and stones appear or vanish at once when a layer is laid again: node popm.js PORT phone
+const {chromium}=require('playwright');const [,,port,ph]=process.argv;
+(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const pg=await b.newPage({viewport:+ph?{width:393,height:700}:{width:640,height:360},...(+ph?{hasTouch:true,isMobile:true}:{})});
+pg.on('pageerror',e=>console.log('ERR',e.message));pg.on('console',m=>/postfx|TypeError|Shader Error/.test(m.text())&&console.log(m.text().slice(0,600)));
+await pg.goto(`http://localhost:${port}/index.html?notitle&packs=0`);await pg.waitForFunction(()=>document.getElementById('load')?.hidden&&window.__wild?.kit,null,{timeout:180000});
+await pg.evaluate(()=>{window.snap=(ex,ez)=>{const K=__wild.kit,o={};const ss=(a,b,v)=>{const t=Math.min(1,Math.max(0,(v-a)/(b-a)));return t*t*(3-2*t)};
+ for(const k of ['big','mid','litter','verge','shrub','grass','face','walls']){const S=o[k]=new Map();for(const p of [K[k]].flat(2)){const i=p.im,M=i.instanceMatrix.array,A=i.geometry.attributes;for(let n=0;n<i.count;n++){const x=M[n*16+12]+i.position.x,z=M[n*16+14]+i.position.z,d=Math.hypot(x-ex,z-ez);let f=1;if(A.aFar&&A.aFar.array[n]>0)f=1-ss(A.aFar.array[n]*.8,A.aFar.array[n],d);if(A.aCell&&A.aCell.itemSize===4)f=1-ss(A.aCell.array[n*4+3]*.75,A.aCell.array[n*4+3],d);S.set(x.toFixed(1)+','+z.toFixed(1),f)}}}return o}});
+await pg.evaluate(()=>{p.x=28;p.z=827;p.y=height(28,827)});await pg.waitForTimeout(30000);
+const r=await pg.evaluate(async()=>{const T={};let last=snap(p.x,p.z);for(let s=1;s<=20;s++){p.x+=2;p.y=height(p.x,p.z);const x=p.x,z=p.z;const pre=snap(x,z);await new Promise(r=>setTimeout(r,2500));const c=snap(p.x,p.z);for(const k in c){const t=T[k]||(T[k]={n:0,pop:0,far:1e9});t.n=c[k].size;for(const q of new Set([...pre[k].keys(),...c[k].keys()])){const d=Math.abs((pre[k].get(q)||0)-(c[k].get(q)||0));if(d>.15){t.pop++;const[a,b]=q.split(',').map(Number);t.far=Math.min(t.far,Math.hypot(a-x,b-z)|0)}}}}T.list=__wild.stats.walls;return T});console.log(port,ph,JSON.stringify(r));
+await b.close()})().catch(e=>{console.log('FAIL',e.message.slice(0,300));process.exit(1)})

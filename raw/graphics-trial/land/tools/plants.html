@@ -1,0 +1,18 @@
+<body style="margin:0"><script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as T from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const N=512,C=4,R=new T.WebGLRenderer({preserveDrawingBuffer:true,antialias:true,alpha:true,premultipliedAlpha:false});R.setSize(N*C,N*C);R.setClearColor(0,0);R.toneMapping=T.NoToneMapping;document.body.append(R.domElement);R.autoClear=false;
+const LIST=[ // file, mesh name filter, colour override, spin
+['searsia_lucida',/Cube070/],['searsia_lucida',/Cube071/],['searsia_lucida',/Cube068/],['searsia_burchellii',/Cube016/],
+['wild_rooibos_bush',/Plane012/],['wild_rooibos_bush',/Plane001/],['wild_rooibos_bush',/Plane050/],['didelta_spinosa',/small/],
+['grass_medium_01',/large_a/,'dry'],['grass_medium_01',/tall_/,'dry',0,1],['grass_medium_01',/large_b/],['grass_medium_01',/mid_[abc]/,'dry',0,1],
+['searsia_lucida',/Cube065/],['searsia_lucida',/Cube067/],['searsia_lucida',/Cube064/],['searsia_burchellii',/Cube015/]];
+const tl=new T.TextureLoader(),pass=new URLSearchParams(location.search).get('p');const out=[],cache={};
+for(let i=0;i<LIST.length;i++){const [f,re,dry,,gather]=LIST[i];const g=cache[f]||=await new GLTFLoader().loadAsync('src/'+f+'/m.gltf');const al=await tl.loadAsync('src/'+f+'/a.png');al.flipY=false;const dt=dry?await tl.loadAsync('src/'+f+'/dry.jpg'):null;if(dt){dt.flipY=false;dt.colorSpace=T.SRGBColorSpace}
+const S=new T.Scene();let n=0;g.scene.updateMatrixWorld(true);g.scene.traverse(o=>{if(!o.isMesh||!(re.test(o.name)||re.test(o.parent.name)))return;const leaf=o.material.transparent,m=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{m:{value:dt||o.material.map},a:{value:leaf?al:null},k:{value:leaf?1:0},p:{value:pass==='n'?1:0}},
+vertexShader:'varying vec2 u;varying vec3 n;void main(){u=uv;n=normalMatrix*normal;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+fragmentShader:'uniform sampler2D m,a;uniform float k,p;varying vec2 u;varying vec3 n;void main(){if(k>.5&&texture2D(a,u).r<.5)discard;vec3 q=normalize(n);if(!gl_FrontFacing)q=-q;gl_FragColor=p>.5?vec4(q*.5+.5,1.):vec4(pow(texture2D(m,u).rgb,vec3(1./2.2)),1.);}'});
+const c=new T.Mesh(o.geometry,m);c.applyMatrix4(o.matrixWorld);if(gather){c.position.set(0,0,0);const b=new T.Box3().setFromObject(c),q=b.getCenter(new T.Vector3());c.position.x-=q.x-(n%3-1)*.07;c.position.z-=q.z;n++}S.add(c)});
+const b=new T.Box3().setFromObject(S),s=b.getSize(new T.Vector3()),c=b.getCenter(new T.Vector3()),h=Math.max(s.x,s.y)*1.03,cam=new T.OrthographicCamera(-h/2,h/2,h,0,.01,100);cam.position.set(c.x,b.min.y,c.z+50);cam.lookAt(c.x,b.min.y,c.z);
+R.setViewport((i%C)*N,(C-1-(i/C|0))*N,N,N);R.render(S,cam);out.push([+h.toFixed(3),+(s.x/h).toFixed(2),+(s.y/h).toFixed(2)])}
+console.log(JSON.stringify(out));window.png=()=>R.domElement.toDataURL('image/png');document.title='done'</script>

@@ -1,0 +1,26 @@
+<body><script type="module">
+import * as TT from './three.module.min.js'; window.THREE={...TT}; const add=s=>new Promise(r=>{const e=document.createElement('script');e.src=s;e.onload=r;document.head.append(e)});
+await add('three_humans_data.js');
+{ let q=await (await fetch('three_people.js')).text(); const put=(a,b)=>{ if(!q.includes(a)) throw Error('missing '+a); q=q.replace(a,b); };
+ put('const MS = [','window.__calm(MOTION, MO); const MS = ['); put('Math.sin(t * 5 + id)','Math.sin(t * 5.0265 + id)'); put('Math.sin(t * 2.3) * 0.04','Math.sin(t * 2.5133) * 0.04');
+ // Calm bodies: standing people rest their arms, talkers gesture in front of the chest, and the hand follows the forearm.
+ window.__calm=(C,MO)=>{ const U=v=>{const l=Math.hypot(...v)||1;return v.map(x=>x/l)}, REST=[[.12,-.98,.05],[.06,-.95,-.3],[.0,-.95,-.32]], TALK=[[.16,-.96,-.12],[-.08,-.62,-.78],[-.12,-.55,-.83]], side=(v,s)=>[v[0]*s,v[1],v[2]];
+  const get=k=>Array.from({length:C[k].n},(_,f)=>Array.from(MO.subarray(C[k].o+f*43,C[k].o+f*43+43))), set=(k,R)=>R.forEach((r,f)=>r.forEach((v,j)=>MO[C[k].o+f*43+j]=Math.max(-127,Math.min(127,Math.round(v)))));
+  const mean=R=>R[0].map((_,j)=>R.reduce((a,r)=>a+r[j],0)/R.length), soft=(R,h)=>R.map((_,f)=>R[0].map((_,j)=>{let a=0,w=0;for(let d=-h;d<=h;d++){const g=1+Math.cos(Math.PI*d/(h+1));a+=g*R[(f+d+R.length)%R.length][j];w+=g}return a/w}));
+  const dir=(r,j)=>U(r.slice(j*3,j*3+3)), put3=(r,j,v)=>{v=U(v);for(let a=0;a<3;a++)r[j*3+a]=v[a]*127}, straight=(R,k)=>{for(const r of R)for(const j of [2,5]){const a=dir(r,j-1),h=dir(r,j);put3(r,j,a.map((x,i)=>x*(1-k)+h[i]*k))}};
+  const LEGS=mean(get('t0')).slice(18,30);
+  const still=(R,arms,legs,trunk)=>{const m=mean(R),rest=[0,1,2,3,4,5].map(j=>side(arms.R[j%3],j<3?1:-1));for(const r of R){for(let j=0;j<6;j++){const d=dir(r,j),a=dir(m,j),q=rest[j].map((x,i)=>x+arms.k*(d[i]-a[i]));put3(r,j,q)}for(let j=6;j<10;j++){const d=dir(r,j),a=dir(m,j);put3(r,j,LEGS.slice((j-6)*3,(j-5)*3).map((x,i)=>x/127+legs*(d[i]-a[i])))}for(let j=30;j<39;j++)r[j]=m[j]*.5+trunk*(r[j]-m[j]);r[39]=r[40]=0;r[41]=legs*(r[41]-m[41]);r[42]=m[42]+legs*(r[42]-m[42])}};
+  for(const k of ['i0','i1']){const R=soft(get(k),6);still(R,{R:REST,k:.16},.1,.5);straight(R,.1);set(k,R)}
+  // both speakers come from the quieter recording; the second starts half way through, with left and right exchanged
+  const T=soft(get('t0'),2);still(T,{R:TALK,k:.5},.1,.7);for(const r of T){for(const j of [0,3]){const d=dir(r,j);d[1]=Math.min(d[1],-.8);put3(r,j,d)}for(const j of [1,4]){const d=dir(r,j);d[1]=Math.min(d[1],.05);d[2]=Math.min(d[2],-.35);put3(r,j,d)}}straight(T,.25);
+  const flip=r=>{const o=r.slice();for(const [a,b] of [[0,3],[1,4],[2,5],[6,8],[7,9]])for(const [p,q] of [[a,b],[b,a]])for(let i=0;i<3;i++)o[p*3+i]=r[q*3+i]*(i?1:-1);for(let j=30;j<39;j+=3){o[j+1]=-r[j+1];o[j+2]=-r[j+2]}o[41]=-r[41];return o};
+  set('t0',T);set('t1',T.map((_,f)=>flip(T[(f+50)%100])));
+  for(const k of ['w0','w1','w2','w3','r0']){const R=get(k);straight(R,.2);set(k,R)} };
+ const e=document.createElement('script');e.textContent=q;document.head.append(e); }const T=THREE,P=window.__people.ThreeHuman,t1=new T.DataTexture(new Uint8Array(4),1,1);const sh={eyeTex:t1,skinBump:t1,linenBump:t1,clothMap:t1,brassMat:new T.MeshStandardMaterial()};
+const out={};const I=new T.Matrix4();
+function rig(name,fem,id,pose){const h=new P(sh,fem,id===0,name==='m1'||name==='m3',false,false);h.root.visible=true;h.configure(0xc98c62,0xffffff,0,0xffffff,false,false,null,id);const S=new T.Scene();S.add(h.root);
+ const grab=()=>{h.root.updateMatrixWorld(true);const inv=h.root.matrixWorld.clone().invert();return h.bones.flatMap((b,i)=>{const p=h.spec.bones[i];return new T.Matrix4().multiplyMatrices(inv,b.matrixWorld).multiply(new T.Matrix4().makeTranslation(-p[0],-p[1],-p[2])).elements.slice()})};
+ const run=(n,f)=>{const r=[];for(let k=0;k<n;k++){f(k);r.push(grab())}return r};
+ const bg=h.beltMesh.geometry,A=k=>Array.from(bg.attributes[k].array);out[name]={belt:{p:A('position'),n:A('normal'),c:A('color'),j:A('skinIndex'),w:A('skinWeight'),F:Array.from(bg.index.array)},run:id===0?run(32,k=>h.animate(0,0,0,0,k/32*6.2831853+Math.PI/2,1,1,10,id,{pace:5})):[],rs:window.__stride(id,5),bones:h.spec.bones,walk:run(32,k=>h.animate(0,0,0,0,k/32*6.2831853+Math.PI/2,1,1,10,id,{...pose})),idle:run(28,k=>{h.animate(0,0,0,0,0,0,1,100+k/28*14,id,{...pose})}),talk:id===0?[]:(()=>{h.tk=1;return run(50,k=>{h.animate(0,0,0,0,0,0,1,200+k/50*10,id,{...pose,talk:1})})})(),stride:[0,1,2].map(p=>window.__stride(id,1.2))};}
+rig('m0',false,0,{});rig('m1',false,1,{});rig('m2',false,2,{});rig('m3',false,5,{});rig('f0',true,2,{});rig('f1',true,1,{});window.out=JSON.stringify(out);document.title='done';
+</script>

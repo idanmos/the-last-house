@@ -1,0 +1,2 @@
+// can the player walk away from where he landed: best of 8 ways, 6 s each
+const s=[p.x,p.y,p.z],w=__seaAt(p.x,p.z),L=[];for(let k=0;k<8;k++){[p.x,p.y,p.z]=s;p.vy=0;yaw=p.heading=k*Math.PI/4;keys.clear();for(let i=0;i<20;i++)move(1/60);keys.add('KeyW');for(let i=0;i<360;i++){yaw=k*Math.PI/4;move(1/60)}L.push([Math.hypot(p.x-s[0],p.z-s[2]).toFixed(1),(p.y-w).toFixed(2)].join('m y'))}keys.clear();[p.x,p.y,p.z]=s;return L.join(' | ')

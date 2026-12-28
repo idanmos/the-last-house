@@ -1,0 +1,11 @@
+--- work/street.v72.js	2026-12-18 09:18:35.326017141 +0000
++++ work/street.js	2026-12-18 09:20:24.373249862 +0000
+@@ -9749,6 +9749,8 @@
+    $('fullLaunch').href='?gpu=1'+location.hash;
+  }
+  let quick=false;
++ // Prebuilt packs carry no house code, so the open doors come from a list baked from the full city.
++ if(canStream)fetch('doorways.json?v=72').then(r=>r.json()).then(d=>{if(!window.__doorways)window.__doorways=d}).catch(()=>{});
+  if(canStream){
+    try{
+      await phase(1,'מכינים את הדרך');

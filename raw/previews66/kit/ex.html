@@ -1,0 +1,33 @@
+<body><script src="three.min.js"></script><script src="three_humans_data.js"></script><script src="three_people.js"></script>
+<script>window.__cv=null</script><script src="core.js"></script><script>
+const T=THREE;
+const b64=a=>{const u=new Uint8Array(a.buffer,a.byteOffset,a.byteLength);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
+const dt=()=>{const t=new T.DataTexture(new Uint8Array(4).fill(255),1,1);t.needsUpdate=true;return t};
+const shared={eyeTex:Object.assign(dt(),{nm:'eye.jpg'}),skinBump:dt(),linenBump:dt(),clothMap:Object.assign(dt(),{nm:'cloth'}),brassMat:new T.MeshStandardMaterial({color:0xd4a44a,metalness:.9,roughness:.22})};
+window.human=(o)=>{const h=new __people.ThreeHuman(shared,!!o.f,false,!!o.long,!!o.mantle,!!o.soldier);
+ h.configure(o.skin||0xb5744d,o.cloth||0xd8c29d,o.hair||0x211914,o.mantleC||0xe9d1a8,o.covered!==false,false,o.head?{headCloth:o.head}:null,o.id||1);
+ h.setLod(0);const lod=h.setLod;h.setLod=()=>{};
+ const pose=Object.assign({studio:1},o.pose||{});for(let i=0;i<40;i++)h.animate(0,0,0,0,o.phase||0,o.gait||0,1,(o.t||3)+i*.05,o.id||1,pose);
+ h.root.visible=true;h.root.updateMatrixWorld(true);h.skeleton.update();const out=[];const v=new T.Vector3();
+ h.root.traverse(m=>{if(!m.isMesh||!m.geometry.index)return;let a=m;while(a){if(!a.visible&&a!==h.root)return;a=a.parent}
+  if(m===h.fuzz||m===h.lash||m===h.tefillin||m===h.yarn)return;
+  const g=m.geometry,n=g.attributes.position.count,P=new Float32Array(n*3);const beard=m===h.beardMesh;
+  let L=null;if(beard){L=Object.keys(g.attributes)}
+  for(let i=0;i<n;i++){v.fromBufferAttribute(g.attributes.position,i);if(beard){const N=g.attributes.normal;v.x+=N.getX(i)*.012;v.y+=N.getY(i)*.012-.006;v.z+=N.getZ(i)*.012}
+   if(m.isSkinnedMesh)m.applyBoneTransform(i,v);v.applyMatrix4(m.matrixWorld);P.set([v.x,v.y,v.z],i*3)}
+  const I=Uint32Array.from(g.index.array);if(m.matrixWorld.determinant()<0)for(let i=0;i<I.length;i+=3){const q=I[i];I[i]=I[i+1];I[i+1]=q}
+  let I2=I;if(m===h.bodyMesh){const R=g.attributes.position,lo=o.f?.27:.52,k=[];for(let i=0;i<I.length;i+=3){let q=1;for(let j=0;j<3;j++)if(!(R.getY(I[i+j])>lo&&Math.abs(R.getX(I[i+j]))<.2&&R.getY(I[i+j])<1.36))q=0;if(!q||(o.pose&&o.pose.house))k.push(I[i],I[i+1],I[i+2])}I2=Uint32Array.from(k)}
+  const mat=m.material;let nm='';if(mat.map){nm=mat.map.nm||(mat.map.image&&(mat.map.image.currentSrc||mat.map.image.src)||mat.map.source?.data?.src||'').split('/').pop().split('?')[0]}
+  const name=m===h.bodyMesh?'body':m===h.headMesh?'head':beard?'beard':m===h.hairMesh?'hair':m===h.tunicMesh?'tunic':m===h.eyes?'eyes':m===h.mailMesh?'mail':'x';
+  out.push({name,tex:nm,attrs:L,color:mat.color.toArray(),metal:mat.metalness||0,rough:mat.roughness,p:b64(P),i:b64(I2),uv:g.attributes.uv?b64(Float32Array.from({length:n*2},(_,k)=>g.attributes.uv.array[k])):null,c:g.attributes.color?b64(Float32Array.from({length:n*3},(_,k)=>k%3==0?g.attributes.color.getX(k/3|0):k%3==1?g.attributes.color.getY(k/3|0):g.attributes.color.getZ(k/3|0))):null})});
+ return out};
+const inflate=async s=>{const b=Uint8Array.from(atob(s),c=>c.charCodeAt(0));return JSON.parse(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text())};
+let built=0;window.camel=async(o)=>{if(!built){__caravan.build(T,await inflate(await (await fetch('cv.txt')).text()),new T.Scene());built=1}
+ const c={x:0,y:0,z:0,heading:0,t:o.t||1,id:o.id||1,gait:o.gait||0,phase:o.phase||0,pace:1.1,sit:o.sit||0,look:o.look||0,tint:__caravan.TINT[o.k||0],load:o.load??-1,saddled:o.saddled,d2:7,chew:0};
+ __caravan.draw([c],[0,0,0],o.camp?{x:0,y:0,z:0,heading:0,d2:1}:null,1);const out=[];
+ for(const MM of __caravan.meshes){const m=MM.m;if(m.name.includes('shell'))continue;if(!m.visible||m.name.includes('fur'))continue;const isCamp=m.name.includes('camp');if(!!o.camp!==isCamp)continue;const g=m.geometry,n=g.attributes.position.count,P=new Float32Array(n*3),B=g.attributes.aBone,W=g.attributes.aWgt;const M=[];
+  for(let b=0;b<26;b++){const z=__caravan.point(0,b,[0,0,0]),X=[[1,0,0],[0,1,0],[0,0,1]].map(e=>__caravan.point(0,b,e).map((q,i)=>q-z[i]));M.push([X,z])}
+  const p=g.attributes.position.array;for(let i=0;i<n;i++){let q=[0,0,0];if(isCamp)q=[p[i*3],p[i*3+1],p[i*3+2]];else for(let k=0;k<4;k++){const w=W.array[i*4+k]/255;if(!w)continue;const [X,z]=M[B.array[i*4+k]];for(let r=0;r<3;r++)q[r]+=w*(z[r]+X[0][r]*p[i*3]+X[1][r]*p[i*3+1]+X[2][r]*p[i*3+2])}P.set(q,i*3)}
+  out.push({name:m.name.replace('caravan ',''),p:b64(P),i:b64(Uint32Array.from(g.index.array)),uv:g.attributes.uv?b64(Float32Array.from(g.attributes.uv.array)):null,c4:b64(Float32Array.from(g.attributes.aCol.array,x=>x/255)),ao:b64(Float32Array.from(g.attributes.aAo.array)),tint:c.tint})}
+ return out};
+</script>
