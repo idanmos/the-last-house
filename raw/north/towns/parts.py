@@ -8,7 +8,7 @@ def beams(F,x0,x1,y0,y1,y,step=.8,m='beam',state=0):
 def shell(F,w,d,f,h,ext,inn,front=(),back=(),left=(),right=(),th=.6,base=None,par=.45,roof=True):
     # four walls round x 0..w, y 0..d on their centre lines, openings with heights above the floor f; flat roof on beams
     b=f-.5 if base is None else base; o=lambda L:[(x0,x1,y0+f-b,y1+f-b) for x0,x1,y0,y1 in L]; T1=f+h; X=[ext]; I=[(T1-.25,*inn),ext]; e=th/2-.005
-    thick(F(-e,0),F(w+e,0),b,T1+par,th,X,I,o(front),floor=f); thick(F(w,0),F(w,d),b,T1+par,th,X,I,o(right),floor=f); thick(F(w+e,d),F(-e,d),b,T1+par,th,X,I,o(back),floor=f); thick(F(0,d),F(0,0),b,T1+par,th,X,I,o(left),floor=f)
+    thick(F(-e,0),F(w+e,0),b,T1+par,th,X,I,o(front),floor=f,ends=(1,1)); thick(F(w,0),F(w,d),b,T1+par,th,X,I,o(right),floor=f); thick(F(w+e,d),F(-e,d),b,T1+par,th,X,I,o(back),floor=f,ends=(1,1)); thick(F(0,d),F(0,0),b,T1+par,th,X,I,o(left),floor=f)
     if roof: slab(*plot(F,0,w,0,d),T1,L_EARTH,vary(T.roof),.8,down=L_THATCH)
     if roof: beams(F,.2,w-.2,.2,d-.2,T1-.36)
 RED,YEL,WHI,BLK,GRN=c(142,40,28),c(198,146,50),c(226,218,200),c(44,38,36),c(58,84,72)

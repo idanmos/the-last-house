@@ -228,6 +228,7 @@ for pts,ys,w in ROADS:
         if abs(Gat(m)-y)>.12 or KIND[int(np.clip((m[1]-GN0)/GS,0,len(gn)-1)),int(np.clip((m[0]-GX0)/GS,0,len(gx)-1))] not in(1,5): continue
         q=[P3(pts[i]-N_[i],ys[i]),P3(pts[i+1]-N_[i+1],ys[i+1]),P3(pts[i+1]+N_[i+1],ys[i+1]),P3(pts[i]+N_[i],ys[i])]; quad(*q,L_EARTH,vary(DIRT,.04),.7)
 exec(open('life.py').read())
+exec(open('finds.py').read())
 exec(open('retain.py').read())
 pickle.dump(dict(PEOPLE=PEOPLE,OUT=OUT,ROADS=ROADS,RAMP=RAMP,water=water,rects=rects,quads=quads,inst=inst,boxes=boxes,plants=plants,houses=houses,H=H.astype('f4'),KIND=KIND,KIT=KIT,grid=(GX0,GN0,GS)),open('town.pkl','wb'))
 print('houses',len(houses),'alleys',alleys,'rects',len(rects),'quads',len(quads),'inst',len(inst),'boxes',len(boxes),'wall m2',int(sum(r['w']*r['h'] for r in rects)),'plants',len(plants))

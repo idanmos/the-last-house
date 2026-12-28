@@ -1532,7 +1532,32 @@ window.createThreeRenderer = function createThreeRenderer(canvas, hooks) {
     const people = (site) => { const h = window.__siteHolder ? window.__siteHolder('masada').people : 'judean'; if (h === holder) return; holder = h; const roman = h === 'roman', E = site.extra;
       (window.__posts ||= {}).masada = E.posts.map(([x, z]) => [GX - z, GZ + x]); // the guard: soldiers of the crowd (districts.js)
       if (window.__avenue && __avenue.guests) __avenue.guests('masada', (roman ? E.romans : E.rebels).map(([x, y, z, yaw, a], i) => ({ x: GX - z, y: y + site.yOff, z: GZ + x, yaw: yaw + Math.PI / 2, a: a ? 'talk' : 'idle', job: i % 4 ? 'sailor' : '' }))); };
-    B.add('masada', { gx: GX, gz: GZ, reach: 4200, v: 2, laid: true,
+    // The pleasure garden in the half round terrace of the Northern Palace (Stiebel and Gross 2018: wood, charcoal, pollen, a vine). Its place in the terrace, the two beds and the other plants are guesses.
+    let garden = null;
+    const plantGarden = (y) => { const cx = 68, cz = -380.4, back = -1.68, P = [], N = [], K = [], up = [0, 1, 0]; let s = 66; const R = () => (s = s * 16807 % 2147483647) / 2147483647; // back: the way the terrace looks out
+      const at = (r, a, h = 0) => [cx + r * Math.cos(back + a), h, cz + r * Math.sin(back + a)], w = ([x, h, z]) => [-z, h, x]; // the plan's metres to the game's axes
+      const tri = (a, b, c, col, n) => { const q = [w(a), w(b), w(c)], u = new THREE.Vector3(...q[1]).sub(new THREE.Vector3(...q[0])), v = new THREE.Vector3(...q[2]).sub(new THREE.Vector3(...q[0])), f = u.cross(v).normalize(), m = n ? new THREE.Vector3(...n) : f; if (f.dot(m) < 0) q.reverse(); for (const t of q) { P.push(...t); N.push(m.x, m.y, m.z); K.push(...col); } };
+      const quad = (a, b, c, d, col, n) => { tri(a, b, c, col, n); tri(a, c, d, col, n); };
+      const stick = (a, b, r, col) => { for (let k = 0; k < 5; k++) { const f = k * 1.2566, g = f + 1.2566, o = (q, t) => [q[0] + r * Math.cos(t), q[1], q[2] + r * Math.sin(t)], m = [-Math.sin(f + 0.63), 0.1, Math.cos(f + 0.63)]; quad(o(a, f), o(a, g), o(b, g), o(b, f), col, m); } };
+      const shade = (c, k = 0.3) => { const f = 1 - k / 2 + k * R(); return c.map((v) => v * f); }, BARK = [0.13, 0.085, 0.055], solid = [], bushes = [];
+      const leaf = (o, size, col, f = R() * 6.28) => { const e = 0.5 + 0.9 * R(), n = [Math.cos(f) * Math.sin(e), Math.cos(e), Math.sin(f) * Math.sin(e)], u = [-Math.sin(f), 0, Math.cos(f)], v = [Math.cos(f) * Math.cos(e), -Math.sin(e), Math.sin(f) * Math.cos(e)], L = [], m = w([n[0], n[1] + 0.5, n[2]]), t = R(); // hangs out from its stem, five lobes
+        for (let i = 0; i < 15; i++) { const a = i * 0.4189 + t, r = size * (i % 3 ? 0.95 : 0.68), x = Math.cos(a) * r, z = Math.sin(a) * r, d = -0.2 * r; L.push([0, 1, 2].map((k) => o[k] + u[k] * x + v[k] * z + n[k] * d)); } for (let i = 0; i < 15; i++) tri(o, L[i], L[(i + 1) % 15], col, m); };
+      const grape = (o, r, col) => { const e = [[1, 0, 0], [0, 0, 1], [-1, 0, 0], [0, 0, -1]], q = (d, k = r) => [o[0] + d[0] * k, o[1] + d[1] * k, o[2] + d[2] * k]; for (let i = 0; i < 4; i++) for (const h of [-1, 1]) { const a = e[i], b = e[(i + 1) % 4]; tri(q(a), q(b), q([0, h, 0]), col, w([a[0] + b[0], h, a[2] + b[2]])); } };
+      for (const e of [-1, 1]) { const a0 = 0.24, a1 = 1.2, r0 = 2.3, r1 = 6.5, n = 12, da = (a1 - a0) / n, A = (i) => e * (a0 + da * i);
+        for (let i = 0; i < n; i++) for (let j = 0; j < 7; j++) { const r = (k) => r0 + (r1 - r0) * k / 7, h = (a, k) => k % 7 && a % n ? 0.1 + 0.04 * Math.sin(a * 2.3 + k * 1.7) : 0.08; quad(at(r(j), A(i), h(i, j)), at(r(j + 1), A(i), h(i, j + 1)), at(r(j + 1), A(i + 1), h(i + 1, j + 1)), at(r(j), A(i + 1), h(i + 1, j)), shade([0.2, 0.14, 0.09]), up); }
+        const kerb = (p, q) => { const d = [q[0] - p[0], q[2] - p[2]], l = Math.hypot(...d), u = [-d[1] / l * 0.08, d[0] / l * 0.08], o = (t, g, h) => [t[0] + u[0] * g, h, t[2] + u[1] * g], c = shade([0.62, 0.56, 0.45], 0.16); quad(o(p, -1, 0.16), o(q, -1, 0.16), o(q, 1, 0.16), o(p, 1, 0.16), c, up); for (const g of [-1, 1]) quad(o(p, g, 0), o(q, g, 0), o(q, g, 0.16), o(p, g, 0.16), c, [-u[1] * g * 12.5, 0, u[0] * g * 12.5]); };
+        for (let i = 0; i < n; i++) for (const r of [r0, r1]) kerb(at(r, A(i)), at(r, A(i + 1))); for (const a of [a0, a1]) for (let k = 0; k < 6; k++) kerb(at(r0 + 0.7 * k, e * a), at(r0 + 0.7 * k + 0.7, e * a));
+        for (let i = 0; i < 4; i++) { const a = e * (0.36 + 0.225 * i), o = at(5.8, a, 0.08), top = [o[0], 1.55, o[2]]; stick(o, top, 0.028, [0.3, 0.22, 0.14]); let p = [o[0] + 0.09, 0.05, o[2]]; // a vine on its stake
+          for (let k = 1; k <= 6; k++) { const q = [o[0] + 0.1 * Math.cos(k * 1.7), 0.05 + k * 0.24, o[2] + 0.1 * Math.sin(k * 1.7)]; stick(p, q, 0.04 - k * 0.004, BARK); p = q; }
+          for (let k = 0; k < 120; k++) { const h = 0.5 + 1.15 * Math.sqrt(R()), f = R() * 6.28, d = 0.12 + 0.42 * R() * (h > 1 ? 1 : 0.7); leaf([o[0] + d * Math.cos(f), h, o[2] + d * Math.sin(f)], 0.07 + 0.045 * R(), shade([0.13, 0.22, 0.05], 0.7), f); }
+          for (let k = 0; k < 5; k++) { const f = R() * 6.28, b = [o[0] + 0.25 * Math.cos(f), 0.8 + 0.4 * R(), o[2] + 0.25 * Math.sin(f)]; for (let g = 0; g < 16; g++) { const c = 0.034 * (1 - g / 22); grape([b[0] + c * Math.cos(g * 2.4), b[1] - 0.011 * g, b[2] + c * Math.sin(g * 2.4)], 0.013, shade([0.1, 0.04, 0.09])); } }
+          solid.push([o, 0.45]); }
+        for (const [r, a, k] of [[3, 0.55, 0.13], [3.1, 0.98, 0.15], [4.3, 0.42, 0.17], [4.2, 0.74, 0.14], [4.5, 1.05, 0.18]]) { const o = at(r, e * a, 0.06); bushes.push([o, k]); solid.push([o, 0.55]); } } // clipped evergreen shrubs
+      const g = new THREE.BufferGeometry(); for (const [k, v] of [['position', P], ['normal', N], ['color', K]]) g.setAttribute(k, new THREE.Float32BufferAttribute(v, 3));
+      garden = new THREE.Group(); garden.name = 'masada garden'; garden.position.set(GX, y, GZ); const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, side: THREE.DoubleSide })); m.castShadow = m.receiveShadow = true; garden.add(m);
+      const T = window.__trees; if (T) bushes.forEach(([o, k], i) => { const b = new THREE.Mesh((matchMedia('(pointer: coarse)').matches ? T.vegLow : T.vegGeo)[4][i % 3], T.vegMats); b.position.set(...w(o)); b.scale.setScalar(k); b.rotation.y = i * 1.9; b.castShadow = b.receiveShadow = true; garden.add(b); });
+      scene.add(garden); if (window.__way) __way.things('garden masada', solid.map(([o, r]) => ({ shape: __way.disc(r, 1.4), x: GX - o[2], y, z: GZ + o[0] }))); };
+    B.add('masada', { gx: GX, gz: GZ, reach: 4200, v: 3, laid: true,
       early(site) { // the land, the places and the people; behind the curtain this runs before the stones are in
         const L = site.extra.land;
         if (!land) { land = true; const R = (L.n - 1) * 15, n = L.n; // the true heights every 30 m, pressed down under the mountain
@@ -1549,11 +1574,11 @@ window.createThreeRenderer = function createThreeRenderer(canvas, hooks) {
         water = new THREE.Group(); water.name = 'masada water';
         for (const w of W) { const g = new THREE.ShapeGeometry(new THREE.Shape(w.p.map(([x, z]) => new THREE.Vector2(x, z)))), P = g.attributes.position; for (let i = 0; i < P.count; i++) P.setXYZ(i, -P.getY(i), 0, P.getX(i)); g.computeVertexNormals(); if (g.attributes.normal.getY(0) < 0) { g.index.array.reverse(); g.computeVertexNormals(); }
           const m = new THREE.Mesh(g, matLib.get(7)); m.position.set(GX, w.y + site.yOff, GZ); m.renderOrder = 2; water.add(m); }
-        scene.add(water); const t1 = performance.now() + 5000; site.clock = setInterval(() => { people(site); // the rebels take the rock on a day of the calendar
+        plantGarden(60 + site.yOff); scene.add(water); const t1 = performance.now() + 5000; site.clock = setInterval(() => { people(site); // the rebels take the rock on a day of the calendar
           const f = window.__siteFloor(p.x, p.z); if (told < 4 && !window.__arriving && Math.hypot(GX - p.x + 384, p.z - GZ - 68) < 14 && p.y > site.yOff + 58 && performance.now() > (site.say || 0)) { told++; site.say = performance.now() + 1700; toast(HINT); } // the way out of the terrace is behind the corner of the palace
           if (f != null && (p.y < f - 2.5 || p.y > f + 2.5 && performance.now() < t1)) p.y = f; }, 250); // someone who arrived before the walking grid did is put on it
       },
-      gone(site) { site.set = false; clearInterval(site.clock); if (window.__posts) delete window.__posts.masada; if (water) { scene.remove(water); water.children.forEach((m) => m.geometry.dispose()); water = null; } } });
+      gone(site) { site.set = false; clearInterval(site.clock); if (window.__posts) delete window.__posts.masada; if (garden) { scene.remove(garden); garden.children[0].geometry.dispose(); garden = null; if (window.__way) __way.things('garden masada', null); } if (water) { scene.remove(water); water.children.forEach((m) => m.geometry.dispose()); water = null; } } });
     (window.__siteBuild ||= {}).masada = (q) => (B.has('masada') ? null : buildMasada(q.grp, q.add, q.H, q.cx, q.cz));
   }
   if (window.__baked) masadaBaked(); else addEventListener('DOMContentLoaded', masadaBaked); // baked.js comes after this file

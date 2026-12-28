@@ -162,7 +162,30 @@ def laundry(m):
     for k in range(8): m.beam([a[k],y[k],0],[a[k+1],y[k+1],0],.008,CLOTH,c(170,150,110),4)
     for x0,w_,h,t in((-1.25,.8,1.0,c(226,214,190)),(-.3,.55,.8,c(150,86,62)),(.45,.75,1.15,c(210,190,150))): X,V=np.meshgrid(np.linspace(x0,x0+w_,9),np.linspace(0,1,8)); m.sheet(np.stack([X,1.88-.12*(1-(X/1.5)**2)-h*V,.05*np.sin(X*9+V*2)*V],-1),CLOTH,t,flip=True,two=True)
 def fruit(m): mat(m); g=np.random.default_rng(9); [rough(m,.024,.012,.024,c(120,78,58)*(.7+.5*g.random()),CLAY,4,300+k,.1,(-.8+1.6*g.random(),.03,-.36+.72*g.random())) for k in range(46)]
+# ---- the siege and the old presses
+def shot(kind,flat):       # an arrow (reed, three feathers, iron head with three wings) or a catapult bolt; flies to +x, stuck in the ground or lying on it
+    def f(m):
+        L,r=(.72,.0045) if kind=='arrow' else (.42,.013); a=0. if flat else np.radians(38 if kind=='arrow' else 48); d=np.array([np.cos(a),-np.sin(a),0]); up=np.array([np.sin(a),np.cos(a),0]); sd=np.array([0,0,1.]); tip=np.array([L*.5,.02,0]) if flat else np.array([.03,-.045,0]); b=tip-d*L; I=c(74,58,50)
+        m.beam(b,tip-d*.05,r,WOOD,c(186,158,104) if kind=='arrow' else c(140,108,74),4)
+        if kind=='arrow':
+            for k in range(3): q=np.cos(k*2.094)*up+np.sin(k*2.094)*sd; m.sheet(np.array([[b+d*.03+q*.004,b+d*.15+q*.004],[b+d*.01+q*.022,b+d*.13+q*.016]]),CLOTH,c(206,196,176),two=True); m.sheet(np.array([[tip-d*.05+q*.003,tip],[tip-d*.055+q*.013,tip]]),CLAY,I,two=True)
+        else:
+            m.beam(tip-d*.09,tip,.012,CLAY,I,4,taper=.1)
+            for k in(0,1): q=[up,sd][k]; m.sheet(np.array([[b+q*.03,b+d*.12+q*.022],[b-q*.03,b+d*.12-q*.022]]),WOOD,c(150,120,84),two=True)
+    return f
+def hearth(m):             # a small fire between stones, burnt out
+    for k in range(7): a=k*.9; rough(m,.085,.07,.075,c(96,90,84)*(.8+.3*R.random()),RUBBLE,5,400+k,.2,(.3*np.cos(a),.04,.3*np.sin(a)))
+    m.lathe([0,0,0],[(.27,.004),(.18,.03),(0,.045)],EARTH,c(96,92,88),12)
+    for k in range(5): a=k*1.3; m.beam([.16*np.cos(a),.05,.16*np.sin(a)],[-.1*np.cos(a+.5),.07,-.1*np.sin(a+.5)],.018,WOOD,c(38,34,32),5)
+def crushstone(m): a=np.linspace(0,2*np.pi,25); m.sheet(np.array([[[np.cos(t)*r,y,np.sin(t)*r] for t in a] for r,y in((.09,.0),(.45,0),(.5,.04),(.5,.3),(.45,.35),(.1,.35),(.09,.1),(0,.08))]),RUBBLE,B,flip=True)
+def pressbed(m): m.lathe([0,0,0],[(.55,0),(.57,.28),(.5,.32),(.44,.29),(.36,.29),(.34,.33),(0,.33)],RUBBLE,B,24)
+def weight(m): m.box([-.24,0,-.21],[.48,0,0],[0,.5,0],[0,0,.42],RUBBLE,B,.04); m.beam([0,.49,-.09],[0,.505,.09],.03,RUBBLE,B*.45,6)
+def hourmill(m):           # lower cone and hourglass upper stone, with the wooden pole that turns it
+    m.lathe([0,0,0],[(.62,0),(.63,.22),(.5,.26),(.42,.3),(.26,.62),(0,.72)],RUBBLE,B*.95,26); m.lathe([0,0,0],[(.4,.36),(.43,.38),(.42,.5),(.27,.76),(.26,.84),(.4,1.12),(.42,1.2),(.36,1.21),(.3,1.12),(.14,.84),(0,.82)],RUBBLE,B*1.05,26)
+    for s in(-1,1): m.box([s*.33-.08,.73,-.07],[.16,0,0],[0,.16,0],[0,0,.14],RUBBLE,B,.02)
+    m.beam([-1.05,.81,0],[1.05,.81,0],.04,sides=8)
 LIB=dict(awning=awn(0),awning2=awn(1),stall=stall(1),stall2=stall(2),bench=bench,sack=sack,qalal=qalal,tools=tools,rug=rug,beamend=beamend,loom=loom,laundry=laundry,fruit=fruit,door=lambda m:leaf(m,1),doorshut=lambda m:leaf(m,0),jar=jar(P1),jar2=jar(P2),bowl=jar([(.06,0),(.1,.02),(.17,.09),(.18,.11),(.155,.1),(.09,.04),(0,.03)],hand=False),roller=roller,mat=mat,basket=basket,booth=booth,ladder=ladder,tabun=tabun,mill=mill,wood=wood,beam=beam,stone=lambda m:rough(m,.3,.2,.24,CL*.98,seed=4),ballista=lambda m:rough(m,.1,.1,.1,CL,k=.05,n=8,seed=2),coldor=column('dor'),colion=column('ion'),colheart=column('heart'),truss=truss,lintel=lintel,synDoor=syndoor,basin=basin,stand=stand,lampstand=lampstand,pilaster=pilaster,corbel=corbel,arch=arch,slabbeam=slabbeam,crusher=crusher,press=press,ram=ram)
+LIB.update(arrow=shot('arrow',0),arrowflat=shot('arrow',1),bolt=shot('bolt',0),boltflat=shot('bolt',1),hearth=hearth,crushstone=crushstone,pressbed=pressbed,weight=weight,hourmill=hourmill)
 if __name__=='__main__':
     out={k:M(f) for k,f in LIB.items()}; pickle.dump(out,open('models.pkl','wb'))
     for k,m in out.items():

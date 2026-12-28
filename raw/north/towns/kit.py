@@ -66,4 +66,8 @@ class Mesh:
     def done(s):
         s.flush(); o=0; F=[]
         for b in s.b: F.append(b[5]+o); o+=len(b[0])
-        return dict(P=np.concatenate([b[0] for b in s.b]),N=np.concatenate([b[1] for b in s.b]),UV=np.concatenate([b[2] for b in s.b]),L=np.concatenate([b[3] for b in s.b]),T=np.concatenate([b[4] for b in s.b]).clip(0,1),F=np.concatenate(F),far=np.concatenate([np.full(len(b[5]),b[6],'u1') for b in s.b]))
+        P,N,F_=np.concatenate([b[0] for b in s.b]),np.concatenate([b[1] for b in s.b]),np.concatenate(F); z=np.where(np.linalg.norm(N,axis=1)<.5)[0]
+        if len(z):          # the tips of turned shapes, where a whole row is one point: the mean of the faces that meet there, or they are drawn black
+            fn=np.cross(P[F_[:,1]]-P[F_[:,0]],P[F_[:,2]]-P[F_[:,0]]); A=np.zeros((len(P),3)); [np.add.at(A,F_[:,k],fn) for k in range(3)]; part=np.repeat(np.arange(len(s.b)),[len(b[0]) for b in s.b])
+            _,g=np.unique(np.column_stack([part[z],np.round(P[z]*2000)]),axis=0,return_inverse=True); g=g.ravel(); M=np.zeros((g.max()+1,3)); np.add.at(M,g,A[z]); N[z]=norm(M[g])
+        return dict(P=P,N=N,UV=np.concatenate([b[2] for b in s.b]),L=np.concatenate([b[3] for b in s.b]),T=np.concatenate([b[4] for b in s.b]).clip(0,1),F=np.concatenate(F),far=np.concatenate([np.full(len(b[5]),b[6],'u1') for b in s.b]))

@@ -400,7 +400,7 @@ window.createRegions = async function createRegions(THREE, scene, o = {}) {
     const c = (x - ix * T) / ST, r = (z - iz * T) / ST, c0 = Math.min(S - 2, c | 0), r0 = Math.min(S - 2, r | 0), fc = c - c0, fr = r - r0, h = t.h, i = r0 * S + c0;
     return blend(gx, gz, tri(h[i], h[i + 1], h[i + S], h[i + S + 1], fc, fr) / 10);
   }
-  const sites = await J('sites.json?v=143'); if (sites.sea) window.__seaLevel = SEA = sites.sea.level + yOff; sites.hamlets = await J('hamlets.json?v=121').catch(() => []); // [id, lat, lon, houses, people, name]
+  const sites = await J('sites.json?v=144'); if (sites.sea) window.__seaLevel = SEA = sites.sea.level + yOff; sites.hamlets = await J('hamlets.json?v=121').catch(() => []); // [id, lat, lon, houses, people, name]
   for (const s of sites.sites) { [s.gx, s.gz] = toGame(s.x, s.z); s.gy = blend(s.gx, s.gz, s.y); }
   // the shore path stops at the foot of Masada's western ascent: no caravan goes up to the fortress, which has its own paths
   const toMasada = sites.roads.find((r) => r.id === 'r_engedi').xyz; if (toMasada.length === 2706) toMasada.splice(2682, 24, [10974.6, -38.4, 51195.9]);

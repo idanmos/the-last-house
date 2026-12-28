@@ -1,19 +1,19 @@
 {
  "baked/caesarea.txt": {
-  "id": "c0c8b09cbe2c8937ec5cb7af6f345d92",
-  "sha256": "a6729b175db4b48653496fd2ef6bd4a1bbbe31c18981803c514c15bb1e406bf0"
+  "id": "ee76c7b3961b154034bd3c640da5fba1",
+  "sha256": "cae92f3fd864424d4a4392d1a1a2af809978178814073d8d24fcd4720411e942"
  },
  "baked/caesarea_m0.txt": {
-  "id": "eee3d233fdd960d583b67a49e27c0a3b",
-  "sha256": "06238e78b34122db75343871734e5c237f0ee1f88759d6efdb2a8b354b1072cf"
+  "id": "ddec505bc3d4cdc603069a1fce5475fc",
+  "sha256": "7a2400d58ff1bbcc5fe6948e27573110cec7d4e265e32f897c4010356a26faa1"
  },
  "baked/caesarea_m1.txt": {
-  "id": "55297162bcb8c3d37a419d8d172cbcad",
-  "sha256": "719af21fffa57ce73202e0ac745b054322610d1740cee07f3a5c4d4af0f55093"
+  "id": "06d93182860a067d10e1aac4ffc114d2",
+  "sha256": "bbd5c28f4dd10388c56ed12cc7bf32c17249cb067a4b18aadc9e23881843ce31"
  },
  "baked/caesarea_m2.txt": {
-  "id": "83635eb2aeb35d1737331c0195ad3288",
-  "sha256": "d58ef164cc8a36c07765040d0a5ef98d6b97467955678ab20b056fcd7c0041c4"
+  "id": "a4d54196055fca676e6e9256c79bfe03",
+  "sha256": "197ab4d292b878aebdcf644673d998bf6ba801448f2f6e5e430bf8cd2ced3f5c"
  },
  "baked/caesarea_n0.txt": {
   "id": "18c3c805523d44aef9379925a36384a0",
@@ -40,8 +40,8 @@
   "sha256": "2055e9e2ac89eb330e3b5e2c7ef08f8acdb387d3f9a87783e7a81efd18fde7fa"
  },
  "baked/masada.txt": {
-  "id": "c4ca9dc0cd0692ac77fb881af9da6533",
-  "sha256": "b40992bd0451fa893cd9782fc646c86b184e9a86c2c94f40d205e983732536c0"
+  "id": "0784643df04803d4cc58679d03e62dde",
+  "sha256": "43b4db5d0f480b462c964fbd5610c89606f2d9ba8ae86096063279c44130dd14"
  },
  "baked/masada_m0.txt": {
   "id": "88be8732fbc93974be1a05cbf5f81323",
@@ -88,40 +88,40 @@
   "sha256": "655166fd58ac071c20ffed9304fe94642370ec513612d0254b7e0357ed664033"
  },
  "gamla.txt": {
-  "id": "9a45f3b843c878d6e1c60422325fd165",
-  "sha256": "c4581f11208d80ca9f05822fff4d224136fa63d0ae07eaddf94cfc33534a9c58"
+  "id": "6068d5bf76580c8fb422ac4f5d4f7088",
+  "sha256": "a8debfc69b2b19d04ccd3831adc6a90593a8bc7955b57b2595a9bacdfc6d8484"
  },
  "yodfat.txt": {
-  "id": "4747dcf7ed73a03b5bffa077da5a8797",
-  "sha256": "8be089c563d6bf793d8f531ae3ebd70d0ed02d76724918ae352fd94ef5b04f56"
+  "id": "0a1b276b9419c142b38892a1b132b908",
+  "sha256": "a9044b9f1cf17ea582bc6db3304a79c3ff4604b751b65cc9ef8c1f2953e3c76b"
  },
  "magdala.txt": {
-  "id": "3119e84174ab71add42478a18f305cd6",
-  "sha256": "5a0064e278962903058f8112a34d1d28c31f65d025ae84f96cc63f16c01e63c5"
+  "id": "3171f587cf328e49dba522c4786efcc9",
+  "sha256": "16516488259e04351256769fde5c556c80f2ccef9f8ce2cfc22abcb1683f0415"
  },
  "baked/caesarea_m3.txt": {
-  "id": "1bbb3f5a17c94d939ce2d8f8c2b06773",
-  "sha256": "52be6e3d265f9c4e3cc3f30ee39fd81c40297298a6617f77359fbd0ef8ccab31"
+  "id": "fcdde3eb30b181a7bbc7a0aec831743e",
+  "sha256": "6a38269eea91a6baaa65ad48e71f10aab76155042c2f83369946471482c2eb60"
  },
  "baked/caesarea_m4.txt": {
-  "id": "470d5c31165e13d917c497b7d94d055e",
-  "sha256": "719b3509545819170766771b39d57df0f54989353047715c508e15fb1eb8a813"
+  "id": "9da62cb8e4430c0112c3a6187cf6f77b",
+  "sha256": "bd0ae59038b7f71d0226ccf830487a54b3fe4d4f61ad7a78202f2b27c09aa1ac"
  },
  "baked/caesarea_m5.txt": {
-  "id": "e45a55397669144429c19b5f4bbebafb",
-  "sha256": "4f463256e3fefe29c427e6fecd76dbff2583797a886b80e073f7259c58c962ad"
+  "id": "826c406f74998f983608db38606026f3",
+  "sha256": "34ecf1802a4ba8cfd9ecf2855299fc9b2eac211f3c0dcbceb0210300a887f8aa"
  },
  "baked/caesarea_m6.txt": {
-  "id": "3c5a31fdda1a85caf25c5d1620c1c442",
-  "sha256": "c14fe60c645c058aa511f34ff166fc0974cba6b4ebab1e0e8282dbd93fbbd287"
+  "id": "f888a5bf1bd75a43a3e6d32ff0932927",
+  "sha256": "413f0a46fad32fcb9e9dccfd305bc12f1f1f3e5bfbecf6461809539c21b32d40"
  },
  "baked/caesarea_m7.txt": {
-  "id": "13dad363054d612bb6ea3c46a63f2b75",
-  "sha256": "d7b1eeba04913807353078d408f92f8b8ffee7fe5fc80786a44b6f56971e3c3a"
+  "id": "c25bb8f7492bd38cbfd20734b91064d5",
+  "sha256": "f4a1ce897ccf07ef6bcc447ea3e1538414660cddf217ce62252103a425a04775"
  },
  "baked/caesarea_m8.txt": {
-  "id": "1ca118b8dfd1b54c22a71a6086a4cac8",
-  "sha256": "eebc2e033bb322d2c6bec93c05b1825d8f228e19fca219ce9aaf8a3c645672cf"
+  "id": "4eea9713c4b65e9e8b2edded16c5165d",
+  "sha256": "ffabbb63eef6fb315a14d1dd8edb62460a96c3345fc84807a9851e4805bd4e72"
  },
  "baked/caesarea_n10.txt": {
   "id": "18a73cc7cacc67fce12f9d9bbff03d67",

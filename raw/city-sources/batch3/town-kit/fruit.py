@@ -47,6 +47,6 @@ if os.path.exists(src+'/street/base.txt'):
         do(f'street/c{i}.txt',0,q['l'][0]['n'],ST,q,0); do(f'street/half{i//6}.txt',i%6,q['l'][1]['n'],ST,q,1)
 for s in('caesarea','masada'):
     if os.path.exists(f'{src}/baked/{s}.txt'):
-        for c in json.loads(read(f'baked/{s}.txt')[0])['pieces']: [do(f"baked/{q['f']}.txt",q['line'],q['n'],ST,c,k) for k,q in enumerate(c['l'])]
+        for c in json.loads(read(f'baked/{s}.txt')[0])['pieces']: [do(f"baked/{q['f']}.txt",q['line'],q['n'],ST,{**c,**q},k) for k,q in enumerate(c['l'])]
 for p,h in hit.items():
     if sum(h): os.makedirs(os.path.dirname(os.path.join(out,p)),exist_ok=True); open(os.path.join(out,p),'w').write('\n'.join(F[p])); print(p,'points of etrogs, grapes, figs, figs on roofs:',*h[:4],'black tips:',h[4])

@@ -1,7 +1,9 @@
 # Magdala (Taricheae) on the western shore of the lake in 66-67 CE, for the stones laid at run time.  python3 magdala.py -> magdala/town.pkl
 # Found (Avshalom-Gorni, Najar, Zapata-Meza; Corbo, De Luca, Lena): the synagogue with benches, painted plaster and the carved stone; paved streets on a
 # grid; four alike rooms with small plastered pools; ritual baths of cut basalt filled by ground water; the harbour with tower, colonnaded court, pier and
-# mooring stones at -208.1 to -208.3 m; a second, smaller synagogue. Guessed: how far the town reached, most houses, all heights of buildings, the breakwater.
+# mooring stones at -208.1 to -208.3 m; a second, smaller synagogue. The harbour after Sarti et al. 2013: the tower 26 x 17 m, the colonnaded court 33 x 33 m
+# south of it with a stepped fountain in the middle, a bath house of the first century beside them. Guessed: how far the town reached, most houses, all heights
+# of buildings, the breakwater, the rooms of the bath house and the size of the fountain.
 import json
 exec(open('lib.py').read()); exec(open('parts.py').read())
 from hh import grid
@@ -118,6 +120,39 @@ def synagogue2():
         thick(*((F(x0,7.4),F(x0,1.)) if not s else (F(x1,1.),F(x1,7.4))),b,f+3.3,.55,X,I,[(2.8,3.3,2.7,3.2)],floor=f); slab(*plot(F,x0,x1,1.,7.4),f+2.9,L_EARTH,T.roof,.8,down=L_THATCH); beams(F,x0+.2,x1-.2,1.2,7.2,f+2.54); put('jar',F(x0+1 if not s else x1-1,6.6),f); put('basket',F(x0+1.4 if not s else x1-1.6,6.4),f)
     KIT['synagogue2']=F(4.7,-2.4)
 # ---------- the harbour ----------
+def fountain(p,f):                  # two steps round a square basin of cut stone, a low pillar in the middle
+    F=frame(p,[1,0]); C2=LIMES*.95; Q=lambda r:[F(-r,-r),F(r,-r),F(r,r),F(-r,r)]
+    for r,i,y in((2.4,2.,.2),(2.,1.6,.4),(1.6,1.3,.85)):
+        for k in range(4): a,b=Q(r)[k],Q(r)[(k+1)%4]; face(a,b,f+y-.45,f+y,ASH,vary(C2,.04))
+        for q in((-r,r,-r,-i),(-r,r,i,r),(-r,-i,-i,i),(i,r,-i,i)): flatF(F,*q,f+y,PAVE,vary(C2,.04)); paint(plot(F,*q),f+y,4)
+    for k in range(4): a,b=Q(1.3)[k],Q(1.3)[(k+1)%4]; face(b,a,f+.1,f+.85,LIME,T.lime); a,b=Q(1.45)[k],Q(1.45)[(k+1)%4]; box(a,b,.3,0,f+.85); a,b=Q(.25)[k],Q(.25)[(k+1)%4]; face(a,b,f+.1,f+1.35,ASH,C2)
+    flatF(F,-1.3,1.3,-1.3,1.3,f+.1,LIME,T.lime); flatF(F,-.25,.25,-.25,.25,f+1.35,ASH,C2); water.append((*p,f+.68,2.6,2.6,0.)); box(F(-.25,0),F(.25,0),.5,0,f+1.35)
+# ---------- the bath house: undressing room, room with a stepped cold pool, hot room, furnace yard ----------
+def bathhouse():
+    f=SY((-47.7,-54.3))+.05; g=SY((-47.7,-35.3))+.05; F=frame([-44.8,-58.2],[0,1]); w,d=21.,9.; ext=(EXT,FINE,vary(CUT),0); inn=(LIME,WHI,1); i=.3; paint(plot(F,-.3,w+.3,-.3,d+.3),f,3); paint(plot(F,w+.3,w+4.3,-.3,d+.3),g,3)   # its floor is level with the street at its door, the yard with the street further down
+    shell(F,w,d,f,3.6,ext,inn,front=[(3.2,4.5,.05,2.35),(1.2,2.1,1.9,2.8),(5.7,6.6,1.9,2.8),(9.2,10.1,1.9,2.8),(11.8,12.7,1.9,2.8),(17.2,18.1,1.9,2.8)],back=[(3.4,4.3,1.9,2.8),(8.9,9.8,1.9,2.8),(12.,12.9,1.9,2.8),(17.2,18.1,1.9,2.8)],base=-208.4)
+    I=[(f+3.35,*inn)]
+    for x in(7.6,14.2): thick(F(x,i),F(x,d-i),f-.1,f+3.4,.5,I,I,[(1.4,2.4,.1,2.15)],floor=f,cap=False)
+    flatF(F,i,7.35,i,d-i,f+.01,LIME,c(222,214,196))                              # white mosaic with a dark band
+    m=lambda x0,x1,a,b,t: quad(P3(F(x0,b),f+.022),P3(F(x1,b),f+.022),P3(F(x1,a),f+.022),P3(F(x0,a),f+.022),L_PAVE,t,.9)
+    for r,t in((1.25,c(46,42,40)),(1.5,c(140,46,34))):
+        for q in((r,7.65-r,r,r+.09),(r,7.65-r,d-r-.09,d-r),(r,r+.09,r,d-r),(7.56-r,7.65-r,r,d-r)): m(*q,t)
+    for x0,x1,a,b,(p,q) in((i,7.35,d-.75,d-i,((7.35,d-.75),(i,d-.75))),(i,.75,.8,d-.75,((.75,d-.75),(.75,.8)))): flatF(F,x0,x1,a,b,f+.45,ASH,LIMES); face(F(*p),F(*q),f,f+.45,ASH,LIMES); paint(plot(F,x0,x1,a,b),f+.45,3)
+    panels(F(7.35,d-i),F(i,d-i),f+.45,high=1.4); panels(F(i,d-i),F(i,i),f+.45,high=1.4)
+    G=frame(F(13.95,3.9),F(0,1)-F(0,0)); W=6.1; Z=d-i-3.9; B=f-1.5             # the cold pool, five steps down from the room
+    flatF(F,7.85,13.95,i,3.9,f+.01,PAVE,LIMES*.95)
+    for k in range(5): x=.36*k; Y=f-.3*(k+1); flatF(G,x,x+.38,0,W,Y,LIME,T.lime); face(G(x,0),G(x,W),Y,Y+.3,LIME,T.lime); paint(plot(G,x,x+.36,0,W),Y,4)
+    flatF(G,1.8,Z,0,W,B,LIME,T.lime); paint(plot(G,1.8,Z,0,W),B,3)
+    for a,b in((G(0,.01),G(Z,.01)),(G(Z-.01,0),G(Z-.01,W)),(G(Z,W-.01),G(0,W-.01))): face(a,b,B-.05,f+.02,LIME,T.lime,inner=1)
+    water.append((*G((.4+Z)/2,W/2),f-.42,Z-.4,W,yaw(G)))
+    flatF(F,14.45,w-i,i,d-i,f+.01,PAVE,c(196,176,150)); panels(F(w-i,i),F(w-i,6.2),f,cols=(YEL,WHI),dado=RED)
+    a=6.3; y=f+.75; flatF(F,14.45,w-i,a,a+.35,y,ASH,LIMES); face(F(w-i,a),F(14.45,a),f,y,LIME,T.lime,inner=1); face(F(14.45,a+.35),F(w-i,a+.35),f+.1,y,LIME,T.lime,inner=1); flatF(F,14.45,w-i,a+.35,d-i,f+.1,LIME,T.lime); water.append((*F((14.45+w-i)/2,(a+.35+d-i)/2),f+.55,w-i-14.45,d-i-a-.35,yaw(F))); box(F(14.45,a+.17),F(w-i,a+.17),.35,0,y)
+    put('basin',F(15.4,1.3),f); put('lampstand',F(20.1,1.),f); put('lampstand',F(13.4,.9),f); put('jar',F(12.9,1.),f,1,1,vary(T.pot))
+    X=[(EXT,RUB,vary(BASALT),0)]                                                 # the furnace yard, open to the sky
+    thick(F(w+.3,0),F(w+4.3,0),g-1.,g+2.2,.5,X,X,[(1.4,2.6,1.02,3.2)],floor=g); thick(F(w+4.3,-.25),F(w+4.3,d+.25),g-1.,g+2.2,.5,X,X,floor=g); thick(F(w+4.3,d),F(w+.3,d),g-1.,g+2.2,.5,X,X,floor=g)
+    face(F(w+.31,6.2),F(w+.31,7.4),g+.02,g+.9,RUB,c(40,34,30)); put('tabun',F(w+.9,6.8),g); box(F(w+.5,6.8),F(w+1.4,6.8),.9,0,g+.5)
+    for x,y_,t in((2.9,7.9,.2),(3.3,6.6,1.4),(3.2,3.6,.1),(1.2,8.2,1.5)): put('wood',F(w+x,y_),g,t); box(F(w+x-.45,y_),F(w+x+.45,y_),.8,0,g+.7)
+    KIT['bathhouse']=F(3.9,-1.2)
 def harbour():
     f=QUAY; C2=CUT*1.08
     for n in np.arange(-112,66,6): L=min(6,66-n); face((14.35,n),(14.35,n+L),-211.4,f,ASH,vary(C2,.06)); 
@@ -127,14 +162,14 @@ def harbour():
     for s in(-72,-8,48):                                                          # steps down to the water
         for k in range(7): y=f-.2*(k+1); n=s+.42*k; flat([14.35,n],[1,0],[0,1],1.2,.44,y,STEP,C2); face((14.35,n+.42),(15.55,n+.42),y-.2,y,STEP,C2) if False else face((15.55,n+.42),(14.35,n+.42),y-.2,y,STEP,C2); face((15.55,n),(15.55,n+.44),-211.4,y,ASH,C2); paint([(14.35,n),(15.6,n),(15.6,n+.43),(14.35,n+.43)],y,4)
         face((14.35,s),(15.55,s),-211.4,f-.2,ASH,C2)
-    for n in(-34,-31.45,-27.6,-23.04): put('mooring',(14.35,n),-208.2,-np.pi/2+np.pi,1)   # 2.55 to 4.56 m apart, as found
+    for n in(-94,-91.45,-87.6,-83.04): put('mooring',(14.35,n),-208.2,-np.pi/2+np.pi,1)   # 2.55 to 4.56 m apart, as found
     y=-208.1                                                                      # the pier, 34 by 1.6 m
     for k in range(9): a,b=14.35+3.8*k,14.35+3.8*(k+1); face((a,-60.8),(b,-60.8),-211.4,y,ASH,vary(C2)); face((b,-59.2),(a,-59.2),-211.4,y,ASH,vary(C2)); flat([a,-60.8],[1,0],[0,1],3.8,1.6,y,PAVE,vary(C2)); 
     face((48.55,-60.8),(48.55,-59.2),-211.4,y,ASH,C2); paint([(14.3,-61.),(48.8,-61.),(48.8,-59.),(14.3,-59.)],y,5); flat([14.0,-60.8],[1,0],[0,1],.5,1.6,f+.02,PAVE,C2)
     for k in range(110): t=k/109; a=-.2+t*2; n=64-44*t-8*np.sin(a*2); e=16+46*np.sin(min(1.57,t*2.1)); put('rock',(e+R.random()*1.8,n+R.random()),WATER-.2+.45*R.random(),R.random()*6,.75+.8*R.random(),vary(BASALT*1.05,.15))
     # the colonnaded court, 32 m square
-    e0,n0,S,h=-45.2,-58,31.8,4.6; F=frame([e0+S,n0+S],[0,-1]); X=[ASHX()]; I=[(EXT,LIME,T.lime*.97,0)]; paint(plot(F,-.4,S+.4,-.5,S+.4),f,5); b=f-1.
-    thick(F(-.4,0),F(S+.4,0),b,f+h,.8,X,I,[(13.7,18.9,1.02,1+3.6)],floor=f); thick(F(S,0),F(S,S),b,f+h,.8,X,I,floor=f); thick(F(S+.4,S),F(-.4,S),b,f+h,.8,X,I,[(15.2,16.6,1.02,3.3)],floor=f); thick(F(0,S),F(0,0),b,f+h,.8,X,I,floor=f)
+    e0,n0,S,h=-45.2,-97.6,31.8,4.6; F=frame([e0+S,n0+S],[0,-1]); X=[ASHX()]; I=[(EXT,LIME,T.lime*.97,0)]; paint(plot(F,-.4,S+.4,-.5,S+.4),f,5); b=f-1.
+    thick(F(-.4,0),F(S+.4,0),b,f+h,.8,X,I,[(13.7,18.9,1.02,1+3.6)],floor=f,ends=(1,1)); thick(F(S,0),F(S,S),b,f+h,.8,X,I,floor=f); thick(F(S+.4,S),F(-.4,S),b,f+h,.8,X,I,floor=f,ends=(1,1)); thick(F(0,S),F(0,0),b,f+h,.8,X,I,floor=f)
     for x in np.arange(.4,S-1,5.17):
         for z in np.arange(.4,S-1,5.17): flatF(F,x,min(x+5.17,S-.4),z,min(z+5.17,S-.4),f+.012,PAVE,vary(LIMES*.86,.05))
     c0,c1=5.2,S-5.2; k=np.linspace(c0,c1,9)
@@ -147,27 +182,30 @@ def harbour():
         l=np.hypot(*(b_-a)); nn=np.array([d[1],-d[0]])
         for z in np.arange(.2,l,.42):                                            # rows of cover tiles
             u=a+d*z; s=min(1.,z/6.05,(l-z)/6.05); v=u+(nn if np.dot(nn,(J[0]+J[2])/2-a)>0 else -nn)*6.05*s; put('tilerow',(u+v)/2,(y1+(y0-y1)*s/2)+.02,float(np.arctan2(*(v-u)[::-1])),max(.05,s)) if s>.12 else None
-    KIT['court2']=F(S/2,S/2)
-    # the old Hasmonean tower, 40 by 17 m
-    F=frame([-13.5,-60.5],[0,-1]); L,D,hh=39.4,16.6,8.5; paint(plot(F,-.6,L+.6,-.4,D+.6),f,3); X=[ASHX()]; I=[(f+3.9,LIME,T.lime*.95,1),ASHX()]; b=f-1.2; w=[(3+6.7*k,3.35+6.7*k,1.2+5.6,1.2+6.7) for k in range(6)]
-    D-=1; thick(F(-.7,.7),F(L+.7,.7),b,f+hh+1.,1.4,X,I,[(18.9,20.9,1.22,4.2),*w],floor=f); thick(F(L,.7),F(L,D),b,f+hh+1.,1.4,X,I,w[:2],floor=f); thick(F(L+.7,D),F(-.7,D),b,f+hh+1.,1.4,X,I,w,floor=f); thick(F(0,D),F(0,.7),b,f+hh+1.,1.4,X,I,w[:2],floor=f)
-    for x in(13.,26.6): thick(F(x,1.4),F(x,D-.7),f-.2,f+4.1,.9,[(EXT,LIME,T.lime*.95,1)],[(EXT,LIME,T.lime*.95,1)],[(5.,6.4,.22,2.6)],floor=f,cap=False)
+    fountain(F(S/2,S/2),f); KIT['court2']=F(S/2,8.6)
+    # the old Hasmonean tower, 26 by 17 m, north of the court
+    F=frame([-13.5,-38.2],[0,-1]); L,D,hh=25.4,16.6,8.5; paint(plot(F,-.6,L+.6,-.4,D+.6),f,3); X=[ASHX()]; I=[(f+3.9,LIME,T.lime*.95,1),ASHX()]; b=f-1.2; w=[(3+6.7*k,3.35+6.7*k,1.2+5.6,1.2+6.7) for k in range(4)]
+    D-=1; thick(F(-.7,.7),F(L+.7,.7),b,f+hh+1.,1.4,X,I,[(12.4,14.4,1.22,4.2),*w],floor=f,ends=(1,1)); thick(F(L,.7),F(L,D),b,f+hh+1.,1.4,X,I,w[:2],floor=f); thick(F(L+.7,D),F(-.7,D),b,f+hh+1.,1.4,X,I,w,floor=f,ends=(1,1)); thick(F(0,D),F(0,.7),b,f+hh+1.,1.4,X,I,w[:2],floor=f)
+    for x in(8.6,17.4): thick(F(x,1.4),F(x,D-.7),f-.2,f+4.1,.9,[(EXT,LIME,T.lime*.95,1)],[(EXT,LIME,T.lime*.95,1)],[(5.,6.4,.22,2.6)],floor=f,cap=False)
     slab(*plot(F,.6,L-.6,1.3,D-.6),f+4.1,L_EARTH,T.roof,1.2,down=L_THATCH,inner=1); slab(*plot(F,.6,L-.6,1.3,D-.6),f+hh,L_EARTH,T.roof,.9)
-    for x0,x1 in((.7,12.5),(13.5,26.1),(27.1,L-.7)):
+    for x0,x1 in((.7,8.1),(9.1,16.9),(17.9,L-.7)):
         for yy in np.arange(1.9,D-1,.9): put('beam',F((x0+x1)/2,yy),f+3.75,yaw(F),(x1-x0)/4)
         flatF(F,x0,x1,1.4,D-.7,f+.01,PAVE,CUT)
         for _ in range(9): put(R.choice(['amph','wood','basket','jar','nets']),F(R.uniform(x0+1,x1-1),R.uniform(8.6,D-1.6)),f,R.random()*6)
-    put('door',F(18.4,.4),f,yaw(F),1.6)
+    put('door',F(11.9,.4),f,yaw(F),1.6)
     # on the quay: racks of drying fish, jars, nets, boats on the water and on the beach
     for k in range(6): put('rack',(-5.5,14+7*k),f,np.pi/2); box((-5.5,11.6+7*k),(-5.5,16.4+7*k),1.,0,f+2)
     for e,n in((-9,-14),(-7.3,-13.6),(-8.6,-12.3),(9,24),(8.4,-88)): put('amph',(e,n),f,n); box((e-.75,n),(e+.75,n),1.5,0,f+.8)
     for k in range(13): put('nets',(4+4*R.random(),-104+12.6*k),f,k,.9+.5*R.random())
     for k in range(10): put(R.choice(['basket','basket','wood','jar']),(8+4*R.random(),-100+16*k+4*R.random()),f,k)
     KIT['boats']=[]
-    for n,e,r,s in((-31,16.8,.03,0),(-20,16.9,-.05,0),(-46,16.9,.02,0),(-57.6,26,1.57,0),(-62.6,34,1.6,0),(2,17,3.1,0),(18,17.1,3.2,1),(36,17,.05,0),(8,38,.7,0),(-30,44,2.2,1),(-92,17,.1,0),(-10,60,1.9,1)): put('sailboat' if s else 'boat',(e,n),WATER+.06,np.pi/2+r); KIT['boats'].append((e,n,r))
+    for n,e,r,s in((-86,16.8,.03,0),(-20,16.9,-.05,0),(-46,16.9,.02,0),(-57.6,26,1.57,0),(-62.6,34,1.6,0),(2,17,3.1,0),(18,17.1,3.2,1),(36,17,.05,0),(8,38,.7,0),(-30,44,2.2,1),(-101,17,.1,0),(-10,60,1.9,1)): put('sailboat' if s else 'boat',(e,n),WATER+.06,np.pi/2+r); KIT['boats'].append((e,n,r))
     for n,e,r in((100,7,1.2),(112,4,.9),(-128,5,1.5)): y=max(Gat((e,n)),WATER); put('boat',(e,n),y+.32,r); box(np.array([e,n])-3.6*np.array([np.cos(r),np.sin(r)]),np.array([e,n])+3.6*np.array([np.cos(r),np.sin(r)]),2.,0,y+1.3)
     KIT.update(quay=(8,-28),steps=(10,-7),pier=(45,-60))
-synagogue(); market(); baths(); synagogue2(); harbour()
+synagogue(); market(); baths(); synagogue2(); harbour(); bathhouse()
+for e,n,m in((-24,-31,'rack'),(-30,-27,'nets'),(-36,-27,'nets'),(-20,-25,'wood'),(-34,-24,'rack')): put(m,(e,n),Gat((e,n)),n*.7); box((e-1.2,n),(e+1.2,n),1.2,0,QUAY+1.5)
+for e,n in((-41,-24),(-38,-22),(-17,-32)): plants.append((2,e,n,None,.9))
+R.bit_generator.state=json.load(open('magdala-houses.json'))                      # the houses below stay as they were laid before the harbour was changed
 # ---------- houses: two rows back to back in every block ----------
 cols=[(-45,-17),(-78,-50.5),(-109,-82),(-140,-113),(-171,-144),(-202,-175)]; far=lambda e,n:np.hypot((n-20)/215,(e+60)/170); cnt=0; FIXED=len(rects)
 kinds=lambda D,up: R.choice(['B','C','F','E','A'],p=[.24,.46,.26,.02,.02]) if D>10.6 else R.choice(['A','B','C','E'],p=[.3,.2,.4,.1])

@@ -15,3 +15,6 @@ extra.json: {people:[[x,y,z,yaw,talk 0/1,job 0 local 1 seller 2 sailor 3 soldier
 All hooks in the game, as patches: /mnt/project-files/caesarea/hooks/.
 Trap: changing out/baked files while a page is open mixes two versions (wild coloured triangles). Reload.
 Needs: pip embreex scipy opencv-python-headless shapely; npm i (meshoptimizer).
+Borders of pieces (28 December): pack.mjs leaves every point that two pieces share where it is, at all levels, so neighbours at different levels meet without a hole. KEEP=<main file> packs only the middle and the farthest level anew; put.py puts them into the live files (third argument: list of pieces whose middle changes, [] = far only, as done for Masada).
+A level may carry its own org and sc in its row; baked.js, holes.py and fruit.py read them.
+holes.py <baked> <site>: neighbours at different levels like a chessboard, seen from above and four sides, and how many square metres are open. top.py <baked> <site>: each level alone from above, as a picture. tight.py: the same lines packed 10 percent smaller.

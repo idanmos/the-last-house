@@ -4,6 +4,7 @@ P0=np.load('pmin.npy') if os.path.exists('pmin.npy') else None      # where the 
 m=np.load('mesh.npz');l=np.load('light.npz'); keep=m['far']!=2; F=m['F'][keep]; u,inv=np.unique(F,return_inverse=True); F=inv.reshape(-1,3); P,N,UV,T,L,K,G,W=[a[u] for a in (m['P'],m['N'],m['UV'],m['T'],m['L'],l['K'],l['G'],l['W'])]; P0=P.min(0) if P0 is None else P0; T=np.where(T>.75,.75+(T-.75)*.55,T); print(len(P),len(F))      # limewash in full sun is bright, not burnt out
 for k,a in dict(P=P,N=N,UV=UV,T=T,K=K,G=G,W=W).items(): a.astype('<f4').tofile(f'raw/{k}.bin')
 L.tofile('raw/L.bin'); F.astype('<u4').tofile('raw/F.bin'); m['far'][keep].tofile('raw/far.bin'); (np.load('see.npy')[keep] if os.path.exists('see.npy') else np.zeros(len(F))).astype('<f4').tofile('raw/see.bin')
+if os.path.exists('cell.npy'): np.load('cell.npy')[keep].astype('<i4').tofile('raw/cell.bin')      # the piece each face belongs to
 # far away versions carry the average colour and light of the stones around each point, so nothing darkens or flickers with distance
 ar=np.linalg.norm(np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]]),axis=1); w=sum(np.bincount(F[:,k],ar,len(P)) for k in range(3))+1e-7
 E=np.concatenate([F[:,[0,1]],F[:,[1,2]],F[:,[2,0]]]); E=np.concatenate([E,E[:,::-1]]); V=np.concatenate([T,K,G,W,N],1); V[:,:3]**=2.2; sw=w*4+np.bincount(E[:,0],w[E[:,1]],len(P))      # the dark chamfer of a stone takes the look of its face, or it smears over the whole stone once simplified

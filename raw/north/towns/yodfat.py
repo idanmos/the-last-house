@@ -65,6 +65,7 @@ def hide():
     RES.append(Point(p).buffer(5)); paint(plot(F,-.3,5.5,-.3,4.7),f,3); paint(plot(F,-.5,5.7,-3,-.3),lambda a,b:np.clip(natural(a,b),f-.3,f+.3),6); shell(F,5.2,4.4,f,2.7,(EXT,RUB,vary(T.stone),0),(MUD,T.mud,1),front=[(2.1,3.15,.02,2.)],base=f-1.6); put('shaft',F(3.9,3.1),f,0); put('jar',F(.8,3.6),f,0,1,vary(T.pot)); put('basket',F(1.3,3.7),f); put('mat',F(1.4,1.6),f+.02); put('lampstand',F(4.6,.8),f)
     KIT['hide']=F(2.4,2.0); KIT['hideDoor']=F(2.6,-2.2)
 fresco(); twobaths(); cisterns(); kiln(); hide(); FIXED=len(rects)
+R.bit_generator.state=json.load(open('yodfat-houses.json'))                       # the houses below stay as they were first laid
 # ---------- steps between the streets ----------
 ST_=0
 for lev,Q in curves:
@@ -165,6 +166,26 @@ for k in range(110):
 def snap(n,e): p=np.array([e,n]); return min((Q[np.hypot(*(Q-p).T).argmin()] for _,Q in curves),key=lambda q:np.hypot(*(q-p)))
 def lane(n,e): p=np.array([e,n]); return min((Q[np.hypot(*(Q-p).T).argmin()] for Q in lanes),key=lambda q:np.hypot(*(q-p)))
 KIT.update(top=(4,8),mid=lane(-100,-8),court=lane(-62,-34),north=(-30,150),ravine=(-135,-60),south=lane(-262,-11),bank=(BANK['e'],BANK['n1']-6),bankTop=(BANK['e'],BANK['n0']+4.6),east=snap(-110,40))
+# ---------- three more potters' kilns by the south-eastern wall, and an oil press in a cave (places guessed). The dice are put back, so the town stays as it was ----------
+def kilns3():
+    for i,(e,n) in enumerate(((29,-262),(27.4,-270.5),(25,-282))):
+        p=np.array([e,n],float); y=smooth(p); ring=lambda r:[p+r*(1+.08*np.sin(a*3+i))*np.array([np.cos(a),np.sin(a)]) for a in np.arange(0,6.28,.2)]; paint(ring(2.7),y,6)
+        put('kiln',p+[-.6,0],y-.1,.6+i*2.1,.9+.1*i); box(p+[-1.7,0],p+[.5,0],2.2,0,y+1.6)
+        for k in range(26): a=k*2.4; q=p+np.array([np.cos(a),np.sin(a)])*(1.75+.7*R.random()); put(R.choice(['jar','jar2','bowl','bowl']),q,Gat(q)-.12*R.random(),R.random()*6,.7+.3*R.random(),vary(T.pot*[1,.9,.85],.3))
+        q=p+[1.3,-1.4]; put('wood',q,y,R.random()*6,.8); KIT.setdefault('kilns',[]).append(p)
+def cavepress(p=(-18.,-269.5)):
+    p=np.array(p); g=np.array([smooth(p+[2,0])-smooth(p-[2,0]),smooth(p+[0,2])-smooth(p-[0,2])]); g/=np.hypot(*g); w,d=7.4,5.6; F=frame(p-g*(d/2)-np.array([-g[1],g[0]])*w/2,[-g[1],g[0]])
+    f=min(smooth(F(x,-.6)) for x in(1,w/2,w-1))+.08; y1=max(smooth(F(x,d+.4)) for x in(0,w/2,w)); rock=(RUB,c(186,170,140),1); paint(plot(F,-.3,w+.3,-.3,d+.3),f,3); paint(plot(F,2.4,5.2,-2.2,-.3),lambda x,z:np.clip(natural(x,z),f-.5,f+.1),6)
+    shell(F,w,d,f,2.75,(EXT,RUB,vary(T.stone),0),rock,front=[(3.2,4.5,.02,2.1)],base=min(f,smooth(F(0,0)),smooth(F(w,0)))-1.,par=max(.3,y1-f-2.6),roof=False)
+    slab(*plot(F,0,w,0,d),f+2.75,L_EARTH,T.dirt*1.05,.8,down=L_RUB)
+    put('crusher',F(1.75,3.),f,0); box(F(.75,3.),F(2.75,3.),1.9); put('press',F(5.9,2.95),f,yaw(F)+np.pi/2); box(F(5.55,2.3),F(5.55,4.9),.8)
+    for k,(x,z) in enumerate(((.6,.7),(1.,.6),(6.9,.7),(.7,5.))): put('jar' if k%2 else 'jar2',F(x,z),f,k,1,vary(T.pot))
+    put('basket',F(3.2,4.7),f,1); put('basket',F(.6,1.4),f,2); put('lampstand',F(4.6,5.),f); KIT['oilpress']=F(3.85,-1.4); print('oil press',f,y1,g)
+_dice=R.bit_generator.state; kilns3(); cavepress(); R.bit_generator.state=_dice
 SHOP=[KIT['court'],KIT['mid'],KIT['east'],KIT['south']]; g=np.array(KIT['gateE'],float); q=g+[62,-14]; OUTP=[g+(q-g)*t+[0,-9*np.sin(np.pi*t)] for t in np.linspace(0,1,40)]
 exec(open('life.py').read())
+for P0,P1,Q0,Q1,e,n,dx,dw,y0,f,fr,kind,fine in FRONTS:                         # one house for weaving: ten loom weights lay on one floor
+    if kind=='B' and np.hypot(*(P1-P0))>9 and P0[1]<-60:
+        for u in(.2,.5,.8): put('loom',P0+(P1-P0)*u+(Q0-P0)*(.44*(1-u))+(Q1-P1)*(.44*u),f,float(np.arctan2(e[1],e[0])))
+        KIT['weaver']=(P0+P1)/2; break
 save('yodfat',LA,LO,None,dict(ramp=RAMP,PEOPLE=PEOPLE,OUT=OUT)); picture('yodfat'); print(KIT)

@@ -66,7 +66,7 @@ def patch(ts,SS):
             if all(v<Gat(wall(*q))-.5 for v,q in zip(z,c)): continue
             q=[P3(wall(*q),v) for q,v in zip(c,z)]; q=q if np.cross(q[1]-q[0],q[3]-q[0])[1]>0 else q[::-1]; quad(*q,L_EARTH,vary(DIRT*.92,.03),1.2,2)
 patch(ts,SS); patch([-.1,1.5,3,5,8],[-3.2,-2.2,-1.3,1.3,2.2,3.2])
-put('ram',wall(61.2,-6),bank(61.2,-6),np.arctan2(DT[1],DT[0]),1,(1,1,1),2)
+put('ram',wall(61.2,-6),bank(61.2,-6),np.arctan2(-DT[1],-DT[0]),1,(1,1,1),2)          # its head is at -x
 RAMP=dict(o=wall(61.2,0).tolist(),s=(wall(62.2,0)-wall(61.2,0)).tolist(),n=(wall(61.2,1)-wall(61.2,0)).tolist(),t=BANK['t'],y=[float(v) for v in BANK['y']],k=BANK['k'])
 up=max((h for h in houses if h[3] in'AC' and h[2]>277),key=lambda h:h[2]+R.random(),default=houses[0])
 KIT.update(breach=wall(61.2,3.8),breachOutside=wall(61.2,-9),wallTop=wall(50.5,4.3),roundTower=wall(5,5.5),towerFoot=wall(2,-9),upperTown=((np.array(up[5])+np.array(up[6]))/2),roofHouse=up[:2],summit=(-299,-67),ramp=wall(61.2,-40),ram=wall(61.2,-8),gate=wall(171.45,-6),gateInside=wall(171.45,8),waterGate=wall(259.3,-6),north=wall(41,-60),court=S(52.7,30))

@@ -38,13 +38,13 @@ for q in D['quads']:
     n=np.cross(b-a+c_-d,d-a+c_-b); n/=max(np.linalg.norm(n),1e-9); p=f(U,V); s=f(U*.96+.02,V*.96+.02)+n*.035; q['nu'],q['nv'],q['n']=nu,nv,n; q['a']=add(p.reshape(-1,3),np.repeat(n[None],p.size//3,0),q['tint'],gridfaces(nv+1,nu+1),s.reshape(-1,3),q['state'])
 mod0=base
 # placed models: the larger ones throw shadow; each takes the light of one point
-I=D['inst']; BIG={'coldor','colion','colheart','arch','press','crusher','booth','door','doorshut','synDoor','truss','slabbeam','pilaster','stone','ram','awning','awning2','stall','stall2'}; HGT={k:float(m['P'][:,1].max()) for k,m in LIBM.items()}
+I=D['inst']; BIG={'coldor','colion','colheart','arch','press','crusher','booth','door','doorshut','synDoor','truss','slabbeam','pilaster','stone','ram','awning','awning2','stall','stall2','hourmill','crushstone','pressbed'}; HGT={k:float(m['P'][:,1].max()) for k,m in LIBM.items()}
 ip=[]
 for m,x,y,z,yaw,s,r_,g_,b_,st in I:
     M=LIBM[m]; ca,sa=np.cos(yaw),np.sin(yaw); 
     if m in BIG:
         p=M['P']*s; p=np.stack([p[:,0]*ca+p[:,2]*sa,p[:,1],-p[:,0]*sa+p[:,2]*ca],1)+[x,y,z]; n=M['N']; add(p,np.stack([n[:,0]*ca+n[:,2]*sa,n[:,1],-n[:,0]*sa+n[:,2]*ca],1),M['T']*[r_,g_,b_],M['F'],p,st)   # its own points are not lit, only its placing
-    off=HGT[m]*s; dy=-.13 if m in('beam','slabbeam') else -.5 if m in('awning','awning2') else -.6 if m=='rug' else 0 if m=='beamend' else -.2 if m=='truss' else min(off*.55,1.5)+.02 if 'col' in m or m in('press','crusher','arch','ram') else off+.06
+    off=HGT[m]*s; dy=-.13 if m in('beam','slabbeam') else -.5 if m in('awning','awning2') else -.6 if m=='rug' else 0 if m=='beamend' else -.2 if m=='truss' else min(off*.55,1.5)+.02 if 'col' in m or m in('press','crusher','arch','ram','hourmill') else off+.06
     q=[x,y+dy,z]; 
     if m in('door','doorshut'): q=[x+(-sa)*0+ca*.5-sa*.25*0,y+1.1,z-sa*.5]; q[0]-=sa*.12*0
     if m in('rug','beamend','awning','awning2','tools'): q=[q[0]-sa*(.25 if m!='awning' else .5),q[1],q[2]-ca*(.25 if m!='awning' else .5)]

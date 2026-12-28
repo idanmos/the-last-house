@@ -14,7 +14,7 @@ def block(name,A): k,b=cols(A); z=zlib.compressobj(9,zlib.DEFLATED,-15); z=z.com
 def light(K,G,W): return np.concatenate([np.round(np.sqrt(np.clip(K,0,1))*63),np.round(np.clip(G,-1,1)*12),np.round(np.clip(W,0,1)*38)],1).astype(int)
 def cell(x,z): return int(np.floor(x/24))*1000+int(np.floor(z/24))
 # masonry in order of place; what no light reaches is left out
-def seen(r,n): k=KS[r['a']:r['a']+n]; return k[:,0].max()>.012 or k[:,1:].max()>.012
+def seen(r,n): k=KS[r['a']:r['a']+n]; m=.0004 if r['inner'] else .012; return k.max()>m     # the walls of a dark room stay: without them one sees through the house
 rows=[]; op=[]; lt=[]; kept=0
 R_=[r for r in L['rects'] if seen(r,len(r['xs'])*len(r['ys']))]; mid=lambda r:r['o']+r['u']*r['w']/2+r['v']*r['h']/2
 R_.sort(key=lambda r:(cell(mid(r)[0],mid(r)[2]),r['style'],round(float(np.arctan2(-r['u'][2],r['u'][0])),1)))
