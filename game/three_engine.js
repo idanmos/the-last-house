@@ -24,8 +24,8 @@
   // who may answer in a square of 32 m: kept, so that asking costs little however many places there are
   const D = 32, near = new Map(), shapes = new WeakMap(); let fresh = false;
   const about = (x, z) => { if (!fresh) { near.clear(); fresh = true; } const i = Math.floor(x / D), j = Math.floor(z / D), k = key(i, j); let L = near.get(k); if (!L) { if (near.size > 4000) near.clear(); near.set(k, L = [...places.values()].filter((p) => p.x0 === undefined || p.x1 > i * D && p.x0 < i * D + D && p.z1 > j * D && p.z0 < j * D + D)); } return L; };
-  const G = window.__ground = { STEP, places,
-    add(p) { places.set(p.id, p); fresh = false; return p; },
+  const G = window.__ground = { STEP, places, built: 0, // how many places were built so far
+    add(p) { if (/^(site|town) /.test(p.id)) G.built++; places.set(p.id, p); fresh = false; return p; },
     remove(id) { const p = places.get(id); if (p) p.gone = true; places.delete(id); fresh = false; },
     skin(id, o) { G.remove(id); return G.add(new Skin(id, o || {})); },
     at(x, z, y, base) { if (y != null && y < base - 999) return base; /* a builder who asks from far below wants the bare floor */ const lim = (y != null && Math.abs(y - base) < 4 ? Math.max(y, base) : base) + STEP; let top = base; // someone told to stand "from above" (y = 10000) stands on the land and its floors

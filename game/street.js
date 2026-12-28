@@ -6724,6 +6724,8 @@ W.things = (id, list, passing) => { layers.delete(id); if (!passing) W.version++
     L.x0 = Math.min(L.x0, t.x - R); L.x1 = Math.max(L.x1, t.x + R); L.z0 = Math.min(L.z0, t.z - R); L.z1 = Math.max(L.z1, t.z + R);
     for (let i = Math.floor((t.x - R) / H4); i <= Math.floor((t.x + R) / H4); i++) for (let j = Math.floor((t.z - R) / H4); j <= Math.floor((t.z + R) / H4); j++) { const g = i + ',' + j, b = L.bins.get(g); b ? b.push(q) : L.bins.set(g, [q]); } }
   layers.set(id, L); };
+// does a tree stand there? Asked by the stones of the open land, so that no trunk grows out of a wall or a boulder
+W.tree = (x, z, r) => { for (const [id, L] of layers) { if (!/^(trees|plants|orchard|city trees)/.test(id) || x + r < L.x0 || x - r > L.x1 || z + r < L.z0 || z - r > L.z1) continue; for (let i = Math.floor((x - r) / H4); i <= Math.floor((x + r) / H4); i++) for (let j = Math.floor((z - r) / H4); j <= Math.floor((z + r) / H4); j++) for (const q of L.bins.get(i + ',' + j) || []) if (Math.hypot(x - q.x, z - q.z) < r + q.R) return true; } return false; };
 W.people = (id, list) => W.things('people ' + id, list && list.map(q => ({ shape: FOLK, x: q.x, y: q.y, z: q.z, who: q }))); const FOLK = W.disc(0.2, 1.7);
 // how deep a body of radius r stands in the things here; 0 = clear of them
 function inThings(x, z, y, r) { let deep = 0; for (const L of layers.values()) { if (x + r < L.x0 || x - r > L.x1 || z + r < L.z0 || z - r > L.z1) continue;

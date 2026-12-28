@@ -267,7 +267,7 @@
   }
   function inField(x, z) {
     if (!villages || !window.__regions) return -1;
-    if ((window.__regions.onRoad && window.__regions.onRoad(x, z, 4)) || Math.hypot(x - 11930, z + 11720) < 330) return -1; // nor on the stony descent of Beth Horon
+    if (Math.hypot(x - 11930, z + 11720) < 330) return -1; // not on the stony descent of Beth Horon
     if (x < 340 && x > -950 && z < 1560 && z > -990) return -1; // not inside the city box
     let near = null;
     for (const v of villages) { const d = Math.hypot(x - v[0], z - v[1]); if (d < (v[3] || 560) && d > v[2]) { near = v; break; } }
@@ -276,6 +276,7 @@
     const px = Math.floor(x / 24), pz = Math.floor(z / 16), fx = x / 24 - px, fz = z / 16 - pz;
     if (fx < 0.05 || fz < 0.08) return -1;
     const ph = hash(px, pz); if (ph > 0.7) return -1;
+    if (window.__regions.onRoad && window.__regions.onRoad(x, z, 4)) return -1; // asked last: it is the slow question
     return ph < 0.33 ? 0 : 1; // barley or wheat
   }
   // no field stands in the sea
