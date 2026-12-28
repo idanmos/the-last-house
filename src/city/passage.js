@@ -76,7 +76,7 @@ function finish() {
   const { S, way, done } = W; p.house = null; H.pass = false;
   if (way === 'in') { W = null; H.inside = true; shift(S, DEEP); H.on = true; S.view.visible = true; S.open = 1; swing(S); distance = 2.1; camAuto.free = 1; camAuto.tilt = 0; window.__flight?.glide?.(0.8); P.quad.visible = false;
     toast(TITLE[S.kind]); const seen = new Set((localStorage.getItem('house.homes') || '').split('|').filter(Boolean)), key = Math.round(S.d.x) + ',' + Math.round(S.d.z); if (!seen.has(key)) { seen.add(key); try { localStorage.setItem('house.homes', [...seen].join('|')); } catch {} window.__prog?.add('lore', 1); } H.count = seen.size; busy = false; return; }
-  H.inside = false; distance = S.keep || distance; yaw = p.heading; window.__flight?.glide?.(1); if (typeof updatePlace === 'function') updatePlace(); window.__sound?.bolt?.(); W = { S, way: 'shut', T: 0 }; H.pass = true; done?.(); // the door closes by itself behind the player, who is free to go on
+  H.inside = false; yaw = p.heading; back = S.keep || distance; distance = roomBehind(back); window.__flight?.glide?.(1); if (typeof updatePlace === 'function') updatePlace(); window.__sound?.bolt?.(); W = { S, way: 'shut', T: 0 }; H.pass = true; done?.(); // the door closes by itself behind the player, who is free to go on
 }
 function stop() { const done = W && W.done; W = null; drop(); busy = false; done?.(); }
 function drop() { // take the room apart
@@ -85,7 +85,10 @@ function drop() { // take the room apart
   window.__scene.remove(S.group); S.group.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); if (S.live) for (const o of S.live.children) o.material.dispose(); S.skyMat.dispose(); if (S.mosaic) { S.mosaic.map.dispose(); S.mosaic.dispose(); } if (S.view) S.view.material.dispose(); if (S.skin) S.skin.material.dispose(); S.door.photo?.dispose();
   if (S.keep && distance === 2.1) distance = S.keep; H.data = H.group = null; say.hidden = true;
 }
-const move1 = move; move = function (dt) { return W ? pass(dt) : move1(dt); };
+// just outside, the wall of the house is right behind: the view stays low and near, and draws away as the player does, instead of climbing over their head
+let back = 0; const roomBehind = (most) => { let d = 1.2; while (d < most) { const k = d + 0.45, x = p.x - Math.sin(yaw) * k, z = p.z + Math.cos(yaw) * k; if (!valid0(x, z, p.y + 1, 0.2)) break; d += 0.1; } return Math.min(d, most); };
+const away = (dt) => { if (p.riding || H.on || window.__flight?.on) { back = 0; return; } distance += clamp1(roomBehind(back) - distance, 0, 1.6 * dt); if (distance > back - 0.05) { distance = back; back = 0; } H.near = back > 0; };
+const move1 = move; move = function (dt) { if (back) away(dt); return W ? pass(dt) : move1(dt); };
 
 // ---- the view: behind the player's back, through the same door
 H.view = (aspect, walk) => {
