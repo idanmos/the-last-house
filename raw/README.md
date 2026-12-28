@@ -26,7 +26,7 @@ Everything the game was made from. The game itself does not need this folder: `n
 | Gamla | 1 min with the stored light, 15 with a new one | byte for byte the same with the stored light |
 | Masada | 5 min | same within 0.7% of the bytes. The table `top.npy` was lost; `top.py` recovers it from the walking grid of the live file |
 | Yodfat, Magdala | 5 min each | same within 0.02% of the bytes |
-| Caesarea | 1 min for the shape, 5 for what can be seen from where, then the light and the packing (long; about 16 GB of memory) | shape, walking grid, people and routes run from a clone; the light and the packing were run last by the thread that mends the theatre |
+| Caesarea | 26 min for the whole chain with the light, about 16 GB of memory (`bash build.sh`; `FAST=1` stops before the light) | the same 34 files and 536 pieces, 3% less data in all, single files 0.84 to 1.06 of the live size; not looked at in the game, the live files were kept |
 
 Then copy the result over the file in `game/` and raise its `?v=` (AGENTS.md, the build).
 
