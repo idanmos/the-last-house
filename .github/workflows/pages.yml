@@ -1,0 +1,31 @@
+# Serves the built game (the folder game/) as a site: https://idanmos.github.io/the-last-house/
+# Runs by itself whenever game/ changes on main. Needs, once: Settings > Pages > Source: GitHub Actions.
+name: Site
+on:
+  push:
+    branches: [main]
+    paths: ['game/**', '.github/workflows/pages.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          filter: blob:none
+          sparse-checkout: game
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: game
+      - id: deploy
+        uses: actions/deploy-pages@v5
