@@ -3,12 +3,12 @@
 // It must never jump. Feelers to both sides see a wall before the turn brings the camera to it, so it draws in early and evenly;
 // the need to rise is judged on the camera's own plain height, not on the raised one, or the two would chase each other;
 // and the passage between the shoulder and the eyes (eye: 0..1) is a short glide with a margin, not a switch.
-const camAuto={tilt:0,free:1,t:-1,up:0,eye:0,hid:false,yaw:0,spin:0};
+const camAuto={tilt:0,free:1,t:-1,up:0,rise:0,eye:0,hid:false,yaw:0,spin:0};
 function camera(aspect){return window.__flight?__flight.view(aspect,walkerCamera):walkerCamera(aspect)} // the eagle's own view, and the way to it and back (game/flight.js)
 function walkerCamera(aspect){
  const M=mountOf(),sunk=p.riding?window.__mounts?.lift()||0:0; // sunk: a camel that kneels takes the rider down with it
  const [reach,lift,dip,scale]=first?lenses.first.shape:cameraShape();
- const cdt=camAuto.t<0?0:clamp(time-camAuto.t,0,.1);camAuto.t=time;
+ const fresh=camAuto.t<0,cdt=fresh?0:clamp(time-camAuto.t,0,.1);camAuto.t=time; // fresh: placed anew, so nothing to glide from. No time passed (cdt 0) is not a reason to jump
  let fh=aspect<.8?.906:aspect<1.2?.76:.62;
  if(first&&current===1&&aspect<.82)fh=max(fh,min(1.51,.616/aspect));
  if(current===1){
@@ -56,19 +56,20 @@ function walkerCamera(aspect){
     if(best<.95)for(const up of [.3,.6,.9,1.2]){const g=freeOf(...boom(clamp(pitch-up,-1.36,.385)));if(g>best+.04){best=g;want=up}if(g>=.95)break}
    }
   }
-  camAuto.up=want;camAuto.tilt+=(want-camAuto.tilt)*(1-Math.exp(-(want>camAuto.tilt?5:1.4)*cdt));
+  camAuto.up=want;const pull=want>camAuto.tilt?8:2.6,ds=min(cdt,.04);if(fresh)camAuto.rise=0;camAuto.rise+=(pull*pull*(want-camAuto.tilt)-2*pull*camAuto.rise)*ds;camAuto.tilt+=camAuto.rise*ds; // a damped spring: it sets off and settles softly
   // feelers: a little to both sides, and to where the turn will have brought the camera in a moment. [angle, how much of a wall there is forgiven]
-  camAuto.spin+=((cdt?clamp(deltaTurn(camAuto.yaw,yaw)/cdt,-4,4):0)-camAuto.spin)*(1-Math.exp(-10*cdt));camAuto.yaw=yaw;
+  if(fresh)camAuto.spin=0;else if(cdt)camAuto.spin+=(clamp(deltaTurn(camAuto.yaw,yaw)/cdt,-4,4)-camAuto.spin)*(1-Math.exp(-10*cdt));if(fresh||cdt)camAuto.yaw=yaw;
   const f=freeOf(vx,vz,targetH),w=camAuto.spin,side=w<0?-1:1;let aim=f;
   for(const [a,ease] of [[-side*.12,.4],[side*(.08+abs(w)*.06),.04],[side*(.16+abs(w)*.13),.16],[side*(.26+abs(w)*.2),.4],[side*(.4+abs(w)*.27),.7]]){const c=cos(a),s=sin(a),g=freeOf(vx*c-vz*s,vx*s+vz*c,targetH);aim=min(aim,g+(1-g)*ease)}
-  camAuto.free=cdt?camAuto.free+(aim-camAuto.free)*(1-Math.exp(-(aim<camAuto.free?f<camAuto.free?13:7:2)*cdt)):aim;
+  const old=camAuto.free;camAuto.free=fresh?aim:old+(aim-old)*(1-Math.exp(-(aim<old?f<old?13:7:2)*cdt));
+  if(!fresh&&camAuto.free>old&&!clear(vx,vz,targetH,camAuto.free)&&clear(vx,vz,targetH,old))camAuto.free=old; // it does not back into a wall only to be thrown out of it again
   // a post or a corner that passes between the eyes and the player is no reason to leap; only a camera that stands inside a wall moves at once
   if(f<camAuto.free&&!clear(vx,vz,targetH,camAuto.free)){let t=camAuto.free;const step=.06/max(.5,d);while(t>f&&!clear(vx,vz,targetH,t))t-=step;camAuto.free=max(f,t)}
   const t=camAuto.free;X=p.x+t*vx;Z=p.z+t*vz;Y=mix(p.y+pivot,targetH,t)
  }
  const reachNow=hypot(X-p.x,Z-p.z),least=p.riding?2.07:window.__room?.on?1.05:1.56,steep=p.riding?.39:.55;
  camAuto.hid=first||(camAuto.hid?reachNow<least*1.12||pitch>=steep-.05:reachNow<least*.86||pitch>=steep);
- camAuto.eye=first||!cdt?+camAuto.hid:clamp(camAuto.eye+(camAuto.hid?1:-1)*cdt*4.5,0,1);
+ camAuto.eye=first||fresh?+camAuto.hid:clamp(camAuto.eye+(camAuto.hid?1:-1)*cdt*3.4,0,1);
  let show=!camAuto.hid;const eye=smooth(0,1,camAuto.eye);
  Y=max(p.y+.22,Y)+p.gait*.009*sin(p.phase*2-.62);
  X=mix(X,p.x,eye);Z=mix(Z,p.z,eye);Y=mix(Y,p.y+(p.riding?M.eye+sunk:1.62)+.02*p.gait*sin(2*p.phase),eye);
