@@ -147,7 +147,9 @@ S.move = (dt) => { // in place of the walk (core/motion.js), one step of the wor
 };
 function splash(b) { const K = b.k, out = (K.row.z + K.row.out * 0.86) * K.scale; for (const [x0] of K.men.filter((q) => q[1] <= 0)) for (const s of [-1, 1]) { const [x, z] = at(b, x0 * K.scale - 0.9, s * out), y = sea(x, z); for (let i = 0; i < 4; i++) particles.push({ x: x + Math.random() * 0.3, y: y + 0.03, z: z + Math.random() * 0.3, vx: Math.random() * 0.8 - 0.4, vy: 0.5 + Math.random() * 1.1, vz: Math.random() * 0.8 - 0.4, r: 0.008 + Math.random() * 0.012, water: true, life: 0.35 }); } if (typeof hoofSound === 'function') { hoofSound(-1, 'water', 0, false, { pace: 0.4 }); hoofSound(1, 'water', 0.05, false, { pace: 0.4 }); } }
 // for the camera: is this point in the open (over water the ground rule of a walker does not hold)
-S.open = (x, z, y) => { const h = window.__regions.heightAt(x, z), f = window.__siteFloor(x, z), top = Math.max(h ?? -1e9, f ?? -1e9), w = sea(x, z); return top < w - 0.4 ? y > w + 0.3 : valid(x, z, y - 0.37, 0.14) && y >= height(x, z, p.y) + 0.16; };
+S.open = (x, z, y) => { if (S.aboard) for (const q of S.moored.values()) if (q.baked && inside(x, z, q.box, 0.6)) return y > sea(x, z) + (near(q.x, q.z) < S.aboard.k.half ? 0.3 : 4.5); // the town still knows the hull and the mast of a ship that lies where it was built
+  const h = window.__regions.heightAt(x, z), f = window.__siteFloor(x, z), top = Math.max(h ?? -1e9, f ?? -1e9), w = sea(x, z); if (top < w - 0.4) return y > w + 0.3; const clear = (u, v) => !!S.aboard && y > top + 6 || valid(u, v, y - 0.37, 0.14) && y >= height(u, v, p.y) + 0.16; // the camera of a ship hangs over the roofs of the quay
+  return clear(x, z) || !!S.aboard && (clear(x - 0.7, z) && clear(x + 0.7, z) || clear(x, z - 0.7) && clear(x, z + 0.7)); }; // from a deck the camera looks past a post or a crane on the quay
 
 // ---------- the button, and the boats that wait ----------
 let spot = null, spotAt = 0; const room = window.__room, extra0 = room.extra;
