@@ -1,0 +1,66 @@
+{
+ "baked/caesarea.txt": {
+  "id": "155d6ed105ae1d969934586db3d9d747",
+  "sha256": "9858ebd76c74cc0e89fbacf7ff988c6bb09a17acd0bd142dfbb1875aee9c0998"
+ },
+ "baked/caesarea_m0.txt": {
+  "id": "1c7d6e8a9eef1f09fbe90c04958865dc",
+  "sha256": "c79ec8c21a196746486dea5cb59e0f225b76c2a1ac392912858f7ce196c5b81e"
+ },
+ "baked/caesarea_m1.txt": {
+  "id": "2c28dcdf2e3034148e9b5d9bcf4f3045",
+  "sha256": "68125c054f2b905bb5184b6e94e2ee4ed3a28ee86e9d8789e694b0cff6919883"
+ },
+ "baked/caesarea_m2.txt": {
+  "id": "3830952841465f38f6a7728aa465d37d",
+  "sha256": "7b60f09cf24dbb79733e43fbfcc83f87a1e4ea6c4c812967052f07a253557c05"
+ },
+ "baked/caesarea_n0.txt": {
+  "id": "b9f794edfd79f697af2374d7235860a0",
+  "sha256": "0caeea5bf3add362e6a433dfd018639cf792cdc23f1fe42758c17e5a03a13bd5"
+ },
+ "baked/caesarea_n1.txt": {
+  "id": "3894001500a78af3e98237145d049e07",
+  "sha256": "264a6e27525954189b59e3fc99763fd70b2a523ad7b88d7c34117c96d3232266"
+ },
+ "baked/caesarea_n2.txt": {
+  "id": "fa283a95bcc6bd5e2cef8cf60bf773f6",
+  "sha256": "839ab853d78966c4e0dcf8aff5f61b0d561616852ea6e22c8af529d2050f470f"
+ },
+ "baked/caesarea_n3.txt": {
+  "id": "8d66aed34ce67ede90e98f93e4a20923",
+  "sha256": "63669b664158e0a23217eb3a43b7e0bebdace182835baab20c89a0eba485009f"
+ },
+ "baked/caesarea_n4.txt": {
+  "id": "9495b407cff51e0a15efe6f41d89ae71",
+  "sha256": "f4e0bd2aa7c59d125085725af66dd894592a199d0fa313671cc171772e0af0c7"
+ },
+ "baked/caesarea_n5.txt": {
+  "id": "9d5f0c87a45fd43955ad81ee2b7f1891",
+  "sha256": "54769cffd4c082d6f0b84f2fc103053d592b80c90bc8a7de55ee2f1aaad78a95"
+ },
+ "baked/masada.txt": {
+  "id": "2a832dbc31aa3f50d0eefacc02d105a2",
+  "sha256": "499283f84070618cc3b4c72cc294bfb634b6f2af6799ea36f7839a6c42c2373e"
+ },
+ "baked/masada_m0.txt": {
+  "id": "0100bcc7257822411a76ea05e14cc3c9",
+  "sha256": "27f8e3a130ab408afd7958ad0cb370442a305846bdc2b064893b7489b62e9b42"
+ },
+ "baked/masada_n0.txt": {
+  "id": "ffc74db119f5fa0bf5c4c9dc68673d99",
+  "sha256": "8180dbdf9b9c735bd5b53c5c73f890b2ef578c13853b13310106664d4e80357f"
+ },
+ "baked/masada_n1.txt": {
+  "id": "7f930123bd6423a76ecaa2f683c86621",
+  "sha256": "c6a0136c12c6e970337337c691eab7bf4f302805c52f78b3bbd99cac95ed8afe"
+ },
+ "baked/masada_n2.txt": {
+  "id": "4bab34e6fb8c4e871d937eae32920163",
+  "sha256": "d23e208defd6904c7abe3aa3abf510cff578a8c7d516b2dc320b04e8c13a3fa1"
+ },
+ "baked/rock.txt": {
+  "id": "bdd895deac55e62c488e18d16432158c",
+  "sha256": "dfd19e301467467e2a5c7c6bd976360580a15b8ac0a1bc2fd091f76f442fab9d"
+ }
+}

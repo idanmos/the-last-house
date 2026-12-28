@@ -1,0 +1,8 @@
+// rides out of a place and back in long steps, then prints the report: node ride.js id [phone|pc]
+const {chromium,devices}=require('playwright');(async()=>{const [,,at,kind='phone',far='6500']=process.argv;const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+const c=await b.newContext(kind==='phone'?{...devices['iPhone 13'],deviceScaleFactor:1}:{viewport:{width:800,height:450}});const g=await c.newPage();g.on('pageerror',e=>console.log('PAGEERR',e.message));g.on('console',m=>{if(/warn|error/.test(m.type())&&!/GL Driver|GPU stall/.test(m.text()))console.log('CON',m.text().slice(0,200))});
+await g.goto('http://localhost:8767/index.html?notitle&at='+at+(kind==='phone'?'':'&packs=0'));await g.waitForFunction(()=>document.getElementById('load').hidden&&!window.__arriving,null,{timeout:400000,polling:1000});
+console.log('in',(await g.evaluate(()=>__report())).split('\n').filter(l=>/longest work|drawn|arrival/.test(l)).join('\n'));
+await g.evaluate(async far=>{const x=p.x,z=p.z,s=n=>new Promise(r=>{const f=framesShown,t=setInterval(()=>{if(framesShown>f+n){clearInterval(t);r()}},20)});window.__log=[];const d0=window.__did;window.__did=(a,ms)=>{__log.push(a+' '+Math.round(ms));d0(a,ms)};
+for(let d=0;d<far;d+=110){p.x=x-d;p.y=height(p.x,p.z);await s(1)}const was=__builtSites.size;for(let d=far;d>0;d-=60){p.x=x-d;p.y=height(p.x,p.z);await s(1)}await s(10);},+far);
+console.log((await g.evaluate(()=>__log)).join('\n'));console.log(await g.evaluate(()=>__report()));await g.screenshot({path:`vol/ride_${at}.png`});await b.close()})().catch(e=>{console.log(e);process.exit(1)})
