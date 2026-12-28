@@ -1,0 +1,11 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const cx=await b.newContext({viewport:{width:440,height:840},userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1',hasTouch:true,isMobile:true});const pg=await cx.newPage();let i=0;
+pg.on('pageerror',e=>console.log('ERR',e.message.slice(0,200),(e.stack||'').split('\n')[1]));const S=()=>pg.screenshot({path:`vol/ui_${i++}.png`}).catch(()=>console.log('noshot'));
+const tap=async s=>pg.locator(s).first().tap({timeout:30000}).catch(e=>console.log('tap fail',s,e.message.slice(0,300)));
+const st=()=>pg.evaluate(()=>JSON.stringify({x:Math.round(p.x),z:Math.round(p.z),pause:jPause.hidden,panel:panel.open,go:document.querySelector('#jCard .go')?.hidden}));
+await pg.goto('http://localhost:8767/index.html',{waitUntil:'commit'});await pg.waitForTimeout(5000);await S();
+await pg.waitForFunction(()=>document.getElementById('load')?.hidden,null,{timeout:250000});await pg.waitForTimeout(3000);await S();
+await tap('#jPause .panel button.first');await pg.waitForTimeout(6000);console.log('continue',await st());
+await pg.evaluate(()=>openPanel('chart'));await pg.waitForTimeout(4000);await S();
+await tap('#jWorld .rb.city >> nth=5');await pg.waitForTimeout(3000);console.log('picked',await st());await S();await tap('#jCard .go');await pg.waitForTimeout(12000);console.log('rode',await st());await S();
+await pg.evaluate(()=>openPanel('chart'));await pg.waitForTimeout(2000);await tap('#jTabs [data-k=gear]');await pg.waitForTimeout(3000);await S();await b.close()})();

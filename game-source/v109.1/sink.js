@@ -1,0 +1,11 @@
+// drawn ground against walking ground over the whole land: node sink.js PORT PHONE
+const {chromium}=require('playwright');(async()=>{const [,,port,ph]=process.argv;const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const pg=await b.newPage(+ph?{viewport:{width:240,height:400},userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1',hasTouch:true,isMobile:true}:{viewport:{width:480,height:300}});
+pg.on('pageerror',e=>console.log('ERR',e.message));
+await pg.goto(`http://localhost:${port}/index.html?notitle`+(+ph?'':'&packs=0'),{waitUntil:'commit'});await pg.waitForFunction(()=>document.getElementById('load')?.hidden,null,{timeout:280000});await pg.waitForTimeout(6000);
+const S=await pg.evaluate(()=>{const R=window.__regions,o=[];for(const s of R.sites.sites)if(!s.outside_terrain&&isFinite(s.gx)&&!s.in_city)o.push([s.id,s.gx,s.gz]);return o});console.log(S.length,'sites');
+const X=(process.argv[5]||'');if(X)S.push(...X.split('|').map((q,i)=>['at'+i,...q.split(',').map(Number)]));const pick=(process.argv[4]||'').split(',').filter(Boolean),L=pick.length?S.filter(s=>pick.includes(s[0])):S.filter((_,i)=>i%Math.ceil(S.length/14)===0);
+for(const [id,x,z] of L){await pg.evaluate(([x,z])=>{const c=x+260,d=z+190;p.x=c;p.z=d;p.y=height(c,d)??0},[x,z]);await pg.waitForTimeout(9000);
+console.log(id,await pg.evaluate(()=>{p.y=height(p.x,p.z);const T=THREE,rc=new T.Raycaster(),ms=[],up=new T.Vector3(0,-1,0);const r=window.__regions.group;r.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&o.visible&&o.geometry.attributes.position&&o.geometry.attributes.position.count>400)ms.push(o)});
+let w=0,n=0,sum=0,at='',miss=0;for(let i=0;i<220;i++){const a=i*2.4,q=Math.sqrt(i)*4.6,x=p.x+Math.cos(a)*q,z=p.z+Math.sin(a)*q,h=window.__regions.heightAt(x,z);if(h==null)continue;rc.set(new T.Vector3(x,h+200,z),up);let y=-1e9;for(const m of ms){const H=[];try{m.raycast(rc,H)}catch{}for(const k of H)y=Math.max(y,k.point.y)}if(y<-1e8){miss++;continue}const e=y-h;n++;sum+=Math.abs(e);if(Math.abs(e)>Math.abs(w)){w=e;at=q.toFixed(0)+'m away'}}
+return `points ${n} missed ${miss} mean ${(sum/n).toFixed(2)} worst ${w.toFixed(2)} ${at}`}))}await b.close()})();

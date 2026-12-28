@@ -1,0 +1,8 @@
+// what happens in the first seconds on the phone build
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const pg=await b.newPage({viewport:{width:220,height:420},userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1',hasTouch:true,isMobile:true});pg.on('pageerror',e=>console.log('ERR',e.message));
+await pg.addInitScript(()=>{const L=window.__L=[],now=()=>performance.now()|0;let progs=0,by=0,texB=0;const P=WebGL2RenderingContext.prototype;const lp=P.linkProgram;P.linkProgram=function(p){progs++;return lp.call(this,p)};
+ for(const k of ['bufferData','bufferSubData','texSubImage2D','texImage2D','texSubImage3D','compressedTexSubImage2D']){const f=P[k];P[k]=function(...a){for(const v of a){if(ArrayBuffer.isView(v))by+=v.byteLength;else if(v&&typeof v==='object'&&v.width&&k[0]==='t')texB+=v.width*v.height*4}return f.apply(this,a)}}
+ const raf=window.requestAnimationFrame;window.requestAnimationFrame=f=>raf(t=>{const a=performance.now(),p0=progs,b0=by,t0=texB;f(t);const d=performance.now()-a;if(d>30||progs>p0||by-b0>1e6||texB-t0>1e6)L.push([now(),(document.getElementById('load')||{}).hidden?'play':'load','js '+(d|0),'prog '+(progs-p0),'MB '+((by-b0)/1e6).toFixed(1),'tex '+((texB-t0)/1e6).toFixed(1),typeof framesShown!=='undefined'?framesShown:'?'].join(' | '))})});
+await pg.goto(`http://localhost:8767/index.html?notitle`,{waitUntil:'commit'});await pg.waitForFunction(()=>document.getElementById('load')?.hidden,null,{timeout:200000});await pg.waitForTimeout(60000);
+console.log((await pg.evaluate(()=>__L)).join('\n'));await b.close()})();

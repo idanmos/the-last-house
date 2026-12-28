@@ -1,0 +1,9 @@
+<body style="margin:0;background:#000"><script src="/three.min.js"></script><script src="core.js"></script><script>
+const T=THREE,W=innerWidth,H=innerHeight,r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(W,H);document.body.append(r.domElement);r.shadowMap.enabled=true;r.toneMapping=T.ACESFilmicToneMapping;
+const s=new T.Scene();s.background=new T.Color(0x9db4c4);s.add(new T.HemisphereLight(0xbdd4ee,0x8a7048,1.5));const L=new T.DirectionalLight(0xfff0d8,3.6);L.position.set(5,8,3);L.castShadow=true;L.shadow.mapSize.set(2048,2048);Object.assign(L.shadow.camera,{left:-8,right:8,top:8,bottom:-8});L.shadow.bias=-.0006;L.shadow.normalBias=.02;s.add(L);
+const G=new T.Mesh(new T.PlaneGeometry(200,200).rotateX(-Math.PI/2),new T.MeshStandardMaterial({color:0xb39a70}));G.receiveShadow=true;s.add(G);
+const cam=new T.PerspectiveCamera(34,W/H,.05,300);
+window.go=async()=>{const D=await (await fetch('camel.json')).json();__caravan.build(T,D,s);return 1};
+window.camp=(eye,at,fov=40,far=1)=>{cam.fov=fov;cam.updateProjectionMatrix();cam.position.set(...eye);cam.lookAt(...at);__caravan.draw([],[0,0,0],{x:0,y:0,z:0,heading:0,d2:far});r.render(s,cam);return __caravan.tris};
+window.show=(list,eye,at,fov=34)=>{cam.fov=fov;cam.updateProjectionMatrix();cam.position.set(...eye);cam.lookAt(...at);list.forEach(c=>{Object.assign(c,{y:0,t:c.t??1,id:c.id??1,gait:c.gait??0,phase:c.phase??0,pace:1.1,heading:c.heading??0,tint:__caravan.TINT[c.k||0],d2:c.d2??1})});__caravan.draw(list,[0,0,0]);r.render(s,cam);return r.info.programs.length+' '+__caravan.tris};
+</script>

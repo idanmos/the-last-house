@@ -1,0 +1,11 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const pg=await b.newPage({viewport:{width:640,height:400}});pg.on('console',m=>{if(/LV/.test(m.text()))console.log(m.text().slice(0,900))});
+await pg.goto('http://localhost:8767/index.html?notitle&packs=0',{waitUntil:'commit'});await pg.waitForFunction(()=>document.getElementById('load')?.hidden,null,{timeout:280000});
+await pg.evaluate(()=>{chooseTime(570);p.riding=false;p.x=-200;p.z=-60;p.y=height(p.x,p.z);freeSpot();p.heading=yaw=3.1;pitch=.03;__lv.keep=__lv.sun});await pg.waitForTimeout(25000);
+const shot=async(n,f)=>{await pg.evaluate(f);await pg.waitForTimeout(3500);await pg.screenshot({path:'vol/e_'+n+'.png'})};
+await shot('on',()=>{});
+await shot('bounce0',()=>{__lv.sun=(...a)=>{__lv.keep(...a);__lv.U[8]=__lv.U[9]=__lv.U[10]=0}});
+await shot('bounce5',()=>{__lv.sun=(...a)=>{__lv.keep(...a);for(const k of[8,9,10])__lv.U[k]*=5}});
+await shot('nohemi',()=>{__lv.sun=(...a)=>{__lv.keep(...a);__light.hemi.intensity=0}});
+await shot('noenv',()=>{__lv.sun=(...a)=>{__lv.keep(...a);__scene.environmentIntensity=0}});
+await b.close()})();

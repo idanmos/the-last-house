@@ -1,0 +1,3 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const pg=await b.newPage({viewport:{width:300,height:200}});await pg.goto('http://localhost:8767/index.html?notitle&packs=0',{waitUntil:'commit'});await pg.waitForFunction(()=>typeof hillPoint==='function'&&typeof valleyRows!=='undefined'&&valleyRows.length>9,null,{timeout:200000});
+console.log(await pg.evaluate(()=>[-31,-30,-29,-28,-27,-26,-25,-24].map(i=>i*10+': '+[0,1,2,3,4,5,6,7].map(j=>valleyRows[j]+'='+hillPoint(i,j).toFixed(1)).join(' ')).join('\n')));await b.close()})();

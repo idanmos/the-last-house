@@ -1,0 +1,7 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const pg=await b.newPage({viewport:{width:440,height:724},userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1',hasTouch:true,isMobile:true});
+await pg.goto(`http://localhost:8767/index.html?notitle`,{waitUntil:'commit'});await pg.waitForFunction(()=>document.getElementById('load')?.hidden,null,{timeout:200000});
+console.log(await pg.evaluate(async()=>{const o=[];for(const [x,z,y] of [[-640,0,1.57],[-58,-352,1.57],[0,140,0]]){p.x=x;p.z=z||pilgrimZ(x);p.y=height(x,p.z);freeSpot();yaw=p.heading=y;await new Promise(r=>setTimeout(r,15000));
+const T=__regions,c=__threeEng.camera,fr=new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse)),H={};
+__threeEng.scene.traverseVisible(m=>{if(!m.isInstancedMesh||!Array.isArray(m.material)||/gait/.test(m.name)||!m.boundingSphere||!fr.intersectsObject(m))return;const d=m.boundingSphere.center.distanceTo(c.position)-m.boundingSphere.radius,t=m.geometry.index?m.geometry.index.count/3:m.geometry.attributes.position.count/3;const k=(d<0?'in':d<250?'<250':d<600?'<600':d<1200?'<1200':'far')+' tri/tree '+t;const q=H[k]||(H[k]=[0,0,0]);q[0]++;q[1]+=m.count;q[2]+=m.count*t});
+o.push(x+': '+JSON.stringify(H,null,0))}return o.join('\n')}));await b.close()})();

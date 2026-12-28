@@ -1,0 +1,10 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const pg=await b.newPage({viewport:{width:700,height:500}});pg.on('pageerror',e=>console.log('ERR',e.message.slice(0,300)));const U='http://localhost:8767/index.html?packs=0&notitle',go=async()=>{await pg.goto(U,{waitUntil:'commit'});await pg.waitForFunction(()=>document.getElementById('load')?.hidden,null,{timeout:200000})};
+await go();const T=(n,v)=>console.log(v===true?'PASS':'FAIL',n,v===true?'':JSON.stringify(v)),ev=(f)=>pg.evaluate(f),click=s=>pg.evaluate(s=>document.querySelector(s).click(),s);
+T('starts plain',await ev(()=>{const w=__gear.W;return w.melee==='sica'&&w.range==='sling'&&!w.shield&&persona==='pilgrim'}));
+await ev(()=>{__gear.page()});await click('[data-id=spear]');T('try on does not equip',await ev(()=>__gear.W.melee==='sica'&&!document.querySelector('.gBody .primary')));
+await ev(()=>{__prog.pay(100);__gear.page(true)});await click('[data-id=spear]');await click('.gBody .primary');T('buy equips and costs 16',await ev(()=>__gear.W.melee==='spear'&&__prog.coins===90||[__gear.W,__prog.coins]));
+await click('.gNav [data-s=head]');await click('[data-id=cloth]');T('cloth on',await ev(()=>__gear.W.head==='cloth'));await click('[data-id=cloth]');T('cloth off',await ev(()=>__gear.W.head===null));
+await click('.gNav [data-s=body]');await click('[data-id=mail]');T('mail is locked',await ev(()=>__gear.W.body===null&&!document.querySelector('.gBody .primary')));
+await ev(()=>{panel.close();__prog.give('shield');__prog.give('cloak')});T('gifts are put on',await ev(()=>__gear.W.shield==='round'&&__gear.W.mantle==='dark'&&Math.abs(__prog.k.hurt-.8)<.01));
+await pg.waitForTimeout(500);await go();T('kept after reload',await ev(()=>__gear.W.melee==='spear'&&__gear.W.shield==='round'&&__gear.W.mantle==='dark'));await b.close()})();

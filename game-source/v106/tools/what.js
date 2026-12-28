@@ -1,0 +1,6 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const pg=await b.newPage({viewport:{width:500,height:300}});
+await pg.goto('http://localhost:8767/index.html?notitle&packs=0',{waitUntil:'commit'});await pg.waitForFunction(()=>document.getElementById('load')?.hidden,null,{timeout:280000});
+await pg.evaluate(()=>{chooseTime(560);p.riding=false;p.x=60;p.z=185;p.y=height(60,185);yaw=-.5});await pg.waitForTimeout(15000);
+console.log(await pg.evaluate(()=>{const S=window.__threeEng.scene||window.__threeEng.camera.parent,out=[];const R=new THREE.Raycaster();
+for(const [x,z] of [[60.3,156],[60.3,150],[60.3,165],[-199.7,140],[-268,140]]){R.set(new THREE.Vector3(x,60,z),new THREE.Vector3(0,-1,0));R.camera=__threeEng.camera;const L=[];S.traverse(o=>{if(!o.isMesh||!o.visible||o.isSkinnedMesh)return;try{const h=[];o.raycast(R,h);for(const q of h)L.push(q.point.y.toFixed(1)+' '+(o.name||o.parent?.name||'')+' '+(o.material.name||o.material.type)+' v'+o.geometry.attributes.position.count+(o.isInstancedMesh?' inst':''))}catch(e){}});out.push(x+','+z+' ground '+height(x,z).toFixed(1)+'\n   '+L.slice(0,7).join('\n   '))}return out.join('\n')}));await b.close()})();

@@ -1,0 +1,6 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+for(const ph of [0,1]){const pg=await b.newPage(ph?{viewport:{width:800,height:500},userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1',hasTouch:true,isMobile:true}:{viewport:{width:800,height:500}});
+await pg.goto('http://localhost:8767/index.html?notitle'+(ph?'':'&packs=0'),{waitUntil:'commit'});await pg.waitForFunction(()=>document.getElementById('load')?.hidden,null,{timeout:280000});
+await pg.evaluate(()=>{chooseTime(560);p.riding=false;p.x=-124;p.z=433;p.y=height(p.x,p.z);freeSpot();yaw=p.heading=-.35;pitch=.0});await pg.waitForTimeout(25000);
+console.log(ph,await pg.evaluate(()=>{const g=[];for(let z=60;z<440;z+=20)g.push(height(-230,z).toFixed(0));const pg=new Set();for(const c of cells.values())if(c.page)pg.add(c.page);return g.join(' ')+' | pages '+[...pg].join(' ')+' far '+(window.__farCity&&__farCity.geometry.drawRange.count/3)}));
+await pg.screenshot({path:`vol/k_${ph}.png`});await pg.evaluate(()=>{p.x=-160;p.z=250;p.y=height(p.x,p.z)+0;yaw=-.6});await pg.waitForTimeout(9000);await pg.screenshot({path:`vol/k_${ph}b.png`});await pg.close()}await b.close()})();

@@ -1,0 +1,5 @@
+// drives resPace with invented machines: gpu cost grows with pixels, cpu fixed, optional cap, 60 Hz steps
+const s=require('fs').readFileSync('gnew/street.js','utf8');const a=s.indexOf('const resPace='),b=s.indexOf('resPace.init();',a);
+for(const [name,f] of [['fast',()=>9],['capped 30',()=>30],['cpu 45ms',()=>45],['gpu heavy',(q)=>6+22*q*q],['gpu mid',q=>4+15*q*q],['gpu very heavy',q=>10+60*q*q],['hopeless',(q,l)=>l?34:60],['cap then free',(q,l,i)=>i<900?30:9],['market then quiet',(q,l,i)=>i%2400<1200?28:8]]){
+ const w={__lowFx:false},st={};const R=new Function('window','localStorage','document','max','min','clamp',s.slice(a,b)+'resPace.init();return resPace')(w,{getItem:()=>null,setItem(k,v){st[k]=v}},{},Math.max,Math.min,(v,a,b)=>Math.max(a,Math.min(b,v)));
+ const log=[];let last='';for(let i=0;i<6000;i++){const c=f(R.scale,w.__lowFx,i),ms=Math.ceil(c/16.67-.01)*16.67;R.add(ms);const k=R.scale.toFixed(2)+'/'+R.aim+(w.__lowFx?'L':'');if(k!==last){log.push(i+':'+k);last=k}}console.log(name,'|',log.slice(0,14).join(' '),'… end',last,log.length)}
