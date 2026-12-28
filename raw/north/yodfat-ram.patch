@@ -1,0 +1,79 @@
+diff --git a/src/content/english.json b/src/content/english.json
+index 6e556ed..f77437f 100644
+--- a/src/content/english.json
++++ b/src/content/english.json
+@@ -3722,6 +3722,7 @@
+  "שמי של אלעזר לא יישכח. עכשיו, לפני שהם מתקנים. יוצאים משלושה שערים, עם אש.": "The name of Eleazar will not be forgotten. Now, before they repair it. We go out by three gates, with fire.",
+  "שני אחים מרומא שבגליל, נטירא ופיליפוס, כבר הבקיעו שם. לך אחריהם אל הסוללה.": "Two brothers from Ruma in Galilee, Netir and Philip, have already broken through. Follow them to the ramp.",
+  "צאו מן השער אל הסוללה": "Go out of the gate to the ramp",
++ "מפעיל האיל": "Ram crewman",
+  "הדפו את שומרי האיל": "Drive off the men guarding the ram",
+  "הציתו את האיל": "Set fire to the ram",
+  "זפת, גופרית ועץ יבש. בשעה אחת נשרף כל מה שבנו.": "Pitch, sulphur and dry wood. In one hour everything they built was burned.",
+diff --git a/src/engine/sites/yodfat.js b/src/engine/sites/yodfat.js
+index bc15c8d..ddabdfb 100644
+--- a/src/engine/sites/yodfat.js
++++ b/src/engine/sites/yodfat.js
+@@ -9,7 +9,7 @@
+   // ---------- ground: a level place for every house, the baths cut down, the Roman bank ----------
+   const pads = window.__sitePads(), pad = pads.add;
+   for (const [q, n, e, r, w, d, y] of PLAN.houses) q ? pad(n, e, r, -8.4, 6, -4.4, 7.2, y) : pad(n, e, r, -w / 2 + 1, w / 2 - 1, -d / 2 - 1, d / 2 - 1.6, y);
+-  const FX = PLAN.fix, BANK = { e: 4, n0: 108, n1: 190, w: 8 };
++  const FX = PLAN.fix, BANK = { e: 4, n0: 103.4, n1: 190, w: 8 };
+   pad(FX.fresco[0], FX.fresco[1], 1.45, -4, 4, -4.4, 3.4, FX.fresco[2] - 0.6); for (const k of ['bath1', 'bath2']) pad(FX[k][0], FX[k][1], 0, -4.5, 4.5, -4, 4, FX[k][2]);
+   (window.__landPatches ||= []).push({ id: 'yodfat', x: N0 - 90, z: E0, hw: 310, hd: 130, rot: 0, fade: 12, h(gx, gz, base) {
+     const n = gx - N0, e = gz - E0;
+@@ -50,7 +50,8 @@
+       const past = pts[(i + m - 1) % m]; if (!q.open && !stairs.has((i + 1) % m)) { const [x, z] = P(0, 0.98); solid(x, z, r, L / 2 + 0.1, 0.12); } else if (!q.open) { const [x, z] = P(-0.9, 0.98); solid(x, z, r, L / 2 - 0.9, 0.12); } else { const [x, z] = P(1.6, 0.98); solid(x, z, r, L / 2 - 1.6, 0.12); }
+       if (N) { // the outer line of the north: chambers between two walls, filled with stones for the siege
+         const t2 = Math.min(ta, tb) - 1.1 - (siege ? 3 : 0); run(a, b, -4.7, 1, t2, t2, bot - 1, c, 0.9); const [x, z] = P(-L / 2, -3); add(sb(0.7, t2 - bot + 1, 3), x, (t2 + bot - 1) / 2, z, c, r); run(a, b, -2.7, 3, t2 - 1.4, t2 - 1.4, bot - 1, ROCK);
+-        for (let k = 0; k < 5; k++) { const [x, z] = P((rnd(i, k + 40) - 0.5) * L, -3.6 + 1.8 * rnd(k, i + 41)), s = 0.45 + 0.4 * rnd(i, k + 60); add(sb(s, s * 0.7, s * 0.9), x, t2 - 1.3, z, ROCK, k); } { const [x, z] = P(0, -3.1); solid(x, z, r, L / 2 + 0.4, 2.1); }
++        for (let k = 0; k < 5; k++) { const [x, z] = P((rnd(i, k + 40) - 0.5) * L, -3.6 + 1.8 * rnd(k, i + 41)), s = 0.45 + 0.4 * rnd(i, k + 60); add(sb(s, s * 0.7, s * 0.9), x, t2 - 1.3, z, ROCK, k); } if (!siege || Math.abs(me - BANK.e) > BANK.w) { const [x, z] = P(0, -3.1); solid(x, z, r, L / 2 + 0.4, 2.1); } // the bank lies over the outer line
++        if (Math.abs(me - BANK.e) < (kit.ramD ?? 9)) { kit.ramD = Math.abs(me - BANK.e); kit.ramWall = [...P(0, 0), (ta + tb) / 2]; } // where the ram strikes, on the walk
+         if (siege) for (let k = 0; k < 2; k++) { const u = (k - 0.5) * L / 2, [x, z] = P(u, -0.95), g = new THREE.PlaneGeometry(L / 2 - 0.1, 2.3, 4, 3), Q = g.attributes.position; for (let j = 0; j < Q.count; j++) Q.setZ(j, 0.12 * Math.sin(Q.getX(j) * 3 + i) * (1 - Q.getY(j) / 2.3)); g.computeVertexNormals(); const y = (ta + tb) / 2 + 2; add(g, x, y, z, [0.42 + 0.12 * rnd(i, k), 0.3, 0.2], r).userData.cloth = true; for (const s of [-1, 1]) { const [sx, sz] = P(u + s * L / 4, -0.8); add(new THREE.CylinderGeometry(0.05, 0.06, 3, 6), sx, y - 0.2, sz, WOOD); } } }
+       if ([0, 3, 9, 13, 16].includes(q.corner)) { const y1 = ta + 2.6, g = sb(6, y1 - bot + 1, 6); add(g, a[0], (y1 + bot - 1) / 2, a[1], c, r); solid(a[0], a[1], r, 3, 3); for (const [u, v, w_, d] of [[0, -2.8, 6, 0.4], [0, 2.8, 6, 0.4], [-2.8, 0, 0.4, 6], [2.8, 0, 0.4, 6]]) { const F = [Math.cos(r), Math.sin(r)]; add(sb(w_, 0.9, d), a[0] + u * F[0] + v * F[1], y1 + 0.45, a[1] - u * F[1] + v * F[0], c, r); } } });
+     // ---------- houses ----------
+@@ -80,6 +81,6 @@
+     for (let k = 0; k < 90; k++) { const a = rnd(k, 91) * Math.PI * 2, s = 1.18 + 0.5 * rnd(k, 92), n = -98 + Math.cos(a) * 205 * s, e = Math.sin(a) * 85 * s; if (siege && n > 60) continue; const [x, z] = at(n, e), y = H(x, z); if (y != null) plants.push([0, k % 3, x, y, z, 0.75 + 0.4 * rnd(k, 93), k, 1]); }
+     if (siege) { for (let k = 0; k < 120; k++) { const [x, z] = at(60 + 55 * rnd(k, 95), -45 + 95 * rnd(k, 96)), s = 0.05 + 0.03 * rnd(k, 97); add(new THREE.IcosahedronGeometry(s, 1), x, (H(x, z) ?? 0) + s * 0.6, z, [0.8, 0.77, 0.7]); } // ballista balls of one to two kilos, 10-15 cm
+       for (const s of [-1, 1]) for (let k = 0; k < 14; k++) { const [x, z] = at(BANK.n0 + 6 + k * 5.4, BANK.e + s * (BANK.w - 0.4)), y = H(x, z); if (y != null) { add(new THREE.CylinderGeometry(0.07, 0.09, 2.6, 6), x, y + 1, z, WOOD); const g = new THREE.PlaneGeometry(5.3, 2.1, 8, 3), Q = g.attributes.position; for (let j = 0; j < Q.count; j++) Q.setXYZ(j, Q.getX(j), Q.getY(j) - Q.getX(j) * 0.1, 0.05 * Math.sin(Q.getX(j) * 5 + k)); g.computeVertexNormals(); add(g, x, y + 0.95, z, [0.42, 0.33 + 0.04 * rnd(k, 98), 0.2]).userData.cloth = true; } } // wattle screens along the bank
+-      kit.bank = at(BANK.n1 - 6, BANK.e); kit.bankTop = at(BANK.n0 + 5, BANK.e); }
++      kit.bank = at(BANK.n1 - 6, BANK.e); kit.bankTop = at(BANK.n0 + 4.6, BANK.e); }
+     kit.mid = at(-100, -8); kit.court = at(-62, -34); kit.north = at(150, -30); kit.ravine = at(-60, -135); kit.south = at(-262, -11); return grp; };
+ })();
+diff --git a/src/story/north.js b/src/story/north.js
+index e614444..f365f76 100644
+--- a/src/story/north.js
++++ b/src/story/north.js
+@@ -21,7 +21,11 @@ Object.assign(M.build, {
+   scroll(g) { for (const x of [0.12, 0.34]) { const q = new THREE.CylinderGeometry(0.08, 0.08, 0.62, 14); M.add(g, q, 'linen', x, 1.32, -0.14); for (const y of [0.94, 1.7]) M.add(g, new THREE.CylinderGeometry(0.018, 0.018, 0.16, 8), 'wood', x, y, -0.14); } M.add(g, new THREE.TorusGeometry(0.17, 0.02, 6, 18), 'red', 0.23, 1.32, -0.14, Math.PI / 2); },
+   pot(g) { const q = new THREE.LatheGeometry([[0.02, 0.34], [0.12, 0.33], [0.21, 0.22], [0.2, 0.06], [0.15, 0]].map((v) => new THREE.Vector2(...v)), 20); M.add(g, q, 'clay'); const b = new THREE.SphereGeometry(0.07, 10, 7); b.scale(1.5, 0.8, 0.9); M.add(g, b, 'linen', 0.02, 0.39, 0); },
+   wet(g) { M.add(g, new THREE.BoxGeometry(1.1, 0.85, 0.03), 'linen', 0, 0.62, 0.32); M.add(g, new THREE.BoxGeometry(1.1, 0.03, 0.34), 'linen', 0, 1.05, 0.16); },
+-  headless(g) { M.build.ram(g); const h = g.children.find((o) => o.geometry.type === 'ConeGeometry'); g.remove(h); h.geometry.dispose(); },
++  ram2(g) { // the great ram of Yodfat, a beam like a ship's mast: drawn back slowly, let go at once
++    const q = new THREE.Group(); M.build.ram(q); q.scale.setScalar(1.7); g.add(q); const swing = q.children.filter((o) => o.geometry.type === 'ConeGeometry' || o.geometry.parameters.height === 4.6), z0 = swing.map((o) => o.position.z);
++    const f = (t) => { if (!g.parent) { const i = window.__frameFX.indexOf(f); if (i >= 0) window.__frameFX.splice(i, 1); return; } const u = (t / 3.6) % 1, d = u < 0.8 ? u / 0.8 : (1 - u) / 0.2; swing.forEach((o, i) => { o.position.z = z0[i] - 0.75 * d; }); };
++    setTimeout(() => (window.__frameFX ||= []).push(f)); },
++  headless(g) { const q = new THREE.Group(); M.build.ram(q); q.scale.setScalar(1.7); g.add(q); const h = q.children.find((o) => o.geometry.type === 'ConeGeometry'); q.remove(h); h.geometry.dispose(); },
+ });
+ Object.assign(M.colours, { pale: [0xa89c84, 0.95], linen: [0xd8ccb0, 0.95], red: [0x7a2a1c, 0.9] });
+ 
+@@ -84,7 +88,8 @@ const list = [
+   { id: 'ram', site: 'yodfat', from: 'stair', date: [2, 20, 67], hour: 9, fighter: true, title: 'האיל', where: 'יודפת', src: 'יוספוס, מלחמת היהודים ג׳ 213 עד 282', brief: 'סיוון 67. הסוללה הגיעה עד החומה, והרומאים מביאים את האיל.',
+     truth: 'יוספוס מתאר את שקי המוץ שהורידו מול האיל, ואת אלעזר בן שמי מן הכפר סאב, ששבר את ראש האיל בסלע, קפץ להביא אותו ונפל עם חמישה חצים בגופו. באותו יום נפצע אספסיאנוס בכף הרגל. בלילה הפילה מכה את החומה, והמגינים שפכו שמן רותח על המסתערים וחילבה מבושלת על הקרשים.',
+     async play() {
+-      const k = kit('yodfat'), free = flood(40), foot = pick(free, k.stair[0], k.stair[1]), top = k.walk.slice(0, 2).map(pt), bank = pt(k.bankTop), face = Math.atan2(top[0].x - bank.x, top[0].z - bank.z); let ram = prop('ram', bank, face);
++      const k = kit('yodfat'), free = flood(40), foot = pick(free, k.stair[0], k.stair[1]), top = [pt(k.ramWall || k.walk[0])], bank = pt(k.bankTop), face = Math.atan2(top[0].x - bank.x, top[0].z - bank.z); let ram = prop('ram2', bank, face);
++      const crew = []; for (let i = 0; i < 8; i++) { const u = (i % 2 ? 1 : -1) * 2.3, v = 1.5 - 1.5 * (i >> 1), x = bank.x + u * Math.cos(face) + v * Math.sin(face), z = bank.z - u * Math.sin(face) + v * Math.cos(face), n = addWalker(x, z, 'soldier', null, 0, height(x, z, 1e4)); if (n) { Object.assign(n, { combat: 'npc', angle: Math.PI - face, name: 'מפעיל האיל' }); M.npcs.push(n); crew.push(n); } } // the men on its ropes
+       const yos = npc(pick(free, foot.x - 5, foot.z + 5, [foot]), 'local', { name: 'יוסף בן מתתיהו, מפקד הגליל', group: 'pharisee' }); quake(0.5);
+       await meet(yos, 'דברו עם יוסף בן מתתיהו', (n) => tell(n, 'אתה מרגיש את הקיר? זה האיל. קורה כמו תורן של אונייה, ובראשה ברזל בצורת ראש איל. מאה איש מושכים אותה אחורה וזורקים אותה קדימה.', 'יש לי רעיון. שקים מלאים מוץ. נוריד אותם בחבלים בדיוק במקום שהוא מכה בו.'));
+       const chaff = pick(free, foot.x - 14, foot.z + 2, [foot], 6); await haul(chaff, foot, 2, 'שקי מוץ אל החומה', { kind: 'sack', up: 'הרמת השק', down: 'הנחת השק' });
+@@ -93,7 +98,7 @@ const list = [
+       await meet(el, 'דברו עם אלעזר', (n) => tell(n, 'עזוב את השקים. אתה רואה את הסלע הזה? תרים איתי, ונכוון אל הראש שלו.')); while (!await stroke('הרימו את הסלע עם אלעזר · שחררו בתחום הירוק', 'הרמת הסלע', top[0], 0.6, 0.86)) { say('אלעזר', 'עוד לא. שוב, יחד.'); await wait(1.2); }
+       quake(0.9); drop(ram); ram = prop('headless', bank, face); say('אלעזר', 'הראש נשבר! אני מביא אותו!'); gone(el); await wait(3.5); say('בנאי', 'הוא עלה עם הראש ביד, וכולם ירו בו. חמישה חצים. הוא עמד שם עד שנפל.'); await wait(5);
+       await meet(yos, 'רדו אל יוסף', (n) => tell(n, 'שמי של אלעזר לא יישכח. עכשיו, לפני שהם מתקנים. יוצאים משלושה שערים, עם אש.', 'שני אחים מרומא שבגליל, נטירא ופיליפוס, כבר הבקיעו שם. לך אחריהם אל הסוללה.'));
+-      const b = pt(k.bank); await reach('צאו מן השער אל הסוללה', b, 16); await fight({ at: b, foes: 7, allies: 3, label: 'הדפו את שומרי האיל', near: 60, free: flood(26) });
++      const b = pt(k.bank); await reach('צאו מן השער אל הסוללה', b, 16); crew.forEach(gone); await fight({ at: b, foes: 7, allies: 3, label: 'הדפו את שומרי האיל', near: 60, free: flood(26) });
+       await doAt('הציתו את האיל', 'הצתה', pick(flood(80), bank.x + 2, bank.z + 2), 2, 4); lit(bank, 2.4); quake(0.3); say('שמעון', 'זפת, גופרית ועץ יבש. בשעה אחת נשרף כל מה שבנו.'); await wait(4); say('לוחם', 'אספסיאנוס נפגע! חץ, בכף הרגל!'); await wait(4);
+       clock(4.8); toast('לפנות בוקר'); await reach('חזרו אל החומה', foot, 6); quake(1); say('יוסף', 'הקיר נפל כאן. הם באים עם מגינים מעל הראש. שמן!'); const f4 = flood(36), pot = pick(f4, foot.x - 10, foot.z + 6, [foot], 5); lit(pot, 0.7);
+       await haul(pick(f4, pot.x + 1.6, pot.z), foot, 2, 'שמן רותח אל החומה', { kind: 'jar', up: 'הרמת הכד', down: 'הנחת הכד' }); while (!await stroke('שפכו את השמן · שחררו בתחום הירוק', 'שפיכת השמן', top[0], 0.55, 0.85)) { say('בנאי', 'חכה שיתקרבו.'); await wait(1); } say('שמעון', 'השמן נכנס מתחת לשריון. הם מתגלגלים מן הגשרים.'); await wait(3.5);

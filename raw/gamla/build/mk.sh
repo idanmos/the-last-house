@@ -1,0 +1,2 @@
+cd /tmp/claude-0/-home-user/*/scratchpad; sed 's#^//@page$#//@include engine/sites/gamla-page.js#' g/core.js > game/src/engine/sites/gamla.js; cp g/page.js game/src/engine/sites/gamla-page.js; cp g/gamla.txt game/assets/; rm -f game/assets/gamla.js
+grep -q gamla.js game/files.json || sed -i 's#^  "lang.js"#  "gamla.js": "engine/sites/gamla.js",\n&#' game/files.json; (cd game && node build.mjs | tail -1)

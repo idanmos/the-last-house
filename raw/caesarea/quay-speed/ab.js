@@ -1,0 +1,7 @@
+// the same phone view in two builds: time of a frame, triangles, and the picture's difference.  node ab.js portA portB
+const { chromium, devices } = require('playwright'); const {execSync}=require('child_process');
+const V=[['quay',null,null],['market','market',null],['synagogue','synagogue_door',3.1],['gate','gate_e',0],['open',[80600,-31700],2],['zion',[-160,-300],1]];
+(async()=>{ for(const [k,port] of [['a',process.argv[2]],['b',process.argv[3]]]){ const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}); const p=await(await b.newContext({...devices['iPhone 13']})).newPage(); p.on('pageerror',e=>console.log('ERR',e.message));
+await p.goto(`http://localhost:${port}/index.html?at=caesarea&notitle`); const open=()=>p.waitForFunction(()=>document.getElementById('load').hidden&&!window.__arriving,null,{timeout:400000,polling:200}); await open();
+for(const [n,at,y] of V){ if(at){await p.evaluate(([at,y])=>{const [x,z]=typeof at==='string'?__villageKit.caesarea[at]:at;p.x=x;p.z=z;p.y=height(x,z);if(y!=null)yaw=y},[at,y]);await p.waitForTimeout(4000);await open()}
+ const r=await p.evaluate(()=>new Promise(r=>{resPace.held=true;crowd.length=0;let i=0,t0,T=[];const f=()=>{const t=performance.now();if(i>2)T.push(t-t0);t0=t;if(i++===17){T.sort((a,b)=>a-b);r([Math.round(T[7]),window.__drawn])}else requestAnimationFrame(f)};f()})); await p.screenshot({path:`ab_${n}_${k}.png`}); console.log(k,n,JSON.stringify(r)) } await b.close() } console.log('ABDONE') })();

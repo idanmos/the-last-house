@@ -1,0 +1,44 @@
+--- baked.live.js	2026-12-23 21:57:39.093630370 +0000
++++ g5/src/engine/sites/baked.js	2026-12-23 21:57:39.109693424 +0000
+@@ -12,10 +12,10 @@
+   const img = (b64) => createImageBitmap(new Blob([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))]), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
+   const AT = [...'aaaaaaaabbbbccccaaaaccccbbbb'].map((q, k, all) => ['abc'.indexOf(q), all.slice(0, k).filter((w) => w === q).length]); // which of the three buffers each of the 28 bytes goes to
+   const jobs = {
+-    async piece({ url, line, text, n, ni }) {
++    async piece({ url, line, text, n, ni, hw }) {
+       const z = await inflate(text || (await lines(url))[line]), b = [new Uint8Array(n * 12), new Uint8Array(n * 8), new Uint8Array(n * 8)], I = new Uint32Array(ni);
+       for (let k = 0; k < 28; k++) { const [w, c] = AT[k], B = b[w], S = w ? 8 : 12; let p = 0; for (let i = 0, o = k * n; i < n; i++) { p = (p + z[o + i]) & 255; B[i * S + c] = p; } }
+-      for (let i = 0, p = 0, o = n * 28; i < ni; i++) { p = (p + (z[o + i] | z[o + ni + i] << 8 | z[o + 2 * ni + i] << 16 | z[o + 3 * ni + i] << 24)) | 0; I[i] = p; }
++      for (let i = 0, p = 0, top = 0, o = n * 28; i < ni; i++) { const d = z[o + i] | z[o + ni + i] << 8 | z[o + 2 * ni + i] << 16 | z[o + 3 * ni + i] << 24; if (hw) { I[i] = top - d; if (!d) top++; } else { p = (p + d) | 0; I[i] = p; } } // hw (files of repack.mjs): counted back from the newest point
+       return { a: b[0], b: b[1], c: b[2], I };
+     },
+     async raw({ text }) { return { a: await inflate(text) }; },
+@@ -27,7 +27,7 @@
+   };
+   if (typeof document === 'undefined') { self.onmessage = async (e) => { const { id, job, a } = e.data; try { const r = await jobs[job](a); self.postMessage({ id, r }, Object.values(r).map((v) => v.buffer)); } catch (x) { self.postMessage({ id, err: String(x) }); } }; return; }
+ 
+-  const me = document.currentScript.src, V = '?v=1', phone = matchMedia('(pointer:coarse)').matches || /iPhone|iPad|Android/.test(navigator.userAgent), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), abs = (u) => { const id = (window.__store || {})[u.split('?')[0]]; return new URL(id ? '/_blob/' + id : u, document.baseURI).href; }; // __store: files kept in the artifact's asset store (build.mjs)
++  const me = document.currentScript.src, V = '?v=1', phone = matchMedia('(pointer:coarse)').matches || /iPhone|iPad|Android/.test(navigator.userAgent), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), abs = (u) => new URL(u, document.baseURI).href;
+   let unpack; { const W = [], wait = new Map(); let n = 0, dead = false;
+     const fail = () => { if (dead) return; dead = true; for (const q of wait.values()) jobs[q.job](q.a).then(q.ok, q.no); wait.clear(); };
+     unpack = (job, a) => { if (!W.length && !dead) try { for (let i = 0; i < 2; i++) { const w = new Worker(me); w.onerror = fail; w.onmessage = (e) => { const q = wait.get(e.data.id); if (!q) return; wait.delete(e.data.id); e.data.err ? jobs[q.job](q.a).then(q.ok, q.no) : q.ok(e.data.r); }; W.push(w); } } catch (e) { dead = true; }
+@@ -85,7 +85,7 @@
+ 
+   // ---- pieces, streamed by distance. The middle one also stands in for the finest in every shadow
+   async function piece(s, c, l, text) {
+-    const q = c.l[l], { a, b, c: tints, I } = await unpack('piece', { ...(text ? { text } : { url: abs(`baked/${q.f}.txt?v=${s.v || 1}`), line: q.line }), n: q.n, ni: q.i });
++    const q = c.l[l], { a, b, c: tints, I } = await unpack('piece', { ...(text ? { text } : { url: abs(`baked/${q.f}.txt?v=${s.v || 2}`), line: q.line }), n: q.n, ni: q.i, hw: s.hw });
+     const g = new THREE.BufferGeometry(), i16 = new THREE.InterleavedBuffer(new Int16Array(a.buffer), 6), i8 = new THREE.InterleavedBuffer(new Int8Array(b.buffer), 8), u8 = new THREE.InterleavedBuffer(tints, 8), to = (n, buf, k, off, nm) => g.setAttribute(n, new THREE.InterleavedBufferAttribute(buf, k, off, nm));
+     to('position', i16, 3, 0, false); to('aL', i16, 1, 3, false); to('aUV', i16, 2, 4, false); to('normal', i8, 3, 0, true); to('aW0', i8, 1, 3, true); to('aG', i8, 4, 4, true); to('aT', u8, 4, 0, true); to('aS', u8, 4, 4, true);
+     g.setIndex(new THREE.BufferAttribute(q.n < 65536 ? new Uint16Array(I) : I, 1)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), c.r / c.sc);
+@@ -126,8 +126,8 @@
+ 
+   // ---- coming and going
+   async function start(s) {
+-    s.busy = true; THREE = window.THREE; const url = abs(`baked/${s.id}.txt?v=${s.v || 1}`), L = await fetch(url).then((r) => { if (!r.ok) throw Error(r.status); return r.text(); }).then((t) => t.split('\n')), G = JSON.parse(L[0]); await textures();
+-    Object.assign(s, { gx: G.gx, gz: G.gz, yOff: window.__regions.yOff, walk: G.walk, extra: G.extra, lines: L, tiles: new Map(), asked: new Set(), list: G.pieces }); if (G.walk.sky) unpack('raw', { text: L[G.walk.sky] }).then((r) => { s.sky = r.a; }); s.order = s.list.slice(); s.list.forEach((c) => { c.m = []; c.busy = []; c.w = 2; c.show = 2; });
++    s.busy = true; THREE = window.THREE; const url = abs(`baked/${s.id}.txt?v=${s.v || 2}`), L = await fetch(url).then((r) => { if (!r.ok) throw Error(r.status); return r.text(); }).then((t) => t.split('\n')), G = JSON.parse(L[0]); await textures();
++    Object.assign(s, { gx: G.gx, gz: G.gz, yOff: window.__regions.yOff, walk: G.walk, extra: G.extra, hw: G.hw, lines: L, tiles: new Map(), asked: new Set(), list: G.pieces }); if (G.walk.sky) unpack('raw', { text: L[G.walk.sky] }).then((r) => { s.sky = r.a; }); s.order = s.list.slice(); s.list.forEach((c) => { c.m = []; c.busy = []; c.w = 2; c.show = 2; });
+     const art = L[phone && G.art5 || G.art]; if (art) { const b = await img(art), x = s.art = new THREE.Texture(b); x.flipY = false; x.anisotropy = 8; x.needsUpdate = true; eng().renderer.initTexture(x); }
+     s.mat = material(s.art || null); s.root = new THREE.Group(); s.root.rotation.y = -Math.PI / 2; s.root.position.set(s.gx, s.yOff, s.gz); s.root.matrixAutoUpdate = false; s.root.updateMatrix(); s.root.updateMatrixWorld(true); s.root.visible = false; s.root.name = 'site ' + s.id; window.__scene.add(s.root);
+     await Promise.all([tiles(s, p.x, p.z), ...s.list.map((c) => want(s, c, 2, L[c.l[2].line]))]); for (const c of s.list) if (c.l[2].i) L[c.l[2].line] = '';

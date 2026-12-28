@@ -1,0 +1,93 @@
+--- a/src/engine/sites/baked.js	2026-12-24 07:54:03.243572780 +0000
++++ b/src/engine/sites/baked.js	2026-12-24 07:54:03.244910451 +0000
+@@ -88,19 +88,24 @@
+   const U = { uMapD: { value: null }, uMapN: { value: null }, uDayT: { value: 0.5 }, uLite: { value: 0 } };
+   const B = window.__baked = { sites: new Map(), stats: {}, off: /[?&]baked=0/.test(location.search),
+     // laid: true = stones are laid on the pattern walls and on open ground near the player (lay)
++    // ahead: how many metres round the player the middle level is kept (left out: the whole site)
+     // add('masada', { gx, gz, reach, laid, ready(site), gone(site) }): called by the site's own file; the data is loaded when the player comes within reach metres
+     add(id, o) { B.sites.set(id, { id, reach: 3500, on: false, ...o }); }, has: (id) => !B.off && B.sites.has(id) && !B.sites.get(id).failed };
+ 
+   // ---- material: the game's own standard material with texture layers and traced light
+-  function material(art, many) { // many: parts drawn many times, each with its own place and one of four lights
++  // A change of detail never jumps: for half a second both versions are drawn, each on its share of the pixels (fadeIn, fadeOut). Everything that
++  // changes at one moment changes together; what comes meanwhile waits for the next turn. Only pieces in change use these materials, so the rest stays fast.
++  const fade = { t: 0, last: 0, list: [], in: { value: 0 }, out: { value: 0 } };
++  function material(art, many, part) { // many: parts drawn many times, each with its own place and one of four lights
+     const m = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0, side: THREE.FrontSide }), C = THREE.ShaderChunk, uArt = { value: art };
+     m.onBeforeCompile = (sh) => {
+-      Object.assign(sh.uniforms, U, { uArt }); const rep = (k, a, b) => { if (!sh[k].includes(a)) console.warn('baked material: no', a); sh[k] = sh[k].replace(a, () => b); };
++      Object.assign(sh.uniforms, U, { uArt }, part && { uPart: part }); const rep = (k, a, b) => { if (!sh[k].includes(a)) console.warn('baked material: no', a); sh[k] = sh[k].replace(a, () => b); };
+       const VARY = 'varying vec3 vWp; centroid varying vec4 vTint, vSuns, vLean; centroid varying vec2 vTx; centroid varying float vW0; flat varying float vLay;';
+       rep('vertexShader', '#include <common>', `#include <common>\n attribute float aL; attribute vec4 aT, aS; attribute vec2 aUV; ${many ? 'attribute vec3 aG; attribute vec2 aW;' : 'attribute float aW0; attribute vec4 aG;'} ${VARY}`);
+       rep('vertexShader', '#include <begin_vertex>', `#include <begin_vertex>
+   vLay = aL; vTx = aUV / (abs(aL - 12.0) < 0.5 ? 16000.0 : 1500.0); vTint = vec4(pow(aT.rgb, vec3(2.2)), aT.a * aT.a); vSuns = aS * aS; ${many ? 'vW0 = aW.x; vLean = vec4(normalMatrix * (mat3(instanceMatrix) * aG), aW.y);' : 'vW0 = aW0; vLean = vec4(normalMatrix * aG.xyz, aG.w);'} vLean.xyz *= length(aG.xyz) / max(length(vLean.xyz), 1e-4); vWp = (modelMatrix * ${many ? 'instanceMatrix * ' : ''}vec4(position, 1.0)).xyz;`);
+-      rep('fragmentShader', '#include <common>', `#include <common>\n uniform highp sampler2DArray uMapD, uMapN; uniform sampler2D uArt; uniform float uDayT, uLite; ${VARY} vec3 avN0, avMap; float avSky, avSoft;`);
++      rep('fragmentShader', '#include <common>', `#include <common>\n uniform highp sampler2DArray uMapD, uMapN; uniform sampler2D uArt; uniform float uDayT, uLite; ${VARY} vec3 avN0, avMap; float avSky, avSoft; ${part ? 'uniform float uPart;' : ''}`);
++      if (part) rep('fragmentShader', '#include <clipping_planes_fragment>', '{ float h = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))); if (uPart > 0.0 ? h > uPart : h < -uPart) discard; }');
+       rep('fragmentShader', '#include <map_fragment>', `
+   float LY = floor(vLay + 0.5); bool avArt = LY == 12.0, avCloth = LY == 5.0 || LY == 9.0, avRock = LY == 10.0 || LY == 11.0; float LT = avArt ? 3.0 : LY > 12.5 ? LY - 1.0 : LY; vec2 tx = avArt ? vWp.xz * 0.45 + vWp.y * 0.45 : vTx;
+   vec4 avD = texture(uMapD, vec3(tx, LT)); avMap = texture(uMapN, vec3(tx, LT)).xyz; float avBig = texture(uMapD, vec3(vWp.xz * 0.021 + vWp.y * 0.017, 3.0)).g;
+@@ -126,7 +131,7 @@
+   if (avCloth) reflectedLight.directDiffuse += diffuseColor.rgb * directionalLights[0].color * max(-dot(avN0, directionalLights[0].direction), 0.0) * avSunIn * 0.13 * (0.7 + 0.6 * avD.g);
+   #endif`);
+     };
+-    m.customProgramCacheKey = () => many ? 'baked parts' : 'baked site'; return m;
++    m.customProgramCacheKey = () => (many ? 'baked parts' : 'baked site') + (part ? ' fade' : ''); return m;
+   }
+   let tex = null;
+   const textures = () => tex || (tex = (async () => { // ten kinds of surface from the stepped street, and two of rock
+@@ -148,20 +153,24 @@
+     if (near) m.userData.reach = (x, y, z, R) => { // the body of the piece, and the laid stones within R metres
+       g.groups.length = 0; g.addGroup(0, q.i, 0); I3 = q.i / 3; let end = null; for (let t = 0; t < near.length; t += 5) { const i = Math.floor(near[t] / 64 + 0.5), k = near[t] - i * 64, u = c.org[0] + (i + 0.5) * 8, w = c.org[2] + (k + 0.5) * 8;
+         if (Math.hypot(Math.max(Math.abs(x - u) - 4, 0), Math.max(Math.abs(z - w) - 4, 0), Math.max(c.org[1] + near[t + 3] - y, 0, y - near[t + 4] - c.org[1])) > R) continue; I3 += near[t + 2] / 3; if (end && end.start + end.count === near[t + 1]) end.count += near[t + 2]; else { g.addGroup(near[t + 1], near[t + 2], 0); end = g.groups[g.groups.length - 1]; } } }; m.position.fromArray(c.org); m.scale.setScalar(c.sc); m.matrixAutoUpdate = false; m.updateMatrix(); m.visible = false; m.receiveShadow = true; m.castShadow = l === 1;
+-    m.onBeforeRender = (R, S, cam) => { const main = cam === eng().camera, show = l === 0 ? main : l === c.show || l === 1 && c.show === 0 && !main; g.drawRange.count = show ? Infinity : 0; if (show && main) tri += I3; }; m.onBeforeShadow = () => { g.drawRange.count = Infinity; };
++    m.onBeforeRender = (R, S, cam) => { const main = cam === eng().camera, show = l === 0 ? main : l === c.show || l === c.old || l === 1 && c.show === 0 && !main; g.drawRange.count = show ? Infinity : 0; if (show && main) tri += I3; }; m.onBeforeShadow = () => { g.drawRange.count = Infinity; };
+     s.root.add(m); m.updateMatrixWorld(true); return m;
+   }
+   const want = (s, c, l, text) => c.m[l] || !c.l[l].i ? null : c.busy[l] || (c.busy[l] = piece(s, c, l, text).then((m) => { c.busy[l] = null; if (!s.root) return m.geometry.dispose(); c.m[l] = m; eng().renderer.shadowMap.needsUpdate = true; }).catch((e) => { console.warn('baked', s.id, e); setTimeout(() => { c.busy[l] = null; }, 4000); if (text) throw e; }));
+   const drop = (s, c, l) => { const m = c.m[l]; if (!m) return; s.root.remove(m); m.geometry.dispose(); c.m[l] = null; };
++  const dress = (s, c, l, mat) => { const m = c.m[l]; if (m) m.material = Array.isArray(m.material) ? [mat] : mat; };
++  function fading(t) { // every frame
++    const dt = clamp(t - fade.last, 0, 0.1); fade.last = t; if (!fade.list.length) return; fade.t += dt / 0.5; fade.in.value = clamp(fade.t, 0.001, 1); fade.out.value = -fade.in.value;
++    if (fade.t < 1) return; for (const [s, c] of fade.list) if (s.on) { for (const l of [c.show, c.old]) dress(s, c, l, s.mat); const m = c.m[c.old]; if (m && !(c.old === 1 && c.show === 0)) m.visible = false; c.old = undefined; } fade.list.length = 0; fade.t = 0; }
+   function stream(s, cam) { // cam = the camera's place in the game
+     const d = window.__detail ?? (phone ? 0.6 : 1), R0 = phone ? 4 + 10 * d : 14 + 22 * d, R1 = phone ? 26 + 40 * d : 75 + 75 * d, x = cam.z - s.gz, y = cam.y - s.yOff, z = s.gx - cam.x; let ok = true;
+     for (const c of s.list) { const [a, b] = c.box; c.d = Math.hypot(Math.max(a[0] - x, 0, x - b[0]), Math.max(a[1] - y, 0, y - b[1]), Math.max(a[2] - z, 0, z - b[2])); } s.order.sort((a, b) => a.d - b.d); let asks = window.__arriving ? -30 : 0; s.wait = false; // the middle level of the whole site stays in memory, the finest is there well before it is shown
+     for (const c of s.order) { const q = c.d, w = c.w = q < R0 + (c.w === 0 ? 3 : 0) ? 0 : q < R1 + (c.w <= 1 ? 6 : 0) ? 1 : 2;
+-      if (asks < 6 && !c.m[1] && !c.busy[1] && c.l[1].i) { asks++; want(s, c, 1); } if (asks < 6 && q < R0 + 40 && !c.m[0] && !c.busy[0] && c.l[0].i) { asks++; want(s, c, 0); } if (q < 400 && !c.m[1] && c.l[1].i || q < R0 + 40 && !c.m[0] && c.l[0].i) s.wait = true;
+-      let k = 2; for (const l of [w, 1, 2]) if (c.m[l]) { k = l; break; } if (w === 0 && !c.m[0]) ok = false; c.show = k;
+-      c.m.forEach((m, i) => { if (m) { m.visible = i === k || i === 1 && k === 0; m.castShadow = i === 1; } });
++      if (asks < 6 && q < (s.ahead || 1e9) && !c.m[1] && !c.busy[1] && c.l[1].i) { asks++; want(s, c, 1); } if (asks < 6 && q < R0 + 40 && !c.m[0] && !c.busy[0] && c.l[0].i) { asks++; want(s, c, 0); } if (q < (s.ahead || 400) && !c.m[1] && c.l[1].i || q < R0 + 40 && !c.m[0] && c.l[0].i) s.wait = true;
++      let k = 2; for (const l of [w, 1, 2]) if (c.m[l]) { k = l; break; } if (w === 0 && !c.m[0]) ok = false; if (k !== c.show && c.m[c.show] && s.on && !window.__arriving) { if (fade.t > 0 && fade.list.length) k = c.show; else { c.old = c.show; fade.list.push([s, c]); dress(s, c, k, s.fadeIn); dress(s, c, c.old, s.fadeOut); } } c.show = k;
++      c.m.forEach((m, i) => { if (m) { m.visible = i === k || i === c.old || i === 1 && k === 0; m.castShadow = i === 1; } });
+       if (k === 0 && c.m[0].userData.reach) c.m[0].userData.reach(x, y, z, R0 + (phone ? 6 : 4));
+-      if (q > R0 + 60) drop(s, c, 0); }
++      if (q > R0 + 60) drop(s, c, 0); if (q > (s.ahead || 1e9) + 50) drop(s, c, 1); }
+     return ok;
+   }
+ 
+@@ -187,19 +196,20 @@
+     s.busy = true; THREE = window.THREE; const url = abs(`baked/${s.id}.txt?v=${s.v || 1}`), L = await fetch(url).then((r) => { if (!r.ok) throw Error(r.status); return r.text(); }).then((t) => t.split('\n')), G = JSON.parse(L[0]); await textures();
+     Object.assign(s, { gx: G.gx, gz: G.gz, yOff: window.__regions.yOff, walk: G.walk, extra: G.extra, lines: L, tiles: new Map(), asked: new Set(), list: G.pieces }); if (G.walk.sky) unpack('raw', { text: L[G.walk.sky] }).then((r) => { s.sky = r.a; }); s.order = s.list.slice(); s.list.forEach((c) => { c.m = []; c.busy = []; c.w = 2; c.show = 2; });
+     const art = L[phone && G.art5 || G.art]; if (art) { const b = await img(art), x = s.art = new THREE.Texture(b); x.flipY = false; x.anisotropy = 8; x.needsUpdate = true; eng().renderer.initTexture(x); }
+-    s.mat = material(s.art || null); s.root = new THREE.Group(); s.root.rotation.y = -Math.PI / 2; s.root.position.set(s.gx, s.yOff, s.gz); s.root.matrixAutoUpdate = false; s.root.updateMatrix(); s.root.updateMatrixWorld(true); s.root.visible = false; s.root.name = 'site ' + s.id; window.__scene.add(s.root);
++    s.mat = material(s.art || null); s.fadeIn = material(s.art || null, false, fade.in); s.fadeOut = material(s.art || null, false, fade.out); s.root = new THREE.Group(); s.root.rotation.y = -Math.PI / 2; s.root.position.set(s.gx, s.yOff, s.gz); s.root.matrixAutoUpdate = false; s.root.updateMatrix(); s.root.updateMatrixWorld(true); s.root.visible = false; s.root.name = 'site ' + s.id; window.__scene.add(s.root);
+     await Promise.all([tiles(s, p.x, p.z), ...s.list.map((c) => want(s, c, 2, L[c.l[2].line]))]); for (const c of s.list) if (c.l[2].i) L[c.l[2].line] = '';
++    { const q = new THREE.Mesh(s.list.find((c) => c.m[2]).m[2].geometry, s.fadeIn); q.visible = false; q.receiveShadow = true; s.root.add(q); } // never drawn: it lets the loading screen build the shader of the change of detail
+     const t0 = performance.now(); while (Math.hypot(p.x - s.gx, p.z - s.gz) < 1200 && !stream(s, eng().camera.position) && performance.now() - t0 < 9000) await new Promise((r) => setTimeout(r, 40));
+     const k = col(s), w = s.walk, R = Math.hypot(w.tiles.length, w.tiles[0].length) * w.n * w.z; window.__siteCols.set('baked ' + s.id, { x: s.gx, z: s.gz, R, cols: [k], floors: [k] });
+     s.on = true; s.busy = false; s.root.visible = true; if (s.extra.people && window.__avenue && __avenue.guests) __avenue.guests(s.id, s.extra.people.map(([x, y, z, yaw, a, job]) => ({ x: s.gx - z, y: y + s.yOff, z: s.gz + x, yaw: yaw + Math.PI / 2, a: a ? 'talk' : 'idle', job: ['', 'seller', 'sailor', 'soldier'][job], group: s.group && s.group(x, z, job) }))); if (s.ready) s.ready(s);
+     if (cell(s, p.x, p.z) !== undefined) { p.y = height(p.x, p.z, p.y); if (!valid(p.x, p.z, p.y) && typeof freeSpot === 'function') freeSpot(); }
+   }
+-  function stop(s) { s.on = false; if (s.gone) s.gone(s); if (window.__avenue && __avenue.guests) __avenue.guests(s.id, null); window.__siteCols.delete('baked ' + s.id); for (const c of s.list) for (const l of [0, 1, 2]) drop(s, c, l); window.__scene.remove(s.root); s.mat.dispose(); if (s.art) s.art.dispose(); s.sky = s.root = s.art = s.lines = s.list = s.order = null; s.tiles.clear();
++  function stop(s) { s.on = false; if (s.gone) s.gone(s); if (window.__avenue && __avenue.guests) __avenue.guests(s.id, null); window.__siteCols.delete('baked ' + s.id); for (const c of s.list) for (const l of [0, 1, 2]) drop(s, c, l); window.__scene.remove(s.root); for (const k of ['mat', 'fadeIn', 'fadeOut']) s[k].dispose(); if (s.art) s.art.dispose(); s.sky = s.root = s.art = s.lines = s.list = s.order = null; s.tiles.clear();
+     if (![...B.sites.values()].some((q) => q.on || q.busy) && !B.kit.used && tex) { U.uMapD.value.dispose(); U.uMapN.value.dispose(); tex = null; } }
+   (window.__areaBusy ||= []).push((X, Z) => { if (B.off || !window.__siteCols) return; for (const s of B.sites.values()) { const d = Math.hypot(X - s.gx, Z - s.gz); if (s.failed || d > s.reach) continue; if (!s.on) return 'site ' + s.id; stream(s, eng().camera.position); if (s.wait) return 'stones of ' + s.id; } });
+   const AZ = [90, 95, 100, 106, 113, 121, 131, 143, 157, 173, 187, 203, 217, 229, 239, 247, 254, 260, 265, 270]; // the hours the light was traced for, by the sun's bearing
+   (window.__frameFX || (window.__frameFX = [])).push((t, camera, player, dayness, light) => {
+-    if (B.off || !window.__regions || !window.__siteCols || (tick++ & 7)) return;
++    fading(t); if (B.off || !window.__regions || !window.__siteCols || (tick++ & 7)) return;
+     B.stats.tri = Math.round(tri / 8); tri = 0; const q = light.sun, z = (Math.atan2(q[2], q[0]) * 57.2958 + 360) % 360; let k = 0; while (k < 18 && AZ[k + 1] < z) k++; U.uDayT.value = clamp((k + (z - AZ[k]) / (AZ[k + 1] - AZ[k])) / 19, 0, 1); U.uLite.value = q[1] > 0.03 ? 1 : 0;
+     if (window.__lv) { const u = window.__lv.U, o = B.openAt(player.x, player.z), k = o < 0 ? 1 : Math.min(1, o + 0.022); u[16] = player.x; u[17] = player.y + 1; u[18] = player.z; u[19] += (k - u[19]) * 0.4; }
+     for (const s of B.sites.values()) { const d = Math.hypot(player.x - s.gx, player.z - s.gz);

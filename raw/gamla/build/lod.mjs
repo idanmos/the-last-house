@@ -1,0 +1,6 @@
+// a light version of every placed model: raw/lod.json = [[first vertex, vertices, first index, indices], ...]
+import fs from 'fs'; import { MeshoptSimplifier as MS } from '../nm/node_modules/meshoptimizer/index.js'; await MS.ready;
+const J = JSON.parse(fs.readFileSync('raw/lod.json')), f32 = (f) => { const b = fs.readFileSync(f); return new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); }, P = f32('raw/lodp.bin'), N = f32('raw/lodn.bin'), b = fs.readFileSync('raw/lodf.bin'), F = new Uint32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)), out = [], cnt = [];
+for (const [v, nv, f, nf] of J) { const I = F.slice(f, f + nf), p = P.slice(v * 3, (v + nv) * 3), n = N.slice(v * 3, (v + nv) * 3); let r = I;
+  if (nf > 600) { const goal = Math.max(300, Math.floor(nf * .22 / 3) * 3); const [q] = MS.simplifyWithAttributes(I, p, 3, n, 3, [.15, .15, .15], null, goal, .06, ['Prune']); r = q; if (q.length > nf * .5) { const [s] = MS.simplifySloppy(I, p, 3, null, goal * 1.4 | 0, .05); if (s.length > 60 && s.length < q.length) r = s; } } out.push(...r); cnt.push(r.length); }
+fs.writeFileSync('raw/lodo.bin', Buffer.from(Uint32Array.from(out).buffer)); fs.writeFileSync('raw/lodc.json', JSON.stringify(cnt));

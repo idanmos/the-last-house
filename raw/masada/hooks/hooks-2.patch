@@ -1,0 +1,44 @@
+diff -ru a/src/engine/sites/masada.js b/src/engine/sites/masada.js
+--- a/src/engine/sites/masada.js	2026-12-23 21:06:59.854676023 +0000
++++ b/src/engine/sites/masada.js	2026-12-23 21:13:18.049635248 +0000
+@@ -12,14 +12,14 @@
+         const { land: L, water: W } = site.extra;
+         if (!land) { land = true; const R = (L.n - 1) * 15, n = L.n; // the true heights every 30 m, pressed down under the mountain
+           (window.__landPatches ||= []).push({ id: 'masada', x: GX - L.z0 - R, z: GZ + L.x0 + R, hw: R, hd: R, rot: 0, fade: 90,
+-            bare: (X, Z) => (L.c[Math.round((GX - X - L.z0) / 30) * n + Math.round((Z - GZ - L.x0) / 30)] === '1' ? -1 : 99), // nothing grows under the mountain
++            under: (X, Z) => L.c[Math.round((GX - X - L.z0) / 30) * n + Math.round((Z - GZ - L.x0) / 30)] === '1', // nothing grows under the mountain
+             h(X, Z) { const x = (Z - GZ - L.x0) / 30, z = (GX - X - L.z0) / 30, i = Math.max(0, Math.min(n - 2, x | 0)), j = Math.max(0, Math.min(n - 2, z | 0)), a = x - i, b = z - j, k = j * n + i, h = L.h; return ((h[k] * (1 - a) + h[k + 1] * a) * (1 - b) + (h[k + n] * (1 - a) + h[k + n + 1] * a) * b) / 2; } });
+           window.__regions.repatch(); }
+         water = new THREE.Group(); water.name = 'masada water';
+         for (const w of W) { const g = new THREE.ShapeGeometry(new THREE.Shape(w.p.map(([x, z]) => new THREE.Vector2(x, z)))), P = g.attributes.position; for (let i = 0; i < P.count; i++) P.setXYZ(i, -P.getY(i), 0, P.getX(i)); g.computeVertexNormals(); if (g.attributes.normal.getY(0) < 0) { g.index.array.reverse(); g.computeVertexNormals(); }
+           const m = new THREE.Mesh(g, matLib.get(7)); m.position.set(GX, w.y + site.yOff, GZ); m.renderOrder = 2; water.add(m); }
+         const at = (x, z) => [GX - z, GZ + x];
+-        (window.__villageKit ||= {}).masada = { court: at(73.1, -241.9), snake: at(128.1, -213.2), stores: at(67.5, -314.7), palace: at(68, -380), tholos: at(77.6, -412.2), lower: at(67.3, -423.8), west: at(-27.2, -97.5), syn: at(-19.1, -293.2), bath: at(60.7, -337.2), pool: at(-17.9, 144.3), barracks: at(42.2, -206.7), westgate: at(-55.3, -156.2), cistern: at(-26.0, -201.5), north: at(73.1, -247.9) };
++        (window.__villageKit ||= {}).masada = { court: at(73.1, -241.9), snake: at(128.1, -213.2), stores: at(67.5, -314.7), palace: at(68, -380), tholos: at(77.6, -412.2), lower: at(67.3, -423.8), west: at(-27.2, -97.5), syn: at(-19.1, -293.2), bath: at(60.7, -337.2), pool: at(-17.9, 144.3), barracks: at(42.2, -206.7), westgate: at(-55.3, -156.2), cistern: at(-26.0, -201.5), north: at(68, -390) };
+         scene.add(water); holder = null; people(site); const t1 = performance.now() + 5000; site.clock = setInterval(() => { people(site); // the rebels take the rock on a day of the calendar
+           const f = window.__siteFloor(p.x, p.z); if (f != null && (p.y < f - 2.5 || p.y > f + 2.5 && performance.now() < t1)) p.y = f; }, 250); // someone who arrived before the walking grid did is put on it
+       },
+diff -ru a/src/land/country.js b/src/land/country.js
+--- a/src/land/country.js	2026-12-23 21:06:59.964482875 +0000
++++ b/src/land/country.js	2026-12-23 21:07:00.464482893 +0000
+@@ -41,7 +41,7 @@
+   for (let i = x0; i <= x1 && n < CAP; i++) for (let k = z0; k <= z1 && n < CAP; k++) {
+     const s = hash(i, k), x = (i + hash(k, i + 9)) * STEP, z = (k + hash(i + 5, k)) * STEP; if ((x - cx) ** 2 + (z - cz) ** 2 > R * R || inCityBox(x, z)) continue;
+     const clump = 0.5 + 0.5 * Math.sin(x * 0.31 + 2 * Math.sin(z * 0.17)) * Math.sin(z * 0.27 + 1.7 * Math.sin(x * 0.13)), arid = Math.max(0.1, 1 - Math.max(0, z - 3000) / 8000); // thinner toward the desert
+-    if (s > (0.16 + 0.6 * clump) * arid * (window.__lowFx ? 0.5 : 1) || (field && field(x, z) >= 0) || onPath(x, z) || (window.__regions.onRoad && window.__regions.onRoad(x, z, 2.4)) || (window.__siteHit && window.__siteHit(x, z, 0.12)) || (window.__landPatches || []).some((p) => p.bare && Math.abs(x - p.x) < p.hw && Math.abs(z - p.z) < p.hd && p.bare(x, z) < 0.25)) continue; const y = h(x, z); if (y == null || y < window.__seaAt(x, z) + 1.5) continue;
++    if (s > (0.16 + 0.6 * clump) * arid * (window.__lowFx ? 0.5 : 1) || (field && field(x, z) >= 0) || onPath(x, z) || (window.__regions.onRoad && window.__regions.onRoad(x, z, 2.4)) || (window.__siteHit && window.__siteHit(x, z, 0.12)) || (window.__landPatches || []).some((p) => Math.abs(x - p.x) < p.hw && Math.abs(z - p.z) < p.hd && (p.bare && p.bare(x, z) < 0.25 || p.under && p.under(x, z)))) continue; const y = h(x, z); if (y == null || y < window.__seaAt(x, z) + 1.5) continue;
+     const q = hash(i + 31, k + 17), kind = q < 0.07 ? 1 : q < 0.07 + 0.22 * clump ? 2 : 0; A[n * 4] = x; A[n * 4 + 1] = y - 0.02; A[n * 4 + 2] = z; A[n * 4 + 3] = kind + hash(i + 3, k + 71) * 0.999; n++;
+   }
+   grass.geometry.instanceCount = n; I.needsUpdate = true; at = [cx, cz];
+diff -ru a/src/land/wild.js b/src/land/wild.js
+--- a/src/land/wild.js	2026-12-23 21:06:59.968759271 +0000
++++ b/src/land/wild.js	2026-12-23 21:07:00.463880600 +0000
+@@ -275,7 +275,7 @@
+   // the slopes of the Kidron and the fields south of the walls belong to the city's own mesh, but wild things grow there too
+   const onCityRoad = (x, z, m) => typeof roadEast === 'function' && z < 880 && Math.abs(x - roadEast(z)) < roadWidth(z) + m;
+   const inCity = (x, z) => outside(x, z) === 0, landY = (x, z) => inCity(x, z) ? window.height(x, z) : heightAt(x, z);
+-  const bare = (x, z) => (window.__landPatches || []).some((q) => q.mesh && q.bare && Math.abs(x - q.x) < q.hw && Math.abs(z - q.z) < q.hd && q.bare(x, z) < 0); // floors, streets and roofs of a site that draws its own ground: nothing grows there
++  const bare = (x, z) => (window.__landPatches || []).some((q) => Math.abs(x - q.x) < q.hw && Math.abs(z - q.z) < q.hd && (q.mesh && q.bare && q.bare(x, z) < 0 || q.under && q.under(x, z))); // floors, streets and roofs of a site that draws its own ground: nothing grows there
+   const open = (x, z) => !bare(x, z) && (inCity(x, z) ? (x > 228 || z > 172) && !onCityRoad(x, z, 0.5) && window.valid(x, z, window.height(x, z), 0.8) : (outside(x, z) > 25 || x > 325 || z > 1550) && !inPlace(x, z));
+   const openV = (x, z) => open(x, z) || (!bare(x, z) && inPlace(x, z) && outside(x, z) > 25 && roadDist(x, z) > 0 && !(window.__siteHit && window.__siteHit(x, z, 0.35))); // small things lie about in the villages too
+   const free = (x, z, m) => roadDist(x, z) > m && open(x, z);

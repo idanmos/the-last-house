@@ -1,0 +1,37 @@
+diff --git a/src/game/save-and-settings.js b/src/game/save-and-settings.js
+index c764b7a..1ebf973 100644
+--- a/src/game/save-and-settings.js
++++ b/src/game/save-and-settings.js
+@@ -96,7 +96,7 @@
+   const pause = $id('jPause');
+   let hookTitle = () => {};
+   // without a title screen (a ?at= link) play starts when loading ends
+-  if (__at() || /[?#&](battle=|story=|notitle)/.test(location.search + location.hash)) { const go = () => { if ($id('load')?.hidden) playing = true; else setTimeout(go, 1000); }; go(); }
++  if (__at() || /[?#&](battle=|story[=-]|notitle)/.test(location.search + location.hash)) { const go = () => { if ($id('load')?.hidden) playing = true; else setTimeout(go, 1000); }; go(); }
+   if (pause && !__at() && !/[?#&](battle|story)=/.test(location.search + location.hash)) {
+     let once = false;
+     hookTitle = () => {
+diff --git a/src/story/north.js b/src/story/north.js
+index 50252d7..140288b 100644
+--- a/src/story/north.js
++++ b/src/story/north.js
+@@ -163,5 +163,5 @@ window.__northBoat = (pier, k) => {
+ { const later = (document.documentElement.dataset.later || '').split(','); for (let i = list.length; i--;) if (later.includes(list[i].site)) list.splice(i, 1); } // sites this build leaves out (build.mjs --without)
+ list.forEach((s, i) => Object.assign(s, { group: 'north', after: i ? list[i - 1].id : null, set: () => stage(s), site_ready: () => !!kit(s.site) }));
+ window.__storyList.push(...list);
+-{ const id = new URLSearchParams(location.search + '&' + location.hash.slice(1)).get('story'); if (id) window.__storyLink(id); }
++{ const m = /[?#&]story[=-](\w+)/.exec(location.search + location.hash); if (m) window.__storyLink(m[1]); } // claude.ai passes on only a plain #name, so #story-ram
+ })();
+diff --git a/src/ui/ui2.js b/src/ui/ui2.js
+index 4d6a157..2a8d6a7 100644
+--- a/src/ui/ui2.js
++++ b/src/ui/ui2.js
+@@ -413,7 +413,7 @@
+   };
+   new MutationObserver(() => { if (pause.hidden && pause.classList.contains('title')) setTitle(false); }).observe(pause, { attributes: true, attributeFilter: ['hidden'] });
+   const showTitle = () => {
+-    if (titled || __at() || /notitle|story=/.test(location.search + location.hash)) return;
++    if (titled || __at() || /notitle|story[=-]/.test(location.search + location.hash)) return;
+     titled = true; pause.querySelector('.panel').append(el('p', 'jCredit', 'הבית האחרון - מאת עידן משה'));
+     if (typeof window.hudPause === 'function' && pause.hidden) { window.hudPause(); setTitle(true); } // the same painting, so loading turns into the menu in place
+   };

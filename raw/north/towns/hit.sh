@@ -1,0 +1,3 @@
+#!/bin/bash
+# hit.sh port sx sy : what stands at a point of the picture (-1..1)
+/home/user/w/go.sh $1 "(()=>{const c=window.camera||camera;const cam=c;__scene.traverse(o=>{if(o.isMesh&&!o.geometry.attributes.position?.array)o.raycast=()=>{}});if(!cam)return Object.keys(window).filter(k=>/cam|engine/i.test(k)).join();const r=new THREE.Raycaster();r.setFromCamera(new THREE.Vector2($2,$3),cam);const h=r.intersectObjects([__scene],true).slice(0,4);return JSON.stringify(h.map(q=>[q.object.name,q.object.parent&&q.object.parent.name,q.distance.toFixed(1),q.object.geometry.attributes.position.count,q.object.position.toArray().map(Math.round),[q.point.z-(25+(35.27762-35.2354)*94370),q.point.x-(6+(32.83227-31.7781)*111000),q.point.y-__regions.yOff].map(v=>v.toFixed(1))]))})()"

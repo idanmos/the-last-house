@@ -1,0 +1,140 @@
+diff -u -r a/src/engine/sites/baked.js b/src/engine/sites/baked.js
+--- a/src/engine/sites/baked.js	2026-12-24 08:37:49.159742284 +0000
++++ b/src/engine/sites/baked.js	2026-12-24 08:37:49.161589318 +0000
+@@ -14,7 +14,7 @@
+   // ---- stones laid near the player. A wall that carries a pattern layer (13 field stones, 14 stucco blocks) is a flat sheet with the picture of
+   // the stones; here the very same stones are laid on it as geometry, in its light. Bare ground gets loose stones. Nothing of this is in the files.
+   // They are kept in squares of 8 m, so that only the squares close to the player are drawn (stream).
+-  let pat = null; const TILE = 8;
++  const TILE = 8;
+   function lay(o, sc, P) {
+     const A = new Int16Array(o.a.buffer), nr = new Int8Array(o.b.buffer), T = o.c, I = o.I, n = A.length / 6, out = [], par = new Int32Array(n).map((_, i) => i), root = (i) => { while (par[i] !== i) i = par[i] = par[par[i]]; return i; };
+     const wall = (i) => A[i * 6 + 3] === 13 || A[i * 6 + 3] === 14, soil = (i) => nr[i * 8 + 1] > 112 && (A[i * 6 + 3] === 11 || A[i * 6 + 3] === 6 || A[i * 6 + 3] === 3 && T[i * 8 + 3] > 175);
+@@ -57,12 +57,14 @@
+     return { a, b, c, I: J, tiles: new Float64Array(tiles) };
+   }
+   const jobs = {
+-    async piece({ url, line, text, n, ni, stones, sc }) {
++    async piece({ url, line, text, n, ni }) {
+       const z = await inflate(text || (await lines(url))[line]), b = [new Uint8Array(n * 12), new Uint8Array(n * 8), new Uint8Array(n * 8)], I = new Uint32Array(ni);
+       for (let k = 0; k < 28; k++) { const [w, c] = AT[k], B = b[w], S = w ? 8 : 12; let p = 0; for (let i = 0, o = k * n; i < n; i++) { p = (p + z[o + i]) & 255; B[i * S + c] = p; } }
+       for (let i = 0, p = 0, o = n * 28; i < ni; i++) { p = (p + (z[o + i] | z[o + ni + i] << 8 | z[o + 2 * ni + i] << 16 | z[o + 3 * ni + i] << 24)) | 0; I[i] = p; }
+-      const o = { a: b[0], b: b[1], c: b[2], I }; if (!stones) return o; if (!pat) { const t = (await lines(stones))[8]; if (!t) return o; pat = JSON.parse(t); } return lay(o, sc, pat);
++      return { a: b[0], b: b[1], c: b[2], I };
+     },
++    async stones({ o, sc, pat }) { return lay(o, sc, pat); },
++    async line({ url, line }) { return { t: (await lines(url))[line] || '' }; },
+     async part({ text, n, ni }) { // a house of the town kit: 46 rows of bytes -> place and picture, directions, tint, light for four turns
+       const z = await inflate(text), out = { a: new Uint8Array(n * 12), b: new Uint8Array(n * 8), c: new Uint8Array(n * 4) }, I = new Uint32Array(ni), row = (k, B, S, c) => { for (let i = 0, p = 0, o = k * n; i < n; i++) { p = (p + z[o + i]) & 255; B[i * S + c] = p; } };
+       for (let k = 0; k < 12; k++) row(k, out.a, 12, k); for (let k = 0; k < 6; k++) row(12 + k, out.b, 8, k + (k > 2 ? 1 : 0)); for (let k = 0; k < 4; k++) row(18 + k, out.c, 4, k);
+@@ -76,12 +78,12 @@
+       for (const [url, a, n] of from) { const L = await lines(url); for (let i = 0; i < n; i++) { if (!L[a + i]) { k++; continue; } const b = await img(L[a + i]); g.clearRect(0, 0, S, S); g.drawImage(b, 0, 0, S, S); data.set(g.getImageData(0, 0, S, S).data, k++ * S * S * 4); b.close(); } } return { data };
+     },
+   };
+-  if (typeof document === 'undefined') { self.onmessage = async (e) => { const { id, job, a } = e.data; try { const r = await jobs[job](a); self.postMessage({ id, r }, Object.values(r).map((v) => v.buffer)); } catch (x) { self.postMessage({ id, err: String(x) }); } }; return; }
++  if (typeof document === 'undefined') { self.onmessage = async (e) => { const { id, job, a } = e.data; try { const r = await jobs[job](a); self.postMessage({ id, r }, Object.values(r).map((v) => v.buffer).filter(Boolean)); } catch (x) { self.postMessage({ id, err: String(x) }); } }; return; }
+ 
+   const me = document.currentScript.src, V = '?v=2', phone = matchMedia('(pointer:coarse)').matches || /iPhone|iPad|Android/.test(navigator.userAgent), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), abs = (u) => { const id = (window.__store || {})[u.split('?')[0]]; return new URL(id ? '/_blob/' + id : u, document.baseURI).href; }; // __store: files kept in the artifact's asset store (build.mjs)
+   let unpack; { const W = [], wait = new Map(); let n = 0, dead = false;
+     const fail = () => { if (dead) return; dead = true; for (const q of wait.values()) jobs[q.job](q.a).then(q.ok, q.no); wait.clear(); };
+-    unpack = (job, a) => { if (!W.length && !dead) try { for (let i = 0; i < 2; i++) { const w = new Worker(me); w.onerror = fail; w.onmessage = (e) => { const q = wait.get(e.data.id); if (!q) return; wait.delete(e.data.id); e.data.err ? jobs[q.job](q.a).then(q.ok, q.no) : q.ok(e.data.r); }; W.push(w); } } catch (e) { dead = true; }
++    unpack = (job, a) => { if (!W.length && !dead) try { for (let i = 0; i < (!phone && navigator.hardwareConcurrency > 5 ? 4 : 2); i++) { const w = new Worker(me); w.onerror = fail; w.onmessage = (e) => { const q = wait.get(e.data.id); if (!q) return; wait.delete(e.data.id); e.data.err ? jobs[q.job](q.a).then(q.ok, q.no) : q.ok(e.data.r); }; W.push(w); } } catch (e) { dead = true; }
+       return dead ? jobs[job](a) : new Promise((ok, no) => { const id = ++n; wait.set(id, { ok, no, job, a }); W[(a.url ? a.url.length + a.url.charCodeAt(a.url.length - 9) : id) % W.length].postMessage({ id, job, a }); }); }; } // one file is always read by the same worker
+ 
+   let THREE = null, tri = 0, tick = 0; const eng = () => window.__threeEng;
+@@ -136,15 +138,16 @@
+   let tex = null;
+   const textures = () => tex || (tex = (async () => { // ten kinds of surface from the stepped street, and two of rock
+     const R = eng().renderer, S = !phone ? 1024 : (window.__detail ?? 0.6) < 0.45 ? 256 : 512, st = abs((phone ? 'street/tex5.txt' : 'street/tex.txt') + '?v=111'), rk = abs('baked/rock.txt' + V);
+-    const arr = async (a, b) => { const { data } = await unpack('layers', { S, from: [[st, a, 10], [rk, b, 2], [rk, b + 4, 2]] }), x = new THREE.DataArrayTexture(data, S, S, 14); x.wrapS = x.wrapT = THREE.RepeatWrapping; x.minFilter = THREE.LinearMipmapLinearFilter; x.magFilter = THREE.LinearFilter; x.generateMipmaps = true; x.anisotropy = phone ? 2 : 8; x.needsUpdate = true; R.initTexture(x); x.image.data = null; return x; };
++    const arr = async (a, b) => { const { data } = await unpack('layers', { url: st, S, from: [[st, a, 10], [rk, b, 2], [rk, b + 4, 2]] }), x = new THREE.DataArrayTexture(data, S, S, 14); x.wrapS = x.wrapT = THREE.RepeatWrapping; x.minFilter = THREE.LinearMipmapLinearFilter; x.magFilter = THREE.LinearFilter; x.generateMipmaps = true; x.anisotropy = phone ? 2 : 8; x.needsUpdate = true; R.initTexture(x); x.image.data = null; return x; };
+     [U.uMapD.value, U.uMapN.value] = await Promise.all([arr(0, 0), arr(10, 2)]);
+   })().catch((e) => { tex = null; throw e; }));
+ 
+   B.kit = { unpack, textures: () => { THREE = window.THREE; return textures(); }, material, U, abs, phone }; // for the towns (town-kit.js)
+ 
+   // ---- pieces, streamed by distance. The middle one also stands in for the finest in every shadow
++  let pat = null; const pattern = () => pat || (pat = unpack('line', { url: abs('baked/rock.txt' + V), line: 8 }).then((r) => r.t ? JSON.parse(r.t) : null, (e) => { pat = null; throw e; })); // how the stones lie: read once, handed to every worker
+   async function piece(s, c, l, text) {
+-    const q = c.l[l], { a, b, c: tints, I, tiles: near } = await unpack('piece', { ...(text ? { text } : { url: abs(`baked/${q.f}.txt?v=${s.v || 1}`), line: q.line }), n: q.n, ni: q.i, ...(l === 0 && s.laid ? { stones: abs('baked/rock.txt' + V), sc: c.sc } : {}) });
++    const q = c.l[l]; let o = await unpack('piece', { ...(text ? { text } : { url: abs(`baked/${q.f}.txt?v=${s.v || 1}`), line: q.line }), n: q.n, ni: q.i }); if (l === 0 && s.laid) { const pat = await pattern(); if (pat) o = await unpack('stones', { o, sc: c.sc, pat }); } const { a, b, c: tints, I, tiles: near } = o;
+     const g = new THREE.BufferGeometry(), i16 = new THREE.InterleavedBuffer(new Int16Array(a.buffer), 6), i8 = new THREE.InterleavedBuffer(new Int8Array(b.buffer), 8), u8 = new THREE.InterleavedBuffer(tints, 8), to = (n, buf, k, off, nm) => g.setAttribute(n, new THREE.InterleavedBufferAttribute(buf, k, off, nm));
+     to('position', i16, 3, 0, false); to('aL', i16, 1, 3, false); to('aUV', i16, 2, 4, false); to('normal', i8, 3, 0, true); to('aW0', i8, 1, 3, true); to('aG', i8, 4, 4, true); to('aT', u8, 4, 0, true); to('aS', u8, 4, 4, true);
+     g.setIndex(new THREE.BufferAttribute(a.length < 65536 * 12 ? new Uint16Array(I) : I, 1)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), c.r / c.sc);
+@@ -162,9 +165,10 @@
+   function fading(t) { // every frame
+     const dt = clamp(t - fade.last, 0, 0.1); fade.last = t; if (!fade.list.length) return; fade.t += dt / 0.5; fade.in.value = clamp(fade.t, 0.001, 1); fade.out.value = -fade.in.value;
+     if (fade.t < 1) return; for (const [s, c] of fade.list) if (s.on) { for (const l of [c.show, c.old]) dress(s, c, l, s.mat); const m = c.m[c.old]; if (m && !(c.old === 1 && c.show === 0)) m.visible = false; c.old = undefined; } fade.list.length = 0; fade.t = 0; }
++  const landing = () => { const k = window.__arriving && window.__arriveAt && (window.__villageKit || {})[window.__arriveAt]; return k && (k.arrive || k.north || k.court); }; // where arrival.js is about to put the player: what is near that spot is loaded, not what is near the camera now
+   function stream(s, cam) { // cam = the camera's place in the game
+-    const d = window.__detail ?? (phone ? 0.6 : 1), R0 = phone ? 4 + 10 * d : 14 + 22 * d, R1 = phone ? 26 + 40 * d : 75 + 75 * d, x = cam.z - s.gz, y = cam.y - s.yOff, z = s.gx - cam.x; let ok = true;
+-    for (const c of s.list) { const [a, b] = c.box; c.d = Math.hypot(Math.max(a[0] - x, 0, x - b[0]), Math.max(a[1] - y, 0, y - b[1]), Math.max(a[2] - z, 0, z - b[2])); } s.order.sort((a, b) => a.d - b.d); let asks = window.__arriving ? -30 : 0; s.wait = false; // the middle level of the whole site stays in memory, the finest is there well before it is shown
++    const d = window.__detail ?? (phone ? 0.6 : 1), R0 = phone ? 4 + 10 * d : 14 + 22 * d, R1 = phone ? 26 + 40 * d : 75 + 75 * d, to = landing(), x = (to ? to[1] : cam.z) - s.gz, z = s.gx - (to ? to[0] : cam.x), v = to && cell(s, to[0], to[1]), y = !to ? cam.y - s.yOff : v == null || v === 32767 ? NaN : v / 50 + s.walk.base + 1.6; let ok = true;
++    for (const c of s.list) { const [a, b] = c.box; c.d = Math.hypot(Math.max(a[0] - x, 0, x - b[0]), Math.max(a[1] - y, 0, y - b[1]) || 0, Math.max(a[2] - z, 0, z - b[2])); } s.order.sort((a, b) => a.d - b.d); let asks = window.__arriving ? -30 : 0; s.wait = false; // the middle level of the whole site stays in memory, the finest is there well before it is shown
+     for (const c of s.order) { const q = c.d, w = c.w = q < R0 + (c.w === 0 ? 3 : 0) ? 0 : q < R1 + (c.w <= 1 ? 6 : 0) ? 1 : 2;
+       if (asks < 6 && q < (s.ahead || 1e9) && !c.m[1] && !c.busy[1] && c.l[1].i) { asks++; want(s, c, 1); } if (asks < 6 && q < R0 + 40 && !c.m[0] && !c.busy[0] && c.l[0].i) { asks++; want(s, c, 0); } if (q < (s.ahead || 400) && !c.m[1] && c.l[1].i || q < R0 + 40 && !c.m[0] && c.l[0].i) s.wait = true;
+       let k = 2; for (const l of [w, 1, 2]) if (c.m[l]) { k = l; break; } if (w === 0 && !c.m[0]) ok = false; if (k !== c.show && c.m[c.show] && s.on && !window.__arriving) { if (fade.t > 0 && fade.list.length) k = c.show; else { c.old = c.show; fade.list.push([s, c]); dress(s, c, k, s.fadeIn); dress(s, c, c.old, s.fadeOut); } } c.show = k;
+@@ -193,13 +197,13 @@
+ 
+   // ---- coming and going
+   async function start(s) {
+-    s.busy = true; THREE = window.THREE; const url = abs(`baked/${s.id}.txt?v=${s.v || 1}`), L = await fetch(url).then((r) => { if (!r.ok) throw Error(r.status); return r.text(); }).then((t) => t.split('\n')), G = JSON.parse(L[0]); await textures();
+-    Object.assign(s, { gx: G.gx, gz: G.gz, yOff: window.__regions.yOff, walk: G.walk, extra: G.extra, lines: L, tiles: new Map(), asked: new Set(), list: G.pieces }); if (G.walk.sky) unpack('raw', { text: L[G.walk.sky] }).then((r) => { s.sky = r.a; }); s.order = s.list.slice(); s.list.forEach((c) => { c.m = []; c.busy = []; c.w = 2; c.show = 2; });
++    s.busy = true; THREE = window.THREE; const pictures = textures(); pictures.catch(() => 0); const url = abs(`baked/${s.id}.txt?v=${s.v || 1}`), L = await fetch(url).then((r) => { if (!r.ok) throw Error(r.status); return r.text(); }).then((t) => t.split('\n')), G = JSON.parse(L[0]);
++    Object.assign(s, { gx: G.gx, gz: G.gz, yOff: window.__regions.yOff, walk: G.walk, extra: G.extra, lines: L, tiles: new Map(), asked: new Set(), list: G.pieces }); if (G.walk.sky) unpack('raw', { text: L[G.walk.sky] }).then((r) => { s.sky = r.a; }); s.order = s.list.slice(); s.list.forEach((c) => { c.m = []; c.busy = []; c.w = 2; c.show = 2; }); if (s.early && window.__arriving) s.early(s); // behind the curtain the people and the land do not wait for the stones
+     const art = L[phone && G.art5 || G.art]; if (art) { const b = await img(art), x = s.art = new THREE.Texture(b); x.flipY = false; x.anisotropy = 8; x.needsUpdate = true; eng().renderer.initTexture(x); }
+     s.mat = material(s.art || null); s.fadeIn = material(s.art || null, false, fade.in); s.fadeOut = material(s.art || null, false, fade.out); s.root = new THREE.Group(); s.root.rotation.y = -Math.PI / 2; s.root.position.set(s.gx, s.yOff, s.gz); s.root.matrixAutoUpdate = false; s.root.updateMatrix(); s.root.updateMatrixWorld(true); s.root.visible = false; s.root.name = 'site ' + s.id; window.__scene.add(s.root);
+-    await Promise.all([tiles(s, p.x, p.z), ...s.list.map((c) => want(s, c, 2, L[c.l[2].line]))]); for (const c of s.list) if (c.l[2].i) L[c.l[2].line] = '';
++    const far = s.list.map((c) => want(s, c, 2, L[c.l[2].line])), to = landing() || [p.x, p.z]; await tiles(s, to[0], to[1]); if (window.__arriving) stream(s, eng().camera.position); await Promise.all([pictures, ...far]); for (const c of s.list) if (c.l[2].i) L[c.l[2].line] = '';
+     { const q = new THREE.Mesh(s.list.find((c) => c.m[2]).m[2].geometry, s.fadeIn); q.visible = false; q.receiveShadow = true; s.root.add(q); } // never drawn: it lets the loading screen build the shader of the change of detail
+-    const t0 = performance.now(); while (Math.hypot(p.x - s.gx, p.z - s.gz) < 1200 && !stream(s, eng().camera.position) && performance.now() - t0 < 9000) await new Promise((r) => setTimeout(r, 40));
++    const t0 = performance.now(); while (!window.__arriving && Math.hypot(p.x - s.gx, p.z - s.gz) < 1200 && !stream(s, eng().camera.position) && performance.now() - t0 < 9000) await new Promise((r) => setTimeout(r, 40));
+     const k = col(s), w = s.walk, R = Math.hypot(w.tiles.length, w.tiles[0].length) * w.n * w.z; window.__siteCols.set('baked ' + s.id, { x: s.gx, z: s.gz, R, cols: [k], floors: [k] });
+     s.on = true; s.busy = false; s.root.visible = true; if (s.extra.people && window.__avenue && __avenue.guests) __avenue.guests(s.id, s.extra.people.map(([x, y, z, yaw, a, job]) => ({ x: s.gx - z, y: y + s.yOff, z: s.gz + x, yaw: yaw + Math.PI / 2, a: a ? 'talk' : 'idle', job: ['', 'seller', 'sailor', 'soldier'][job], group: s.group && s.group(x, z, job) }))); if (s.ready) s.ready(s);
+     if (cell(s, p.x, p.z) !== undefined) { p.y = height(p.x, p.z, p.y); if (!valid(p.x, p.z, p.y) && typeof freeSpot === 'function') freeSpot(); }
+@@ -213,7 +217,7 @@
+     B.stats.tri = Math.round(tri / 8); tri = 0; const q = light.sun, z = (Math.atan2(q[2], q[0]) * 57.2958 + 360) % 360; let k = 0; while (k < 18 && AZ[k + 1] < z) k++; U.uDayT.value = clamp((k + (z - AZ[k]) / (AZ[k + 1] - AZ[k])) / 19, 0, 1); U.uLite.value = q[1] > 0.03 ? 1 : 0;
+     if (window.__lv) { const u = window.__lv.U, o = B.openAt(player.x, player.z), k = o < 0 ? 1 : Math.min(1, o + 0.022); u[16] = player.x; u[17] = player.y + 1; u[18] = player.z; u[19] += (k - u[19]) * 0.4; }
+     for (const s of B.sites.values()) { const d = Math.hypot(player.x - s.gx, player.z - s.gz);
+-      if (!s.on) { if (d < s.reach && !s.busy && !s.failed) start(s).catch((e) => { console.warn('baked site', s.id, e); s.busy = false; s.failed = true; if (window.__builtSites) window.__builtSites.delete('x' + s.id); }); continue; }
++      if (!s.on) { if (d < s.reach && !s.busy && !s.failed) start(s).catch((e) => { console.warn('baked site', s.id, e); s.busy = false; s.failed = true; if (window.__avenue && __avenue.guests) __avenue.guests(s.id, null); if (window.__builtSites) window.__builtSites.delete('x' + s.id); }); continue; }
+       if (d > s.reach + 1500) stop(s); else { stream(s, camera.position); tiles(s, player.x, player.z); } }
+   });
+ })();
+diff -u -r a/src/engine/sites/masada.js b/src/engine/sites/masada.js
+--- a/src/engine/sites/masada.js	2026-12-24 08:37:49.159798657 +0000
++++ b/src/engine/sites/masada.js	2026-12-24 08:37:49.161616424 +0000
+@@ -9,23 +9,27 @@
+       (window.__posts ||= {}).masada = E.posts.map(([x, z]) => [GX - z, GZ + x]); // the guard: soldiers of the crowd (districts.js)
+       if (window.__avenue && __avenue.guests) __avenue.guests('masada', (roman ? E.romans : E.rebels).map(([x, y, z, yaw, a], i) => ({ x: GX - z, y: y + site.yOff, z: GZ + x, yaw: yaw + Math.PI / 2, a: a ? 'talk' : 'idle', job: i % 4 ? 'sailor' : '' }))); };
+     B.add('masada', { gx: GX, gz: GZ, reach: 4200, laid: true,
+-      ready(site) {
+-        const { land: L, water: W } = site.extra;
++      early(site) { // the land, the places and the people; behind the curtain this runs before the stones are in
++        const L = site.extra.land;
+         if (!land) { land = true; const R = (L.n - 1) * 15, n = L.n; // the true heights every 30 m, pressed down under the mountain
+           (window.__landPatches ||= []).push({ id: 'masada', x: GX - L.z0 - R, z: GZ + L.x0 + R, hw: R, hd: R, rot: 0, fade: 90,
+             under: (X, Z) => L.c[Math.round((GX - X - L.z0) / 30) * n + Math.round((Z - GZ - L.x0) / 30)] === '1', // nothing grows under the mountain
+             h(X, Z) { const x = (Z - GZ - L.x0) / 30, z = (GX - X - L.z0) / 30, i = Math.max(0, Math.min(n - 2, x | 0)), j = Math.max(0, Math.min(n - 2, z | 0)), a = x - i, b = z - j, k = j * n + i, h = L.h; return ((h[k] * (1 - a) + h[k + 1] * a) * (1 - b) + (h[k + n] * (1 - a) + h[k + n + 1] * a) * b) / 2; } });
+           window.__regions.repatch(); }
++        const at = (x, z) => [GX - z, GZ + x];
++        (window.__villageKit ||= {}).masada = { court: at(73.1, -241.9), snake: at(128.1, -213.2), stores: at(67.5, -314.7), palace: at(68, -380), tholos: at(77.6, -412.2), lower: at(67.3, -423.8), west: at(-27.2, -97.5), syn: at(-19.1, -293.2), bath: at(60.7, -337.2), pool: at(-17.9, 144.3), barracks: at(42.2, -206.7), westgate: at(-55.3, -156.2), cistern: at(-26.0, -201.5), north: at(68, -390) };
++        holder = null; people(site); site.set = true;
++      },
++      ready(site) {
++        if (!site.set) this.early(site); const W = site.extra.water;
+         water = new THREE.Group(); water.name = 'masada water';
+         for (const w of W) { const g = new THREE.ShapeGeometry(new THREE.Shape(w.p.map(([x, z]) => new THREE.Vector2(x, z)))), P = g.attributes.position; for (let i = 0; i < P.count; i++) P.setXYZ(i, -P.getY(i), 0, P.getX(i)); g.computeVertexNormals(); if (g.attributes.normal.getY(0) < 0) { g.index.array.reverse(); g.computeVertexNormals(); }
+           const m = new THREE.Mesh(g, matLib.get(7)); m.position.set(GX, w.y + site.yOff, GZ); m.renderOrder = 2; water.add(m); }
+-        const at = (x, z) => [GX - z, GZ + x];
+-        (window.__villageKit ||= {}).masada = { court: at(73.1, -241.9), snake: at(128.1, -213.2), stores: at(67.5, -314.7), palace: at(68, -380), tholos: at(77.6, -412.2), lower: at(67.3, -423.8), west: at(-27.2, -97.5), syn: at(-19.1, -293.2), bath: at(60.7, -337.2), pool: at(-17.9, 144.3), barracks: at(42.2, -206.7), westgate: at(-55.3, -156.2), cistern: at(-26.0, -201.5), north: at(68, -390) };
+-        scene.add(water); holder = null; people(site); const t1 = performance.now() + 5000; site.clock = setInterval(() => { people(site); // the rebels take the rock on a day of the calendar
++        scene.add(water); const t1 = performance.now() + 5000; site.clock = setInterval(() => { people(site); // the rebels take the rock on a day of the calendar
+           const f = window.__siteFloor(p.x, p.z); if (told < 4 && !window.__arriving && Math.hypot(GX - p.x + 384, p.z - GZ - 68) < 14 && p.y > site.yOff + 58 && performance.now() > (site.say || 0)) { told++; site.say = performance.now() + 1700; toast(HINT); } // the way out of the terrace is behind the corner of the palace
+           if (f != null && (p.y < f - 2.5 || p.y > f + 2.5 && performance.now() < t1)) p.y = f; }, 250); // someone who arrived before the walking grid did is put on it
+       },
+-      gone(site) { clearInterval(site.clock); if (window.__posts) delete window.__posts.masada; if (water) { scene.remove(water); water.children.forEach((m) => m.geometry.dispose()); water = null; } } });
++      gone(site) { site.set = false; clearInterval(site.clock); if (window.__posts) delete window.__posts.masada; if (water) { scene.remove(water); water.children.forEach((m) => m.geometry.dispose()); water = null; } } });
+     (window.__siteBuild ||= {}).masada = (q) => (B.has('masada') ? null : buildMasada(q.grp, q.add, q.H, q.cx, q.cz));
+   }
+   if (window.__baked) masadaBaked(); else addEventListener('DOMContentLoaded', masadaBaked); // baked.js comes after this file

@@ -1,0 +1,4 @@
+(async()=>{ // what the town costs on the main thread and how much it draws
+ const G=__gamla,R=__threeEng.renderer,o={live:G.live}; let t=0,v=0; const by={}; G.root.traverse(m=>{ if(!m.isMesh||!m.visible)return; const n=m.isInstancedMesh?m.count:1, k=m.isInstancedMesh?'things':m.name; const x=(m.geometry.index?m.geometry.index.count:m.geometry.attributes.position.count)/3*n; by[k]=(by[k]||[0,0]); by[k][0]++; by[k][1]+=x|0; });
+ let mem=0; const seen=new Set(); G.root.traverse(m=>{ if(m.geometry&&!seen.has(m.geometry)){seen.add(m.geometry); for(const k in m.geometry.attributes){const a=m.geometry.attributes[k]; const b=a.data||a; if(!seen.has(b)){seen.add(b); mem+=(b.count||0)*(b.stride||b.itemSize||1)*(b.array?.BYTES_PER_ELEMENT||1);}}}});
+ o.by=by;o.mem=(mem/1e6).toFixed(1); o.low=window.__lowFx; o.detail=window.__detail; return JSON.stringify(o); })()

@@ -1,0 +1,1 @@
+Masada (masada.js, baked/masada*.txt): our own model, light and pictures. The walls were traced from the site plan "Masada" by Kordas, Wikimedia Commons, CC BY-SA 3.0 (the traced plan data stay under the same licence).

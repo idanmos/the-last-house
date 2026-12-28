@@ -1,0 +1,2 @@
+# everything from the generator to the test copy:  sh full.sh g8
+S=/tmp/claude-0/-home-user/5900d9f8-3c7e-513e-beab-6ac3600a81bb/scratchpad; cd $S/build; sh all.sh | grep -i 'fail\|error'; python3 join.py; cd ../v2; python3 walk.py && python3 see.py && cd ../build && python3 extra2.py && python3 tours.py && python3 route.py && cd ../v2 && python3 -u bake.py && python3 -u bake.py smooth && sh $S/finish.sh $1; echo ALLDONE
