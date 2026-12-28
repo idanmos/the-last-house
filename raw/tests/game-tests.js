@@ -10,7 +10,7 @@ const ready = (p) => p.waitForFunction(() => document.getElementById('load')?.hi
 function watch(p) {
   const errs = [];
   p.on('pageerror', (e) => errs.push(e.message));
-  p.on('console', (m) => { if (m.type() === 'error' && !/GPU stall|KHR_parallel|Failed to load resource/.test(m.text())) errs.push(m.text()); });
+  p.on('console', (m) => { if ((m.type() === 'error' || /program not valid/.test(m.text())) && !/GPU stall|KHR_parallel|Failed to load resource/.test(m.text())) errs.push(m.text()); });
   return errs;
 }
 (async () => {
