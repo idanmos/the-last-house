@@ -25,15 +25,15 @@ const districtStream=(()=>{
      script.onload=resolve;script.onerror=()=>reject(Error(name));document.head.appendChild(script)
    })))
  }
- async function read(id,ctl,limit,urgent=false){
-   const timer=setTimeout(()=>ctl.abort(),urgent?12500:9000);
+ async function read(id,ctl,limit,urgent=false,still=urgent?12500:9000){ // still: gives up only after so long without a single byte, so a slow line is no failure
+   let timer;const arm=()=>{clearTimeout(timer);timer=setTimeout(()=>ctl.abort(),still)};arm();
    try{
      const res=await fetch('regions/'+id+'.bin?v=30',{signal:ctl.signal,priority:urgent?'high':'low'});
      check(res.ok&&res.body);
      const reader=res.body.pipeThrough(new DecompressionStream('gzip')).getReader();
      let parts=[],size=0;
      while(true){
-       const {done,value}=await reader.read();if(done)break;
+       const {done,value}=await reader.read();if(done)break;arm();
        size+=value.length;
        if(size>limit){await reader.cancel();throw Error('Scenery over budget')}
        parts.push(value)
@@ -227,14 +227,22 @@ const districtStream=(()=>{
    return false
  }
  // Behind the curtain everything that belongs to the place is fetched without pauses (game/arrival.js).
- (window.__areaBusy||=[]).push(()=>{if(!active)return;begin();if(!enabled||locked)return;if(busy||pending)return 'city';wait=0;return next(now())&&'city'});
- function next(t){
+ (window.__areaBusy||=[]).push(()=>{if(!active)return;begin();if(!enabled||locked)return;fetchAhead();if(busy||pending)return 'city';wait=0;return next(now())&&'city'});
+ // While the curtain is down the next few packs travel together, and each is unpacked as soon as the one before it is in place.
+ const early=new Map();
+ function fetchAhead(){
+   const skip=new Set(early.keys());if(running)skip.add(running);
+   while(early.size<6){const page=next(now(),skip);if(!page)break;skip.add(page.id);
+     const ctl=new AbortController(),job=read(page.id,ctl,2*MiB,true,40000);job.catch(()=>{});early.set(page.id,{ctl,job})}
+ }
+ function dropAhead(){for(const q of early.values())q.ctl.abort();early.clear()}
+ function next(t,skip){
    let best,score=Infinity;
    const reach=clamp(12+p.pace*2,12,38);
    const x=p.x+sin(p.heading)*reach,z=p.z-cos(p.heading)*reach;
    const light=!window.__arriving&&(held||delay>t)||!enabled||locked;
    for(const page of pages){
-     if(page.until>t||page.id===previous||page.done||known.has(page.id))continue;
+     if(page.until>t||page.id===previous||page.done||known.has(page.id)||skip?.has(page.id))continue;
      let value;
      if(page.tier>2){
        if(light)continue;
@@ -282,6 +290,7 @@ const districtStream=(()=>{
    return generation!==epoch||document.hidden||page.tier<=2&&distance(page,p.x,p.z)>470||
      page.tier>1&&(!enabled||locked||!window.__arriving&&(held||now()<delay))
  }
+ function start(page,epoch){if(!busy&&!pending&&epoch===generation&&!page.done&&!known.has(page.id)&&!stale(page,epoch)&&!panel.open)load(page)} // two may ask for the same pack
  async function load(page){
    busy=true;running=page.id;stamp(page.id);
    const epoch=generation,ctl=controller=new AbortController();
@@ -299,7 +308,8 @@ const districtStream=(()=>{
        swap(page,()=>{Object.assign(bayHorse,old);Object.assign(faceSculpt,face)});
        Object.assign(bayHorse,bay);Object.assign(faceSculpt,head);page.done=true
      }else{
-       const data=await read(page.id,ctl,2*MiB);
+       const q=early.get(page.id);early.delete(page.id);
+       const data=await(q?q.job:read(page.id,ctl,2*MiB));
        if(stale(page,epoch))return;
        if(page.tier===3){
          const items=decodeMaterial(data);
@@ -323,7 +333,9 @@ const districtStream=(()=>{
      console.warn('Optional detail deferred',page.id,err.message)
    }finally{
      if(!pending)stamp('');
-     busy=false;running='';controller=null;wait=window.__arriving?0:now()+(held?1020:portable?105:55);display()
+     busy=false;running='';controller=null;wait=window.__arriving?0:now()+(held?1020:portable?105:55);display();
+     if(!window.__arriving)dropAhead();
+     else if(generation===epoch&&enabled&&!locked){pending=null;stamp('');const page=next(now());if(page&&(!page.raw||room(page)))setTimeout(()=>{start(page,epoch)},0)}
    }
  }
  // Use measured draw cost and motion cadence. CPU mode intentionally skips idle
@@ -361,7 +373,7 @@ const districtStream=(()=>{
    // Leave the current frame before starting network work.
    wait=window.__arriving?0:t+80;const epoch=generation;
    setTimeout(()=>{
-     if(!busy&&!pending&&epoch===generation&&!stale(page,epoch)&&!panel.open)load(page)
+     start(page,epoch)
    },0)
  }
  return {open,begin,tick,reset,recover,undo,classic,ensureCpuMips,get active(){return active},
