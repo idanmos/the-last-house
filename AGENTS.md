@@ -35,28 +35,24 @@ The owner writes in Hebrew. Answer in Hebrew, short and without jargon.
 
 | | |
 |---|---|
-| Live | **version 137**, 28 December 2026 |
+| Live | **version 138**, 28 December 2026 |
 | Where | https://claude.ai/artifact/WgfgJgLeETfBJxJiCDE2SP (public page, published by Claude) |
-| `main` | version 137, file for file what is live (checked by hash), except what section 12 lists |
+| `main` | version 138, file for file what is live (checked by hash), except what section 12 lists |
 | In work | nothing half done. Next: item 1 of section 4 |
 
 The version number is `data-version` in `src/index.html`.
 
 ## 4. Open list, in order
 
-**1. Sound of hobnails** under a soldier's sandals on stone. Where: `src/sound/synth.js` (steps), `src/people/crowd.js` (who walks). Found: hobnails of the period in excavations. Done when a patrol can be heard on paving and not on soil.
+**1. A shorter first arrival in Jerusalem.** 22.3 s on the owner's iPhone with version 127 (city 20.2, animals 9.4, houses 6.9). Version 128 already asks for the slow files earlier and fetches the map sheet once; it was not measured again. Where: `src/game/arrival.js`, `src/render/stream.js`. Done when a report from the iPhone shows a clearly shorter time.
 
-**2. A coloured hair net** under the veil of some women, by the finds of Masada. Where: `src/people/human.js` (`veilMesh`, `fringe`). Done when some women show its edge at the forehead.
-
-**3. A shorter first arrival in Jerusalem.** 22.3 s on the owner's iPhone with version 127 (city 20.2, animals 9.4, houses 6.9). Version 128 already asks for the slow files earlier and fetches the map sheet once; it was not measured again. Where: `src/game/arrival.js`, `src/render/stream.js`. Done when a report from the iPhone shows a clearly shorter time.
-
-**4. Left to the models** (need the raw materials, section 12):
+**2. Left to the models** (need the raw materials, section 12):
    1. The mill in the courts: a lever mill of basalt on a stone bench (Olynthus type), not a donkey mill. Lower slab 0.62 x 0.56 x 0.12 m, upper stone 0.46 x 0.42 x 0.17 m with a slit hopper, a pole 1.2 m long on a peg. Donkey mills only in bakeries of the Greek cities. Same shape in code: `baker()` in `src/city/artisan-lane.js`. Source: Frankel, AJA 107 (2003).
    2. Mezuzah cases on the doors of houses outside Jerusalem: right post, start of the upper third, about 0.10 x 0.02 m.
    3. Etrogs and fresh grapes only in their season, not in every basket all year.
    4. The theatre of Caesarea in the model itself: the middle and far versions of thin curved walls are torn when they are made lighter. Until then `bowl()` and `cut` stand in for it. If the model is mended, take both out together.
 
-**5. Small open ideas from the sources**: the money changers' tables in the Temple by their dates (15 and 25 Adar), a glass workshop.
+**3. Small open ideas from the sources**: the money changers' tables in the Temple by their dates (15 and 25 Adar), a glass workshop.
 
 **Waits for the owner:** a performance report from the market of Jerusalem on his iPhone; how the wheel of the animals feels under a finger; sound and speed on a Mac.
 
@@ -129,6 +125,8 @@ node mountc.js city|story          # calling and riding each animal
 node newp.js market,upper,pool     # flights and landings: the player goes on from where the bird came down. Also hills, kinneret, theatre
 node sail.js caesarea-ship [pics]  # aboard, out of the harbour, under sail, into the small boat and back; also caesarea, caesarea-3; LINK=dora node sail.js dora-2
 node model.js ship|coaster [sail]  # a vessel alone, from several sides, without the game; FAR=1 the light one
+node camship.js caesarea-3 [pics]  # the camera at the stern beside a quay, all round
+node person.js 10,1                # people of the crowd close up: 10, 25, 40.. women in a hair net, 1, 4, 7.. in a veil
 node climb.js                      # the stick in the air
 node theatre.js                    # the theatre of Caesarea from ten places (pictures); cut.js: what is left out of the stones; climbseats.js: up a stair and down
 node sound.js                      # the sound code on a stand-in: no errors, a slow start; python3 opening.py: how loud the theme comes in
@@ -140,7 +138,7 @@ node still.js                      # the bird alone, close up
 ./up.sh 7001 '#market'             # keeps the game up; ./run.sh 7001 'return p.x' runs code in it; B.pic('name') takes a picture
 ```
 
-- The small files in `bench/stand/` stand in for town data that is missing. Houses are plain boxes then.
+- The small files in `bench/stand/` stand in for town data only when the real files are missing from `game/`. Houses are plain boxes then.
 - Known and old: `tests.js phone` reports more than 400 MB, because the bench itself is counted. `tests.js desk` reports about 1220 draw calls against a wish of 900. Both were the same several versions ago.
 - Each run loads the game in 10 to 40 s. Run independent ones side by side, but not more than there are cores.
 
@@ -224,11 +222,10 @@ Saved games do not move from one address to another.
 
 | missing | effect | where it is |
 |---|---|---|
-| **49 of the 59 big data files**: all of `baked/caesarea*.txt`, `baked/masada*.txt`, `gamla.txt`, `yodfat.txt`, `magdala.txt`, `town/lime.txt`, `bas.txt`, `mud.txt`, `city.txt`, `m.txt`, `mt2.txt`, `mt4.txt`. About 390 MB, none over 12 MB, so GitHub takes them | in a local copy these places do not load, and houses of the towns are missing | the live game, and the owner's game project at Claude. `node make.mjs` prints which are missing; `store.json` has their hashes |
 | **Raw materials and generators**: `caesarea/build` (`gen.py`, `kit.py`, `parts.py`, `rich.py`, `tools/`), `game-source/town-kit` (`town.py`, `gen.py`, `bake4.py`, `mon*.py`), Masada, Gamla, `canaan66` (map data), `city-sources` (heights and plans of 30 towns), the land and city packs before packing | models of towns, houses and land cannot be made again, only used | the owner's game project at Claude |
 | five background recordings `amb_birds`, `amb_cicadas`, `amb_night`, `amb_water`, `amb_wind` (`.mp3`) | the game runs, with less ambience | the live game. **Left out on purpose**: their source is not recorded, and this repository is public. Replace them with recordings of a known licence |
 
-The game project was asked, with the owner's yes, to upload the first two here after Monday 28 December 2026, 01:00 (Israel).
+All 59 big data files are here since 28 December 2026 (`game/baked`, `game/town`, `game/*.txt`; about 390 MB), so a clone holds every town. The raw materials are also in the owner's private backup; the game project can upload them here when the owner decides.
 
 Credits and licences of others' work: `game/credits.txt`, `licenses/`.
 
@@ -244,7 +241,7 @@ Credits and licences of others' work: `game/credits.txt`, `licenses/`.
   - Climb and landing: done in 134. The bird: rebuilt in 135. The theatre: rebuilt in 136.
 - **v134:** "When the game opens there is some loud, annoying sound." It was the recorded theme (`ascent.mp3`): full volume from the first touch, and some 9 dB louder than all the other music. In 135 it is brought down to the rest and comes up over about ten seconds (`THEME` in `sound/score.js`, `applyMix()` in `sound/ambience.js`; `bench/opening.py`, `bench/sound.js`). Only his ear can say whether that is enough.
 - **v135:** "The eagle is amazing." Nothing yet about the opening sound.
-- **v136, v137:** no word yet.
+- **v136 to v138:** no word yet.
 
 ## 14. Versions
 
@@ -263,10 +260,13 @@ Credits and licences of others' work: `game/credits.txt`, `licenses/`.
 - **135**: a real griffon vulture (`game/bird.js`): body, ruff, hooked beak, legs, and wings whose feathers fold on the bones; it takes off from open ground and never through the passage of a house; the opening music is soft and rises slowly.
 - **136**: the seats of the theatre at Caesarea are whole. `bowl()` in `game/baked/caesarea.js` builds the half circle with the measures of the baked model: rows, stairs with half steps, gallery, roof, end walls, and an outer wall with two rows of arches. The baked stones there are left out while they are unpacked (`cut` in `engine/sites/baked.js`), because their lighter versions were torn.
 - **137**: every ship and boat can be sailed. The 22 vessels in the harbour of Caesarea, the boats at the moles of Dora and Ptolemais and those of Magdala belong to `sail.js` now, which draws all that lie still in a few draws. The ones baked into the stones of Caesarea are left out (`hulls` in `engine/sites/baked.js`), those of Magdala are taken out of the town (`moor` in `stone-town-page.js`). A large ship lowers its own small boat to reach a beach.
+- **138**: soldiers' hobnails ring on paving, softly, within 15 m (`sound/hobnails.js`, made in code); a woman without a veil gathers her hair in a coloured sprang net, near and far (`netGeo` in `people/human.js`, the fifth kind in `people/throng.js`); from the deck of a ship the camera no longer jumps straight overhead beside a quay (`S.open` in `shared/sail.js`).
 
 ## 15. How the work was checked, and what never was
 
 A fresh clone was built, served and tested by section 7 alone on 27 December: the build, the server, the layout, the phone and link tests, the wheel and the ways to Caesarea passed. The page itself was not opened in a real browser from the clone.
+
+On 28 December the real stones came back to the bench, and the theatre of Caesarea, its stairs, the ships in its harbour and the boats of Magdala were checked with them.
 
 Checked on the bench only: everything since 122. Never checked: a real browser run of the full test list, sound, a Mac, an Android phone, the wheel under a real finger, taking off from a boat, sailing all the way from Caesarea to the open sea, the device's voice in Hebrew.
 
@@ -280,5 +280,6 @@ Checked on the bench only: everything since 122. Never checked: a real browser r
 | 2026-12-27 | Claude | unfinished vulture, branch `eagle-v135` | 94ca9a7 |
 | 2026-12-27 | Claude | version 135: the vulture finished, a soft opening; branch merged into `main` | 6b37572 to aebf8ed |
 | 2026-12-27 | Claude | version 136: the theatre of Caesarea made whole | 99ef9dc to 6b5c323 |
-| 2026-12-28 | Claude | version 137: sailing from any ship or boat | see `git log` |
+| 2026-12-28 | Claude | version 137: sailing from any ship or boat | 9a781d0 to e1b41a5 |
+| 2026-12-28 | Claude | version 138: hobnails, hair nets, the camera beside a quay; the 49 big data files | see `git log` |
 | 2026-12-27 | Claude | this file | see `git log AGENTS.md` |
