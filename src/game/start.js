@@ -81,7 +81,7 @@ async function start(){
  if(location.hash==='#mystery'){chooseTime(548);westStart();requestAnimationFrame(openMystery)}
  if(location.hash==='#sanctuary'){chooseTime(538);changeView(false);visit(1)}
  if(location.hash==='#studio'){chooseTime(561);inspectRider()}
- setDate(cal.m,cal.d);assignGroups();stockBeasts();placeFlocks();placeStrays();placeBeggars();placeTolls();placeFeastSpots();
+ setDate(cal.m,cal.d);assignGroups();stockBeasts();placeFlocks();placeStrays();placeBeggars();placeTolls();placeFeastSpots();placeChangers();
  if(location.hash==='#ford'||location.hash==='#canter')chooseSeason('rain');
  if(location.hash==='#summer'){chooseSeason('summer');chooseTime(541);visit(13);p.x=roadEast(526);p.y=height(p.x,p.z);yaw=p.heading=PI/2+.17;pitch=-.29;changeView(true)}
  if(location.hash==='#festival'){feast=$('festival').checked=true;chooseTime(543);westStart()}

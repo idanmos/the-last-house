@@ -27,6 +27,7 @@ function duty(n){return __mind.duty(n,onDuty(n))}
 function onDuty(n){
  if(n.combat==='gone')return false;
  if(n.combat==='boat')return true; // the men at the oars
+ if(n.changer)return changersOut(n.changer);
  if(n.room)return true; // at home, whatever the hour
  if(n.visitor||n.kind==='soldier')return true;
  if((window.__raining||0)>.45&&n.kind!=='soldier'&&!n.role&&n.gather!=='tamid'&&n.gather!=='torah'&&n.id%3)return false; // in hard rain most go indoors and under the colonnades

@@ -13,6 +13,7 @@ function actors(p,t,cam,show){
  if(gait)gait.end();
  {const fk=feastKind();if(fk){let drawn=0;const cap=economy()?12:portable?24:50;
   for(const q of feastSpots){if(q.tent!==(fk==='pesach')&&!(q.tent&&fk==='sukkot'))continue;const dx=q.x-cam.x,dz=q.z-cam.z;if(dx*dx+dz*dz>9000||dx*cam.si-dz*cam.co<-4)continue;if(drawn++>=cap)break;q.tent?tent(q):booth(q)}}}
+ for(const q of changers){const dx=q.x-cam.x,dz=q.z-cam.z;if(dx*dx+dz*dz<3000&&dx*cam.si-dz*cam.co>-2&&changersOut(q))changerTable(q)}
  for(const r of fieldWork.values())if(r.straw){const [x,z]=r.straw,dx=x-cam.x,dz=z-cam.z;if(dx*dx+dz*dz<8100){ // straw spread on the floor, following the ground, and two heaps
   const P=(i,j)=>{const a=TAU*j/24,rr=5.2*i/5,u=x+cos(a)*rr,w=z+sin(a)*rr;return [u,height(u,w)+.13+.03*sin(j*3+i),w]};
   for(let i=0;i<5;i++)for(let j=0;j<24;j++)face(P(i,j),P(i,j+1),P(i+1,j+1),P(i+1,j),tone(0xc9a85e,.9+.15*sin(i*2+j*1.7)),21);

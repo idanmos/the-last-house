@@ -41,6 +41,7 @@
 //@include shared/mind-beasts.js
 //@include animals/shapes.js
 //@include life/feast.js
+//@include life/changers.js
 //@include people/draw.js
 //@include animals/horse.js
 //@include core/motion.js

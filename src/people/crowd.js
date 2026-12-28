@@ -21,6 +21,7 @@ function npcDress(n){
  else if(g==='greek'){tunic=of([0x986252,0x54697a,0xd8c8a0,0x767c60],1);mantle=of([0xe8dcc0,0x8c5c4e,0x52626e,0xcbb38a],2);stripe=r(3)<.4?PURPLE:0}
  else if(g==='nabatean'){tunic=of([0x9c6250,0x6c7560,0xc8b48c,0x8a7054],1);mantle=of([0x6c7560,0x8c594a,0x6e5a4a,0x4a3e36],2)}
  else if(g==='bandit'){tunic=0x4a3c30;mantle=0x2e2620;stripe=0}
+ else if(g==='changer'){tunic=0xe6d8ba;mantle=0x6a5a48;stripe=PURPLE}
  else if(g==='publican'){tunic=0xf0e6d0;mantle=0x4a5a68;stripe=PURPLE}
  else if(g==='beggar'){tunic=0x6e5e4c;mantle=0x4e4436;stripe=0}
  else if(n.kid){if(r(5)<.2)tunic=of(WOMENDYE,1)}
