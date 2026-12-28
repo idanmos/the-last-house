@@ -8816,16 +8816,20 @@ let trailEnd=744,trailSign=0,freeLook=0,waitOnTrail=0,restingHorse=null,rideRead
 const pad={x:0,y:0,dash:false,buttons:[],lookX:0,lookY:0};
 const footfalls=[],particles=[];
 let autoLook=true,stickBasis=null,followTail=0,manualLook=0,lastStick=0;
-// The preset describes the camera boom, relative lift, downward angle and field scale.
+// The preset describes the camera boom, relative lift, downward angle, field scale, and how far it stands to the side of the player.
+// still: the camera keeps its direction and the player runs about in front of it, as in a broadcast of a match.
 // Short easing keeps a second tap continuous in the middle of a move.
 const lenses={
- follow:{name:'מעקב מוגבה',shape:[1,.127,.093,1]},
- wide:{name:'מבט רחב',shape:[1.51,.268,.254,1.13]},
- high:{name:'מבט מלמעלה',shape:[1.46,1.30,.828,1.025]},
- first:{name:'גוף ראשון',shape:[1,0,0,1]},
- manual:{name:'מבט ידני',shape:[1,.127,.093,1]}
+ follow:{name:'מעקב מוגבה',shape:[1,.127,.093,1,1]},
+ close:{name:'מעל הכתף',shape:[.6,.04,.03,.96,2.4]},
+ wide:{name:'מבט רחב',shape:[1.51,.268,.254,1.13,0]},
+ field:{name:'מבט שידור',still:true,shape:[2.4,.42,.47,.74,0]},
+ low:{name:'מבט נמוך',shape:[1.05,-.27,-.2,1.06,.8]},
+ high:{name:'מבט מלמעלה',shape:[1.46,1.30,.828,1.025,0]},
+ first:{name:'גוף ראשון',shape:[1,0,0,1,0]},
+ manual:{name:'מבט ידני',still:true,shape:[1,.127,.093,1,0]}
 };
-const cameraOrder=Object.keys(lenses);
+const cameraOrder=Object.keys(lenses).filter(k=>k!=='manual'); // what the button goes through: every press looks different
 let lens='follow',lastOutside='follow',lastAuto='follow',blendFrom=null,blendAt=0;
 function cameraShape(){
  const dst=lenses[lens].shape;
@@ -8840,15 +8844,15 @@ function updateCameraControl(){
  button.classList.toggle('on',autoLook);button.title=title+' (V)';button.setAttribute('aria-label',title);
  $('cameraIcon').setAttribute('href','#cam-'+lens);$('cameraSelect').value=lens
 }
-function nextLens(){return cameraOrder[(cameraOrder.indexOf(lens)+1)%cameraOrder.length]}
+function nextLens(){const next=cameraOrder[(cameraOrder.indexOf(lens)+1)%cameraOrder.length];return next==='first'&&window.__flight?.on?cameraOrder[0]:next} // the bird is always seen from outside
 function setLens(mode,announce=true,animate=true){
  if(!Object.hasOwn(lenses,mode))return;
  const switchingEyes=first||mode==='first';
  blendFrom=animate&&!switchingEyes?cameraShape():null;blendAt=time;
  if(mode!=='first')lastOutside=mode;
- if(mode!=='manual')lastAuto=mode;
+ if(!lenses[mode].still)lastAuto=mode;
  const prevFollow=autoLook;
- lens=mode;first=mode==='first';autoLook=mode!=='manual';
+ lens=mode;first=mode==='first';autoLook=!lenses[mode].still;
  if(prevFollow!==autoLook)stickBasis=null;
  manualLook=followTail=0;
  updateCameraControl();
@@ -8857,7 +8861,7 @@ function setLens(mode,announce=true,animate=true){
 function userCamera(mode){
  // Finish the temporary quest view before applying the player's explicit choice.
  if(typeof lookingFromRoof!=='undefined'&&lookingFromRoof)stopScan();
- if(mode!=='manual')pitch=mode==='first'?-.009:p.riding?-.088:-.049;
+ if(mode!=='manual'&&!window.__flight?.on)pitch=mode==='first'?-.009:p.riding?-.088:-.049;
  setLens(mode)
 }
 function cycleCamera(){userCamera(nextLens())}
@@ -9646,8 +9650,8 @@ const $=id=>document.getElementById(id);
 // changes in mid-play look bad. If play stays choppy for about ten seconds, it steps down once, behind an open menu when there is one, and never back up.
 // The held level is remembered (the next start only checks it, 8 seconds), with the level that proved too much (cap); a new version measures again.
 // Measuring: one test tells whether pixels are what holds it back. If they are, resolution goes first; if not, detail. Only when both are spent
-// does it settle for a steady 30. window.__lowFx (no AO, far shadow and bloom, see three_post.js) is for devices that miss 30 even at the lowest setting.
-const resPace={scale:1,aim:60,trying:false,helps:null,top:9,dTop:9,last:'',ring:[],wait:0,ms:0,V:1170,left:25000,held:false,bad:0,stepped:false,cap:null,
+// does it settle for 30. window.__lowFx (no AO, far shadow and bloom, see three_post.js) is for devices that miss 30 even at the lowest setting.
+const resPace={scale:1,aim:60,trying:false,before:0,again:false,helps:null,top:9,dTop:9,last:'',ring:[],wait:0,ms:0,V:1460,left:25000,held:false,bad:0,stepped:false,cap:null,
  init(){let s=1,d=portable?.6:1;try{const g=document.createElement('canvas').getContext('webgl2')||document.createElement('canvas').getContext('webgl'),e=g&&g.getExtension('WEBGL_debug_renderer_info'),n=e?String(g.getParameter(e.UNMASKED_RENDERER_WEBGL)):'';
    if(/Mali-(T|G[1-5]\d)|Adreno \(TM\) [3-5]\d\d|PowerVR/i.test(n)){s=.72;d=.3}else if(/Mali|Adreno \(TM\) 6/i.test(n)){s=.84;d=.45}else if(/Intel/i.test(n)){s=.88;d=.7}
    const k=JSON.parse(localStorage.getItem('house.pace')||'null');if(k&&k.v===this.V){s=clamp(k.s,.64,1.2);this.aim=k.aim===30?30:60;d=clamp(k.d,0,1);this.left=8000;if(k.cap){this.cap=k.cap;this.top=k.cap[0]+.001;this.dTop=k.cap[1]+.001}window.__lowFx0=!!k.low}}catch{}window.__lowFx=!!window.__lowFx0;window.__detail=d;this.scale=s},
@@ -9663,17 +9667,19 @@ const resPace={scale:1,aim:60,trying:false,helps:null,top:9,dTop:9,last:'',ring:
   const m=this.ms=[...r].sort((a,b)=>a-b).slice(0,40).reduce((a,b)=>a+b)/40,s=this.scale,d=window.__detail;r.length=0;
   if(this.held)return this.watch(m);
   if(this.left<=0&&!this.trying&&(m<=38||this.left<-25000)){this.held=true;this.save();return}
-  if(this.trying){this.trying=false;this.helps=m<=20.5;this.set(m>20.5?1:s);return}
+  if(this.trying){this.trying=false;this.helps=m<=20.5||m<this.before*.8;this.set(m>20.5?1:s);return}
   if(this.aim===60){
    if(m>20.5){
     if(this.last==='d'){this.dTop=d-.01;this.less(.1);return}            // the last bit of detail was too much
     this.top=s-.02;
-    if(this.helps===null&&m>27&&s>.8){this.trying=true;this.set(.64)}  // the one test
+    if(this.helps===null&&m>27&&s>.8){this.trying=true;this.before=m;this.set(.64)}  // the one test
     else if(this.helps!==false&&s>.8)this.set(max(.64,s*.92));
     else if(d>.01){this.dTop=d-.01;this.less()}
     else if(this.helps!==false&&s>.64)this.set(max(.64,s*.92));else this.set(1,30,false,.5)}
    else if(m<18.4){this.last='';if(s+.068<min(1.2,this.top))this.set(s+.068);else if(!this.more()){this.top+=.001;this.dTop+=.002}} // what was too much a while ago may fit now
   }else if(m<18.4){this.top=this.dTop=9;this.set(s,60,false)}
+  // between 38 and 55 pictures a second with a sharp picture: a little less sharp may give the full 60, so that is tried once before more pixels are
+  else if(m<27&&s>.8&&!this.again&&!window.__lowFx){this.again=true;this.helps=true;this.top=this.dTop=9;this.left=max(this.left,15000);this.set(max(.8,s*.85),60,false)}
   else if(m>38){if(this.last==='d')this.dTop=d-.01;if(d>.01)this.less();else if(s>.64)this.set(max(.64,s*.88));else if(!window.__lowFx)this.set(s,30,true)}
   else if(m<35&&!window.__lowFx){this.last='';if(s<1.2)this.set(min(1.2,s+.068));else if(!this.more())this.dTop+=.002}}};
 resPace.init();
@@ -9814,7 +9820,6 @@ function visit(i){
  if(i===10){setAccess(true);toast('סיור חופשי בדגם · ההיכל')}
  if(i===14)distance=5.7;
  if(i===22){if(first)changeView(false);distance=4.23}
- if(i===15||i===16||i===17||i>=18&&i<29&&i!==22)changeView(true);
  if(restingHorse&&hypot(p.x-restingHorse.x,p.z-restingHorse.z)<2)restingHorse=null;
  freeSpot();faceOpen();
  if(panel.open)panel.close();updatePlace();paintHUD()
@@ -10306,7 +10311,7 @@ const camAuto={tilt:0,free:1,t:-1,up:0,rise:0,eye:0,hid:false,yaw:0,spin:0};
 function camera(aspect){return window.__flight?__flight.view(aspect,walkerCamera):walkerCamera(aspect)} // the eagle's own view, and the way to it and back (game/flight.js)
 function walkerCamera(aspect){
  const M=mountOf(),sunk=p.riding?window.__mounts?.lift()||0:0; // sunk: a camel that kneels takes the rider down with it
- const [reach,lift,dip,scale]=first?lenses.first.shape:cameraShape();
+ const [reach,lift,dip,scale,aside]=first?lenses.first.shape:cameraShape();
  const fresh=camAuto.t<0,cdt=fresh?0:clamp(time-camAuto.t,0,.1);camAuto.t=time; // fresh: placed anew, so nothing to glide from. No time passed (cdt 0) is not a reason to jump
  let fh=aspect<.8?.906:aspect<1.2?.76:.62;
  if(first&&current===1&&aspect<.82)fh=max(fh,min(1.51,.616/aspect));
@@ -10334,7 +10339,7 @@ function walkerCamera(aspect){
  let dist=d*cos(tilt*.66),shoulder=.245*d*clamp((p.z-7)/16,0,1)*clamp((32-abs(p.x))/10,0,1)*clamp((49-p.z)/9,0,1);
  if(!first&&!p.riding&&p.x< -321&&p.x> -855&&abs(p.z-pilgrimZ(p.x))<3)shoulder=.081*d;
  // AC-style Over-the-Shoulder cinematic framing & subtle organic stride cadence weight
- if(!first&&!p.riding&&lens==='follow')shoulder=max(shoulder,(aspect>.95?.135:.065)*d);
+ if(!first&&!p.riding)shoulder=max(shoulder,(aspect>.95?.135:.065)*aside*d);
  const camBob=p.riding?sin(p.phase*2.)*.028*smooth(1,6,p.pace):sin(p.phase*2.)*.018*p.gait+sin(time*1.35)*.006*(1-p.gait);
  let vx=-sin(yaw)*dist+cos(yaw)*shoulder,vz=cos(yaw)*dist+sin(yaw)*shoulder;
  // Lift the camera and tip it back toward the street. The collision ray
@@ -10347,7 +10352,7 @@ function walkerCamera(aspect){
  if(!first){
   const boom=tl=>{const dd=d*cos(tl*.66);return [-sin(yaw)*dd+cos(yaw)*shoulder,cos(yaw)*dd+sin(yaw)*shoulder,p.y+offFor(tl)+d*lift+camBob]};
   let want=0;
-  if(!p.riding&&lens==='follow'){ // blocked: try the boom higher and steeper before pulling it in
+  if(!p.riding&&lens!=='high'){ // blocked: try the boom higher and steeper before pulling it in
    const plain=freeOf(...boom(clamp(pitch,-1.36,.385)));
    if(plain<(camAuto.up?.97:.88)){
     let best=plain;

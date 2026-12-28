@@ -12,20 +12,20 @@
   const coins = el('div', 'a jt', `${img('coin')}<span><span id="jCoinN">0</span> <small>איסרים</small></span>`); coins.id = 'jCoins';
   const when = el('div', 'a jt'); when.id = 'jWhen';
   const bar = (n, id) => { const b = el('div', 'a jbar', `${img(n)}<i></i>`); b.id = id; return b; };
-  const hp = bar('bar_hp_m', 'jHp'), st = bar('bar_st_m', 'jSt'), fo = bar('bar_fo_m', 'jFo');
+  const hp = bar('bar_hp_m', 'jHp'), st = bar('bar_st_m', 'jSt');
   const comp = el('div', 'a', `<div id="jTicks"></div><div id="jDirs"></div>${img('rosette', 'jRose')}`); comp.id = 'jComp';
   const dist = el('div', 'a jt'); dist.id = 'jDist';
   const quest = el('div', 'a jt', '<b></b><small></small>'); quest.id = 'jQuest';
   const small = el('div', 'a', ''); small.id = 'jSmall';
   const med = (n, label, id, key) => { const b = el('button', 'a med', `${img(n)}<span>${label}</span><kbd>${key}</kbd>`); b.id = id; b.setAttribute('aria-label', label); return b; };
   const mSpur = med('m_spur', 'דרבן', 'jSpur', 'Shift'), mMount = med('m_dismount', 'חיות', 'jMount', 'H'); // the wheel of the animals (ui/wheel.js)
-  const mFocus = med('m_focus', 'מיקוד', 'jFocus', 'Q'), mLamp = med('m_lamp', 'נר שמן', 'jLamp', 'L'), mHand = med('m_hand', 'שיחה', 'jHand', 'E');
+  const mCam = med('m_camera', 'מצלמה', 'jCam', 'V'), mLamp = med('m_lamp', 'נר שמן', 'jLamp', 'L'), mHand = med('m_hand', 'שיחה', 'jHand', 'E');
   const sub = el('div', 'a', '<span class="jt"></span>'); sub.id = 'jSub'; sub.hidden = true;
-  const keys = el('div', 'a', '<span><kbd>[E]</kbd>שיחה</span><span><kbd>[M]</kbd>מפה</span><span><kbd>[Tab]</kbd>גלגל</span><span><kbd>[Q]</kbd>מיקוד</span><span><kbd>[L]</kbd>נר</span><span><kbd>[Esc]</kbd>תפריט</span>'); keys.id = 'jKeys';
+  const keys = el('div', 'a', '<span><kbd>[E]</kbd>שיחה</span><span><kbd>[M]</kbd>מפה</span><span><kbd>[Tab]</kbd>גלגל</span><span><kbd>[V]</kbd>מצלמה</span><span><kbd>[L]</kbd>נר</span><span><kbd>[Esc]</kbd>תפריט</span>'); keys.id = 'jKeys';
   for (const [n, t, f, k] of [['m_map', 'מפה (M)', () => openPanel('chart'), 'M'], ['m_scroll3', 'משימות (J)', () => openPanel('quests'), 'J'], ['m_pause', 'תפריט (Esc)', () => openPause(), 'Esc']]) {
     const b = el('button', '', img(n) + `<kbd>${k}</kbd>`); b.title = t; b.setAttribute('aria-label', t); b.onclick = f; small.append(b);
   }
-  hud.append(eagles, coins, when, hp, st, fo, comp, dist, quest, small, mSpur, mMount, mFocus, mLamp, mHand, sub, keys);
+  hud.append(eagles, coins, when, hp, st, comp, dist, quest, small, mSpur, mMount, mCam, mLamp, mHand, sub, keys);
   const mini = $id('mini'), zone = $id('zone');
 
   // ---------- Layout ----------
@@ -33,7 +33,7 @@
   // The joystick is under the right thumb, in both ways of holding the phone. Upright, that one thumb does everything: the buttons stand
   // in an arc round the stick, clear of its rim. Held sideways, the left thumb is free, so the buttons are under it.
   // The settings can put the stick on the left (house.stick): then the buttons are on the right. What is only read is at the top.
-  const READ = (l, t, w) => ({ eagles: { l, t }, hp: { l, t: t + 28, w }, st: { l, t: t + 43, w: w * 0.9 }, fo: { l, t: t + 58, w: w * 0.79 }, coins: { l, t: t + 76 }, when: { l, t: t + 95 } });
+  const READ = (l, t, w) => ({ eagles: { l, t }, hp: { l, t: t + 28, w }, st: { l, t: t + 43, w: w * 0.9 }, coins: { l, t: t + 61 }, when: { l, t: t + 80 } });
   const LAND = { ...READ(16, 12, 92),
     comp: { cx: 1, t: 8, w: 210, h: 30 }, dist: { cx: 1, t: 40, w: 210 },
     mini: { r: 16, t: 10, w: 104, h: 104 }, quest: { r: 128, t: 12, w: 134 }, small: { r: 128, t: 66 },
@@ -45,18 +45,18 @@
     sub: { l: 12, r: 12, b: 306 }, keys: { r: 14, b: 14 },
   };
   const THUMB = {
-    land: { right: { zone: { r: 36, b: 32, w: 122, h: 122 }, mHand: { l: 26, b: 34, w: 70 }, mFocus: { l: 108, b: 28, w: 50 }, mMount: { l: 100, b: 94, w: 50 }, mSpur: { l: 32, b: 122, w: 50 }, mLamp: { l: 170, b: 28, w: 46 }, sub: { l: 226, r: 176, b: 16 }, act: { l: 20, b: 200 } },
-      left: { zone: { l: 36, b: 32, w: 122, h: 122 }, mHand: { r: 26, b: 34, w: 70 }, mFocus: { r: 108, b: 28, w: 50 }, mMount: { r: 100, b: 94, w: 50 }, mSpur: { r: 32, b: 122, w: 50 }, mLamp: { r: 170, b: 28, w: 46 }, act: { r: 20, b: 200 } } },
-    port: { right: { zone: { r: 34, b: 44, w: 124, h: 124 }, mHand: { r: 141, b: 153, w: 72 }, mFocus: { r: 181, b: 89, w: 50 }, mMount: { r: 75, b: 191, w: 50 }, mSpur: { r: 13, b: 174, w: 50 }, mLamp: { r: 170, b: 24, w: 46 }, act: { r: 74, b: 254 } },
-      left: { zone: { l: 24, b: 36, w: 124, h: 124 }, mHand: { r: 20, b: 40, w: 72 }, mFocus: { r: 104, b: 34, w: 50 }, mMount: { r: 98, b: 100, w: 50 }, mSpur: { r: 30, b: 130, w: 50 }, mLamp: { r: 168, b: 34, w: 46 }, act: { r: 20, b: 200 } } },
+    land: { right: { zone: { r: 36, b: 32, w: 122, h: 122 }, mHand: { l: 26, b: 34, w: 70 }, mCam: { l: 108, b: 28, w: 50 }, mMount: { l: 100, b: 94, w: 50 }, mSpur: { l: 32, b: 122, w: 50 }, mLamp: { l: 170, b: 28, w: 46 }, sub: { l: 226, r: 176, b: 16 }, act: { l: 20, b: 200 } },
+      left: { zone: { l: 36, b: 32, w: 122, h: 122 }, mHand: { r: 26, b: 34, w: 70 }, mCam: { r: 108, b: 28, w: 50 }, mMount: { r: 100, b: 94, w: 50 }, mSpur: { r: 32, b: 122, w: 50 }, mLamp: { r: 170, b: 28, w: 46 }, act: { r: 20, b: 200 } } },
+    port: { right: { zone: { r: 34, b: 44, w: 124, h: 124 }, mHand: { r: 141, b: 153, w: 72 }, mCam: { r: 181, b: 89, w: 50 }, mMount: { r: 75, b: 191, w: 50 }, mSpur: { r: 13, b: 174, w: 50 }, mLamp: { r: 170, b: 24, w: 46 }, act: { r: 74, b: 254 } },
+      left: { zone: { l: 24, b: 36, w: 124, h: 124 }, mHand: { r: 20, b: 40, w: 72 }, mCam: { r: 104, b: 34, w: 50 }, mMount: { r: 98, b: 100, w: 50 }, mSpur: { r: 30, b: 130, w: 50 }, mLamp: { r: 168, b: 34, w: 46 }, act: { r: 20, b: 200 } } },
   };
   // Desktop: the same places, and the medallions in one row at the bottom right, each with its key.
   const DESK = { ...LAND, zone: { r: 36, b: 32, w: 122, h: 122 },
     mini: { r: 16, t: 12, w: 124, h: 124 }, quest: { r: 150, t: 12, w: 170 }, small: { r: 150, t: 66 }, sub: { l: 200, r: 200, b: 44 },
-    mHand: { r: 22, b: 30, w: 46 }, mFocus: { r: 80, b: 30, w: 46 }, mLamp: { r: 138, b: 30, w: 46 },
+    mHand: { r: 22, b: 30, w: 46 }, mCam: { r: 80, b: 30, w: 46 }, mLamp: { r: 138, b: 30, w: 46 },
     mMount: { r: 196, b: 30, w: 46 }, mSpur: { r: 254, b: 30, w: 46 },
   };
-  const nodes = { eagles, coins, when, hp, st, fo, comp, dist, quest, small, mini, zone, mSpur, mMount, mFocus, mLamp, mHand, sub, keys };
+  const nodes = { eagles, coins, when, hp, st, comp, dist, quest, small, mini, zone, mSpur, mMount, mCam, mLamp, mHand, sub, keys };
   const U = (n) => `calc(var(--u) * ${n})`;
   let mode = '', side = 'right'; try { if (localStorage.getItem('house.stick') === 'left') side = 'left'; } catch {}
   window.__stickSide = (v) => { if (v) { side = v; try { localStorage.setItem('house.stick', v); } catch {} layout(); } return side; };
@@ -82,7 +82,7 @@
   }
 
   // ---------- State ----------
-  let stamina = 1, focus = 1, focusUntil = 0, hood = false, lampOn = false, lamp = null;
+  let stamina = 1, hood = false, lampOn = false, lamp = null;
   window.hudTired = false;
   const HEB = ['צ', 'צמז', 'מז', 'דמז', 'ד', 'דמע', 'מע', 'צמע'];
   const dirs = $id('jDirs');
@@ -98,12 +98,10 @@
 
   function tick(now) {
     const dt = Math.min(0.2, (now - last) / 1000); last = now;
-    // Stamina really limits sprinting on foot. Focus drains while it is on.
+    // Stamina really limits sprinting on foot.
     if (window.hudSprint) stamina = Math.max(0, stamina - dt / 14); else stamina = Math.min(1, stamina + dt / 9 * (window.__prog ? __prog.k.rest : 1));
     if (stamina <= 0) window.hudTired = true; else if (stamina > 0.35) window.hudTired = false;
-    const focusing = now < focusUntil; if (!focusing) focus = Math.min(1, focus + dt / 20);
     set('st', Math.round(stamina * 100), (v) => { st.querySelector('i').style.width = (100 - v) * 0.86 + '%'; });
-    set('fo', Math.round(focus * 100), (v) => { fo.querySelector('i').style.width = (100 - v) * 0.86 + '%'; });
     set('hp', Math.round((window.hudHP ?? 1) * 100), (v) => { hp.querySelector('i').style.width = (100 - v) * 0.86 + '%'; }); // health falls only in a fight (combat.js)
     // Purse and pursuit.
     set('coins', typeof trip !== 'undefined' && trip.state ? trip.state.coins : 0, (v) => { $id('jCoinN').textContent = v; });
@@ -135,26 +133,20 @@
     set('mount', flying ? 'eagle' : riding ? p.mount || 'horse' : '', (v) => { const [n, t] = { eagle: ['m_eagle', 'נחיתה'], donkey: ['m_donkey', 'חמור'], camel: ['m_camel', 'גמל'], horse: ['m_dismount', 'סוס'] }[v] || ['m_dismount', 'חיות']; mMount.querySelector('img').src = `ui/${n}.webp`; mMount.querySelector('span').textContent = t; mMount.setAttribute('aria-label', t); mMount.classList.toggle('on', flying); });
     mSpur.classList.toggle('on', typeof running !== 'undefined' && running);
     mHand.classList.toggle('hot', !$id('speak').hidden);
-    mFocus.classList.toggle('on', focusing); mLamp.classList.toggle('on', lampOn);
+    mLamp.classList.toggle('on', lampOn);
     if (lamp) { lamp.position.set(p.x, p.y + 1.5, p.z); }
     requestAnimationFrame(tick);
   }
 
   // ---------- Actions ----------
   function talk() { if (!$id('speak').hidden) $id('speak').click(); else openPanel('information'); }
-  function doFocus() {
-    if (focus < 0.25) { toast('צריך לנוח רגע לפני שמתרכזים שוב'); return; }
-    focusUntil = performance.now() + 5000; focus = Math.max(0, focus - 0.6);
-    const goal = !$id('goal').hidden ? __src($id('goalLabel')) : '';
-    toast(goal ? 'מיקוד · ' + goal : 'מיקוד · ' + __src($id('here')));
-  }
   function toggleLamp() {
     lampOn = !lampOn;
     if (lampOn && !lamp && window.THREE && window.__scene) { lamp = new THREE.PointLight(0xffa956, 6, 16, 1.5); window.__scene.add(lamp); }
     if (lamp) lamp.visible = lampOn;
     toast(lampOn ? 'נר השמן דולק' : 'נר השמן כבה');
   }
-  mHand.onclick = talk; mFocus.onclick = doFocus; mSpur.onclick = () => $id('run').click();
+  mHand.onclick = talk; mCam.onclick = cycleCamera; mSpur.onclick = () => $id('run').click();
   // נר שמן: tap toggles the light, a long press opens the wheel.
   let pressT = 0, pressed = false;
   mLamp.addEventListener('pointerdown', (e) => { pressed = false; clearTimeout(pressT); pressT = setTimeout(() => { pressed = true; openWheel(e); }, 450); });
@@ -232,7 +224,6 @@
     if (e.code === 'Tab' && !panel.open && pause.hidden) { e.preventDefault(); if (wheel.hidden) openWheel(); }
     else if (!wheel.hidden && /^Digit[1-8]$/.test(e.code)) { pick(+e.code.slice(5) - 1); closeWheel(true); }
     else if (e.repeat || panel.open || !pause.hidden) return;
-    else if (e.code === 'KeyQ') doFocus();
     else if (e.code === 'KeyL') toggleLamp();
     else if (e.code === 'KeyJ') openPanel('quests');
     else if (e.code === 'KeyE' && !$id('speak').hidden) $id('speak').click();

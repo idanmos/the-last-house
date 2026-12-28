@@ -14,16 +14,20 @@ let trailEnd=744,trailSign=0,freeLook=0,waitOnTrail=0,restingHorse=null,rideRead
 const pad={x:0,y:0,dash:false,buttons:[],lookX:0,lookY:0};
 const footfalls=[],particles=[];
 let autoLook=true,stickBasis=null,followTail=0,manualLook=0,lastStick=0;
-// The preset describes the camera boom, relative lift, downward angle and field scale.
+// The preset describes the camera boom, relative lift, downward angle, field scale, and how far it stands to the side of the player.
+// still: the camera keeps its direction and the player runs about in front of it, as in a broadcast of a match.
 // Short easing keeps a second tap continuous in the middle of a move.
 const lenses={
- follow:{name:'מעקב מוגבה',shape:[1,.127,.093,1]},
- wide:{name:'מבט רחב',shape:[1.51,.268,.254,1.13]},
- high:{name:'מבט מלמעלה',shape:[1.46,1.30,.828,1.025]},
- first:{name:'גוף ראשון',shape:[1,0,0,1]},
- manual:{name:'מבט ידני',shape:[1,.127,.093,1]}
+ follow:{name:'מעקב מוגבה',shape:[1,.127,.093,1,1]},
+ close:{name:'מעל הכתף',shape:[.6,.04,.03,.96,2.4]},
+ wide:{name:'מבט רחב',shape:[1.51,.268,.254,1.13,0]},
+ field:{name:'מבט שידור',still:true,shape:[2.4,.42,.47,.74,0]},
+ low:{name:'מבט נמוך',shape:[1.05,-.27,-.2,1.06,.8]},
+ high:{name:'מבט מלמעלה',shape:[1.46,1.30,.828,1.025,0]},
+ first:{name:'גוף ראשון',shape:[1,0,0,1,0]},
+ manual:{name:'מבט ידני',still:true,shape:[1,.127,.093,1,0]}
 };
-const cameraOrder=Object.keys(lenses);
+const cameraOrder=Object.keys(lenses).filter(k=>k!=='manual'); // what the button goes through: every press looks different
 let lens='follow',lastOutside='follow',lastAuto='follow',blendFrom=null,blendAt=0;
 function cameraShape(){
  const dst=lenses[lens].shape;
@@ -38,15 +42,15 @@ function updateCameraControl(){
  button.classList.toggle('on',autoLook);button.title=title+' (V)';button.setAttribute('aria-label',title);
  $('cameraIcon').setAttribute('href','#cam-'+lens);$('cameraSelect').value=lens
 }
-function nextLens(){return cameraOrder[(cameraOrder.indexOf(lens)+1)%cameraOrder.length]}
+function nextLens(){const next=cameraOrder[(cameraOrder.indexOf(lens)+1)%cameraOrder.length];return next==='first'&&window.__flight?.on?cameraOrder[0]:next} // the bird is always seen from outside
 function setLens(mode,announce=true,animate=true){
  if(!Object.hasOwn(lenses,mode))return;
  const switchingEyes=first||mode==='first';
  blendFrom=animate&&!switchingEyes?cameraShape():null;blendAt=time;
  if(mode!=='first')lastOutside=mode;
- if(mode!=='manual')lastAuto=mode;
+ if(!lenses[mode].still)lastAuto=mode;
  const prevFollow=autoLook;
- lens=mode;first=mode==='first';autoLook=mode!=='manual';
+ lens=mode;first=mode==='first';autoLook=!lenses[mode].still;
  if(prevFollow!==autoLook)stickBasis=null;
  manualLook=followTail=0;
  updateCameraControl();
@@ -55,7 +59,7 @@ function setLens(mode,announce=true,animate=true){
 function userCamera(mode){
  // Finish the temporary quest view before applying the player's explicit choice.
  if(typeof lookingFromRoof!=='undefined'&&lookingFromRoof)stopScan();
- if(mode!=='manual')pitch=mode==='first'?-.009:p.riding?-.088:-.049;
+ if(mode!=='manual'&&!window.__flight?.on)pitch=mode==='first'?-.009:p.riding?-.088:-.049;
  setLens(mode)
 }
 function cycleCamera(){userCamera(nextLens())}

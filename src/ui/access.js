@@ -36,7 +36,7 @@ addEventListener('keydown', (e) => { if (runToggle && !e.repeat && /^Shift/.test
 
 // ---------- choosing the keys (computers) ----------
 // The game listens to fixed keys. A chosen key is turned into the fixed one before the game sees it.
-const ACTS = [['הליכה קדימה', 'KeyW'], ['הליכה אחורה', 'KeyS'], ['הליכה שמאלה', 'KeyA'], ['הליכה ימינה', 'KeyD'], ['ריצה', 'ShiftLeft'], ['מעוף ונחיתה', 'KeyZ'], ['שיחה ומכה', 'KeyE'], ['מיקוד והדיפה', 'KeyQ'], ['החלפת נשק', 'KeyX'], ['רכיבה', 'KeyH'], ['נר שמן', 'KeyL'], ['מפה', 'KeyM'], ['יומן', 'KeyJ']];
+const ACTS = [['הליכה קדימה', 'KeyW'], ['הליכה אחורה', 'KeyS'], ['הליכה שמאלה', 'KeyA'], ['הליכה ימינה', 'KeyD'], ['ריצה', 'ShiftLeft'], ['מעוף ונחיתה', 'KeyZ'], ['שיחה ומכה', 'KeyE'], ['מצלמה', 'KeyV'], ['הדיפה בקרב', 'KeyQ'], ['החלפת נשק', 'KeyX'], ['רכיבה', 'KeyH'], ['נר שמן', 'KeyL'], ['מפה', 'KeyM'], ['יומן', 'KeyJ']];
 let keys = {}; try { keys = JSON.parse(LS('house.keys') || '{}') || {}; } catch {}
 const keyOf = (c) => keys[c] || c, name = (c) => c.replace(/^Key|^Digit/, '').replace('ShiftLeft', 'Shift').replace('ArrowUp', '↑').replace('ArrowDown', '↓').replace('ArrowLeft', '←').replace('ArrowRight', '→');
 const bare = (t) => t.replace(/[[\]]/g, ''), labels = () => document.querySelectorAll('#jhud kbd').forEach((k) => { const c = k.dataset.code || (k.dataset.code = /^[A-Z]$/.test(bare(k.textContent)) ? 'Key' + bare(k.textContent) : k.textContent === 'Shift' ? 'ShiftLeft' : '-'); if (c !== '-') k.textContent = k.textContent.startsWith('[') ? '[' + name(keyOf(c)) + ']' : name(keyOf(c)); });

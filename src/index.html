@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="he" dir="rtl" data-version="145">
+<html lang="he" dir="rtl" data-version="146">
 <head>
 <meta charset="utf-8"><script>// where the link opens the game: #caravan, #market, #huldah, #pools, #theatre (in Caesarea), or #at-<id of a place in land/sites.json>. claude.ai passes on only a plain #name
 window.__at=()=>{const h=location.hash.slice(1).replace(/^eagle-/,'');return(new URLSearchParams(location.search).get('at')||(/^at[-=]/.test(h)?h.slice(3):/^(caravan|market|huldah|pools|glass|theatre|theatre-seats|sail-[a-z0-9-]+)$/.test(h)?h:'')).toLowerCase()};
@@ -112,7 +112,7 @@ window.__soon={};for(const f of['sites.json?v=144','hamlets.json?v=121'])__soon[
 <section id="options" hidden>
 <div class="sub">הבית האחרון · ירושלים 66 לספירה</div>
 <button id="travelMenu" class="primary">מסעות · הליכה ורכיבה אוטומטית</button>
-<label class="cameraRow">מצלמה<select id="cameraSelect"><option value="follow">מעקב מוגבה</option><option value="wide">מבט רחב</option><option value="high">מבט מלמעלה</option><option value="first">גוף ראשון</option><option value="manual">מבט ידני</option></select></label>
+<label class="cameraRow">מצלמה<select id="cameraSelect"><option value="follow">מעקב מוגבה</option><option value="close">מעל הכתף</option><option value="wide">מבט רחב</option><option value="field">מבט שידור</option><option value="low">מבט נמוך</option><option value="high">מבט מלמעלה</option><option value="first">גוף ראשון</option><option value="manual">מבט ידני</option></select></label>
 <div id="roles" class="menurow" hidden style="display:none!important"><button data-role="pilgrim" aria-pressed="true">עולה רגל יהודי</button><button data-role="fighter" aria-pressed="false">לוחם יהודי</button></div>
 <p id="identity" class="muted"></p>
 <button class="secondary" id="access" aria-pressed="false">ביקור כעולה רגל</button>
@@ -149,7 +149,7 @@ window.__soon={};for(const f of['sites.json?v=144','hamlets.json?v=121'])__soon[
 <p id="compatInfo" class="muted" hidden>מצב תאימות פעיל. לתנועה חלקה יותר אפשר לנסות <a id="fullLaunch" href="?gpu=1">פתיחה מחדש עם האצה גרפית</a>.</p>
 <div id="streamInfo" hidden><div><span class="streamLight"></span><strong id="streamState">פרטי הסביבה</strong></div><span id="streamMeter" dir="ltr"></span><label>שיפור פרטים ברקע<input type="checkbox" id="streamToggle" checked></label></div>
 <label hidden>מד ביצועים<input type="checkbox" id="showFPS"></label>
-<p class="muted">לחצו על הספר כדי לבחור משימה. כשמתקרבים לתגלית תופיע פעולה בתחתית המסך. במחשב מקש F מפעיל אותה.</p><p class="muted">כפתור המצלמה עובר בין חמישה מצבים. כשהכפתור מוזהב, המצלמה עוקבת אחרי התנועה. במצב ידני גררו כדי לבחור לאן להביט. אפשר לבחור מצלמה גם בראש התפריט.</p>
+<p class="muted">לחצו על הספר כדי לבחור משימה. כשמתקרבים לתגלית תופיע פעולה בתחתית המסך. במחשב מקש F מפעיל אותה.</p><p class="muted">כל לחיצה על כפתור המצלמה עוברת לזווית אחרת. במבט שידור המצלמה שומרת על הכיוון והדמות רצה מולה. גררו כדי לבחור לאן להביט. אפשר לבחור מצלמה גם בראש התפריט.</p>
 <p class="desktop">מקש G פותח את המסעות. מקש R משהה וממשיך הליכה אוטומטית. מקש C עובר למבט ידני ומחזיר למצלמה הקודמת. משימות ותרמיל עם B. H פותח את גלגל החיות ומוריד מהחיה, מעקב אחרי השביל עם R, שיחה עם F ויומן מסע עם J. הולכים עם WASD או החצים ורצים עם Shift. גוררים את העכבר כדי להסתכל סביב, או מסתובבים עם Q ו־E. הגלגלת משנה את המרחק מהדמות. T פותח את השעון, V עובר למצלמה הבאה, M פותח מפה ו־Esc חוזר למשחק.</p>
 <p class="touch">מחוץ להר הבית לוחצים על כפתור החיות ובוחרים בגלגל סוס, חמור, גמל או נשר. בקרבת אדם ניתן ללחוץ על שיחה. גוררים את העיגול השמאלי כדי ללכת ואת שאר המסך כדי להביט סביב. בגוף שלישי אפשר לקרב ולהרחיק את המצלמה בצביטה בשתי אצבעות. סמל הריצה מחליף בין הליכה לריצה ובין רכיבה לדהרה. ליד השביל המזרחי אפשר להפעיל מעקב, להביט סביב בגרירה ולקחת שליטה בכל רגע בתנועה עם הג׳ויסטיק. לחיצה על המפה מאפשרת לעבור בין אתרים.</p>
 <details><summary>תצוגה וביצועים</summary><p>בכרום באייפון המשחק נפתח במצב תאימות עם פחות פרטים. במכשירים אחרים העיר מוצגת ב־WebGL 2 עם גיבוי תוכנה. במחשב, בתצוגת הסוס והרוכב מופעל Three.js עם WebGPU או WebGL 2 במכשיר תומך. המימייה נעזרת ב־Rapier. מד הביצועים מציג את זמני הכנת הדמויות והגשת הפריים ב־JavaScript. בשורת City מופיעים נפח המאגרים של מבני העיר והנוף ומספר המשולשים שנשלחו לציור שלהם במבט הנוכחי. המד אינו מודד ישירות את זמן המעבד הגרפי.</p><a href="vendor/three-LICENSE.txt" target="_blank">Three.js</a><a href="vendor/rapier-LICENSE.txt" target="_blank">Rapier</a></details>

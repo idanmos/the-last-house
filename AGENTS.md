@@ -35,24 +35,24 @@ The owner writes in Hebrew. Answer in Hebrew, short and without jargon.
 
 | | |
 |---|---|
-| Live | **version 145**, 28 December 2026 |
+| Live | **version 146**, 28 December 2026 |
 | Where | https://claude.ai/artifact/WgfgJgLeETfBJxJiCDE2SP (public page, published by Claude) |
-| `main` | version 145, file for file what is live (checked by hash), except what section 12 lists |
+| `main` | version 146, file for file what is live (checked by hash), except what section 12 lists |
 | In work | nothing half done. Next: item 1 of section 4 |
 
 The version number is `data-version` in `src/index.html`.
 
 ## 4. Open list, in order
 
-**1. Measure the first arrival in Jerusalem again.** It took 22.3 s on the owner's iPhone with version 127 (city 20.2, animals 9.4, houses 6.9). In 139 the 49 packs of the city travel six at a time and no longer wait for each other; on the bench, with a line of 8 MB a second, the wait fell from 63 to 29 s. Done when a report from the iPhone shows it. Next to look at if it is still long: the animals and the caravan. Tool: `NET=8 node firstload.js`.
+**1. A steady 60 on the owner's iPhone.** Version 145 in the market and the streets of Jerusalem: middle 39 frames a second, 29 at the slowest, because the game remembered "30" from an old version and then spent the time left on more pixels. 146 measures anew and tries 60 with a slightly softer picture first (`game/pace.js`, `bench/pace.js`). Done when a report from the iPhone shows it. The same report said "still loading: city" after minutes and one small picture that took 291 s; neither is explained.
 
 **2. Left to the models** (with the generators in `raw/`):
    1. The old flat stairs to a roof: at Tekoa one runs across the door of a side room (`part()` in town.py, `village.js`).
    2. Caesarea and Masada are closed at the borders of their pieces, and Caesarea from the air too (`raw/caesarea/build/air/air.sh`; `holes.py` and `top.py` in `raw/game-source/baked-sites` measure what is open). Left: the finest stones of Caesarea have no roofs that only a bird sees, so `baked.js` shows the middle ones while the eagle flies. A full new packing (24 files, 185 MB) would mend that too.
 
-**3. Memory on phones.** A run of 142 on the owner's iPhone ended after 15 s without a word; the phone probably closed the page (not proven). Measured in Chromium with a phone's settings, 144 against 145: textures on the chip 298 -> 144 MB, the page in play about 985 -> 875 MB. **The peak while loading did not fall for certain** (1.2 to 1.3 GB, it differs from run to run). Next to win: `_visCells` (24 MB, but the fallback renderer reads it), the light volume (22), the horizon in `wild.js` (9), the text of the packs while they are unpacked. The next report from the iPhone tells a refresh by the site from a cut-off.
+**3. Memory on phones.** A run of 142 on the owner's iPhone ended after 15 s without a word; the phone probably closed the page (not proven). Measured in Chromium with a phone's settings, 144 against 145: textures on the chip 298 -> 144 MB, the page in play about 985 -> 875 MB. **The peak while loading did not fall for certain** (1.2 to 1.3 GB, it differs from run to run). Next to win: `_visCells` (24 MB, but the fallback renderer reads it), the light volume (22), the horizon in `wild.js` (9), the text of the packs while they are unpacked. The first run of 145 on his iPhone was not cut off.
 
-**Waits for the owner:** a performance report from the market of Jerusalem on his iPhone; how the wheel of the animals feels under a finger; sound and speed on a Mac.
+**Waits for the owner:** a performance report of 146 from the market of Jerusalem on his iPhone; how the wheel of the animals feels under a finger; sound and speed on a Mac.
 
 ## 5. Plans, and ideas that are not approved
 
@@ -119,6 +119,8 @@ node --expose-gc tests.js phone    # loads, right to left, no errors, memory
 node tests.js desk                 # saved spot, draw calls, still picture (then: python3 stillcmp.py)
 node tests.js link                 # ?at=herodium
 node wheelt.js                     # the wheel of the animals: finger, keys, gamepad
+node cams.js '#market'              # every view of the camera button while walking: nothing jumps
+node pace.js                       # how resolution and detail are chosen, on invented devices; SAVED=1 from a remembered 30
 node mountc.js city|story          # calling and riding each animal
 node doors.js '#market' 2 [pics]  # in and out of the doors nearest to the arrival: nothing jumps, not the player and not the view. FARM=1 village doors, FIRST=1 first person, PHONE=1
 node ride.js horse|donkey|camel    # getting on and off in pictures, from the side; the body never jumps
@@ -201,7 +203,7 @@ One file owns the land right outside the walls: the city wall itself with its to
 
 ## 9. Limits
 
-- iPhone: 60 frames a second is the aim. Measured once, on version 127, iPhone with iOS 27.3 in Chrome, at Caesarea: middle 59.9, 2.6% uneven frames, script 4.7 ms a frame, 244 draws, 631 thousand triangles. The market of Jerusalem, the densest place, was never measured.
+- iPhone: 60 frames a second is the aim. Measured once, on version 127, iPhone with iOS 27.3 in Chrome, at Caesarea: middle 59.9, 2.6% uneven frames, script 4.7 ms a frame, 244 draws, 631 thousand triangles. The market of Jerusalem on version 145: middle 39.4, slowest 29, 1.6% uneven, script 5.3 ms, 470 draws, 884 thousand triangles; arrival 14.3 s (22.3 on 127).
 - The simulation runs 30 times a second on a phone, and the picture is interpolated between steps. Anything that moves must be interpolated too.
 - Memory on a phone: aim under 400 MB.
 - The current host: a version holds at most 512 files and 256 MiB.
@@ -274,6 +276,7 @@ Credits and licences of others' work: `game/credits.txt`, `licenses/`, `raw/mode
 - **v136 to v141:** no word yet.
 - **v142:** the game refreshed by itself; plants grow out of the stones; things shake in place when the camera moves. All three in 143.
 - **Before 144:** getting on and off a donkey, a horse or a camel must be natural.
+- **v145:** "Everything is really, really excellent." Only: the focus button should change the camera, as in FIFA, something else every time; he saw everything through the eyes; perhaps a camera instead of an eye. Done in 146.
 
 ## 14. Versions
 
@@ -300,6 +303,7 @@ Credits and licences of others' work: `game/credits.txt`, `licenses/`, `raw/mode
 - **143**: after a cut-off the game goes on by itself at the same spot (`restarted` in `game/save-and-settings.js`; not twice in three minutes); one slow moment no longer halves the pixels for the rest of the run (`cooling()` in `render/stream.js`); the camera, people and animals are drawn between two steps, so nothing shakes on phones; plants never grow out of paving, floors, walls or boulders; the surroundings of Jerusalem (walls, valleys, tombs, gardens) are at the level of the sample street (`land/outskirts.js`, set `mtj`).
 - **144**: one gets on and off a horse, a donkey and a camel with the whole body, and the camel kneels for it (`vault()` in `people/human.js`, `game/mounts.js`); every house is entered and left through its own door in one walk, with no black screen (`city/passage.js`, `city/rooms.js`); the roofs and paving of Caesarea and Masada are closed; the garden of the Northern Palace; Magdala, Yodfat and Gamla by the excavations, with what the siege of Gamla left behind (seen in the siege only).
 - **145**: phones pack their pictures for the graphics chip at a quarter of the size (`shared/astc.js`, `engine/squeeze.js`; `&astc=0` switches it off to compare); the street and the houses share one set of surfaces; the paving is six small pictures on a phone (`raw/tests/paving-phone.py`); the far houses of Jerusalem are drawn again (their shader was broken in 143 and 144).
+- **146**: the focus button, which did nothing, is a camera button: seven views (`lenses` in `core/motion.js`), on foot, riding and in flight; `field` keeps its direction, as in a broadcast. Arriving at a place no longer switches to first person. The game tries for 60 frames before it settles for 30.
 
 ## 15. How the work was checked, and what never was
 
@@ -328,6 +332,7 @@ Checked on the bench only: everything since 122. Never checked: a real browser r
 | 2026-12-28 | Claude | version 143: surroundings of Jerusalem, a steady camera, plants off the stone, going on after a cut-off | see `git log` |
 | 2026-12-28 | Claude | version 144: natural riding and doors, whole roofs, Magdala, Yodfat, Gamla and Masada's garden by the sources | see `git log` |
 | 2026-12-28 | Claude | version 145: packed textures on phones, the far houses drawn again | see `git log` |
+| 2026-12-28 | Claude | version 146: the camera button, 60 frames before 30 | see `git log` |
 | 2026-12-28 | Claude | originals of the first version; the generators run from a clone | 75f1634 to 969b587 |
 | 2026-12-27 | Claude | this file | see `git log AGENTS.md` |
 | 2026-12-28 | Claude | raw materials, research and notes in `raw/`; old versions on the branch `archive` | 9338241 to a7dd657 |

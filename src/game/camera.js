@@ -7,7 +7,7 @@ const camAuto={tilt:0,free:1,t:-1,up:0,rise:0,eye:0,hid:false,yaw:0,spin:0};
 function camera(aspect){return window.__flight?__flight.view(aspect,walkerCamera):walkerCamera(aspect)} // the eagle's own view, and the way to it and back (game/flight.js)
 function walkerCamera(aspect){
  const M=mountOf(),sunk=p.riding?window.__mounts?.lift()||0:0; // sunk: a camel that kneels takes the rider down with it
- const [reach,lift,dip,scale]=first?lenses.first.shape:cameraShape();
+ const [reach,lift,dip,scale,aside]=first?lenses.first.shape:cameraShape();
  const fresh=camAuto.t<0,cdt=fresh?0:clamp(time-camAuto.t,0,.1);camAuto.t=time; // fresh: placed anew, so nothing to glide from. No time passed (cdt 0) is not a reason to jump
  let fh=aspect<.8?.906:aspect<1.2?.76:.62;
  if(first&&current===1&&aspect<.82)fh=max(fh,min(1.51,.616/aspect));
@@ -35,7 +35,7 @@ function walkerCamera(aspect){
  let dist=d*cos(tilt*.66),shoulder=.245*d*clamp((p.z-7)/16,0,1)*clamp((32-abs(p.x))/10,0,1)*clamp((49-p.z)/9,0,1);
  if(!first&&!p.riding&&p.x< -321&&p.x> -855&&abs(p.z-pilgrimZ(p.x))<3)shoulder=.081*d;
  // AC-style Over-the-Shoulder cinematic framing & subtle organic stride cadence weight
- if(!first&&!p.riding&&lens==='follow')shoulder=max(shoulder,(aspect>.95?.135:.065)*d);
+ if(!first&&!p.riding)shoulder=max(shoulder,(aspect>.95?.135:.065)*aside*d);
  const camBob=p.riding?sin(p.phase*2.)*.028*smooth(1,6,p.pace):sin(p.phase*2.)*.018*p.gait+sin(time*1.35)*.006*(1-p.gait);
  let vx=-sin(yaw)*dist+cos(yaw)*shoulder,vz=cos(yaw)*dist+sin(yaw)*shoulder;
  // Lift the camera and tip it back toward the street. The collision ray
@@ -48,7 +48,7 @@ function walkerCamera(aspect){
  if(!first){
   const boom=tl=>{const dd=d*cos(tl*.66);return [-sin(yaw)*dd+cos(yaw)*shoulder,cos(yaw)*dd+sin(yaw)*shoulder,p.y+offFor(tl)+d*lift+camBob]};
   let want=0;
-  if(!p.riding&&lens==='follow'){ // blocked: try the boom higher and steeper before pulling it in
+  if(!p.riding&&lens!=='high'){ // blocked: try the boom higher and steeper before pulling it in
    const plain=freeOf(...boom(clamp(pitch,-1.36,.385)));
    if(plain<(camAuto.up?.97:.88)){
     let best=plain;

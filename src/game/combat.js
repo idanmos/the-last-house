@@ -101,7 +101,7 @@
       st.textContent = `#jFight{position:absolute;inset:0;pointer-events:none;z-index:6}#jFight .med{position:absolute;pointer-events:auto;width:calc(var(--u,1px)*64);height:calc(var(--u,1px)*64)}
         
         #jHurt{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 45%,rgba(120,10,0,.55));opacity:0;transition:opacity .35s}
-        #jhud.fight #jHand,#jhud.fight #jLamp,#jhud.fight #jFocus,#jhud.fight #jMount,#jhud.fight #jSpur{visibility:hidden}`;
+        #jhud.fight #jHand,#jhud.fight #jLamp,#jhud.fight #jCam,#jhud.fight #jMount,#jhud.fight #jSpur{visibility:hidden}`;
       document.head.append(st);
       const tap = (id, f) => $(id).addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); f(); });
       tap('jStrike', press); tap('jParry', parry); tap('jWeapon', () => { B.weapon = B.weapon === 'sword' ? 'sling' : 'sword'; weaponMesh(); buttons(true); });
@@ -113,7 +113,7 @@
   // the fight medallions take the places of talk, focus and lamp, in whatever layout the HUD has now
   function seat() {
     const hud = $('jhud'); if (!hud || !ui) return; const H = hud.getBoundingClientRect();
-    for (const [mine, theirs] of [['jStrike', 'jHand'], ['jParry', 'jFocus'], ['jWeapon', 'jLamp']]) {
+    for (const [mine, theirs] of [['jStrike', 'jHand'], ['jParry', 'jCam'], ['jWeapon', 'jLamp']]) {
       const o = $(theirs), m = $(mine); if (!o || !m) continue; const r = o.getBoundingClientRect(); if (!r.width) continue;
       Object.assign(m.style, { left: r.left - H.left + 'px', top: r.top - H.top + 'px', width: r.width + 'px', height: r.height + 'px' });
     }

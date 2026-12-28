@@ -135,7 +135,6 @@ function visit(i){
  if(i===10){setAccess(true);toast('סיור חופשי בדגם · ההיכל')}
  if(i===14)distance=5.7;
  if(i===22){if(first)changeView(false);distance=4.23}
- if(i===15||i===16||i===17||i>=18&&i<29&&i!==22)changeView(true);
  if(restingHorse&&hypot(p.x-restingHorse.x,p.z-restingHorse.z)<2)restingHorse=null;
  freeSpot();faceOpen();
  if(panel.open)panel.close();updatePlace();paintHUD()
