@@ -1,0 +1,5 @@
+const {chromium}=require('playwright'),fs=require('fs');(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const pg=await b.newPage({viewport:{width:500,height:300}});
+await pg.route('**/street.js*',r=>{let s=fs.readFileSync('gnew/street.js','utf8');s=s.replace("function cityTree(x,z,H=8,type=0){","function cityTree(x,z,H=8,type=0){(window.__TL||=[]).push([x,z,H,type,height(x,z)]);").replace("function heritageOlive(x,z,h){","function heritageOlive(x,z,h){(window.__TL||=[]).push([x,z,h,9,height(x,z)]);");r.fulfill({body:s,contentType:'text/javascript'})});
+await pg.goto('http://localhost:8767/index.html?notitle&packs=0',{waitUntil:'commit'});await pg.waitForFunction(()=>document.getElementById('load')?.hidden,null,{timeout:280000});await pg.waitForTimeout(3000);
+const L=await pg.evaluate(()=>__TL);fs.writeFileSync('vol/trees.json',JSON.stringify(L));const c={};L.forEach(t=>c[t[3]]=(c[t[3]]||0)+1);console.log(L.length,c,L.slice(0,4));await b.close()})();
