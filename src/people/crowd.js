@@ -195,14 +195,14 @@ function walkers(p,dt,t){
   if(d<60)__mind.sense(n,d);
   if(n.tx===undefined&&n.wait<=0&&!n.chat&&!n.talk)nextStop(n);
   const goal=n.goal,sits=goal?.here&&n.house?.sit!=null;
-  let vx=0,vz=0,turn=n.angle;
+  let vx=0,vz=0,turn=n.angle,lame=0;
   if(n.tx!==undefined&&!n.talk&&!n.chat&&n.wait<=0){
     const go=__way.aim(n,n.tx,n.tz);let u=go[0]-x,v=go[1]-z,dist=hypot(u,v);if(n.lane!==undefined&&(!goal||goal.step)){u=clamp(u,-4,4);v=pilgrimZ(x+u)+n.lane-z;dist=hypot(u,v)}
     if(dist<.38&&!n.way){
       n.tx=undefined;
       if(!__mind.arrive(n)){n.wait=range(1.55,5.5);if(n.path)n.index=(n.index+1)%n.path.length}
     }else{
-      turn=atan2(u,-v);let speed=min(dist*(n.run?3:1.7)+(goal?.15:0),n.run||n.pace);
+      lame=__way.vain(n,go,dist,stepDt);turn=atan2(u,-v);let speed=min(dist*(n.run?3:1.7)+(goal?.15:0),n.run||n.pace);
       if(abs(y-height(x+u/dist*.49,z+v/dist*.49,y))>.13)speed*=.74;
       vx=u/dist*speed;vz=v/dist*speed
     }
@@ -267,7 +267,7 @@ function walkers(p,dt,t){
   n.stuck=walk<.14*stepDt&&desired>.41?n.stuck+stepDt:0;
   if(n.stuck>.6&&n.tx!==undefined&&n.lane===undefined&&__way.lost(n,n.tx,n.tz,.26))n.stuck=0; // something stands in the way: he looks for a way round
   n.speed=walk/max(.001,stepDt);
-  if(n.stuck>1.6){__mind.fail(n);n.way=null;n.tx=undefined;n.stuck=0;if(n.path)n.index=(n.index+n.path.length-1)%n.path.length;n.wait=.73}
+  if(n.stuck>1.6||lame>9){n.lame=0;__mind.fail(n);n.way=null;n.tx=undefined;n.stuck=0;if(n.path)n.index=(n.index+n.path.length-1)%n.path.length;n.wait=.73}
   n.phase+=walk*TAU/((window.__stride?__stride(n.id,n.run&&!n._av?n.speed:0):1.39)*n.s);n.gait=mix(n.gait,min(1,walk/max(.001,stepDt)/.57),min(1,stepDt*10));
   n.y=height(n.x,n.z,y);n.visualY=max(n.y-.04,mix(n.visualY??n.y,n.y,min(1,stepDt*12)))
  }

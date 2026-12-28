@@ -7,6 +7,7 @@
 //   __way.free(x, z, y, r, self)   may a body of radius r stand here
 //   __way.step(q, x, z, r)   moves q to x, z, or beside what is in the way, or not at all; gives the metres walked
 //   __way.mend(points, r)    a road or a lane with every blocked stretch led round (a generator)
+//   __way.ask(a, b, r, done)  the same through the streets, sought a little in every frame (__way.think): done(points or null). False: too many are asking.
 //   __way.route(a, b, r)     a way round everything that stands still: [[x, z], ...] or null.   __way.aim(q, x, z, r) walks one: the next point to make for
 (() => { 'use strict';
 const C = 0.2, H4 = 4, key = (i, j) => i * 65536 + j, layers = new Map(), sources = new Map(), hand = new Map(); let quiet = 0;
@@ -87,8 +88,14 @@ W.seek = function* (a, b, r = 0.3, o = {}) { const g = o.g || 0.5, most = o.most
       const dy = Math.abs(q.y - n.y); if (dy > rise * (i !== n.i && j !== n.j ? 1.414 : 1)) continue; const c = n.c + (i !== n.i && j !== n.j ? 1.414 : 1) * g * q.w + dy * 3; if (c < q.c) { q.c = c; q.up = n; q.f = c + H(i, j); push(q); } } }
   if (!end) return null; const P = []; for (let n = end; n; n = n.up) P.push([a[0] + n.i * g, a[1] + n.j * g, n.y]); P.reverse();
   // the corners of the squares are pulled straight where the straight line is clear and does not hug a wall
-  const out = [P[0]]; for (let i = 0; i < P.length - 1;) { let k = i + 1; for (let d = 2; i + d < P.length && d < 60; d++) if (W.line(P[i], P[i + d], r + (wide - r) * 0.5, P[i][2])) k = i + d; out.push(P[k]); i = k; yield; } out[out.length - 1] = [b[0], b[1], end.y]; return out; };
+  const out = [P[0]]; for (let i = 0; i < P.length - 1;) { let k = i + 1; for (let d = 2; i + d < P.length && d < (o.pull || 60); d++) if (W.line(P[i], P[i + d], r + (wide - r) * 0.5, P[i][2])) k = i + d; out.push(P[k]); i = k; yield; } out[out.length - 1] = [b[0], b[1], end.y]; return out; };
 W.route = (a, b, r, o) => { const it = W.seek(a, b, r, o); let v; do v = it.next(); while (!v.done); return v.value; };
+// ways through the streets, for errands: squares of 1 m, and what was once looked at is remembered for everybody until something is built or the player is elsewhere
+let streets = new Map(), built = -1, home = [0, 0]; const asked = [];
+const corner = (x, z, y, r) => { let m = null, d = 9; for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) { const u = Math.round(x) + i, v = Math.round(z) + j, l = Math.hypot(u - x, v - z), h = level(u, v, y); if (l < d && h != null && Math.abs(h - y) < 1 && !still(u, v, h, r) && W.line([u, v, h], [x, z], 0.2, h)) { d = l; m = [u, v, h]; } } return m; };
+W.street = function* (a, b, r = 0.27) { if (built !== W.version || streets.size > 60000 || Math.hypot(a[0] - home[0], a[1] - home[1]) > 400) { streets = new Map(); built = W.version; home = a; } const A = corner(a[0], a[1], a[2], r), B = A && corner(b[0], b[1], b[2] ?? level(b[0], b[1], a[2]), r); if (!B) return null; yield; const p = yield* W.seek(A, B, r, { g: 1, cells: streets, most: 8000, wide: 0.6, pull: 14, grade: 0.45 }); if (p) p.push([b[0], b[1]]); return p; };
+W.ask = (a, b, r, done, first) => { if (asked.length > 7 && !first) return false; asked[first ? 'unshift' : 'push']({ it: W.street(a, b, r), done }); return true; };
+W.think = (ms) => { const end = performance.now() + ms; while (asked.length) { const q = asked[0]; let v; do v = q.it.next(); while (!v.done && performance.now() < end); if (!v.done) { asked.push(asked.shift()); return; } asked.shift(); q.done(v.value); if (performance.now() >= end) return; } };
 // a line of points, freed of what stands on it: every stretch that is blocked for a body of radius r is walked round. Gives { p: points, cut: stretches with no way round }
 const known = (x, z) => !(window.__regions && (x > 325 || x < -937 || z > 1550 || z < -980) && window.__regions.heightAt(x, z) == null);
 W.mend = function* (P, r, o = {}) { const Q = [], cut = []; let y = 1e4; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[i + 1]; if (!b) { Q.push([a[0], a[1], i]); break; } const L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.ceil(L / 1)); for (let k = 0; k < n; k++) Q.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n, k ? -1 : i]); }
@@ -113,7 +120,9 @@ const even = (P) => { if (P.length < 2) return P.slice(); const o = []; let left
 W.path = function* (P, r, o) { const m = yield* W.mend(P, r, o); if (m.same) return { pieces: [even(P)], same: true }; const pieces = [[]]; for (const q of m.p) { if (q.jump) pieces.push([]); pieces[pieces.length - 1].push(q); }
   for (let i = 0; i < pieces.length; i++) { let Q = even(pieces[i]); if (Q.length > 4) { const soft = Q.map((_, k) => k > 1 && k < Q.length - 2 && [-3, -2, -1, 0, 1, 2, 3].some(d => Q[k + d] && Q[k + d].round)); for (let n = 0; n < 24; n++) { for (let k = 2; k < Q.length - 2; k++) if (soft[k]) { const x = (Q[k - 1][0] + Q[k][0] * 2 + Q[k + 1][0]) / 4, z = (Q[k - 1][1] + Q[k][1] * 2 + Q[k + 1][1]) / 4; if (!still(x, z, level(x, z, 1e4), r)) { Q[k][0] = x; Q[k][1] = z; } } yield; } Q = even(Q); } pieces[i] = Q; }
   return { pieces: pieces.filter(q => q.length > 1) }; };
-let budget = 0, day = -1; // at most a few ways are sought in one step of time
 W.aim = (q, x, z, r = 0.28) => { let w = q.way; if (w && (Math.hypot(w.x - x, w.z - z) > 0.8 || !w.p.length)) w = q.way = null; if (!w) return [x, z]; while (w.p.length && Math.hypot(w.p[0][0] - q.x, w.p[0][1] - q.z) < 0.35) w.p.shift(); return w.p.length ? w.p[0] : [x, z]; };
-W.lost = (q, x, z, r = 0.28) => { const t = now(); if (t !== day) { day = t; budget = 1; } if (budget < 1 || q.lostAt > t - 4) return false; budget--; q.lostAt = t; const p = W.route([q.x, q.z, q.y], [x, z], r, { most: 1500 }); if (p) q.way = { x, z, p: p.slice(1) }; return !!p; };
+// seconds since somebody last came nearer to the point he makes for: whoever slides to and fro before a step is moving, but gets nowhere
+W.vain = (q, w, l, dt) => { if (q.mx !== w[0] || q.mz !== w[1] || l < q.least - 0.08) { q.mx = w[0]; q.mz = w[1]; q.least = l; return q.lame = 0; } return q.lame = (q.lame || 0) + dt; };
+W.lost = (q, x, z, r = 0.28) => { const t = now(), a = [q.x, q.z, q.y]; if (q.lostAt > t - 4 || asked.length > 7) return false; q.lostAt = t; // true: a way is being sought, first through the streets, then in small squares
+  asked.push({ it: (function* () { return (r < 0.3 && (yield* W.street(a, [x, z]))) || (yield* W.seek(a, [x, z], r, { most: 1500 })); })(), done: (p) => { if (p) q.way = { x, z, p }; } }); return true; };
 })();

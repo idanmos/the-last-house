@@ -69,6 +69,10 @@ Object.assign(M.wishes,{
   there:(n,g)=>{if(g.step&&n.path)n.index=(n.index+1)%n.path.length}},
 });
 const me=()=>M.me;
+// what people far off set out for. What they do there cannot be seen from afar, so only wishes that lead somewhere, or turn to prayer
+const ABROAD=new Set(['water','buy','errand','home','alms','pray']);
+M.abroad=n=>M.next(n,ABROAD);
+M.keeps=n=>!!n.goal&&!n.goal.with&&ABROAD.has(n.goal.do); // goes on with it when the player leaves
 // ---------- answers to what happens ----------
 const flee=(n,x,z,d,run,why)=>{const a=atan2(n.z-z,n.x-x);for(const o of [0,.5,-.5,1,-1,1.5,-1.5]){const X=n.x+cos(a+o)*d,Z=n.z+sin(a+o)*d;if(M.standing(X,Z,n.y)==null)continue;if(M.go(n,{do:why,x:X,z:Z,run,stay:R(2,4),face:atan2(x-X,Z-z)}))return true}return false};
 M.flee=flee;
@@ -96,8 +100,10 @@ M.react=(n,m,K,W,d)=>{
 };
 // something done on the spot
 M.go0=(n,g)=>{if(n.goal?.do===g.do){n.goal.face=g.face;n.wait=max(n.wait,g.stay);return}M.quit(n);n.goal=g;n.tx=undefined;n.goal.here=true;n.wait=g.stay;M.tell(n,g.do)};
+// a traveller on the road goes where the road goes
+M.bound=n=>{const G=n.rd,[x,,z]=G[n.sg>0?G.length-1:0];if(hypot(x,z)<1000)return 'ירושלים';let best=null,b=3000;for(const s of landVillages()){if(s.hamlet&&!s.named||s.id==='temple')continue;const [u,v]=landGame(s.lat,s.lon),d=hypot(u-x,v-z)+(s.houses?0:1500);if(d<b){b=d;best=s}}return best&&best.he.split(/[,(]/)[0].replace(/^תל | העתיקה$/g,'').trim()};
 // what a person would answer to "where are you going?"
 const SAY={water:'אני הולך לבאר לשאוב מים.',buy:'אני קונה משהו לבית. המוכר הזה הוגן.',talk:'עצרתי לדבר עם שכן.',shade:'חם היום. ישבתי רגע בצל.',eat:'אני אוכל פת לחם, ואחר כך ממשיך.',pray:'זו שעת התפילה.',alms:'נתתי פרוטה לעני שיושב שם.',home:'אני חוזר הביתה.',errand:'אני הולך לבית של קרוב משפחה.',work:'יש עוד הרבה עבודה עד השקיעה.',play:'אנחנו משחקים תופסת!',follow:'רציתי לראות מי אתה.',herd:'אני מעביר את העדר למרעה טוב יותר.',aside:'כמעט דרסת אותי עם הסוס!',flee:'ברחתי. שמעתי שם קטטה.'};
 const SHE={water:'אני הולכת לבאר לשאוב מים.',buy:'אני קונה משהו לבית. המוכר הזה הוגן.',talk:'עצרתי לדבר עם שכנה.',eat:'אני אוכלת פת לחם, ואחר כך ממשיכה.',alms:'נתתי פרוטה לעני שיושב שם.',home:'אני חוזרת הביתה.',errand:'אני הולכת לבית של קרובת משפחה.'};
-M.say=n=>{const d=n.goal?.do;return d?lady(n)&&SHE[d]||SAY[d]||null:null};
+M.say=n=>{const d=n.goal?.do;if(!d&&n.rd){const t=M.bound(n);return t&&['אני בדרך','ל'+t+'.']}return d?lady(n)&&SHE[d]||SAY[d]||null:null};
 }

@@ -53,6 +53,15 @@ function strayMind(b,W){
 M.beast=b=>{ // called for each animal of a flock, two or three times a second
  if((b.next||0)>time)return;b.next=time+R(.25,.45);const W=M.look();b.until??=0;b.st??='graze';
  if(!b.dog)sheepMind(b,herdOf(b.leader),W);else if(b.roam)strayMind(b,W);else guardMind(b,herdOf(b.leader),W)};
+// the animal that treads the threshing floor or turns the stone of the oil press: it works in spells and rests between them, stands at night, on the Sabbath
+// (Exodus 23:12) and, on the open floor, in the rain; it stops for whoever stands in its way and shies at a horse that comes fast. Gives 0 to 1: how much of its pace
+M.tread=(g,dt)=>{const b=g.beast,W=M.look(),d=hypot(me.x-g.x,me.z-g.z),X=g.x+sin(g.angle)*1.2,Z=g.z-cos(g.angle)*1.2;let go=1;
+ g.spell??=time+R(20,120);if(g.spell<time){g.idle=!g.idle;g.spell=time+(g.idle?R(15,40):R(70,160))}
+ if(g.idle||W.sab||W.night||g.open&&W.rain>.3)go=0;
+ if(me.fast&&d<9&&(b?.calm||0)<time){g.shy=time+R(2,4);if(b){b.calm=g.shy+12;if(Math.random()<.4)animalCall('donkey',b.x,b.z,.6)}}
+ if(g.shy>time||hypot(me.x-X,me.z-Z)<1.5||b&&hypot(me.x-b.x,me.z-b.z)<1.5)go=0;
+ if(b)b.turnTo=!go&&d<7?[me.x,me.z]:null;
+ return g.go=mix(g.go??go,go,min(1,dt*2.5))};
 // the donkey on the halter: balks at a horse that comes fast, looks at what passes, and crops the wayside when its man stands still
 M.donkey=(b,dt)=>{const L=b.leader;if(!b.lead)return 1;const d=hypot(me.x-b.x,me.z-b.z);
  if((b.balk||0)>time){if(far(b,L)>1.3){L.wait=max(L.wait,.5);if(!L.talk&&!L.chat)L.angle+=clamp(deltaTurn(L.angle,atan2(b.x-L.x,L.z-b.z)),-dt*2.5,dt*2.5)}b.turnTo=[me.x,me.z];return 0} // the man turns round and waits for it

@@ -87,7 +87,7 @@ function endChat(){
  if(speaking)speaking.talk=0;speaking=null;$('chat').hidden=true;$('responses').replaceChildren();cineOff()
 }
 // people say what they are really doing just now (mind-people.js)
-function tellPlan(n){const s=__mind.say(n);if(s){const e=document.createElement('span');e.textContent=s;$('words').append(' ',e)}}
+function tellPlan(n){const s=__mind.say(n);if(s){for(const t of [].concat(s)){const e=document.createElement('span');e.textContent=t;$('words').append(' ',e)}}}
 function interact(){openTalk();if(speaking&&!speaking.role&&window.__npc)__npc.meet(speaking);else if($('asks3'))$('asks3').hidden=true} // everybody has a name (npc.js)
 function openTalk(){
  if(!speaking&&sealAction())return;

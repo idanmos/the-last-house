@@ -49,7 +49,7 @@ function villageLife(){
   const spot=(job==='thresh'?w.thresh:job==='olive'?w.press:null)||w.thresh||w.press;if(!spot)continue;
   const [sx,sz]=spot;if(job==='thresh')rec.straw=[sx,sz];
   if(job==='thresh'||job==='olive'){ // an animal walking the floor or turning the crushing stone
-   const g=circler(sx,sz,job==='thresh'?4.2:2.1,job==='thresh'?.32:.22);rec.ghosts.push(g);const b=addBeast(g,'donkey',s.houses);b.load=-1;rec.beasts.push(b);
+   const g=circler(sx,sz,job==='thresh'?4.2:2.1,job==='thresh'?.32:.22);rec.ghosts.push(g);const b=g.beast=addBeast(g,'donkey',s.houses);b.load=-1;g.open=job==='thresh';rec.beasts.push(b);
   }
   const n=job==='olive'?3:4;
   for(let k=0;k<n*4&&rec.people.length<n;k++){const a=k*1.37,r=(job==='thresh'?8:job==='olive'?4:16)+k%3*3,x=sx+cos(a)*r,z=sz+sin(a)*r;
@@ -81,7 +81,7 @@ function villageFolk(){
    if(n){n.people=s.people;n.villager=1;n.group='villager';n.pace=.7+.3*((i*.37)%1);list.push(n)}}
  }
 }
-function ghostStep(dt){for(const g of ghosts)g.ang+=dt*g.speed/max(g.r,1)*1.4}
+function ghostStep(dt){for(const g of ghosts)g.ang+=dt*__mind.tread(g,dt)*g.speed/max(g.r,1)*1.4}
 __way.movers('flock',add=>{for(const b of flock)if(abs(b.x-p.x)<110&&abs(b.z-p.z)<110)add(b,.22,[-.2,.2],b.heading)});
 function flockStep(dt){ // mind-beasts.js decides, this takes the steps
  for(const b of flock){
