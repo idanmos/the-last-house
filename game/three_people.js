@@ -231,6 +231,18 @@ const TONE = new THREE.Color(0xd8a278), _c1 = new THREE.Color();
   const turn = (q, j, k) => { const x = MB[j] * k, y = MB[j + 1] * k, z = MB[j + 2] * k, l = Math.hypot(x, y, z); return l > 1e-5 ? q.setFromAxisAngle(_v1.set(x / l, y / l, z / l), l) : q.identity(); };
   const LEG = 0.82, runs = (pace) => { const k = Math.max(0, Math.min(1, ((pace || 0) - 2.3) / 1.5)); return k * k * (3 - 2 * k); }, gaitOf = (id) => 'w' + (Math.abs(Math.floor(id || 0)) % 4);
   window.__stride = (id, pace) => { const r = runs(pace); return LEG * (MOTION[gaitOf(id)].d * (1 - r) + MOTION.r0.d * r); }; // metres in one whole stride, so the feet do not slide
+// The hair net of a woman who wears no veil: a sprang net of dyed wool that gathers all the hair behind, with a band round its edge.
+// Such nets were found at Masada and in the caves of Murabba'at, and the Mishnah lists their parts (sevakha: Shabbat 6:1, Kelim 28:9-10). One opaque skin: the hair in its meshes is painted, not cut.
+const NET_DYES = [0xb0563c, 0xc79a4a, 0x56657f, 0xd9c49a, 0x8e4a4e];
+const netDye = (id) => NET_DYES[Math.floor(id / 5) % NET_DYES.length];
+const netGeo = (l) => cached('net' + l, () => { const n = l === 2 ? 18 : 32, m = l === 2 ? 7 : 14, p = [], u = [], x = [], a = Math.atan2(0.35, 0.94);
+  for (let j = 0; j <= m; j++) for (let i = 0; i <= n; i++) { const f = i / n * Math.PI * 2, c = Math.cos(f), q = j / m * (1.64 + 0.22 * c), X = Math.sin(q) * Math.sin(f), Y0 = Math.sin(q) * c, Z0 = Math.cos(q), Y = Y0 * Math.cos(a) + Z0 * Math.sin(a), Z = Z0 * Math.cos(a) - Y0 * Math.sin(a);
+    const bag = Math.max(0, Z) * Math.max(0, 0.35 - Y), tie = j === m ? 0.985 : 1; p.push(X * (0.093 + 0.012 * bag) * tie, 1.64 + Y * (0.127 + 0.03 * bag) * tie, -0.006 + Z * (0.137 + 0.075 * bag) * tie); u.push(i / n * 20, j / m); }
+  for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const k = j * (n + 1) + i; x.push(k, k + n + 1, k + 1, k + 1, k + n + 1, k + n + 2); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); g.setIndex(x); g.computeVertexNormals(); return g; });
+const netMap = () => { const w = 32, h = 512, d = new Uint8Array(w * h * 4); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const v = y / h, r = v * 18 % 1, s = Math.abs(x / w - 0.5) * 2, t = Math.abs(r - 0.5) * 2, e = Math.abs(s + t - 1), row = Math.floor(v * 18), band = v > 0.9;
+    const k = band ? (v > 0.925 && v < 0.975 ? 0.62 : 0.95) - 0.12 * (y >> 1 & 1) : e < 0.36 ? (row % 6 === 4 ? 0.6 : 1) * (1 - e * 0.9) : 0.1, o = (y * w + x) * 4; d[o] = d[o + 1] = d[o + 2] = 255 * k; d[o + 3] = 255; }
+  const t = new THREE.DataTexture(d, w, h); t.wrapS = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t; };
 class ThreeHuman {
   constructor(shared, isFemale, isHero, longSleeves, hasTallit, soldier = false) {
     const M = rigMats(shared); this.shared = shared;
@@ -267,6 +279,7 @@ class ThreeHuman {
     this.hairMat = new THREE.MeshStandardMaterial({ map: tex(this.hairName), color: 0x2b1c15, roughness: 0.62, alphaTest: 0.42, side: THREE.DoubleSide });
     this.hairMesh = onHead(geo(this.hairName, 2), this.hairMat); this.hairMesh.castShadow = true;
     this.fuzzMat = fuzzShader(new THREE.MeshStandardMaterial({ map: tex(this.hairName), roughness: 0.8, side: THREE.DoubleSide })); this.fuzz = new THREE.Mesh(fuzzGeo(this.hairName, isHero ? (phone ? 7 : 9) : 5), this.fuzzMat); this.hairMesh.add(this.fuzz);
+    if (isFemale && !isHero) { shared.netMap ||= netMap(); this.netMat = new THREE.MeshStandardMaterial({ map: shared.netMap, bumpMap: shared.netMap, bumpScale: 0.8, roughness: 0.92, side: THREE.DoubleSide }); this.net = onHead(netGeo(2), this.netMat); this.net.castShadow = true; this.net.visible = false; }
     this.lash = onHead(cached('lash' + isFemale, () => cut(geo(isFemale ? 'lash_f' : 'lash_m'), (P, i) => P.getY(i) > H.mesh[isFemale ? 'f0' : 'm0'][0].eyes[0][1] - 0.001)), M.lash[isFemale ? 'lash_f' : 'lash_m']);
     this.head = isFemale ? 'f0' : isHero ? 'm0' : 'm1'; this.headMat.map = tex(this.head); // from the start: a shader made without a picture keeps the face white
     this.eyes = onHead(eyesGeo(this.head), M.eye, false);
@@ -289,7 +302,7 @@ class ThreeHuman {
   skinned(make, mat, shadow) { const m = new THREE.SkinnedMesh(new THREE.BufferGeometry(), mat); m.castShadow = !!shadow; m.receiveShadow = true; m.frustumCulled = false; m.bind(this.skeleton); this.root.add(m); this.parts.push([m, make]); return m; }
   setLod(l) {
     if (l === this.lod) return; this.lod = l; for (const [m, make] of this.parts) m.geometry = make(l);
-    this.hairMesh.geometry = this.veilOn ? cached('fringe' + l, () => cut(geo('hair_f', l), (P, i) => P.getZ(i) < -0.03 && P.getY(i) > 1.58)) : geo(this.hairName, l); this.lash.visible = this.fuzz.visible = l < 2; if (this.isFemale || this.noFuzz) this.fuzz.visible = false;
+    if (this.net) this.net.geometry = netGeo(l); this.hairMesh.geometry = this.veilOn || this.net ? cached('fringe' + l, () => cut(geo('hair_f', l), (P, i) => P.getZ(i) < -0.03 && P.getY(i) > 1.58)) : geo(this.hairName, l); this.lash.visible = this.fuzz.visible = l < 2; if (this.isFemale || this.noFuzz) this.fuzz.visible = false;
   }
   refresh() { const l = this.lod; this.lod = -1; this.setLod(l); }
 
@@ -345,6 +358,7 @@ class ThreeHuman {
     if (this.beardMesh) this.beardMesh.visible = !!covered;
     this.beardLen.value = this.isHero ? (look && look.beard) || 0.02 : 0.014 + (id % 5) * 0.005;
     if (this.veilMesh) { this.veilMesh.visible = !!covered; if (this.veilOn !== !!covered) { this.veilOn = !!covered; this.refresh(); } if (mantleHex) this.veilMat.color.setHex(mantleHex); }
+    if (this.net) { this.net.visible = !covered; this.netMat.color.setHex(netDye(id)); }
     if (this.headCloth) { const on = !!(look && look.headCloth); this.headCloth.visible = this.cord.visible = on; this.noFuzz = on; if (on) this.fuzz.visible = false; if (on) this.veilMat.color.setHex(look.headCloth); this.tefillin.visible = !!(look && look.tefillin); }
   }
 
@@ -601,5 +615,5 @@ class ThreeHuman {
   isBelow(k, i) { const par = this.spec.parents; while (k >= 0) { if (k === i) return true; k = par[k]; } return false; }
 }
 
-window.__people = { ThreeHuman, melting, geo, tex, cut, cached, frustum(cam) { cam.updateMatrixWorld(); _fr.setFromProjectionMatrix(_m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); } };
+window.__people = { ThreeHuman, netGeo, netDye, melting, geo, tex, cut, cached, frustum(cam) { cam.updateMatrixWorld(); _fr.setFromProjectionMatrix(_m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)); } };
 })();

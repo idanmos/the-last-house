@@ -33,7 +33,7 @@ function bake(THREE, rig, spec, cell) {
       if (t[0] !== t[1] && t[1] !== t[2] && t[0] !== t[2]) tri.push(t[0], t[2], t[1]); } // wound the other way, because the body is mirrored below
   };
   part(geo('body_' + rig.sex, 2), 0, { tex: 'body_' + rig.sex }); part(geo(spec.head, 2), 0, { tex: spec.head, beard: spec.beard, fine: true });
-  part(geo(spec.tunic, 2), 1); if (spec.mantle) part(spec.mantle, 2); if (spec.veil) part(geo('veil_f', 2), 2); else part(geo(rig.hairName, 2), 3, { tex: rig.hairName, alpha: true });
+  part(geo(spec.tunic, 2), 1); if (spec.mantle) part(spec.mantle, 2); if (spec.veil) part(geo('veil_f', 2), 2); else if (spec.net) part(window.__people.netGeo(2), 2); else part(geo(rig.hairName, 2), 3, { tex: rig.hairName, alpha: true });
   // 2. every frame of the walk, a standing pose and a talking one
   const n = verts.length, tex = new Uint16Array(n * FR * 2 * 4), half = THREE.DataUtils.toHalfFloat, Q = B.map(() => new THREE.Quaternion()), J = B.map(() => new THREE.Vector3()), v = new THREE.Vector3(), m = new THREE.Vector3(), a = new THREE.Vector3(), par = rig.spec.parents, legs = rig.cloth.legs.value;
   const cam = window.__threeEng.camera.position; rig.plantFeet = () => {}; rig.lt = 5;
@@ -73,7 +73,7 @@ const INST = [['aP', 4], ['aS', 4], ['aTunic', 3], ['aMantle', 3], ['aHair', 3],
 function build(THREE) {
   const E = window.__threeEng, R = E && window.__peopleRigs; if (!R || !['body_male', 'body_female', 'm1', 'm2', 'f0', 'hair_m', 'hair_f'].every(pixels)) return;
   const man = R.male[1], cloaked = R.male.find(r => r.mantleMesh), woman = R.female[0], mantle = cloaked.parts.find(q => q[0] === cloaked.mantleMesh)[1](2);
-  const specs = [[man, { head: 'm1', beard: true, tunic: man.tunic }], [cloaked, { head: 'm2', beard: true, tunic: cloaked.tunic, mantle }], [woman, { head: 'f0', tunic: woman.tunic, veil: true }], [man, { head: 'f0', tunic: man.tunic }]]; // the last is a child: no beard
+  const specs = [[man, { head: 'm1', beard: true, tunic: man.tunic }], [cloaked, { head: 'm2', beard: true, tunic: cloaked.tunic, mantle }], [woman, { head: 'f0', tunic: woman.tunic, veil: true }], [man, { head: 'f0', tunic: man.tunic }], [woman, { head: 'f0', tunic: woman.tunic, net: true }]]; // the fourth is a child: no beard; the last a woman whose hair is in a net
   const k = (kinds || []).length; if (k === specs.length) { T.ready = true; return; } kinds ||= [];
   const [rig, spec] = specs[k], vis = rig.root.visible; kinds.push(CELL.map((c, l) => { const { g, t, tris } = bake(THREE, rig, spec, c), cap = CAP + 60, I = {};
     for (const [n, s] of INST) g.setAttribute(n, I[n] = new THREE.InstancedBufferAttribute(new Float32Array(cap * s), s).setUsage(THREE.DynamicDrawUsage)); g.instanceCount = 0;
@@ -84,11 +84,11 @@ function build(THREE) {
 const SKIN = [0xc98c62, 0xc9966e, 0xad7652, 0xd8a278, 0xa86b47, 0xbf8058], HAIR = [0x35231c, 0x211914, 0x35231c], _c = {};
 const rgb = h => _c[h] || (_c[h] = [lin(h >> 16 & 255), lin(h >> 8 & 255), lin(h & 255)]);
 function put(n) {
-  const app = n.appearance ?? n.id, white = n.color === ivory, g = n.group, female = !n.kid && !white && (!g || g === 'villager') && app % 3 === 1, kid = !!n.kid, k = kid ? 3 : female ? 2 : !white && ((g && g !== 'villager') || app % 3 === 0) ? 1 : 0;
+  const app = n.appearance ?? n.id, white = n.color === ivory, g = n.group, female = !n.kid && !white && (!g || g === 'villager') && app % 3 === 1, kid = !!n.kid, net = female && app % 5 === 0, k = kid ? 3 : net ? 4 : female ? 2 : !white && ((g && g !== 'villager') || app % 3 === 0) ? 1 : 0;
   const L = kinds[k][n._d2 > (phone ? 700 : 1600) ? 1 : 0]; if (L.n >= L.cap) return; const i = L.n++, I = L.I;
   I.aP.setXYZW(i, n.x, n.visualY ?? n.y, n.z, n.angle); I.aS.setXYZW(i, (((n.phase / TAU) % 1) + 1) % 1, Math.min(1, n.gait || 0), (n.s || 1) * (female ? 0.95 : 1), n.chat || n.talk ? W + 1 : W);
   const wear = npcDress(n);
-  I.aTunic.setXYZ(i, ...rgb(wear.tunic)); I.aMantle.setXYZ(i, ...rgb(wear.mantle)); I.aHair.setXYZ(i, ...rgb(app % 8 === 5 ? 0x8a7661 : HAIR[app % 3]));
+  I.aTunic.setXYZ(i, ...rgb(wear.tunic)); I.aMantle.setXYZ(i, ...rgb(net ? window.__people.netDye(app) : wear.mantle)); I.aHair.setXYZ(i, ...rgb(app % 8 === 5 ? 0x8a7661 : HAIR[app % 3]));
   const s = rgb(SKIN[app % 6]), t = rgb(0xd8a278); I.aSkin.setXYZ(i, s[0] / t[0], s[1] / t[1], s[2] / t[2]);
 }
 
