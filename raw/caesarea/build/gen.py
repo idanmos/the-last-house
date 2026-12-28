@@ -1,5 +1,5 @@
 # Caesarea in 66 CE. Every size marked FACT is from the excavations; the rest is a considered guess (see README).
-import sys
+import sys,json,subprocess
 from parts import *
 from rich import *
 import rich
@@ -265,28 +265,20 @@ def circus():
     for _ in range(26): q=r(b0+6,b1-4); i=int(r(0,k)); who(F,i*rd+.3,q,-1,0,'idle')
 # =============================================================================================== the theatre
 def theatre():
-    F=THE; y=THY; k=30; r0=10.; rd=.74; ri=.4; N_=65; an=np.linspace(-np.pi/2,np.pi/2,N_); C=lambda q,z,an=an:np.stack([F.P(q*np.cos(a),q*np.sin(a),z) for a in an]); ctr=F.P(0,0,0)
-    def ringw(p,q,t,up,layer=PLASTER,out=False,an=an):
-        G=np.stack([C(*p,an),C(*q,an)]); d=np.cross(G[0,1]-G[0,0],G[1,0]-G[0,0]); w=Y if up else (ctr-G[0,0])*(-1 if out else 1); M.sheet(G,layer,t,flip=d@w<0)
-    # FACT: half circle about 88 m across, facing west; floor of the orchestra painted plaster. Rows and heights are guesses
-    for i in range(k):
-        z=y+.4+i*ri; q=r0+i*rd+(2.2 if i>=15 else 0); ringw((q,z),(q,z+ri),WHITE*.88,False); ringw((q,z+ri),(q+rd,z+ri),WHITE*.95,True)
-        for j in range(8): a=-np.pi/2+np.pi*(j+.0)/7; a=np.clip(a,-np.pi/2+.5/q,np.pi/2-.5/q); da=.5/q; ringw((q,z+ri+.012),(q+rd,z+ri+.012),WHITE*.78,True,PAVE,an=np.linspace(a-da,a+da,3))
-        if i==14: ringw((q+rd,z+ri),(q+rd+2.2,z+ri),c(216,200,168),True,PAVE)
-    ringw((r0,y),(r0,y+.4),WHITE*.9,False); q=r0+k*rd+2.2; z=y+.4+k*ri; ringw((q,z),(q+5,z),c(216,200,168),True,PAVE); 
-    for j in range(25): a=-np.pi/2+.06+(np.pi-.12)*j/24; e=F.en((q+.6)*np.cos(a),(q+.6)*np.sin(a)); f=Fr(e[0],e[1],F.deg-np.degrees(a)); column(f,0,0,z,4.2,.3,WHITE)
-    ringw((q+.2,z+4.2),(q+.2,z+5),WHITE,False); ringw((q+.2,z+4.2),(q+1.,z+4.2),WHITE,True); G=np.stack([C(q-.1,z+5),C(q+6.,z+6.6)]); M.sheet(G,CLAY,TILE,flip=np.cross(G[0,1]-G[0,0],G[1,0]-G[0,0])[1]<0); M.sheet(G-Y*.05,WOOD,WD,flip=np.cross(G[0,1]-G[0,0],G[1,0]-G[0,0])[1]>0); ringw((q+5,z),(q+5,z+6.4),OCH,False)
-    ro=q+5.6; nb=27; da=np.pi/nb
-    for j in range(nb):      # outer wall with two rows of arches between half columns
-        a=-np.pi/2+j*da; p0,p1=F.P(ro*np.cos(a),ro*np.sin(a),0),F.P(ro*np.cos(a+da),ro*np.sin(a+da),0); u=norm((p1-p0)[None])[0]; w=np.linalg.norm(p1-p0); e=F.en(ro*np.cos(a+da/2),ro*np.sin(a+da/2)); g=float(ground(e[0],e[1])); H1=(z+6.6-g)/2; rr=j in(4,9,13,17,22)
-        for v in(0,1): o=p0+Y*(g-.2+v*H1); arch(o,u,w,H1+.2*(1-v),2.6,H1-3.2,3. if not(rr and v==0) else 1.2,WHITE*r(.94,.99),PLASTER,'dark' if not rr or v else 'dark'); cornice(o+Y*(H1-.3),u,w,1.1,WHITE); M.lathe(p0+Y*(g+v*H1),[(.42,0),(.42,.2),(.34,.3),(.3,H1-.9),(.42,H1-.5),(.42,H1-.4)],PLASTER,WHITE,10,far=1)
-        if rr and j!=13: pass
-    for s in(-1,1): f=F; o=(F.P(0,-ro,y-1),F.P(0,ro,y-1)); prof=[(r0,.5)]+[(r0+i*rd+(2.2 if i>=15 else 0),.4+(i+1)*ri) for i in range(k)]+[(q,z-y),(q+5,z-y),(q+5,z-y+6.5),(ro,z-y+6.5)]; P=np.array([F.P(0,s*a,y+b) for a,b in prof]); B_=np.array([F.P(0,s*a,y-1) for a,b in prof]); G=np.stack([B_,P]); M.sheet(G,PLASTER,WHITE*.92,flip=np.cross(G[0,1]-G[0,0],G[1,0]-G[0,0])@(-F.A)<0)
+    F=THE; y=THY; r0=10.
+    # FACT: half circle about 88 m across, facing west; floor of the orchestra painted plaster. Rows and heights are guesses. Seats, gallery, outer wall and side courts: theatre.mjs
+    e0,n0=F.o[0]-60,F.o[1]-60; h=ground(*np.meshgrid(e0+np.arange(121),n0+np.arange(121)))
+    out=subprocess.run(['node','theatre.mjs'],input=json.dumps(dict(e0=e0,n0=n0,w=121,h=121,y=h.round(3).ravel().tolist())),capture_output=True,text=True,check=True).stdout
+    for far,q in zip((7,5,6),json.loads(out)): M.add(np.reshape(q['V'],(-1,3)),np.reshape(q['N'],(-1,3)),np.reshape(q['UV'],(-1,2))/1500,np.array(q['L']),np.reshape(q['C'],(-1,4))[:,:3],np.reshape(q['I'],(-1,3)),far)
+    np.savez('contact.npz',**{str(f):(lambda k,V:np.where((np.hypot(V[:,0]-F.o[0],-V[:,2]-F.o[1])<34)&(V[:,1]<y+12.5),k/k.reshape(-1,4).max(1).repeat(4),1))(np.reshape(q['C'],(-1,4))[:,3],np.reshape(q['V'],(-1,3))) for f,q in zip((7,5,6),json.loads(out))})      # the dark line where a seat meets the step under it, finer than the points can show
     # orchestra floor: painted plaster, scales and bands of red, blue and white (FACT: painted and renewed many times; pattern a guess)
-    nr,na=22,72
+    nr,na=22,72; paint=lambda i,j:RED if i in(6,14,21) else (BLUE if i in(7,13,20) else (WHITE if (i//2+j//4)%2 else (OCH if (j//4)%3 else ROSE)))
+    def scale(i0,i1,j0,j1,t,far): P=[F.P(r0*i/nr*np.cos(a),r0*i/nr*np.sin(a),y+.03) for i,j in((i0,j0),(i1,j0),(i1,j1),(i0,j1)) for a in(-np.pi/2+np.pi*j/na,)]; M.add(P,np.repeat(Y[None],4,0),[(q[0]/2,q[2]/2) for q in P],PLASTER,t,[(0,1,2),(0,2,3)],far)
     for i in range(nr):
-        p,q_=r0*i/nr,r0*(i+1)/nr; G=[]; 
-        for j in range(na): a0,a1=[-np.pi/2+np.pi*(j+v)/na for v in(0,1)]; t=RED if i in(6,14,21) else (BLUE if i in(7,13,20) else (WHITE if (i//2+j//4)%2 else (OCH if (j//4)%3 else ROSE))); P=[F.P(p*np.cos(a0),p*np.sin(a0),y+.03),F.P(q_*np.cos(a0),q_*np.sin(a0),y+.03),F.P(q_*np.cos(a1),q_*np.sin(a1),y+.03),F.P(p*np.cos(a1),p*np.sin(a1),y+.03)]; M.add(P,np.repeat(Y[None],4,0),[(a_[0]/2,a_[2]/2) for a_ in P],PLASTER,tone(t,.04),[(0,1,2),(0,2,3)])
+        for j in range(na): scale(i,i+1,j,j+1,tone(paint(i,j),.04),7)
+    ends=[0,2,4,6,7,8,10,12,13,14,15,16,18,20,21,22]      # from farther on: the same picture in larger pieces, so it stays sharp
+    for i,k in zip(ends[:-1],ends[1:]):
+        for j in range(0,na,2): [scale(i,k,j,j+2,paint(i,j),f) for f in(5,6)]
     flat(F,-6,-r0-4,0,r0+4,y+.03,OCH,PLASTER); [flat(F,-6,s*(r0+4) if s>0 else -34,-0.,34 if s>0 else -r0-4,y+.02,c(214,198,164),PAVE) for s in(-1,1)]
     # Herod's stage: a low wooden floor and a painted front of three doors
     solid(F,-12,-20,-6,20,y-.5,y+1.25,OCH); flat(F,-12,-20,-6,20,y+1.27,WD*1.3,WOOD,1.2); [solid(F,-6.05,b-.8,-5.98,b+.8,y+.1,y+1.1,RED if i%2 else BLUE,top=False) for i,b in enumerate(np.arange(-18.5,19,2.2))]; [steps(F,-9.5,s*22.2 if s<0 else 20,-7,-20 if s<0 else 22.2,y,y+1.25,'n' if s<0 else 's',WHITE) for s in(-1,1)]

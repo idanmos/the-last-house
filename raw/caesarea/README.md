@@ -39,3 +39,6 @@ Base: game/src of v112 with /mnt/project-files/north/north.patch and north/land.
 
 ## Rebuild
 `build/` holds the generator (python3 gen.py, about a minute), then ../game-source/baked-sites/README.md. extra2.py: people and lamps. mkjs.py: caesarea.js.
+
+## The theatre (28 December)
+`build/theatre.mjs` holds its shape: seats, stairs, gallery, roof, outer wall and side courts, three times over (near, middle, far), each closed in itself. `gen.py` takes it in with the kinds 7, 5 and 6, and `tools/pack.mjs` never makes these lighter, because that tears thin curved walls. Use the same kinds for any other curved building. To change the theatre alone: `build/theatre/theatre.sh` (about 4 minutes, four data files change; from a clean copy the result was equal byte for byte). It needs the finished mesh of the whole site, which a full build leaves behind. After a full build of the site run it too: it traces the light of the middle and far version in their own scenes.

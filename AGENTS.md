@@ -35,9 +35,9 @@ The owner writes in Hebrew. Answer in Hebrew, short and without jargon.
 
 | | |
 |---|---|
-| Live | **version 141**, 28 December 2026 |
+| Live | **version 142**, 28 December 2026 |
 | Where | https://claude.ai/artifact/WgfgJgLeETfBJxJiCDE2SP (public page, published by Claude) |
-| `main` | version 141, file for file what is live (checked by hash), except what section 12 lists |
+| `main` | version 142, file for file what is live (checked by hash), except what section 12 lists |
 | In work | nothing half done. Next: item 1 of section 4 |
 
 The version number is `data-version` in `src/index.html`.
@@ -47,11 +47,8 @@ The version number is `data-version` in `src/index.html`.
 **1. Measure the first arrival in Jerusalem again.** It took 22.3 s on the owner's iPhone with version 127 (city 20.2, animals 9.4, houses 6.9). In 139 the 49 packs of the city travel six at a time and no longer wait for each other; on the bench, with a line of 8 MB a second, the wait fell from 63 to 29 s. Done when a report from the iPhone shows it. Next to look at if it is still long: the animals and the caravan. Tool: `NET=8 node firstload.js`.
 
 **2. Left to the models** (with the generators in `raw/`):
-   1. The theatre of Caesarea in the model itself: the middle and far versions of thin curved walls are torn when they are made lighter. Until then `bowl()` and `cut` stand in for it. If the model is mended, take both out together.
-   2. The old flat stairs to a roof: at Tekoa one runs across the door of a side room (`part()` in town.py, `village.js`).
-   3. Standing soldiers of the towns are still posts and do not wake.
-
-**3. Small open ideas from the sources**: a glass workshop (furnace, broken glass and blown vessels, by the finds of the Jewish Quarter).
+   1. The old flat stairs to a roof: at Tekoa one runs across the door of a side room (`part()` in town.py, `village.js`).
+   2. The stones of Caesarea and Masada are divided into pieces by the middle of each triangle, so the edge between two pieces differs from level to level. At the theatre this opened holes where a near piece met a middle one, and the theatre is now cut exactly on the borders (`raw/caesarea/build/theatre/split.py`). Long roofs elsewhere may show the same: look at them with neighbours at different levels, and cut the whole site the same way if they do.
 
 **Waits for the owner:** a performance report from the market of Jerusalem on his iPhone; how the wheel of the animals feels under a finger; sound and speed on a Mac.
 
@@ -129,7 +126,7 @@ node person.js 10,1                # people of the crowd close up: 10, 25, 40.. 
 NET=8 node firstload.js            # what the first arrival asks for and what the curtain waited for, on a line of 8 MB a second
 node changers.js                   # the money changers: on which day where, talk, the table is solid, pictures
 node climb.js                      # the stick in the air
-node theatre.js                    # the theatre of Caesarea from ten places (pictures); cut.js: what is left out of the stones; climbseats.js: up a stair and down
+node theatre.js                    # the theatre of Caesarea from eleven places; 0, 1 or 2 after it: near, middle or far stones only; climbseats.js: up a stair and down
 node sound.js                      # the sound code on a stand-in: no errors, a slow start; python3 opening.py: how loud the theme comes in
 node eagle.js upper pics x         # a whole flight in pictures (bench/out/), then python3 sheet.py
 node caes.js map|link|hash         # every way to Caesarea
@@ -275,6 +272,7 @@ Credits and licences of others' work: `game/credits.txt`, `licenses/`, `raw/mode
 - **139**: a shorter first arrival: `fetchAhead()` in `render/stream.js` fetches the next packs of the city together while the curtain is down, and a pack is given up only after a long silence, not on a slow line.
 - **140**: the money changers sit at their tables (`life/changers.js`): two at the market below Robinson's arch all year, more from 15 Adar, and in the Royal Stoa from 25 Adar to the end of Passover (Mishnah Shekalim 1:3; John 2:14). To see them in the Temple, set the date in the game's settings.
 - **141**: the far crowd has errands of its own (well, stall, neighbour, home, alms, prayer) and keeps them when the player comes near or leaves; people find ways round corners (`__way.ask`, a little in every step); the donkey of the threshing floor and the oil press works in spells and rests at night, on the Sabbath and in rain. A lever mill of basalt in the courts (`p_mill`), the hourglass mill only behind shops of Greek cities (`p_donkey`); mezuzot on the doors of Jewish, Idumean and Herodian places (`town-kit.js`); no etrogs, fresh grapes or fresh figs in baskets that stand all year; no more black tips on loaves, fruit and jars.
+- **142**: soldiers on guard are characters: they stand at their places and look outward, walk to one another and change places, stop whoever runs, is armed or comes at night, and send on whoever lingers; at a clash two go and the others watch (`guard`, `patrol` in `shared/mind-people.js`; a post is one line in `garrisonPosts`, `city/districts.js`). The theatre of Caesarea is whole in the model itself, at all three distances, so `bowl()`, `sides()` and the ring in `cut` are gone. A glass blower's workshop in the Upper City (`#at-glass`).
 
 ## 15. How the work was checked, and what never was
 
@@ -299,5 +297,7 @@ Checked on the bench only: everything since 122. Never checked: a real browser r
 | 2026-12-28 | Claude | version 139: a shorter first arrival in Jerusalem | 01a8947 |
 | 2026-12-28 | Claude | version 140: the money changers | 3651c10 |
 | 2026-12-28 | Claude | version 141: people and animals with errands, mills, mezuzot, baskets | see `git log` |
+| 2026-12-28 | Claude | version 142: soldiers on guard, the theatre in the model, the glass workshop | see `git log` |
+| 2026-12-28 | Claude | originals of the first version; the generators run from a clone | 75f1634 to 969b587 |
 | 2026-12-27 | Claude | this file | see `git log AGENTS.md` |
 | 2026-12-28 | Claude | raw materials, research and notes in `raw/`; old versions on the branch `archive` | 9338241 to a7dd657 |

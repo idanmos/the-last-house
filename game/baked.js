@@ -74,11 +74,8 @@
   const jobs = {
     async piece({ url, line, text, n, ni, cut }) {
       const o = unpackPiece(await inflate(text || (await lines(url))[line]), n, ni); if (!cut) return o;
-      // a half ring that the site's own file builds itself (the seats of a theatre): the stones there are left out. What lies on the ground stays
-      const A = new Int16Array(o.a.buffer), N = new Int8Array(o.b.buffer), { sc, org } = cut, keep = o.I.filter((_, i, I) => { if (!cut.r) return true; const t = i - i % 3, m = [0, 1, 2].map((k) => (A[I[t] * 6 + k] + A[I[t + 1] * 6 + k] + A[I[t + 2] * 6 + k]) / 3 * sc + org[k]), x = m[0] - cut.x, z = m[2] - cut.z, r = Math.hypot(x, z);
-        if (r < cut.r[0] || r > cut.r[1] || x * cut.c + z * cut.s < -0.07) return true; const up = N[I[t] * 8 + 1] > 64; return up && (A[I[t] * 6 + 3] === 6 || r < 10.1 && m[1] < cut.y + 0.15); });
       // ships that the game sails itself (shared/sail.js): of wood, cloth and clay, inside the hull or high up round the mast
-      o.I = !cut.hulls ? keep : keep.filter((_, i, I) => { const t = i - i % 3, w = A[I[t] * 6 + 3]; if (w !== 4 && w !== 5 && w !== 7) return true; const m = [0, 1, 2].map((k) => (A[I[t] * 6 + k] + A[I[t + 1] * 6 + k] + A[I[t + 2] * 6 + k]) / 3 * sc + org[k]);
+      const A = new Int16Array(o.a.buffer), { sc, org } = cut; o.I = o.I.filter((_, i, I) => { const t = i - i % 3, w = A[I[t] * 6 + 3]; if (w !== 4 && w !== 5 && w !== 7) return true; const m = [0, 1, 2].map((k) => (A[I[t] * 6 + k] + A[I[t + 1] * 6 + k] + A[I[t + 2] * 6 + k]) / 3 * sc + org[k]);
         return !cut.hulls.some(([x, z, dx, dz, len, wide]) => { const u = m[0] - x, v = m[2] - z, a = Math.abs(u * dx + v * dz), b = Math.abs(u * dz - v * dx); return a < len / 2 + 1.6 && b < wide / 2 + 0.6 || m[1] > cut.sea + len * 0.28 && Math.hypot(u, v) < len * 0.42; }); }); return o;
     },
     async stones({ o, sc, pat }) { return lay(o, sc, pat); },
@@ -143,7 +140,6 @@
   let THREE = null, tri = 0, tick = 0; const eng = () => window.__threeEng;
   const U = { uMapD: { value: null }, uMapN: { value: null }, uDayT: { value: 0.5 }, uLite: { value: 0 } };
   const B = window.__baked = { sites: new Map(), stats: {}, off: /[?&]baked=0/.test(location.search),
-    // cut: { x, z, y, c, s, r: [from, to] } = a half ring round x, z (mesh axes) that opens towards -c, -s and is built by the site's own file
     // hulls: [x, z, dx, dz, length, width] in mesh axes = ships in the stones that the game sails itself: left out too. sea0 = the height of the water there
     // laid: true = stones are laid on the pattern walls and on open ground near the player (lay)
     // ahead: how many metres round the player the middle level is kept (left out: the whole site)
@@ -196,7 +192,7 @@
   // ---- pieces, streamed by distance. The middle one also stands in for the finest in every shadow
   let pat = null; const pattern = () => pat || (pat = unpack('line', { url: abs('baked/rock.txt' + V), line: 8 }).then((r) => r.t ? JSON.parse(r.t) : null, (e) => { pat = null; throw e; })); // how the stones lie: read once, handed to every worker
   const meets = (c, x, z, r) => c.box[0][0] < x + r && c.box[1][0] > x - r && c.box[0][2] < z + r && c.box[1][2] > z - r;
-  const cutOf = (s, c) => { const k = s.cut && meets(c, s.cut.x, s.cut.z, s.cut.r[1]) ? s.cut : null, hulls = (s.hulls || []).filter((q) => meets(c, q[0], q[1], q[4] / 2 + 2)); return k || hulls.length ? { ...k, hulls: hulls.length ? hulls : null, sea: s.sea0, sc: c.sc, org: c.org } : null; };
+  const cutOf = (s, c) => { const hulls = (s.hulls || []).filter((q) => meets(c, q[0], q[1], q[4] / 2 + 2)); return hulls.length ? { hulls, sea: s.sea0, sc: c.sc, org: c.org } : null; };
   async function piece(s, c, l, text) {
     const q = c.l[l]; let o = await unpack('piece', { ...(text ? { text } : { url: abs(`baked/${q.f}.txt?v=${s.v || 1}`), line: q.line }), n: q.n, ni: q.i, cut: cutOf(s, c) }); if (l === 0 && s.laid) { const pat = await pattern(); if (pat) o = await unpack('stones', { o, sc: c.sc, pat }); } const { a, b, c: tints, I, tiles: near } = o;
     if (l === 0) unpack('under', { a, I, sc: c.sc, org: c.org, y: s.yOff }).then((r) => { if (s.root && c.m[0]) window.__ground.skin(`baked ${s.id} ${s.list.indexOf(c)}`, { x: s.gx, z: s.gz, own: true }).add(r.P); });
@@ -254,10 +250,11 @@
     { const q = new THREE.Mesh(s.list.find((c) => c.m[2]).m[2].geometry, s.fadeIn); q.visible = false; q.receiveShadow = true; s.root.add(q); } // never drawn: it lets the loading screen build the shader of the change of detail
     const t0 = performance.now(); while (!window.__arriving && Math.hypot(p.x - s.gx, p.z - s.gz) < 1200 && !stream(s, window.__lodAt || eng().camera.position) && performance.now() - t0 < 9000) await new Promise((r) => setTimeout(r, 40));
     const k = col(s), w = s.walk, R = Math.hypot(w.tiles.length, w.tiles[0].length) * w.n * w.z; window.__siteCols.set('baked ' + s.id, { x: s.gx, z: s.gz, R, cols: [k], floors: [k] });
+    { const guard = (s.extra.people || []).filter((q) => q[5] === 3); if (guard.length) { (window.__posts ||= {})[s.id] = guard.map(([x, y, z, yaw]) => [s.gx - z, s.gz + x, y + s.yOff, -yaw - Math.PI / 2]); s.extra.people = s.extra.people.filter((q) => q[5] !== 3); } } // soldiers in arms are of the crowd (districts.js)
     s.on = true; s.busy = false; s.root.visible = true; if (s.extra.people && window.__avenue && __avenue.guests) __avenue.guests(s.id, s.extra.people.map(([x, y, z, yaw, a, job]) => ({ x: s.gx - z, y: y + s.yOff, z: s.gz + x, yaw: yaw + Math.PI / 2, a: a ? 'talk' : 'idle', job: ['', 'seller', 'sailor', 'soldier'][job], group: s.group && s.group(x, z, job) }))); if (s.ready) s.ready(s);
     if (cell(s, p.x, p.z) !== undefined) { p.y = height(p.x, p.z, p.y); if (!valid(p.x, p.z, p.y) && typeof freeSpot === 'function') freeSpot(); }
   }
-  function stop(s) { s.on = false; if (s.gone) s.gone(s); if (window.__avenue && __avenue.guests) __avenue.guests(s.id, null); window.__siteCols.delete('baked ' + s.id); for (const c of s.list) for (const l of [0, 1, 2]) drop(s, c, l); window.__scene.remove(s.root); for (const k of ['mat', 'fadeIn', 'fadeOut']) s[k].dispose(); if (s.art) s.art.dispose(); s.sky = s.root = s.art = s.lines = s.list = s.order = null; s.tiles.clear();
+  function stop(s) { s.on = false; if (window.__posts) delete window.__posts[s.id]; if (s.gone) s.gone(s); if (window.__avenue && __avenue.guests) __avenue.guests(s.id, null); window.__siteCols.delete('baked ' + s.id); for (const c of s.list) for (const l of [0, 1, 2]) drop(s, c, l); window.__scene.remove(s.root); for (const k of ['mat', 'fadeIn', 'fadeOut']) s[k].dispose(); if (s.art) s.art.dispose(); s.sky = s.root = s.art = s.lines = s.list = s.order = null; s.tiles.clear();
     if (![...B.sites.values()].some((q) => q.on || q.busy) && !B.kit.used && tex) { U.uMapD.value.dispose(); U.uMapN.value.dispose(); tex = null; } }
   (window.__areaBusy ||= []).push((X, Z) => { if (B.off || !window.__siteCols) return; for (const s of B.sites.values()) { const d = Math.hypot(X - s.gx, Z - s.gz); if (s.failed || d > s.reach) continue; if (!s.on) return 'site ' + s.id; stream(s, eng().camera.position); if (s.wait) return 'stones of ' + s.id; } });
   (window.__frameFX || (window.__frameFX = [])).push((t, camera, player, dayness, light) => {
