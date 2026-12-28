@@ -1,0 +1,32 @@
+site_en,site_he,lat_wgs84,lon_wgs84,elevation_m,certainty,primary_source
+Temple Mount (Center / Foundation Stone),הר הבית (מרכז / אבן השתייה),31.778056,35.235833,740,certain,Josephus BJ 5.184-227; AJ 15.380-425; Mishnah Middot
+Royal Stoa (Southern Temple Mount),הסטיו המלכותי (דרום הר הבית),31.7762,35.2359,738,certain,Josephus AJ 15.411-416; B. Mazar & E. Mazar excavations
+Hulda Double Gate,שער חולדה הכפול,31.77594,35.23615,724,certain,Mishnah Middot 1:3; Josephus AJ 15.410; B. Mazar
+Hulda Triple Gate,שער חולדה המשולש,31.775944,35.236611,724,certain,Mishnah Middot 1:3; Josephus AJ 15.410; B. Mazar
+Robinson's Arch,קשת רובינסון,31.775739,35.234719,722,certain,Josephus AJ 15.410; B. Mazar; R. Reich & Y. Billig
+Wilson's Arch (Great Bridge),קשת וילסון (הגשר הגדול),31.776667,35.234167,735,certain,Josephus AJ 15.410; BJ 6.325; Regev et al. 2020 (PLOS ONE)
+Barclay's Gate (Kiponos Gate?),שער ברקלי (שער קיפונוס?),31.77615,35.23458,726,hypothesis,Mishnah Middot 1:3; Josephus AJ 15.410; D. Bahat
+Warren's Gate,שער וורן,31.77755,35.23425,728,certain,Josephus AJ 15.410; D. Bahat Western Wall Tunnels
+Eastern / Susa Gate (Golden Gate area),שער שושן / השער המזרחי,31.7789,35.2371,735,hypothesis,Mishnah Middot 1:3; Parah 3:6; J. Fleming
+Antonia Fortress,מצודת אנטוניה,31.78,35.233611,755,certain,Josephus BJ 5.238-246; D. Bahat; P. Benoit
+Herod's Palace Towers (Phasael / Hippicus - Tower of David),מגדלי ארמון הורדוס (פצאל / היפיקוס - מגדל דוד),31.776083,35.228036,770,certain,Josephus BJ 5.161-175; H. Geva; D. Bahat
+Herod's Palace Platform (Kishle / Armenian Quarter),מתחם ארמון הורדוס (הקישלה / הרובע הארמני),31.7745,35.2283,768,certain,Josephus BJ 5.176-183; BJ 2.301; A. Re'em; S. Gibson
+Palatial Mansion (Herodian Quarter / Wohl Museum),בית המידות (הרובע ההרודיאני / מוזיאון וואהל),31.77525,35.232083,745,certain,N. Avigad; H. Geva Jewish Quarter Excavations
+Burnt House (House of Katros),הבית השרוף (בית קתרוס),31.775,35.232,750,certain,N. Avigad; b. Pesachim 57a; t. Menachot 13:21
+Pool of Siloam (Second Temple / Birket al-Hamra),בריכת השילוח (סוף הבית השני / ברכת אל-חמרה),31.770556,35.235,625,certain,R. Reich & E. Shukron (2004-2011); John 9:7; Josephus BJ 5.140
+Pilgrimage Road / Stepped Street (Market Square),דרך עולי הרגל / הרחוב המדורג (כיכר השוק),31.7728,35.2352,670,certain,"R. Reich & E. Shukron; IAA Szanton, Hagbi & Shor (2019-2020)"
+Gihon Spring,מעיין הגיחון,31.7731,35.2366,636,certain,R. Reich & E. Shukron; 2 Chronicles 32:30
+Pools of Bethesda (Bethzatha),בריכות בית חסדא,31.781389,35.235833,740,certain,John 5:2; C. Schick; S. Gibson
+Pool of Israel (Birket Isra'il),בריכת ישראל,31.7805,35.2367,736,hypothesis,D. Bahat; Herodian expansion waterworks
+Struthion Pool,בריכת הסטרותיון,31.780301,35.233639,748,certain,Josephus BJ 5.467; Sisters of Zion excavations
+Hezekiah's Pool (Amygdalon / Pool of the Towers),בריכת חזקיהו (אמיגדלון / בריכת המגדלים),31.7775,35.2289,760,certain,Josephus BJ 5.468
+Mamilla Pool,בריכת ממילא,31.777778,35.220556,775,hypothesis,A. Mazar; D. Amit & S. Gibson Jerusalem Aqueducts
+Serpent's Pool (Sultan's Pool),בריכת הנחשים (בריכת הסולטן),31.771833,35.226417,720,certain,Josephus BJ 5.108
+Gennath Gate (First/Second Wall Junction),שער גינת (מפגש החומה הראשונה והשנייה),31.7764,35.2292,765,hypothesis,Josephus BJ 5.146; N. Avigad
+Essenes Gate (Mount Zion SW Slope),שער האיסיים (מדרון דרום-מערבי של הר ציון),31.7712,35.2286,750,hypothesis,"Josephus BJ 5.145; B. Pixner, D. Chen & S. Margalit"
+Damascus Gate (Northern Wall Zone),שער שכם (מרחב החומה הצפונית),31.781639,35.2305,755,hypothesis,Josephus BJ 5.146-155
+Third Wall (Sukenik-Mayer Line / Russian Compound),החומה השלישית (קו סוקניק-מאיר / מגרש הרוסים),31.7867,35.2292,775,hypothesis,Josephus BJ 5.147-155; AJ 19.326-327; Sukenik & Mayer; IAA Atiqot 111
+Tyropoeon Valley (Central Valley near SW Temple Mount),עמק הטירופויון (סמוך לפינה הדרום-מערבית),31.7755,35.2345,718,certain,Josephus BJ 5.140; B. Mazar
+Kidron Valley (Opposite Temple Mount),נחל קדרון (מול הר הבית),31.777,35.2389,695,certain,Josephus BJ 5.140; 5.70
+Ben Hinnom Valley (SW Bend),גיא בן הינום (עיקול דרום-מערבי),31.7695,35.2275,705,certain,Joshua 15:8; Jeremiah 19:2
+Mount of Olives (Summit),הר הזיתים (פסגה),31.778333,35.243889,826,certain,Josephus BJ 5.70; Mishnah Parah 3:6
