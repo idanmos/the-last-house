@@ -1,0 +1,3 @@
+const {chromium}=require('playwright');const only=process.argv[2]||'ABC';
+(async()=>{const b=await chromium.launch();await Promise.all([...only].flatMap(v=>['world','open'].flatMap(s=>[[1512,720,'d'],[844,390,'m']].map(async([w,h,n])=>{const p=await b.newPage({viewport:{width:w,height:h},deviceScaleFactor:2});p.on('pageerror',e=>console.log(v,s,n,e.message));p.on('requestfailed',r=>console.log(r.url()));p.on('response',r=>r.status()>399&&console.log(r.status(),r.url()));
+await p.goto(`http://127.0.0.1:8125/m.html?v=${v}&s=${s}`);await p.waitForFunction(()=>document.title=='ok',null,{timeout:20000}).catch(()=>console.log('to',v,s,n));await p.waitForTimeout(500);await p.screenshot({path:`mk/out_${v}_${s}_${n}.jpg`,type:'jpeg',quality:88})}))));await b.close()})();

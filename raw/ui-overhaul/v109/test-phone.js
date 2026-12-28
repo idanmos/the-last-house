@@ -1,0 +1,13 @@
+const {chromium}=require('playwright');const [W,H,n]=[+process.argv[2],+process.argv[3],process.argv[4]];
+(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const p=await (await b.newContext({viewport:{width:W,height:H},hasTouch:true})).newPage();p.on('pageerror',e=>console.log(n,'ERR',e.message.slice(0,200)));
+await p.goto('http://127.0.0.1:8126/index.html'+(process.argv[5]||''),{waitUntil:'commit'});
+await p.waitForFunction(()=>document.getElementById('load')?.hidden,null,{timeout:80000,polling:500});
+await p.evaluate(()=>{document.querySelector('#jPause .first').click()});await p.waitForTimeout(2500);
+await p.evaluate(()=>openPanel('chart'));await p.waitForTimeout(1500);const s=i=>p.screenshot({path:`t/p${n}_${i}.jpg`,type:'jpeg',quality:80});
+await s(1);
+const o=await p.evaluate(()=>{const t=[...document.querySelectorAll('#jMapTools button')].map(e=>e.getBoundingClientRect());const hit=t.map(r=>document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('#jMapTools')?1:0);const c=document.querySelector('#jCard .txt').getBoundingClientRect();
+return JSON.stringify({hit,toolsTop:t[0].top,cardBottom:c.bottom,over:[...document.querySelectorAll('#jWorld .rb')].filter(e=>e.checkVisibility()).filter(e=>{const a=e.getBoundingClientRect();return t.some(r=>a.left<r.right&&a.right>r.left&&a.top<r.bottom&&a.bottom>r.top)}).map(e=>e.textContent)})});console.log(n,o);
+await p.evaluate(()=>[...document.querySelectorAll('#jWorld .rb')].find(e=>e.textContent.includes('מסתור')).click());await p.waitForTimeout(1500);await s(2);
+await p.evaluate(()=>document.querySelector('#jCard .route').click());await p.waitForTimeout(500);console.log(n,'target',await p.evaluate(()=>JSON.stringify([jTarget,panel.open])));await p.evaluate(()=>{if(panel.open)panel.close()});await p.waitForTimeout(500);await p.evaluate(()=>openPanel('chart'));await p.waitForTimeout(1500);await s(3);await p.evaluate(()=>document.querySelector('#jMapTools [data-k=land]').click());await p.waitForTimeout(2500);await s(4);
+await b.close()})();

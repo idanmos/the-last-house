@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8">
+<title>הצעות למסך העולם ולפתיחה</title>
+<meta name="claude:search" content="Three design directions, in Hebrew, for the world map screen and the opening screen of a game set in Jerusalem in 66 CE. Each direction shows desktop and iPhone mockups with its strengths and its cost, and one is recommended. Dark stone, parchment and bronze look; a scrolling gallery of large pictures.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;800&family=Heebo:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#1e1b18;color:#ede2cc;font:17px/1.6 Heebo,Arial,sans-serif;overflow-x:clip}
+img{display:block;width:100%;height:auto}
+h1,h2,h3{font-family:'Frank Ruhl Libre',serif;line-height:1.1;margin:0;font-weight:800}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(30px,4vw,44px)}h3{font-size:22px;font-weight:500;margin:34px 0 10px}
+p{margin:10px 0 0;max-width:66ch}
+.w{max-width:1240px;margin:auto;padding:44px 16px}
+nav{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+nav a{color:#ede2cc;background:#264b73;padding:10px 18px;min-height:44px;text-decoration:none}
+nav a:focus-visible{outline:3px solid #c8a252}
+.g{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}
+figure{margin:0}figcaption{font-size:14px;color:#c9b993;padding-top:6px}
+.rec{background:#264b73}.rec figcaption{color:#d6e0ea}
+.par{background:#ede2cc;color:#2b2118}.par figcaption{color:#5a4630}
+.t{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 32px;margin-top:14px}.t p{margin:0}
+@media(max-width:700px){.g,.t{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<header><img src="b_world_d.jpg" alt="הדמיה של מפת ירושלים על כל המסך"><div class="w">
+<h1>שלוש הצעות למסך העולם ולמסך הפתיחה</h1>
+<p>בכולן: אין מסגרת שחותכת את המפה, השמות בעברית ומופיע סימון "אתם כאן". על מסך הפתיחה אין אף מילה באנגלית. הכול בנוי מהגרפיקה שכבר אישרת.</p>
+<p>ההמלצה שלי היא כיוון ב׳, עם מפת הארץ של כיוון ג׳ כשלוחצים על "כל הארץ". התמונות הן הדמיות ועדיין לא חלק מהמשחק.</p>
+<nav><a href="#b">ב׳ מפה על כל המסך</a><a href="#a">א׳ מפה ורשימה</a><a href="#c">ג׳ כל הארץ</a><a href="#now">מה השתבש</a></nav>
+</div></header>
+<main id="m"></main>
+<section id="now"><div class="w"><h2>מה השתבש במסך ששלחת</h2>
+<p>כשהדמות עומדת מחוץ לעיר, המפה החדשה נכשלת בפתיחה והמשחק מציג במקומה את המפה הישנה, החתוכה והמטושטשת. שחזרתי את זה בעותק מקומי, ושם גם התיקון עבד.</p>
+<p>במסך הפתיחה התפריט באנגלית היה צבוע בתוך תמונת הרקע, ולכן הכותרת בעברית נפלה עליו. הכנתי תמונה נקייה. שני התיקונים הועברו לגרסה הבאה ולא תלויים בבחירה שלך.</p>
+<figure style="margin-top:18px"><img src="before.jpg" loading="lazy" alt="שחזור של התקלה במסך העולם"><figcaption>שחזור התקלה בעותק מקומי</figcaption></figure></div></section>
+<script>{
+const D=[
+['b','rec','ב׳. המפה היא המסך','המפה מגיעה עד הקצוות. הלשוניות, שם המקום והכפתורים יושבים ישירות עליה, בלי פאנלים.','הכי קולנועי, והכי הרבה מפה באייפון.','רשימת המקומות נפתחת רק בלחיצה.','הכותרת בשמיים, העיר גלויה כולה, והתפריט בשורה אחת למטה.'],
+['a','','א׳. מפה ורשימת מקומות','פס אבן לכל הרוחב, ובצד לוח קבוע עם חיפוש, רשימת מקומות ופרטי המקום שנבחר.','הכי נוח למצוא מקום מהר, במיוחד במחשב.','הלוח תופס כחמישית מהמפה. באייפון הוא נסגר ללשונית "מקומות".','לוח אבן עם התפריט, בסגנון שכבר אישרת.'],
+['c','par','ג׳. כל הארץ','המסך נפתח על יהודה כולה, עם הדרכים והיישובים של שנת 66. מירושלים נכנסים למפת העיר.','מראה כמה גדול העולם, ומתאים למסעות בין אזורים.','כדי לראות את העיר צריך עוד לחיצה, והיא המקום שבו משחקים הכי הרבה.','הטעינה היא מסע: הקו האדום מתקדם מיפו לירושלים.']];
+const f=(s,c)=>`<figure><img src="${s}.jpg" loading="lazy" alt="${c}"><figcaption>${c}</figcaption></figure>`;
+document.getElementById('m').innerHTML=D.map(([k,c,h,w,p,n,o])=>`<section id="${k}" class="${c}"><div class="w"><h2>${h}</h2><h3>מסך העולם</h3><p style="margin:0 0 14px">${w}</p><div class="g">${f(k+'_world_d','מחשב')}${f(k+'_world_m','אייפון לרוחב')}</div><div class="t"><p><b>היתרון:</b> ${p}</p><p><b>המחיר:</b> ${n}</p></div><h3>מסך הפתיחה</h3><p style="margin:0 0 14px">${o}</p><div class="g">${f(k+'_open_d','מחשב, תפריט')}${f(k+'_open_m','אייפון, בזמן טעינה')}</div></div></section>`).join('');
+}</script></body></html>

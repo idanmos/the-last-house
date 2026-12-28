@@ -1,0 +1,16 @@
+const {chromium}=require('playwright');const [port,W,H,n]=[process.argv[2],+process.argv[3],+process.argv[4],process.argv[5]];const T=W<900;
+(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const c=await b.newContext({viewport:{width:W,height:H},hasTouch:T});const p=await c.newPage();p.on('pageerror',e=>console.log(n,'ERR',e.message.slice(0,200),(e.stack||'').split('\n')[1]));
+await p.goto(`http://127.0.0.1:${port}/index.html`+(process.argv[6]||''),{waitUntil:'commit'});
+await p.waitForFunction(()=>document.getElementById('load')?.hidden,null,{timeout:80000,polling:500});
+await p.evaluate(()=>{document.querySelector('#jPause .first').click()});await p.waitForTimeout(2000);
+const s=i=>p.screenshot({path:`t/m${n}_${i}.jpg`,type:'jpeg',quality:80}).catch(()=>console.log(n,'noshot',i));
+await p.evaluate(()=>openPanel('chart'));await p.waitForTimeout(1200);await s(1);
+const r=await p.evaluate(()=>{const r=document.querySelector('.jHere button').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2,document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.outerHTML.slice(0,40)]});console.log(n,r.join());
+const cdp=await c.newCDPSession(p);const t=(type,x,y)=>T?cdp.send('Input.dispatchTouchEvent',{type:{d:'touchStart',m:'touchMove',u:'touchEnd'}[type],touchPoints:type=='u'?[]:[{x,y}]}):type=='d'?p.mouse.move(x,y).then(()=>p.mouse.down()):type=='m'?p.mouse.move(x,y):p.mouse.up();
+const [tx,ty]=[W*.62,H*.46];await t('d',r[0],r[1]);for(let i=1;i<=8;i++){await t('m',r[0]+(tx-r[0])*i/8,r[1]+(ty-r[1])*i/8);await p.waitForTimeout(60)}await p.waitForTimeout(500);await s(2);
+console.log(n,'card',await p.evaluate(()=>document.querySelector('#jCard .txt').innerText.replace(/\n/g,' | ')));
+await t('u');await p.waitForTimeout(2500);console.log(n,'after',await p.evaluate(()=>JSON.stringify([panel.open,p.x,p.z,p.y,height(p.x,p.z),valid(p.x,p.z,p.y),here.textContent])));await s(3);
+await p.evaluate(()=>openPanel('chart'));await p.waitForTimeout(1200);
+const q=[W*.45,H*.55];if(T)await p.touchscreen.tap(...q);else await p.mouse.click(...q);await p.waitForTimeout(600);await s(4);console.log(n,'tap',await p.evaluate(()=>document.querySelector('#jCard').innerText.replace(/\n/g,' | ')));
+await b.close()})();

@@ -1,0 +1,104 @@
+<!doctype html><html lang="he" dir="rtl"><meta charset="utf-8"><style>
+@font-face{font-family:Frank;font-weight:700;src:url(fonts/frank-ruhl-libre-hebrew-700-normal.woff2);unicode-range:U+590-5FF}
+@font-face{font-family:Frank;font-weight:900;src:url(fonts/frank-ruhl-libre-hebrew-900-normal.woff2);unicode-range:U+590-5FF}
+@font-face{font-family:Frank;font-weight:700;src:url(fonts/frank-ruhl-libre-latin-700-normal.woff2);unicode-range:U+0-2FF,U+2000-20FF}
+@font-face{font-family:David;font-weight:400;src:url(fonts/david-libre-hebrew-400-normal.woff2);unicode-range:U+590-5FF}
+@font-face{font-family:David;font-weight:400;src:url(fonts/david-libre-latin-400-normal.woff2);unicode-range:U+0-2FF,U+2000-20FF}
+@font-face{font-family:Heebo;font-weight:500;src:url(fonts/heebo-hebrew-500-normal.woff2);unicode-range:U+590-5FF}
+@font-face{font-family:Heebo;font-weight:500;src:url(fonts/heebo-latin-500-normal.woff2);unicode-range:U+0-2FF,U+2000-20FF}
+@font-face{font-family:Heebo;font-weight:700;src:url(fonts/heebo-hebrew-700-normal.woff2);unicode-range:U+590-5FF}
+*{box-sizing:border-box}body{margin:0;background:#15120f;color:#F3E3BE;font:500 15px/1.5 Heebo;overflow:hidden}
+#s{position:relative;width:100vw;height:100vh;overflow:hidden}.a{position:absolute}
+.f{font-family:Frank;font-weight:700}.d{font-family:David;font-weight:400}
+.city{position:absolute;width:1809px;height:1072px;transform-origin:0 0;left:0;top:0;direction:ltr}
+.city>img.c{position:absolute;inset:0}.city b{position:absolute;transform:translate(-50%,-50%);font:700 31px/1.05 Frank;color:#2B2118;white-space:nowrap;text-align:center;direction:rtl}
+.city b small{display:block;font:500 21px/1.1 Heebo;color:#5a4630}
+.me{position:absolute;width:30px;height:30px;margin:-15px;border-radius:50%;background:#264B73;border:5px solid #fff3d6;box-shadow:0 0 0 3px #264B73,0 0 0 16px rgba(38,75,115,.28),0 3px 9px #000a}
+.city b.you{font:700 21px Heebo;color:#F3E3BE;background:#8E2F2A;padding:3px 11px}
+.bar{position:absolute;inset:0 0 auto;background:url(mk) ;background:url(bar.jpg) 0 0/auto 100% repeat-x;display:flex;align-items:center;box-shadow:0 5px 16px #0009;z-index:5}
+.bar .t{font:700 1.5em Frank;color:#E9C982;white-space:nowrap}
+.bar nav{display:flex;height:100%;align-items:center}
+.bar nav span{height:100%;display:flex;align-items:center;font:700 1.25em Frank;color:#cdbd9b;padding:0 1.1em;position:relative}
+.bar nav .on{color:#fff3cf;background:linear-gradient(0deg,rgba(200,162,82,.42),rgba(200,162,82,0) 85%)}
+.bar nav .on:after{content:'';position:absolute;inset:auto 0 .28em;height:3px;background:#E9C982}
+.x{width:2.7em;height:2.7em;background:url(ui/m_close_b.png) center/contain no-repeat}
+.pan{border:26px solid transparent;border-image:url(ui/frame_stone.webp) 150/26px stretch;background:#1e1b18 padding-box}
+.btn{display:grid;place-items:center;font:700 17px Frank;height:42px;white-space:nowrap}.blue{background:url(ui/btn_blue_b.webp) center/100% 100%;color:#F3E3BE}.gold{background:url(ui/btn_gold_b.webp) center/100% 100%;color:#3a2a14}
+.row{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;font:700 17px Frank;border-bottom:1px solid #9b7f5444}.row small{font:500 13px Heebo;color:#c4b08a}
+.row.on{background:linear-gradient(270deg,#264B73,#264B7333);border-color:#C8A252;color:#fff3cf}
+.med{display:grid;justify-items:center;gap:3px;font:700 13px Heebo;text-shadow:0 1px 3px #000,0 0 6px #000}.med img{width:46px;display:block;filter:drop-shadow(0 3px 6px #000a)}
+.ttl{font:900 84px/1 Frank;color:#E9C982;text-shadow:0 2px 0 #3a2a12,0 3px 22px #000c}
+.lab{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;font:700 16px/1 Frank;color:#2B2118;text-shadow:0 0 3px #f3e6c8,0 0 5px #f3e6c8,0 0 8px #f3e6c8}
+.dot{position:absolute;width:9px;height:9px;margin:-4.5px;border-radius:50%;background:#8E2F2A;border:1.5px solid #fff3d6;box-shadow:0 1px 2px #0008}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+</style><div id="s"></div><script>
+const q=new URLSearchParams(location.search),v=q.get('v'),kind=q.get('s'),W=innerWidth,H=innerHeight,ph=W<900,S=document.getElementById('s');
+const add=(h,p=S)=>p.insertAdjacentHTML('beforeend',h);
+const L=[[1368,92,'הר הבית'],[728,235,'מצודת אנטוניה'],[377,383,'הבית האחרון<small>סיפור ראשי</small>'],[744,521,'העיר העליונה'],[1145,391,'אורוות'],[1030,478,'מסתור'],[1098,733,'העיר התחתונה'],[1655,757,'נחל קדרון'],[1500,966,'בריכת השילוח'],[480,1032,'גיא בן הינום']];
+const city=(k,x,y,p=S)=>add(`<div class="city" style="transform:translate(${x}px,${y}px) scale(${k})"><img class="c" src="city.jpg"><img src="ui/rosette.webp" style="position:absolute;left:557px;top:347px;width:76px">${L.map(([a,b,t])=>`<b style="left:${a}px;top:${b}px${t[0]=='ג'?';font-style:italic;color:#4d3a22':''}">${t}</b>`).join('')}<i class="me" style="left:1374px;top:585px"></i><b class="you" style="left:1374px;top:632px">אתם כאן</b></div>`,p);
+const TABS=['עולם','משימות','ציוד','מגילות'];
+const bar=(h,fs)=>add(`<div class="bar" style="height:${h}px;font-size:${fs}px;padding:0 ${ph?48:30}px;justify-content:space-between"><div class="t" style="flex:1">הבית האחרון</div><nav>${TABS.map((t,i)=>`<span class="${i?'':'on'}">${t}</span>`).join('')}</nav><div style="flex:1;display:flex;justify-content:flex-end"><i class="x"></i></div></div>`);
+const med=(l,st)=>add(`<div class="a" style="display:flex;gap:${ph?14:20}px;z-index:4;${st}">${l.map(([i,t])=>`<div class="med"><img src="ui/${i}.webp">${t}</div>`).join('')}</div>`);
+async function land(k,la0,lo0,ox,oy,route){ // k px per metre
+ const c=document.createElement('canvas'),D=2;c.width=W*D;c.height=H*D;S.append(c);const g=c.getContext('2d'),im=s=>new Promise(r=>{const i=new Image;i.onload=()=>r(i);i.src=s});
+ const [w,l,m]=await Promise.all([im('ui/map_world.webp'),im('ui/map_land.webp'),fetch('map66.json').then(r=>r.json())]);
+ const P=(la,lo)=>[ox+(lo-lo0)*94370*k,oy-(la-la0)*111000*k];g.scale(D,D);g.imageSmoothingQuality='high';
+ let [x,y]=P(34,33.7);g.drawImage(w,x,y,311400*k,521600*k);[x,y]=P(32.55,34.7);
+ const t=document.createElement('canvas');t.width=l.width;t.height=l.height;const tg=t.getContext('2d');tg.drawImage(l,0,0);tg.globalCompositeOperation='destination-out';
+ for(const [a,b] of [[0,160],[l.width,l.width-160]]){const G=tg.createLinearGradient(a,0,b,0);G.addColorStop(0,'#000');G.addColorStop(1,'#0000');tg.fillStyle=G;tg.fillRect(Math.min(a,b),0,160,l.height)}
+ g.drawImage(t,x,y,86800*k,147600*k);
+ const ln=(ls,st,lw,da)=>{g.setLineDash(da||[]);g.strokeStyle=st;g.lineWidth=lw;g.lineJoin=g.lineCap='round';for(const s of ls){g.beginPath();s.forEach(([lo,la],i)=>g[i?'lineTo':'moveTo'](...P(la,lo)));g.stroke()}};
+ m.rivers.filter(r=>r.kind=='r').forEach(r=>ln(r.l,'#3f7f92',2));m.routes.forEach(r=>ln(r.l,'#7a4a26bb',1.8,[7,5]));
+ g.setLineDash([]);const vg=g.createRadialGradient(W/2,H/2,H*.45,W/2,H/2,W*.62);vg.addColorStop(0,'#0000');vg.addColorStop(1,'#2a1a0a99');g.fillStyle=vg;g.fillRect(0,0,W,H);
+ if(route){const r=m.routes.find(r=>r.he.startsWith('יפו־לוד'));ln(r.l,'#f3e3be',7);ln(r.l,'#8a6d44',3,[2,7]);
+  let pts=r.l[0].map(([lo,la])=>P(la,lo));const d=[0];pts.forEach((p,i)=>i&&d.push(d[i-1]+Math.hypot(p[0]-pts[i-1][0],p[1]-pts[i-1][1])));const J=P(31.777,35.235);if(Math.hypot(pts[0][0]-J[0],pts[0][1]-J[1])<20){pts.reverse();const T=d.at(-1);d.reverse().forEach((z,i)=>d[i]=T-z)}
+  const n=d.findIndex(z=>z>d.at(-1)*route);g.setLineDash([]);g.strokeStyle='#8E2F2A';g.lineWidth=5;g.beginPath();pts.slice(0,n+1).forEach((p,i)=>g[i?'lineTo':'moveTo'](...p));g.stroke();window.head=pts[n]}
+ return {P,m}}
+const names=(R,list)=>list.forEach(([n,la,lo,big])=>{const [x,y]=R.P(la,lo);if(x<20||x>W-20||y<20||y>H-14)return;add(`<i class="dot" style="left:${x}px;top:${y}px"></i><div class="lab" style="left:${x}px;top:${y-14}px;font-size:${big||16}px">${n}</div>`)});
+const site=(R,ns)=>ns.map(n=>{const s=R.m.sites.find(s=>s.he.startsWith(n));return s&&[n,s.lat,s.lon]}).filter(Boolean);
+const thumb=(x,y,r)=>add(`<div class="a" style="left:${x-r}px;top:${y-r*.72}px;width:${2*r}px;height:${r*1.44}px;background:url(city.jpg) ${-1450*r/250+r}px ${-330*r/250+r*.72}px/${1809*r/250}px auto;-webkit-mask:radial-gradient(closest-side,#000 72%,#0000);mask:radial-gradient(closest-side,#000 72%,#0000)"></div>`);
+const NS=['יפו','לוד','אמאוס','יריחו','הרודיון','גופנה','חברון','עין גדי','יבנה','קומראן','אשקלון','אשדוד','מכוור','אנטיפטריס','בית לחם','בית גוברין'];
+const desc='חצרות המקדש, הסטווים ושערי חולדה.';
+(async()=>{
+if(kind=='world'){
+ if(v=='A'){const b=ph?44:64;
+  if(ph){city(W/1809,0,b-12);bar(b,11.5);add(`<div class="a f" style="right:0;top:${b+14}px;z-index:4;background:#1e1b18ee;border:1px solid #9B7F54;border-right:0;padding:7px 46px 7px 12px;font-size:15px">מקומות ‹</div>`);med([['m_center','מרכז'],['m_map','כל הארץ']],'left:46px;bottom:14px');
+   add(`<div class="a" style="right:46px;bottom:14px;width:400px;height:64px;background:#1e1b18f2;border:1px solid #9B7F54;display:flex;align-items:center;gap:9px;padding:0 12px"><div style="flex:1"><div class="f" style="font-size:18px;line-height:1.15;color:#E9C982">הר הבית</div><small style="color:#c4b08a;font-size:13px">מקום קדוש</small></div><div class="btn blue" style="width:112px;font-size:15px;height:36px">סמן מסלול</div><div class="btn gold" style="width:118px;font-size:15px;height:36px">רכיבה מהירה</div></div>`)}
+  else{const w=330,k=(W-w)/1809;city(k,0,b-10);bar(b,16);
+   add(`<div class="a pan" style="right:0;top:${b-4}px;bottom:0;width:${w}px;z-index:3"><div style="margin:-8px -6px;display:flex;flex-direction:column;height:calc(100% + 16px)"><div style="background:#100e0c;border:1px solid #9B7F5488;padding:7px 12px;color:#a8967a;margin-bottom:8px">חיפוש מקום</div>${[['הר הבית','מקום קדוש'],['בריכת השילוח','מקור מים'],['העיר העליונה','רובע'],['העיר התחתונה','רובע'],['מצודת אנטוניה','מבצר'],['הבית האחרון','סיפור ראשי'],['אורוות','סוסים']].map(([a,t],i)=>`<div class="row ${i?'':'on'}">${a}<small>${t}</small></div>`).join('')}<div style="flex:1"></div><div class="f" style="font-size:23px;color:#E9C982">הר הבית</div><div class="d" style="font-size:16.5px;line-height:1.35;margin:2px 0 10px">${desc}</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div class="btn blue">סמן מסלול</div><div class="btn gold">רכיבה מהירה</div></div></div></div>`);
+   med([['m_center','מרכז'],['m_map','כל הארץ']],'left:24px;bottom:18px')}
+ }
+ if(v=='B'){const k=W/1809;city(k,0,ph?-2:-6);
+  add(`<div class="a" style="inset:0;background:linear-gradient(180deg,#0d0a07ee,#0d0a0700 ${ph?70:112}px),linear-gradient(0deg,#0d0a07f5,#0d0a07b0 ${ph?66:100}px,#0d0a0700 ${ph?130:200}px),radial-gradient(ellipse at 50% 45%,#0000 58%,#0d0a0799)"></div>`);
+  add(`<div class="a f" style="inset:${ph?8:16}px 0 auto;display:flex;justify-content:center;gap:${ph?34:54}px;font-size:${ph?18:24}px;color:#d9c8a4;text-shadow:0 1px 4px #000">${TABS.map((t,i)=>`<span style="${i?'':'color:#fff3cf;border-bottom:3px solid #E9C982'}">${t}</span>`).join('')}</div><i class="x a" style="font-size:${ph?14:17}px;left:${ph?46:28}px;top:${ph?6:12}px"></i>`);
+  const m=ph?46:44;
+  add(`<div class="a" style="right:${ph?m:690}px;bottom:${ph?14:24}px;width:${ph?380:400}px"><div class="f" style="font-size:${ph?25:42}px;line-height:1.05;color:#E9C982;text-shadow:0 2px 6px #000">הר הבית</div><div class="d" style="font-size:${ph?14.5:19}px;line-height:1.3;color:#f0e2c2">${desc}</div></div>`);
+  add(`<div class="a" style="left:${m}px;bottom:${ph?14:28}px;display:flex;gap:${ph?8:12}px;align-items:center"><div class="btn blue" style="width:${ph?112:170}px;height:${ph?38:48}px;font-size:${ph?15:19}px">סמן מסלול</div><div class="btn gold" style="width:${ph?118:170}px;height:${ph?38:48}px;font-size:${ph?15:19}px">רכיבה מהירה</div></div>`);
+  add(`<div class="a" style="left:${m}px;top:${ph?62:92}px;display:grid;gap:${ph?6:12}px">${[['m_center','מרכז'],['m_map','כל הארץ'],['m_index','מקומות']].map(([i,t])=>`<div class="med" style="font-size:${ph?12:14}px"><img src="ui/${i}.webp" style="width:${ph?40:54}px">${t}</div>`).join('')}</div>`);
+ }
+ if(v=='C'){const k=ph?1/92:1/62,ox=W*(ph?.52:.55),oy=H*.47,R=await land(k,31.777,35.235,ox,oy);thumb(ox,oy,ph?58:105);
+  names(R,site(R,NS).filter(([n])=>n!='בית לחם'||!ph));add(`<div class="lab" style="left:${ox}px;top:${oy-(ph?48:86)}px;font:900 ${ph?23:36}px Frank;color:#7a2722">ירושלים</div><i class="me" style="left:${ox+4}px;top:${oy+14}px;scale:.6"></i>`);
+  const [sx,sy]=R.P(31.55,35.49);add(`<div class="lab" style="left:${sx}px;top:${sy}px;font:700 ${ph?15:22}px/1.1 Frank;color:#e9f1ee;text-shadow:0 1px 3px #24505c">ים המלח</div>`);
+  const h=ph?40:54;add(`<div class="a f" style="top:${ph?8:16}px;left:50%;transform:translateX(-50%);display:flex;height:${h}px;background:url(ui/plaque_b.webp) center/100% 100%;padding:0 ${ph?14:26}px;filter:drop-shadow(0 4px 8px #0008);font-size:${ph?17:21}px">${TABS.map((t,i)=>`<span style="display:grid;place-items:center;padding:0 ${ph?14:24}px;color:${i?'#e3d2ab':'#fff'};${i?'':'background:linear-gradient(0deg,#264B73,#264B7399);'}">${t}</span>`).join('')}</div><i class="x a" style="font-size:${ph?15:18}px;left:${ph?46:26}px;top:${ph?7:18}px"></i>`);
+  const cw=ph?262:350;add(`<div class="a" style="right:${ph?46:30}px;top:${ph?66:110}px;width:${cw}px;padding:${ph?'16px 22px 18px':'30px 36px 32px'};background:url(ui/frame_parch.webp) center/100% 100%;color:#2B2118;filter:drop-shadow(0 8px 16px #0008)"><div class="f" style="font-size:${ph?22:31}px;line-height:1.1;color:#7a2722">ירושלים</div><div style="font-size:${ph?13:14.5}px;color:#5a4630">עיר הבירה · יהודה</div><div class="d" style="font-size:${ph?14.5:18}px;line-height:1.35;margin:${ph?5:9}px 0 ${ph?9:14}px">העיר והמקדש בשיאם, ערב המרד. הנציב: גסיוס פלורוס.</div><div class="btn blue" style="font-size:${ph?15:18}px;height:${ph?36:44}px">כניסה למפת העיר</div><div class="btn gold" style="font-size:${ph?15:18}px;height:${ph?36:44}px;margin-top:6px">סמן מסלול</div></div>`);
+  med([['m_center','מרכז'],['m_index','מקומות']],`left:${ph?46:28}px;bottom:${ph?14:22}px`)}
+}else{
+ const era=(fs)=>`<div class="f" style="font-size:${fs}px;letter-spacing:.1em">ירושלים · 66 לספירה</div>`,orn=w=>`<img src="ui/orn.webp" style="width:${w}px;display:block;margin:12px auto 10px;filter:drop-shadow(0 2px 5px #000a)">`;
+ const M=['המשך','משימות','מפה','מגילות ומקורות','הגדרות','סטודיו צילום'];
+ const bg=(px,py)=>add(`<div class="a" style="inset:0;background:url(bg.jpg) ${px}% ${py}%/cover"></div>`);
+ const prog=(w,t)=>`<div style="width:${w}px;height:3px;background:#e9c98240;margin:12px auto 8px;direction:rtl"><div style="width:62%;height:100%;background:linear-gradient(270deg,#fff3cf,#C8A252);box-shadow:0 0 10px #e9c982"></div></div><div class="d" style="font-style:italic;font-size:17px">${t}</div>`;
+ if(v=='A'){bg(0,ph?52:45);
+  if(!ph){const h=684,w=364,Y=y=>y/1339*h;add(`<div class="a" style="inset:0;background:linear-gradient(270deg,#0d0a07aa,#0d0a0700 55%)"></div><div class="a" style="right:56px;top:18px;width:${w}px;height:${h}px;background:url(ui/menu_b.webp) center/100% 100%;filter:drop-shadow(0 10px 26px #000a)">${M.map((t,i)=>`<div class="a f" style="inset:auto 0;top:${Y([316,470,608,747,886,1022][i])}px;transform:translateY(-50%);text-align:center;font-size:${i?25:30}px;color:${i?'#ecdcb8':'#2B2118'};line-height:1.05">${i?`<span style="background:radial-gradient(closest-side,#23201c 70%,#23201c00);padding:4px 40px">${t}</span>`:t+'<div style="font:500 14px Heebo;color:#5a4630">בריכת השילוח</div>'}</div>`).join('')}</div><div class="a" style="width:520px;right:430px;top:44px;text-align:center;text-shadow:0 1px 5px #000c"><div class="ttl">הבית האחרון</div>${orn(360)}${era(22)}</div>`)}
+  else add(`<div class="a" style="inset:0;background:linear-gradient(270deg,#0d0a07f2,#0d0a0766 45%,#0d0a0700 70%)"></div><div class="a" style="right:46px;width:310px;top:46px;bottom:38px;text-align:center;display:flex;flex-direction:column;justify-content:space-between"><div><div class="ttl" style="font-size:52px">הבית האחרון</div>${orn(230)}${era(16)}</div><div>${prog(300,'פתיחת שערי העיר')}</div></div>`)}
+ if(v=='B'){bg(0,ph?30:26);add(`<div class="a" style="inset:0;background:linear-gradient(0deg,#0d0a07f2,#0d0a0799 ${ph?70:120}px,#0d0a0700 ${ph?170:310}px),linear-gradient(180deg,#0d0a0788,#0d0a0700 45%)"></div>`);
+  add(`<div class="a" style="right:${ph?46:70}px;width:${ph?330:640}px;top:${ph?26:62}px;text-align:center;text-shadow:0 2px 10px #0009"><div class="ttl" style="font-size:${ph?54:108}px;color:#fff3cf">הבית האחרון</div><div style="height:${ph?6:14}px"></div>${era(ph?15:23)}</div>`);
+  add(`<div class="a" style="inset:auto 0;bottom:${ph?20:34}px;text-align:center;text-shadow:0 2px 6px #000">${ph?prog(520,'פתיחת שערי העיר'):`<div class="f" style="display:flex;justify-content:center;gap:22px;font-size:23px;align-items:center"><div class="btn gold" style="width:210px;height:54px;font-size:25px;text-shadow:none">המשך</div>${M.slice(1).map(t=>`<span style="padding:0 10px">${t}</span>`).join('')}</div>`}</div>`)}
+ if(v=='C'){const k=ph?1/112:1/70,R=await land(k,31.777,35.235,W*(ph?.62:.64),ph?322:535,.62);const j=R.P(31.777,35.235);add(`<div class="a" style="inset:0;background:radial-gradient(ellipse at 82% 12%,#f0e2c2e6 0,#f0e2c2aa 22%,#f0e2c200 42%)"></div>`);thumb(...j,ph?56:100);
+  names(R,site(R,['יפו','לוד','אמאוס','גופנה','יבנה','יריחו','הרודיון','אנטיפטריס']));add(`<div class="lab" style="left:${j[0]}px;top:${j[1]-(ph?46:82)}px;font:900 ${ph?21:34}px Frank;color:#7a2722">ירושלים</div><i class="me" style="left:${head[0]}px;top:${head[1]}px;scale:.75"></i>`);
+  const dark='color:#5b1d19;text-shadow:0 0 14px #f3e6c8,0 0 5px #f3e6c8';
+  add(`<div class="a" style="right:${ph?46:60}px;top:${ph?26:70}px;width:${ph?270:480}px;text-align:center;color:#3a2a12"><div class="ttl" style="font-size:${ph?46:84}px;${dark}">הבית האחרון</div><div style="height:6px"></div>${era(ph?14:20)}</div>`);
+  if(ph)add(`<div class="a d" style="right:46px;width:270px;top:104px;text-align:center;font-style:italic;font-size:17px;color:#2B2118;text-shadow:0 0 6px #f3e6c8,0 0 3px #f3e6c8">בדרך מיפו לירושלים</div>`);
+  else add(`<div class="a f" style="inset:auto 0 0;height:78px;background:url(bar.jpg) 0 0/auto 100% repeat-x;display:flex;justify-content:center;gap:26px;font-size:22px;align-items:center;color:#ecdcb8"><div class="btn gold" style="width:200px;height:50px;font-size:24px">המשך</div>${M.slice(1).map(t=>`<span style="padding:0 10px">${t}</span>`).join('')}</div>`)}
+}
+await document.fonts.ready;document.title='ok'})();
+</script></html>

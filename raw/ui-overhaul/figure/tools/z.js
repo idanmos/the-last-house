@@ -1,0 +1,15 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const p=await (await b.newContext({viewport:{width:900,height:600}})).newPage();p.on('pageerror',e=>console.log('ERR',e.message.slice(0,200),(e.stack||'').split('\n')[1]));
+await p.goto('http://127.0.0.1:8128/index.html?lang=en',{waitUntil:'commit'});await p.waitForFunction(()=>document.getElementById('load')?.hidden,null,{timeout:80000,polling:500});
+await p.evaluate(()=>{document.querySelector('#jPause .first').click()});await p.waitForTimeout(800);
+const c=()=>p.evaluate(()=>{const r=document.querySelector('.jHere button').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]});
+const st=l=>p.evaluate(()=>JSON.stringify([panel.open,Math.round(p.x),Math.round(p.z),p.riding,valid(p.x,p.z,p.y),document.querySelector('#jCard').innerText.replace(/\n+/g,'|')])).then(x=>console.log(l,x));
+const drag=async(x,y,up=true)=>{const [a,d]=await c();await p.mouse.move(a,d);await p.mouse.down();for(let i=1;i<=6;i++){await p.mouse.move(a+(x-a)*i/6,d+(y-d)*i/6);await p.waitForTimeout(50)}await p.waitForTimeout(400);await st('held');if(up)await p.mouse.up();await p.waitForTimeout(700)};
+await p.evaluate(()=>openPanel('chart'));await p.waitForTimeout(900);
+await drag(450,20);await st('cancel at tabs');
+await p.evaluate(()=>{p.riding=true});await drag(560,260);await st('riding drop');
+await p.evaluate(()=>{visit(14)});await p.waitForTimeout(800);await p.evaluate(()=>openPanel('chart'));await p.waitForTimeout(900);await p.screenshot({path:'t/z1.jpg',type:'jpeg'});await st('olives');
+await p.evaluate(()=>{p.x=-20000;p.z=-3000;panel.close();openPanel('chart')});await p.waitForTimeout(900);await p.evaluate(()=>document.querySelector('#jMapTools [data-k=land]').click());await p.waitForTimeout(300);await p.evaluate(()=>jWorldMap.view.city||document.querySelector('#jMapTools [data-k=land]').click());await p.waitForTimeout(1500);await st('far');await p.screenshot({path:'t/z2.jpg',type:'jpeg'});
+await drag(450,300);await st('from far');await p.screenshot({path:'t/z3.jpg',type:'jpeg'}).catch(()=>0);
+await b.close()})();

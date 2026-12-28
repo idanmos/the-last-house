@@ -1,0 +1,11 @@
+const {chromium}=require('playwright');const D=process.argv[2]=='desk';
+(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const p=await (await b.newContext({viewport:D?{width:1512,height:720}:{width:440,height:860},hasTouch:!D})).newPage();const L=(...a)=>console.log(D?'desk':'port',...a);p.on('pageerror',e=>L('ERR',e.message.slice(0,200)));
+await p.goto('http://127.0.0.1:8126/index.html',{waitUntil:'commit'});await p.waitForTimeout(5000);await p.screenshot({path:`t/c${D?'d':'p'}_0.jpg`,type:'jpeg',quality:80}).catch(()=>0);
+await p.waitForFunction(()=>document.getElementById('load')?.hidden,null,{timeout:100000,polling:500});await p.waitForTimeout(1500);
+const q=await p.evaluate(()=>{const r=document.querySelector('#jPause .first').getBoundingClientRect(),x=r.x+r.width/2,y=r.y+r.height/2,e=document.elementFromPoint(x,y);window.__n=0;new MutationObserver(m=>m.forEach(a=>a.addedNodes.forEach(n=>{if(n.id=='jReveal')window.__n++}))).observe(document.body,{childList:true});return [x,y,e.tagName+'.'+e.className+'#'+e.id]});L(JSON.stringify(q));
+await (D?p.mouse.click(q[0],q[1]):p.touchscreen.tap(q[0],q[1]));await p.waitForTimeout(3500);L(await p.evaluate(()=>JSON.stringify([jPause.hidden,jPause.className,__n,!!document.getElementById('jReveal'),document.getElementById('jhud').checkVisibility(),document.getElementById('jWhen').style.visibility])));
+await p.screenshot({path:`t/c${D?'d':'p'}_1.jpg`,type:'jpeg',quality:80}).catch(()=>L('noshot'));
+if(D){await p.evaluate(()=>openPanel('chart'));await p.waitForTimeout(1500);await p.evaluate(()=>jWorldMap.centerOn(0,0,.04));await p.mouse.move(756,360);for(let i=0;i<4;i++){await p.mouse.wheel(0,-300);await p.waitForTimeout(100)}await p.waitForTimeout(1500);L('wheel into city',await p.evaluate(()=>JSON.stringify(jWorldMap.view)))}
+else{await p.evaluate(()=>openPanel('chart'));await p.waitForTimeout(1500);await p.screenshot({path:'t/cp_2.jpg',type:'jpeg',quality:80});await p.evaluate(()=>document.querySelector('#jMapTools [data-k=index]').click());await p.waitForTimeout(700);await p.screenshot({path:'t/cp_3.jpg',type:'jpeg',quality:80})}
+await b.close()})();
