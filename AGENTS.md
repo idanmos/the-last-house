@@ -225,11 +225,11 @@ Saved games do not move from one address to another.
 
 | where | what |
 |---|---|
-| `raw/` | the generators, map data, plans, free models, screen designs, trials, research and working notes. Start with `raw/README.md`. The build never reads this folder |
-| branch `archive` | old versions of the game (88 to 122), live copies of 109 and 111, older baked data. Fetch it only when needed |
+| `raw/` | the generators, map data, plans, free models, screen designs, trials, research, working notes, and the first version with its full-size pictures (`raw/original`). Start with `raw/README.md`. The build never reads this folder |
+| branch `archive` | old versions of the game (19 to 28, 88 to 122), live copies of 109 and 111, older baked data. Fetch it only when needed |
 | `game/baked`, `game/town`, `game/*.txt` | all 59 big data files, about 390 MB, so a clone holds every town |
 
-The generators were copied as they lay. They were not run again from a clone: some name a temporary folder at the top, and expect `raw/` at `/mnt/project-files`.
+The generators run from a clone: `bash raw/workshop.sh` lays out a working folder for a place, and `raw/README.md` has the times and how close each result came to the live file.
 
 **Not here:**
 
@@ -237,7 +237,6 @@ The generators were copied as they lay. They were not run again from a clone: so
 |---|---|
 | five background recordings `amb_birds`, `amb_cicadas`, `amb_night`, `amb_water`, `amb_wind` (`.mp3`) | their source is not recorded, and this repository is public. They are in the live game; a clone runs with less ambience. Replace them with recordings of a known licence |
 | the owner's phone screenshots and screen recordings | personal |
-| the first version of the game (before 30) and the full-size original pictures the interface was cut from | in the owner's private Drive, not copied yet |
 
 Credits and licences of others' work: `game/credits.txt`, `licenses/`, `raw/models/manifest.json`, `raw/canaan66/README.md`.
 

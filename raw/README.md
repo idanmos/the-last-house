@@ -18,12 +18,24 @@ Everything the game was made from. The game itself does not need this folder: `n
 | `research`, `arabia66`, `docs` | research and plans |
 | `original` | the first version of the game, the tools that made it, and the full-size pictures, textures and sounds (its own README) |
 
-**Paths.** Scripts and notes were written for a folder called `/mnt/project-files`. Read it as this folder, or link it: `ln -s "$PWD/raw" /mnt/project-files`. Some tools also name a temporary folder at the top of the script; set it to a folder of yours.
+**Building a place again.** `bash raw/workshop.sh masada|caesarea|gamla|north <new folder>` lays out the generator, its tools and the data it reads side by side in a new folder, and prints the commands to run there. It needs node, and `pip install numpy scipy shapely trimesh embreex contourpy rasterio matplotlib pillow`. The town kit runs where it is: `bash raw/game-source/town-kit/run.sh`. Run from a clone on 28 December 2026 (4 cores):
+
+| place | time | result against the live file |
+|---|---|---|
+| town kit | 6 min | same parts within 3% of the triangles, except the bath `mt5_t`, which comes out with fewer (109 against 166 thousand, reason unknown: look before replacing it) |
+| Gamla | 1 min with the stored light, 15 with a new one | byte for byte the same with the stored light |
+| Masada | 5 min | same within 0.7% of the bytes. The table `top.npy` was lost; `top.py` recovers it from the walking grid of the live file |
+| Yodfat, Magdala | 5 min each | same within 0.02% of the bytes |
+| Caesarea | 1 min for the shape, 5 for what can be seen from where, then the light and the packing (long; about 16 GB of memory) | shape, walking grid, people and routes run from a clone; the light and the packing were run last by the thread that mends the theatre |
+
+Then copy the result over the file in `game/` and raise its `?v=` (AGENTS.md, the build).
+
+**Paths.** Other scripts and notes were written for a folder called `/mnt/project-files`. Read it as this folder, or link it: `ln -s "$PWD/raw" /mnt/project-files`. Scripts that put a result into the old game tree or drive a test browser (`caesarea/build/tools/{finish,full,srv,rebuild}.sh`, `gamla/build/mk.sh`, `north/towns/{v,hit,hot,flood,re}.sh`, `masada/build/repack-untested`) are kept as notes: `make.mjs` and `bench/` replace them. `city-sources/tools` names `/root/w` and `/root/g`; its `install.sh` rewrites them.
 
 **Files that are not repeated here** are listed in `ELSEWHERE.txt`: they are byte for byte in `game/`, or on the branch `archive`.
 
 **The branch `archive`** holds the old versions of the game (19 to 28, 88 to 122), the live copies of 109 and 111, older output of the generators and the data of the street trial. Fetch it only when needed: `git fetch origin archive && git worktree add ../archive FETCH_HEAD`.
 
-**One packed file:** `gamla/build/light.pkl.xz` is over GitHub's limit when open. `unxz -k raw/gamla/build/light.pkl.xz` before running Gamla's tools.
+**One packed file:** `gamla/build/light.pkl.xz` is over GitHub's limit when open. `workshop.sh` opens it.
 
 **Left out on purpose:** the owner's own phone screenshots and recordings, and five ambience recordings whose source is not known (AGENTS.md, section 12).

@@ -1,6 +1,6 @@
 #!/bin/bash
 # flood.sh port town "startE,startN" : how far one can walk; which places and rooms are reached
-cd /home/user/w/st; python3 - "$@" <<'P'
+cd "$(dirname "$0")"; python3 - "$@" <<'P'
 import sys,json,pickle,urllib.request
 port,t,s=int(sys.argv[1])+1000,sys.argv[2],[float(v) for v in sys.argv[3].split(',')]; d=pickle.load(open(t+'/town.pkl','rb')); E0,N0,g=d['grid']; nj,ni=d['H'].shape
 H=[]
