@@ -1,6 +1,6 @@
 # The originals
 
-Copied on 28 December 2026 from the owner's working folder, as they are. Nothing here is used by the build. Names and folders are the same as there.
+Copied on 28 December 2026 from the owner's working folder, as they are. Nothing here is used by the build. Names and folders are the same as there; its own README is `README-first-version.md`.
 
 | folder | what it is |
 |---|---|
