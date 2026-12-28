@@ -6316,6 +6316,7 @@ function waterSling(p,t,bob,oval,rod){
 
 ;
 // mind.js: what every person and every animal wants, notices and decides. One shared part for every place in the game.
+//   The far crowd (throng.js) thinks with the same mind: whoever walks to a door far away still walks to it when the player comes near.
 //   The mind never moves a body. It writes n.goal = {do, x, z, stay, face, house, run}; the mover takes the steps (crowd.js, throng.js,
 //   town-life.js) and calls __mind.arrive(n) at the end of the way.
 //   A new sort of person is one line in PEOPLE, a new wish one entry in WISHES (mind-people.js). Animals are in mind-beasts.js.
@@ -6352,9 +6353,9 @@ function places(){ // what lies within 260 m, listed again after 60 m or when a 
  return spots
 }
 // the nearest free place of a kind that can be walked to
-M.nearest=(n,kind,reach,ok)=>{let best=null,b=reach;for(const s of places()){if(s.kind!==kind||s.by&&s.by!==n&&s.till>time)continue;const d=far(s,n);if(d<b&&(!ok||ok(s))){b=d;best=s}}return best};
+M.nearest=(n,kind,reach,ok)=>{let best=null,b=reach;for(const s of places()){if(s.kind!==kind||s.no>1||s.by&&s.by!==n&&s.till>time)continue;const d=far(s,n);if(d<b&&(!ok||ok(s))){b=d;best=s}}return best};
 // any place of a kind between two distances, not always the same one
-M.some=(n,kind,a,b,ok)=>{const l=places().filter(s=>s.kind===kind&&far(s,n)>a&&far(s,n)<b);for(let i=0;i<4&&l.length;i++){const s=l[Math.random()*l.length|0];if(!ok||ok(s))return s}return null};
+M.some=(n,kind,a,b,ok)=>{const l=places().filter(s=>s.kind===kind&&!(s.no>1)&&far(s,n)>a&&far(s,n)<b);for(let i=0;i<4&&l.length;i++){const s=l[Math.random()*l.length|0];if(!ok||ok(s))return s}return null};
 const standing=(x,z,y,r=.4)=>{const h=height(x,z,y);return h!=null&&abs(h-y)<1.6&&__way.free(x,z,h,min(r,.3),null)?h:null};
 M.standing=standing;
 // is there room to stand at a known place, on its own ground (towns climb hills)
@@ -6385,13 +6386,14 @@ M.of=n=>{let m=n.mind;const k=kindOf(n);if(!m||m.kind!==k){
   m=n.mind={kind:k,need:{},at:time-R(20,90),next:0,scared:0,done:{}};for(const w in M.wishes)m.need[w]=Math.random();m.bold=Math.random()}
  return m};
 M.tell=(n,what)=>{if(M.log&&M.log.length<5000)M.log.push([round(time*10)/10,n.id,n.mind?.kind||'',what])};
-let nextWay=0;
-// set out for a place. The way there is a straight line, or the legs that way.js finds
+// set out for a place. The way there is a straight line, or the legs that way.js finds; while they are sought one stands and thinks
 M.go=(n,g)=>{
- let way=null;
- if(!M.reach(n,g.x,g.z)){ // round a corner: way.js looks for the way, for one person in half a second
-  if(g.run||time<nextWay)return false;nextWay=time+.5;const q=__way.route([n.x,n.z,n.y],[g.x,g.z],.27,{most:1500});if(!q)return false;way={x:g.x,z:g.z,p:q.slice(1)}}
- M.quit(n);n.goal=g;n.way=way;n.tx=g.x;n.tz=g.z;n.wait=0;n.run=g.run||0;M.tell(n,g.do);return true};
+ const set=way=>{n.way=way;n.tx=g.x;n.tz=g.z;n.wait=0;n.run=g.run||0;M.tell(n,g.do)};
+ if(M.reach(n,g.x,g.z)){M.quit(n);n.goal=g;set(null);return true}
+ if(g.run||!__way.ask([n.x,n.z,n.y],[g.x,g.z],.27,q=>{if(n.goal!==g||n.tx!==undefined||n.inside)return;if(q)set({x:g.x,z:g.z,p:q});else{M.lost(g);M.fail(n);n.wait=.3}},far(n,p)<14))return false;
+ M.quit(n);n.goal=g;n.tx=undefined;n.wait=5;return true};
+// nobody could get there twice: the place is left alone
+M.lost=g=>{const s=spots.find(s=>s.x===g.x&&s.z===g.z)||g.spot;if(s)s.no=(s.no||0)+1};
 M.quit=n=>{const g=n.goal;if(g?.spot&&g.spot.by===n)g.spot.by=null;if(g?.with?.goal?.with===n){g.with.wait=min(g.with.wait,.6)}n.goal=null;n.way=null;n.house=n.home0;n.run=0};
 M.fail=n=>{const g=n.goal;n.coming=0;if(!g)return;if(g.do==='home'&&n.mind)(n.mind.shut??=new Set()).add(g.x); // that door cannot be reached: another one next time
  M.tell(n,'gave up '+g.do);if(n.mind)n.mind.need[g.do]=0;M.quit(n)}; // could not get there: it is let go for a while
@@ -6400,21 +6402,22 @@ M.arrive=n=>{const g=n.goal;if(!g)return false;if(g.do==='post')n.coming=0;g.her
 // one who has a place of his own (a stall, a seat among the listeners) and is in it
 M.fixed=n=>!!(n.role||n.gather)&&!n.leaving&&!n.coming;
 // when nothing is being done: weigh every wish of this sort of person by how strong it is now, and take the strongest that can be carried out
-M.next=n=>{
+// among: only these wishes (the far crowd)
+M.next=(n,among)=>{
  const m=M.of(n),K=M.kinds[m.kind];if(!K||M.fixed(n)||n.combat||n.cv||n.courier||n.visitor)return false;
  look();M.quit(n);const dh=min(90,time-m.at);m.at=time;
  if(n.coming){n.coming=0;if(far(n,{x:n.home[0],z:n.home[1]})>.5&&M.go(n,{do:'post',x:n.home[0],z:n.home[1],stay:.2})){n.coming=1;return true}return false} // back to the stall or the bench
  if(n.leaving){const g=M.wishes.home.find(n,W,m);if(g&&M.go(n,Object.assign(g,{do:'home'})))return true;m.tried=time+6} // no way in: he walks on and looks again
- const list=[];for(const w in K){const q=M.wishes[w];if(!q)continue;m.need[w]=min(1,(m.need[w]??.5)+dh/q.every);const s=m.need[w]*K[w]*(q.when?q.when(n,W,m):1)*R(.75,1.25);if(s>.12)list.push([s,w])}
+ const list=[];for(const w in K){const q=M.wishes[w];if(!q||among&&!among.has(w))continue;m.need[w]=min(1,(m.need[w]??.5)+dh/q.every);const s=m.need[w]*K[w]*(q.when?q.when(n,W,m):1)*R(.75,1.25);if(s>.12)list.push([s,w])}
  list.sort((a,b)=>b[0]-a[0]);
  for(let i=0;i<list.length&&i<3;i++){const w=list[i][1],g=M.wishes[w].find(n,W,m);if(g){g.do=w;if(g.stand){M.quit(n);n.goal=g;n.tx=undefined;M.arrive(n);M.tell(n,w);return true}if(M.go(n,g))return true}m.need[w]*=.4}
  return false};
 // a look round, two or three times a second, for those who are near the player: danger first, then whoever passes by
 M.sense=(n,d)=>{
- const m=M.of(n);if(m.next>time||n.combat||n.cv||n.gather&&d>9)return;m.next=time+R(.28,.5)*(d>30?2.5:1);const t0=M.timing?performance.now():0;look();
+ const m=n.mind||M.of(n);if(m.next>time||n.combat||n.cv||n.gather&&d>9)return;m.next=time+R(.28,.5)*(d>30?2.5:1);const t0=M.timing?performance.now():0;look();
  const K=M.kinds[m.kind],r=M.react?.(n,m,K,W,d);if(M.timing)M.cost+=performance.now()-t0;return r};
-let age=0,was=[0,0,0];
-M.step=()=>{const h=abs(hour-was[2]);if(window.__arriving||hypot(p.x-was[0],p.z-was[1])>25||min(h,24-h)>.1)age++;was=[p.x,p.z,hour];watch();if(time-(M.lastBeat||0)>4){M.lastBeat=time;places()}};
+let age=0,was=[0,0,0];const slow=matchMedia('(pointer: coarse)').matches; // milliseconds a step for finding ways
+M.step=()=>{__way.think(slow?.7:1.2);const h=abs(hour-was[2]);if(window.__arriving||hypot(p.x-was[0],p.z-was[1])>25||min(h,24-h)>.1)age++;was=[p.x,p.z,hour];watch();if(time-(M.lastBeat||0)>4){M.lastBeat=time;places()}};
 // ---------- coming and going: nobody fades out in the open. Who has finished goes in at a door, who begins comes out of one ----------
 const seen=n=>{const dx=n.x-p.x,dz=n.z-p.z,d=hypot(dx,dz);return d<75&&(d<9||dx*sin(yaw)-dz*cos(yaw)>-4)};
 M.gone=n=>!!n.inside||n.out===1||!seen(n); // may be taken out of the world: nobody will see it
@@ -6518,6 +6521,7 @@ Object.assign(locals,visitors);
 //   __way.free(x, z, y, r, self)   may a body of radius r stand here
 //   __way.step(q, x, z, r)   moves q to x, z, or beside what is in the way, or not at all; gives the metres walked
 //   __way.mend(points, r)    a road or a lane with every blocked stretch led round (a generator)
+//   __way.ask(a, b, r, done)  the same through the streets, sought a little in every frame (__way.think): done(points or null). False: too many are asking.
 //   __way.route(a, b, r)     a way round everything that stands still: [[x, z], ...] or null.   __way.aim(q, x, z, r) walks one: the next point to make for
 (() => { 'use strict';
 const C = 0.2, H4 = 4, key = (i, j) => i * 65536 + j, layers = new Map(), sources = new Map(), hand = new Map(); let quiet = 0;
@@ -6598,8 +6602,14 @@ W.seek = function* (a, b, r = 0.3, o = {}) { const g = o.g || 0.5, most = o.most
       const dy = Math.abs(q.y - n.y); if (dy > rise * (i !== n.i && j !== n.j ? 1.414 : 1)) continue; const c = n.c + (i !== n.i && j !== n.j ? 1.414 : 1) * g * q.w + dy * 3; if (c < q.c) { q.c = c; q.up = n; q.f = c + H(i, j); push(q); } } }
   if (!end) return null; const P = []; for (let n = end; n; n = n.up) P.push([a[0] + n.i * g, a[1] + n.j * g, n.y]); P.reverse();
   // the corners of the squares are pulled straight where the straight line is clear and does not hug a wall
-  const out = [P[0]]; for (let i = 0; i < P.length - 1;) { let k = i + 1; for (let d = 2; i + d < P.length && d < 60; d++) if (W.line(P[i], P[i + d], r + (wide - r) * 0.5, P[i][2])) k = i + d; out.push(P[k]); i = k; yield; } out[out.length - 1] = [b[0], b[1], end.y]; return out; };
+  const out = [P[0]]; for (let i = 0; i < P.length - 1;) { let k = i + 1; for (let d = 2; i + d < P.length && d < (o.pull || 60); d++) if (W.line(P[i], P[i + d], r + (wide - r) * 0.5, P[i][2])) k = i + d; out.push(P[k]); i = k; yield; } out[out.length - 1] = [b[0], b[1], end.y]; return out; };
 W.route = (a, b, r, o) => { const it = W.seek(a, b, r, o); let v; do v = it.next(); while (!v.done); return v.value; };
+// ways through the streets, for errands: squares of 1 m, and what was once looked at is remembered for everybody until something is built or the player is elsewhere
+let streets = new Map(), built = -1, home = [0, 0]; const asked = [];
+const corner = (x, z, y, r) => { let m = null, d = 9; for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) { const u = Math.round(x) + i, v = Math.round(z) + j, l = Math.hypot(u - x, v - z), h = level(u, v, y); if (l < d && h != null && Math.abs(h - y) < 1 && !still(u, v, h, r) && W.line([u, v, h], [x, z], 0.2, h)) { d = l; m = [u, v, h]; } } return m; };
+W.street = function* (a, b, r = 0.27) { if (built !== W.version || streets.size > 60000 || Math.hypot(a[0] - home[0], a[1] - home[1]) > 400) { streets = new Map(); built = W.version; home = a; } const A = corner(a[0], a[1], a[2], r), B = A && corner(b[0], b[1], b[2] ?? level(b[0], b[1], a[2]), r); if (!B) return null; yield; const p = yield* W.seek(A, B, r, { g: 1, cells: streets, most: 8000, wide: 0.6, pull: 14, grade: 0.45 }); if (p) p.push([b[0], b[1]]); return p; };
+W.ask = (a, b, r, done, first) => { if (asked.length > 7 && !first) return false; asked[first ? 'unshift' : 'push']({ it: W.street(a, b, r), done }); return true; };
+W.think = (ms) => { const end = performance.now() + ms; while (asked.length) { const q = asked[0]; let v; do v = q.it.next(); while (!v.done && performance.now() < end); if (!v.done) { asked.push(asked.shift()); return; } asked.shift(); q.done(v.value); if (performance.now() >= end) return; } };
 // a line of points, freed of what stands on it: every stretch that is blocked for a body of radius r is walked round. Gives { p: points, cut: stretches with no way round }
 const known = (x, z) => !(window.__regions && (x > 325 || x < -937 || z > 1550 || z < -980) && window.__regions.heightAt(x, z) == null);
 W.mend = function* (P, r, o = {}) { const Q = [], cut = []; let y = 1e4; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[i + 1]; if (!b) { Q.push([a[0], a[1], i]); break; } const L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.ceil(L / 1)); for (let k = 0; k < n; k++) Q.push([a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n, k ? -1 : i]); }
@@ -6624,9 +6634,11 @@ const even = (P) => { if (P.length < 2) return P.slice(); const o = []; let left
 W.path = function* (P, r, o) { const m = yield* W.mend(P, r, o); if (m.same) return { pieces: [even(P)], same: true }; const pieces = [[]]; for (const q of m.p) { if (q.jump) pieces.push([]); pieces[pieces.length - 1].push(q); }
   for (let i = 0; i < pieces.length; i++) { let Q = even(pieces[i]); if (Q.length > 4) { const soft = Q.map((_, k) => k > 1 && k < Q.length - 2 && [-3, -2, -1, 0, 1, 2, 3].some(d => Q[k + d] && Q[k + d].round)); for (let n = 0; n < 24; n++) { for (let k = 2; k < Q.length - 2; k++) if (soft[k]) { const x = (Q[k - 1][0] + Q[k][0] * 2 + Q[k + 1][0]) / 4, z = (Q[k - 1][1] + Q[k][1] * 2 + Q[k + 1][1]) / 4; if (!still(x, z, level(x, z, 1e4), r)) { Q[k][0] = x; Q[k][1] = z; } } yield; } Q = even(Q); } pieces[i] = Q; }
   return { pieces: pieces.filter(q => q.length > 1) }; };
-let budget = 0, day = -1; // at most a few ways are sought in one step of time
 W.aim = (q, x, z, r = 0.28) => { let w = q.way; if (w && (Math.hypot(w.x - x, w.z - z) > 0.8 || !w.p.length)) w = q.way = null; if (!w) return [x, z]; while (w.p.length && Math.hypot(w.p[0][0] - q.x, w.p[0][1] - q.z) < 0.35) w.p.shift(); return w.p.length ? w.p[0] : [x, z]; };
-W.lost = (q, x, z, r = 0.28) => { const t = now(); if (t !== day) { day = t; budget = 1; } if (budget < 1 || q.lostAt > t - 4) return false; budget--; q.lostAt = t; const p = W.route([q.x, q.z, q.y], [x, z], r, { most: 1500 }); if (p) q.way = { x, z, p: p.slice(1) }; return !!p; };
+// seconds since somebody last came nearer to the point he makes for: whoever slides to and fro before a step is moving, but gets nowhere
+W.vain = (q, w, l, dt) => { if (q.mx !== w[0] || q.mz !== w[1] || l < q.least - 0.08) { q.mx = w[0]; q.mz = w[1]; q.least = l; return q.lame = 0; } return q.lame = (q.lame || 0) + dt; };
+W.lost = (q, x, z, r = 0.28) => { const t = now(), a = [q.x, q.z, q.y]; if (q.lostAt > t - 4 || asked.length > 7) return false; q.lostAt = t; // true: a way is being sought, first through the streets, then in small squares
+  asked.push({ it: (function* () { return (r < 0.3 && (yield* W.street(a, [x, z]))) || (yield* W.seek(a, [x, z], r, { most: 1500 })); })(), done: (p) => { if (p) q.way = { x, z, p }; } }); return true; };
 })();
 // people.js
 'use strict';
@@ -6825,14 +6837,14 @@ function walkers(p,dt,t){
   if(d<60)__mind.sense(n,d);
   if(n.tx===undefined&&n.wait<=0&&!n.chat&&!n.talk)nextStop(n);
   const goal=n.goal,sits=goal?.here&&n.house?.sit!=null;
-  let vx=0,vz=0,turn=n.angle;
+  let vx=0,vz=0,turn=n.angle,lame=0;
   if(n.tx!==undefined&&!n.talk&&!n.chat&&n.wait<=0){
     const go=__way.aim(n,n.tx,n.tz);let u=go[0]-x,v=go[1]-z,dist=hypot(u,v);if(n.lane!==undefined&&(!goal||goal.step)){u=clamp(u,-4,4);v=pilgrimZ(x+u)+n.lane-z;dist=hypot(u,v)}
     if(dist<.38&&!n.way){
       n.tx=undefined;
       if(!__mind.arrive(n)){n.wait=range(1.55,5.5);if(n.path)n.index=(n.index+1)%n.path.length}
     }else{
-      turn=atan2(u,-v);let speed=min(dist*(n.run?3:1.7)+(goal?.15:0),n.run||n.pace);
+      lame=__way.vain(n,go,dist,stepDt);turn=atan2(u,-v);let speed=min(dist*(n.run?3:1.7)+(goal?.15:0),n.run||n.pace);
       if(abs(y-height(x+u/dist*.49,z+v/dist*.49,y))>.13)speed*=.74;
       vx=u/dist*speed;vz=v/dist*speed
     }
@@ -6897,7 +6909,7 @@ function walkers(p,dt,t){
   n.stuck=walk<.14*stepDt&&desired>.41?n.stuck+stepDt:0;
   if(n.stuck>.6&&n.tx!==undefined&&n.lane===undefined&&__way.lost(n,n.tx,n.tz,.26))n.stuck=0; // something stands in the way: he looks for a way round
   n.speed=walk/max(.001,stepDt);
-  if(n.stuck>1.6){__mind.fail(n);n.way=null;n.tx=undefined;n.stuck=0;if(n.path)n.index=(n.index+n.path.length-1)%n.path.length;n.wait=.73}
+  if(n.stuck>1.6||lame>9){n.lame=0;__mind.fail(n);n.way=null;n.tx=undefined;n.stuck=0;if(n.path)n.index=(n.index+n.path.length-1)%n.path.length;n.wait=.73}
   n.phase+=walk*TAU/((window.__stride?__stride(n.id,n.run&&!n._av?n.speed:0):1.39)*n.s);n.gait=mix(n.gait,min(1,walk/max(.001,stepDt)/.57),min(1,stepDt*10));
   n.y=height(n.x,n.z,y);n.visualY=max(n.y-.04,mix(n.visualY??n.y,n.y,min(1,stepDt*12)))
  }
@@ -7734,7 +7746,7 @@ function villageLife(){
   const spot=(job==='thresh'?w.thresh:job==='olive'?w.press:null)||w.thresh||w.press;if(!spot)continue;
   const [sx,sz]=spot;if(job==='thresh')rec.straw=[sx,sz];
   if(job==='thresh'||job==='olive'){ // an animal walking the floor or turning the crushing stone
-   const g=circler(sx,sz,job==='thresh'?4.2:2.1,job==='thresh'?.32:.22);rec.ghosts.push(g);const b=addBeast(g,'donkey',s.houses);b.load=-1;rec.beasts.push(b);
+   const g=circler(sx,sz,job==='thresh'?4.2:2.1,job==='thresh'?.32:.22);rec.ghosts.push(g);const b=g.beast=addBeast(g,'donkey',s.houses);b.load=-1;g.open=job==='thresh';rec.beasts.push(b);
   }
   const n=job==='olive'?3:4;
   for(let k=0;k<n*4&&rec.people.length<n;k++){const a=k*1.37,r=(job==='thresh'?8:job==='olive'?4:16)+k%3*3,x=sx+cos(a)*r,z=sz+sin(a)*r;
@@ -7766,7 +7778,7 @@ function villageFolk(){
    if(n){n.people=s.people;n.villager=1;n.group='villager';n.pace=.7+.3*((i*.37)%1);list.push(n)}}
  }
 }
-function ghostStep(dt){for(const g of ghosts)g.ang+=dt*g.speed/max(g.r,1)*1.4}
+function ghostStep(dt){for(const g of ghosts)g.ang+=dt*__mind.tread(g,dt)*g.speed/max(g.r,1)*1.4}
 __way.movers('flock',add=>{for(const b of flock)if(abs(b.x-p.x)<110&&abs(b.z-p.z)<110)add(b,.22,[-.2,.2],b.heading)});
 function flockStep(dt){ // mind-beasts.js decides, this takes the steps
  for(const b of flock){
@@ -7861,6 +7873,10 @@ Object.assign(M.wishes,{
   there:(n,g)=>{if(g.step&&n.path)n.index=(n.index+1)%n.path.length}},
 });
 const me=()=>M.me;
+// what people far off set out for. What they do there cannot be seen from afar, so only wishes that lead somewhere, or turn to prayer
+const ABROAD=new Set(['water','buy','errand','home','alms','pray']);
+M.abroad=n=>M.next(n,ABROAD);
+M.keeps=n=>!!n.goal&&!n.goal.with&&ABROAD.has(n.goal.do); // goes on with it when the player leaves
 // ---------- answers to what happens ----------
 const flee=(n,x,z,d,run,why)=>{const a=atan2(n.z-z,n.x-x);for(const o of [0,.5,-.5,1,-1,1.5,-1.5]){const X=n.x+cos(a+o)*d,Z=n.z+sin(a+o)*d;if(M.standing(X,Z,n.y)==null)continue;if(M.go(n,{do:why,x:X,z:Z,run,stay:R(2,4),face:atan2(x-X,Z-z)}))return true}return false};
 M.flee=flee;
@@ -7888,10 +7904,12 @@ M.react=(n,m,K,W,d)=>{
 };
 // something done on the spot
 M.go0=(n,g)=>{if(n.goal?.do===g.do){n.goal.face=g.face;n.wait=max(n.wait,g.stay);return}M.quit(n);n.goal=g;n.tx=undefined;n.goal.here=true;n.wait=g.stay;M.tell(n,g.do)};
+// a traveller on the road goes where the road goes
+M.bound=n=>{const G=n.rd,[x,,z]=G[n.sg>0?G.length-1:0];if(hypot(x,z)<1000)return 'ירושלים';let best=null,b=3000;for(const s of landVillages()){if(s.hamlet&&!s.named||s.id==='temple')continue;const [u,v]=landGame(s.lat,s.lon),d=hypot(u-x,v-z)+(s.houses?0:1500);if(d<b){b=d;best=s}}return best&&best.he.split(/[,(]/)[0].replace(/^תל | העתיקה$/g,'').trim()};
 // what a person would answer to "where are you going?"
 const SAY={water:'אני הולך לבאר לשאוב מים.',buy:'אני קונה משהו לבית. המוכר הזה הוגן.',talk:'עצרתי לדבר עם שכן.',shade:'חם היום. ישבתי רגע בצל.',eat:'אני אוכל פת לחם, ואחר כך ממשיך.',pray:'זו שעת התפילה.',alms:'נתתי פרוטה לעני שיושב שם.',home:'אני חוזר הביתה.',errand:'אני הולך לבית של קרוב משפחה.',work:'יש עוד הרבה עבודה עד השקיעה.',play:'אנחנו משחקים תופסת!',follow:'רציתי לראות מי אתה.',herd:'אני מעביר את העדר למרעה טוב יותר.',aside:'כמעט דרסת אותי עם הסוס!',flee:'ברחתי. שמעתי שם קטטה.'};
 const SHE={water:'אני הולכת לבאר לשאוב מים.',buy:'אני קונה משהו לבית. המוכר הזה הוגן.',talk:'עצרתי לדבר עם שכנה.',eat:'אני אוכלת פת לחם, ואחר כך ממשיכה.',alms:'נתתי פרוטה לעני שיושב שם.',home:'אני חוזרת הביתה.',errand:'אני הולכת לבית של קרובת משפחה.'};
-M.say=n=>{const d=n.goal?.do;return d?lady(n)&&SHE[d]||SAY[d]||null:null};
+M.say=n=>{const d=n.goal?.do;if(!d&&n.rd){const t=M.bound(n);return t&&['אני בדרך','ל'+t+'.']}return d?lady(n)&&SHE[d]||SAY[d]||null:null};
 }
 // mind-beasts.js: the wits of the animals: sheep and goats as a flock, the dog that guards it, the strays of the streets, donkeys and mules on the halter.
 // Hens have their own (country.js). As in mind.js nothing is moved here: b.tx, b.tz and b.want (metres a second) go to the mover, and
@@ -7948,6 +7966,15 @@ function strayMind(b,W){
 M.beast=b=>{ // called for each animal of a flock, two or three times a second
  if((b.next||0)>time)return;b.next=time+R(.25,.45);const W=M.look();b.until??=0;b.st??='graze';
  if(!b.dog)sheepMind(b,herdOf(b.leader),W);else if(b.roam)strayMind(b,W);else guardMind(b,herdOf(b.leader),W)};
+// the animal that treads the threshing floor or turns the stone of the oil press: it works in spells and rests between them, stands at night, on the Sabbath
+// (Exodus 23:12) and, on the open floor, in the rain; it stops for whoever stands in its way and shies at a horse that comes fast. Gives 0 to 1: how much of its pace
+M.tread=(g,dt)=>{const b=g.beast,W=M.look(),d=hypot(me.x-g.x,me.z-g.z),X=g.x+sin(g.angle)*1.2,Z=g.z-cos(g.angle)*1.2;let go=1;
+ g.spell??=time+R(20,120);if(g.spell<time){g.idle=!g.idle;g.spell=time+(g.idle?R(15,40):R(70,160))}
+ if(g.idle||W.sab||W.night||g.open&&W.rain>.3)go=0;
+ if(me.fast&&d<9&&(b?.calm||0)<time){g.shy=time+R(2,4);if(b){b.calm=g.shy+12;if(Math.random()<.4)animalCall('donkey',b.x,b.z,.6)}}
+ if(g.shy>time||hypot(me.x-X,me.z-Z)<1.5||b&&hypot(me.x-b.x,me.z-b.z)<1.5)go=0;
+ if(b)b.turnTo=!go&&d<7?[me.x,me.z]:null;
+ return g.go=mix(g.go??go,go,min(1,dt*2.5))};
 // the donkey on the halter: balks at a horse that comes fast, looks at what passes, and crops the wayside when its man stands still
 M.donkey=(b,dt)=>{const L=b.leader;if(!b.lead)return 1;const d=hypot(me.x-b.x,me.z-b.z);
  if((b.balk||0)>time){if(far(b,L)>1.3){L.wait=max(L.wait,.5);if(!L.talk&&!L.chat)L.angle+=clamp(deltaTurn(L.angle,atan2(b.x-L.x,L.z-b.z)),-dt*2.5,dt*2.5)}b.turnTo=[me.x,me.z];return 0} // the man turns round and waits for it
@@ -11014,7 +11041,7 @@ function endChat(){
  if(speaking)speaking.talk=0;speaking=null;$('chat').hidden=true;$('responses').replaceChildren();cineOff()
 }
 // people say what they are really doing just now (mind-people.js)
-function tellPlan(n){const s=__mind.say(n);if(s){const e=document.createElement('span');e.textContent=s;$('words').append(' ',e)}}
+function tellPlan(n){const s=__mind.say(n);if(s){for(const t of [].concat(s)){const e=document.createElement('span');e.textContent=t;$('words').append(' ',e)}}}
 function interact(){openTalk();if(speaking&&!speaking.role&&window.__npc)__npc.meet(speaking);else if($('asks3'))$('asks3').hidden=true} // everybody has a name (npc.js)
 function openTalk(){
  if(!speaking&&sealAction())return;

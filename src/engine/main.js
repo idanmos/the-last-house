@@ -165,7 +165,7 @@ window.createThreeRenderer = function createThreeRenderer(canvas, hooks) {
   // courtyard houses, and Herod's round fortress on the Herodium mound.
   // Settlements of 66 CE from land/sites.json (regions thread). Each people builds in its own way.
   let landSites = [];
-  Promise.all(['sites', 'hamlets'].map((f) => fetch(`land/${f}.json?v=121`).then((r) => r.json()))).then(([j, small]) => {
+  Promise.all(['sites', 'hamlets'].map((f) => fetch(`land/${f}.json?v=${f === 'sites' ? 141 : 121}`).then((r) => r.json()))).then(([j, small]) => {
     landSites = j.sites.filter((s) => !s.outside_terrain && s.id !== 'temple');
     // the small villages and farmsteads between them: 42 known names, the rest placed so that their number and size match the surveys (tools: hamlets.py)
     window.__hamlets = small.map(([id, lat, lon, houses, people, he]) => ({ id, lat, lon, houses, he: he || (houses < 5 ? 'חווה' : 'כפר קטן'), people: ['judean', 'idumean', 'samaritan'][people], type: 'village', hamlet: true, named: !!he, people_he: j.people && { 0: 'יהודים', 1: 'אדומים', 2: 'שומרונים' }[people], note66: 'כפר מן התקופה. המקום לפי המקורות והסקרים, והבתים שוחזרו לפי כפרים שנחפרו.' }));

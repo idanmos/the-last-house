@@ -41,7 +41,7 @@
   };
   if (typeof document === 'undefined') { self.onmessage = async (e) => { const { id, job, a } = e.data; try { const r = await jobs[job](a), t = []; for (const v of Object.values(r)) (Array.isArray(v) ? v : [v]).forEach((q) => q && q.buffer && !t.includes(q.buffer) && t.push(q.buffer)); self.postMessage({ id, r }, t); } catch (x) { self.postMessage({ id, err: String(x) }); } }; return; }
 
-  const self_ = document.currentScript.src, V = '?v=111', phone = matchMedia('(pointer:coarse)').matches || /iPhone|iPad|Android/.test(navigator.userAgent), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t;
+  const self_ = document.currentScript.src, V = '?v=111', PIECES = '?v=112' /* the pieces */, phone = matchMedia('(pointer:coarse)').matches || /iPhone|iPad|Android/.test(navigator.userAgent), clamp = (v, a, b) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t;
   // ---- shared/traced-light.js: stones whose light was traced beforehand, drawn with the game's own standard material. Page only.
   // workers (many of them) that run the file's own jobs; pick(a, id) says which one, so that one packed file is always read by the same worker. Without workers the page does it.
   function workerPool(src, jobs, pick, many = 2) {
@@ -198,7 +198,7 @@
   // ---- pieces of the street, streamed by distance; the middle version also stands in for the full one in every shadow
   const eng = () => window.__threeEng;
   async function piece(c, l, text) {
-    const q = c.l[l], src = text ? { text } : l ? { url: `street/half${c.i / 6 | 0}.txt${V}`, line: c.i % 6 } : { url: `street/c${c.i}.txt${V}`, line: 0 }, { a, b, c: tints, I } = await unpack('piece', { ...src, n: q.n, ni: q.i });
+    const q = c.l[l], src = text ? { text } : l ? { url: `street/half${c.i / 6 | 0}.txt${PIECES}`, line: c.i % 6 } : { url: `street/c${c.i}.txt${PIECES}`, line: 0 }, { a, b, c: tints, I } = await unpack('piece', { ...src, n: q.n, ni: q.i });
     if (l === 0) unpack('under', { a, I, sc: c.sc, org: c.org, y: -YB }).then((r) => { if (c.m[0]) window.__ground.skin('street ' + c.i, { x: -XB, z: -ZB, own: true }).add(r.P); });
     const g = tracedGeometry(THREE, new Int16Array(a.buffer), new Int8Array(b.buffer), tints, q.n < 65536 ? new Uint16Array(I) : I); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), c.r / c.sc); g.boundingBox = null;
     const m = new THREE.Mesh(g, mat); m.position.fromArray(c.org); m.scale.setScalar(c.sc); m.matrixAutoUpdate = false; m.updateMatrix(); m.visible = false; m.receiveShadow = true; m.castShadow = l === 1; m.userData.wet0 = null;
@@ -294,7 +294,7 @@
   // people live in memory only while the player is in or near the city
   let folkBusy = false;
   async function folk() { if (folkBusy || A.people || !window.THREE || !eng()) return; folkBusy = true; THREE = window.THREE;
-    try { await Promise.all(['m1', 'f0', 'm2', 'f1', 'm3'].filter((n) => !kinds[n]).map(person)); A.settled = false; A.people = true; setTimeout(() => { A.settled = true; }, 1500); if (!A.stored && A.on) { A.stored = true; for (let i = 0; i * 6 < list.length; i++) await get(`street/half${i}.txt${V}`); } } // in the browser's store, for a jump to anywhere on the street
+    try { await Promise.all(['m1', 'f0', 'm2', 'f1', 'm3'].filter((n) => !kinds[n]).map(person)); A.settled = false; A.people = true; setTimeout(() => { A.settled = true; }, 1500); if (!A.stored && A.on) { A.stored = true; for (let i = 0; i * 6 < list.length; i++) await get(`street/half${i}.txt${PIECES}`); } } // in the browser's store, for a jump to anywhere on the street
     catch (e) { console.warn('street people', e); } folkBusy = false; }
   function folkGone() { A.people = false; taken.length = 0; for (const k in kinds) { const K = kinds[k]; for (const l of K.lod) for (const o of [l.see, l.cast]) { window.__scene.remove(o.q); o.g.dispose(); const L = window.__noDepth, i = L.indexOf(o.q); if (i >= 0) L.splice(i, 1); } K.free(); delete kinds[k]; } }
 

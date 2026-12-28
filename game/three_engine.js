@@ -1072,7 +1072,7 @@ window.createThreeRenderer = function createThreeRenderer(canvas, hooks) {
   // courtyard houses, and Herod's round fortress on the Herodium mound.
   // Settlements of 66 CE from land/sites.json (regions thread). Each people builds in its own way.
   let landSites = [];
-  Promise.all(['sites', 'hamlets'].map((f) => fetch(`land/${f}.json?v=121`).then((r) => r.json()))).then(([j, small]) => {
+  Promise.all(['sites', 'hamlets'].map((f) => fetch(`land/${f}.json?v=${f === 'sites' ? 141 : 121}`).then((r) => r.json()))).then(([j, small]) => {
     landSites = j.sites.filter((s) => !s.outside_terrain && s.id !== 'temple');
     // the small villages and farmsteads between them: 42 known names, the rest placed so that their number and size match the surveys (tools: hamlets.py)
     window.__hamlets = small.map(([id, lat, lon, houses, people, he]) => ({ id, lat, lon, houses, he: he || (houses < 5 ? 'חווה' : 'כפר קטן'), people: ['judean', 'idumean', 'samaritan'][people], type: 'village', hamlet: true, named: !!he, people_he: j.people && { 0: 'יהודים', 1: 'אדומים', 2: 'שומרונים' }[people], note66: 'כפר מן התקופה. המקום לפי המקורות והסקרים, והבתים שוחזרו לפי כפרים שנחפרו.' }));
@@ -1525,7 +1525,7 @@ window.createThreeRenderer = function createThreeRenderer(canvas, hooks) {
     const people = (site) => { const h = window.__siteHolder ? window.__siteHolder('masada').people : 'judean'; if (h === holder) return; holder = h; const roman = h === 'roman', E = site.extra;
       (window.__posts ||= {}).masada = E.posts.map(([x, z]) => [GX - z, GZ + x]); // the guard: soldiers of the crowd (districts.js)
       if (window.__avenue && __avenue.guests) __avenue.guests('masada', (roman ? E.romans : E.rebels).map(([x, y, z, yaw, a], i) => ({ x: GX - z, y: y + site.yOff, z: GZ + x, yaw: yaw + Math.PI / 2, a: a ? 'talk' : 'idle', job: i % 4 ? 'sailor' : '' }))); };
-    B.add('masada', { gx: GX, gz: GZ, reach: 4200, laid: true,
+    B.add('masada', { gx: GX, gz: GZ, reach: 4200, v: 2, laid: true,
       early(site) { // the land, the places and the people; behind the curtain this runs before the stones are in
         const L = site.extra.land;
         if (!land) { land = true; const R = (L.n - 1) * 15, n = L.n; // the true heights every 30 m, pressed down under the mountain
