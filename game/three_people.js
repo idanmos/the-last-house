@@ -151,6 +151,7 @@ function skinShader(mat, face, robe) {
     if (robe) {
       s.uniforms.uSeat = robe.on; s.uniforms.uHem = robe.hem; s.uniforms.uDye = robe.dye;
       s.vertexShader = 'uniform float uSeat, uHem; varying float vRobe;\n' + s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+        { float ax = abs(position.x); transformed -= normal * 0.018 * smoothstep(1.15, 1.19, position.y) * smoothstep(0.31, 0.28, ax) * smoothstep(0.0, 0.03, mix(1.33, 1.5, smoothstep(0.09, 0.14, ax)) - position.y); } // the skin well under the tunic keeps back from it, so that a raised arm does not break through the cloth
         vRobe = uSeat * step(abs(position.x), 0.32) * step(position.y, 1.0) * (position.y - uHem); if (vRobe > 0.0) transformed += normal * (0.012 + 0.016 * smoothstep(0.0, 0.05, vRobe) + 0.005 * sin(position.y * 46.0 + position.x * 30.0));`);
       s.fragmentShader = 'uniform vec3 uDye; varying float vRobe;\n' + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n if (vRobe > 0.0) diffuseColor.rgb = uDye * (0.82 + 0.18 * smoothstep(0.0, 0.02, vRobe));');
     }
@@ -485,7 +486,8 @@ class ThreeHuman {
     else if (h.act === 'winnow') { const q = Math.max(0, s(w * 1.6)); hands(0.16, 0.05 + 0.45 * q, -0.44, -0.16, 0.0 + 0.4 * q, -0.46, 1.1); }
     else if (h.act === 'sow') { const q = Math.max(0, s(w * 2)); hands(0.16, 0.12, -0.2, -0.12 - 0.34 * q, 0.2 + 0.1 * q, -0.24 - 0.2 * q, 0.4); }
     else if (h.act === 'pick') hands(0.14, 0.62 + 0.05 * s(w * 0.9), -0.34, -0.12, 0.58 + 0.08 * s(w * 1.4 + 1), -0.36 + 0.06 * s(w * 1.4), 0.6);
-    if (h.sit === 0 && !h.act) hands(0.24, 0.1, -0.3, -0.24, 0.1, -0.3, 0.4);
+    if (h.hands) hands(...h.hands); if (h.tilt) b[2].rotation.z += h.tilt; if (h.chin) b[4].rotation.x += h.chin; // a gesture that someone else leads (audience.js, pantomime.js)
+    if (h.sit === 0 && !h.act && !h.hands) hands(0.24, 0.1, -0.3, -0.24, 0.1, -0.3, 0.4);
   }
   updateLegs() { const V = this.cloth.legs.value; [11, 12, 13, 14, 15, 16].forEach((b, i) => this.jointPos(b, V[i])); }
   curl(k, a) { const f = k ? 20 : 17, x = this.curlAxis[k]; this.bones[f].quaternion.setFromAxisAngle(x, a); this.bones[f + 1].quaternion.setFromAxisAngle(x, a * 1.15); this.bones[f + 2].quaternion.setFromAxisAngle(x, a * 0.35); for (let i = f; i < f + 3; i++) this.bones[i].rotation.setFromQuaternion(this.bones[i].quaternion); }

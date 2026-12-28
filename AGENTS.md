@@ -35,9 +35,9 @@ The owner writes in Hebrew. Answer in Hebrew, short and without jargon.
 
 | | |
 |---|---|
-| Live | **version 146**, 28 December 2026 |
+| Live | **version 147**, 28 December 2026 |
 | Where | https://claude.ai/artifact/WgfgJgLeETfBJxJiCDE2SP (public page, published by Claude) |
-| `main` | version 146, file for file what is live (checked by hash), except what section 12 lists |
+| `main` | version 147, file for file what is live (checked by hash), except what section 12 lists |
 | In work | nothing half done. Next: item 1 of section 4 |
 
 The version number is `data-version` in `src/index.html`.
@@ -133,6 +133,7 @@ NET=8 node firstload.js            # what the first arrival asks for and what th
 node changers.js                   # the money changers: on which day where, talk, the table is solid, pictures
 node climb.js                      # the stick in the air
 node theatre.js                    # the theatre of Caesarea from eleven places; 0, 1 or 2 after it: near, middle or far stones only; climbseats.js: up a stair and down
+node audience.js [views] [pc]      # the crowd and the pantomime there in pictures; show.js [pc]: their rules (talk, solid, dusk, who stands in the way); sound.js '#theatre': the music and the hands
 node sound.js                      # the sound code on a stand-in: no errors, a slow start; python3 opening.py: how loud the theme comes in
 node eagle.js upper pics x         # a whole flight in pictures (bench/out/), then python3 sheet.py
 node caes.js map|link|hash         # every way to Caesarea
@@ -182,6 +183,9 @@ node still.js                      # the bird alone, close up
 | rooms and doors | `city/rooms.js`, `city/passage.js` | every house one can enter. The leaf of the door is measured and photographed from the street and swings open; the room stands behind it while one walks through, and is drawn through the opening (`portal`). `strollTo` (`core/motion.js`) walks the player to a spot. After leaving, `outside()` holds the view low behind the back until there is room |
 | `MOUNTS` | `core/motion.js`, `game/mounts.js` | one table of traits for horse, camel and donkey |
 | `__areaBusy` | `game/arrival.js` | anything that loads adds a function here; the curtain waits for it |
+| `__cover` | `engine/post.js` | `__cover(x, z)`: the height of the highest thing at a spot, up to 22 m from the player; -1e9 when not known (also in the lightest drawing) |
+| `__audience` | `people/audience.js` (inside `throng.js`) | people who sit and watch, by the hundred, without new files: `open(id, { seats, open() })`, `mood(id, clap)` |
+| `__stage` | `people/pantomime.js` (inside `throng.js`) | a masked dancer, a piper and a chorus on the boards of a theatre: `open(id, { at, of, y, a, b, face, mid, crowd, open() })` |
 | `__frameFX` | `engine/frame.js` | work to do once a frame |
 | town houses | `engine/sites/town-kit.js`, `town-lot.js` | houses from parts, drawn many times |
 | baked site | `engine/sites/baked.js` | a site whose light was traced beforehand |
@@ -304,6 +308,7 @@ Credits and licences of others' work: `game/credits.txt`, `licenses/`, `raw/mode
 - **144**: one gets on and off a horse, a donkey and a camel with the whole body, and the camel kneels for it (`vault()` in `people/human.js`, `game/mounts.js`); every house is entered and left through its own door in one walk, with no black screen (`city/passage.js`, `city/rooms.js`); the roofs and paving of Caesarea and Masada are closed; the garden of the Northern Palace; Magdala, Yodfat and Gamla by the excavations, with what the siege of Gamla left behind (seen in the siege only).
 - **145**: phones pack their pictures for the graphics chip at a quarter of the size (`shared/astc.js`, `engine/squeeze.js`; `&astc=0` switches it off to compare); the street and the houses share one set of surfaces; the paving is six small pictures on a phone (`raw/tests/paving-phone.py`); the far houses of Jerusalem are drawn again (their shader was broken in 143 and 144).
 - **146**: the focus button, which did nothing, is a camera button: seven views (`lenses` in `core/motion.js`), on foot, riding and in flight; `field` keeps its direction, as in a broadcast. Arriving at a place no longer switches to first person. The game tries for 60 frames before it settles for 30.
+- **147**: an audience of some 540 (phones) or 920 people and a pantomime with pipe and chorus in the theatre of Caesarea (`people/audience.js`, `people/pantomime.js`; what is told and what is guessed is in the comments there and in `game/baked/caesarea.js`); under a roof or a portico the high views come down to the plain one (`underRoof` in `game/camera.js`, `__cover` in `engine/post.js`).
 
 ## 15. How the work was checked, and what never was
 
@@ -333,6 +338,7 @@ Checked on the bench only: everything since 122. Never checked: a real browser r
 | 2026-12-28 | Claude | version 144: natural riding and doors, whole roofs, Magdala, Yodfat, Gamla and Masada's garden by the sources | see `git log` |
 | 2026-12-28 | Claude | version 145: packed textures on phones, the far houses drawn again | see `git log` |
 | 2026-12-28 | Claude | version 146: the camera button, 60 frames before 30 | see `git log` |
+| 2026-12-28 | Claude | version 147: audience and pantomime at Caesarea, the camera under roofs | see `git log` |
 | 2026-12-28 | Claude | originals of the first version; the generators run from a clone | 75f1634 to 969b587 |
 | 2026-12-27 | Claude | this file | see `git log AGENTS.md` |
 | 2026-12-28 | Claude | raw materials, research and notes in `raw/`; old versions on the branch `archive` | 9338241 to a7dd657 |

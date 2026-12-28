@@ -1,5 +1,5 @@
 // climbseats.js: on foot up two stairs of the theatre in Caesarea to the gallery and down again. The walk from the stage to the stairs needs the town's own grid, which is not here
-(async()=>{const B=await require('./bench.js')({hash:'#theatre',phone:true,fake:true});await B.go(1500);await B.go(60000,()=>!window.__arriving);await B.go(1500);const K=__villageKit.theatre,[sx,sz]=K.arrive,d=[K.look[0]-sx,K.look[1]-sz],l=Math.hypot(...d),f=[d[0]/l,d[1]/l],at=(a,b)=>[sx+f[0]*(a+6.8)+f[1]*b,sz+f[1]*(a+6.8)-f[0]*b],y0=p.y-1.27;
+(async()=>{const B=await require('./bench.js')({hash:'#theatre',phone:true,fake:true});await B.go(1500);await B.go(60000,()=>!window.__arriving);await B.go(1500);const K=__villageKit.theatre,at=K.at,y0=p.y-1.27;
 let clock=performance.now();performance.now=()=>clock;const step=async()=>{clock+=1000/30;await B.frame(clock)};
 let jump=0,last=p.y;const walk=async(a,b,n=1400)=>{const [x,z]=at(a,b);let i=0;dz=0;for(let k=0;k<12;k++)await step(); /* the stick is let go: held straight on, the player keeps the old course */while(Math.hypot(x-p.x,z-p.z)>.35&&i++<n){yaw=Math.atan2(x-p.x,p.z-z);dz=1;await step();jump=Math.max(jump,Math.abs(p.y-last));last=p.y}dz=0;return Math.hypot(x-p.x,z-p.z)};
 let bad=0;const ok=(n,q,i='')=>{if(!q)bad++;B.say(q?'PASS':'FAIL',n,i)};

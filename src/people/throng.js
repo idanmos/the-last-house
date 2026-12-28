@@ -16,7 +16,8 @@ const px = {}; function pixels(name) { // a skin texture as pixels, to colour th
   const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, 128, 128); return px[name] = g.getImageData(0, 0, 128, 128).data;
 }
 const lin = v => Math.pow(v / 255, 2.2);
-function bake(THREE, rig, spec, cell) {
+function bake(THREE, rig, spec, cell, seats) { // seats: a list of sitting poses in place of the walk (audience.js)
+  const FRS = seats ? seats.length : FR, hem = rig.robe.hem.value;
   // 1. the rest shape: every part, one vertex per small cell
   const verts = [], tri = [], cells = new Map(), B = rig.spec.bones, geo = window.__people.geo;
   const part = (g, slot, o = {}) => {
@@ -24,10 +25,11 @@ function bake(THREE, rig, spec, cell) {
     for (let k = 0; k < I.length; k += 3) { const t = [];
       if (o.alpha) { let a = 0; for (let j = 0; j < 3; j++) { const i = I[k + j], x = Math.min(127, Math.max(0, uv.getX(i) * 128 | 0)), y = Math.min(127, Math.max(0, (1 - uv.getY(i)) * 128 | 0)); a += data[(y * 128 + x) * 4 + 3]; } if (a < 330) continue; }
       for (let j = 0; j < 3; j++) { const i = I[k + j]; if (id[i] < 0) {
-        const beard = o.beard && M && M.getW(i) > 0.3, s = beard ? 3 : slot, q = o.fine && P.getY(i) > 1.5 ? cell * 0.62 : cell, key = s + '_' + (o.fine ? 1 : 0) + Math.round(P.getX(i) / q) + '_' + Math.round(P.getY(i) / q) + '_' + Math.round(P.getZ(i) / q);
+        const robe = seats && !slot && P.getY(i) > hem && P.getY(i) < 1 && Math.abs(P.getX(i)) < 0.32; // seated, the robe lies tight over the legs: they are drawn as robe (skinShader in human.js)
+        const beard = o.beard && M && M.getW(i) > 0.3, s = beard ? 3 : robe ? 1 : slot, q = o.fine && P.getY(i) > 1.5 ? cell * 0.62 : cell, key = s + '_' + (o.fine ? 1 : 0) + Math.round(P.getX(i) / q) + '_' + Math.round(P.getY(i) / q) + '_' + Math.round(P.getZ(i) / q);
         let v = cells.get(key); if (v === undefined) { v = verts.length; cells.set(key, v); verts.push({ slot: s, src: [], c: [0, 0, 0] }); }
-        let c = [1, 1, 1]; if (beard) c = [0.9, 0.9, 0.9]; else if (data && !o.alpha) { const x = Math.min(127, Math.max(0, uv.getX(i) * 128 | 0)), y = Math.min(127, Math.max(0, (1 - uv.getY(i)) * 128 | 0)), d = (y * 128 + x) * 4; c = [lin(data[d]), lin(data[d + 1]), lin(data[d + 2])]; } else if (C && !o.plain) c = [C.getX(i), C.getY(i), C.getZ(i)];
-        const e = verts[v]; e.src.push({ p: [P.getX(i), P.getY(i), P.getZ(i)], n: [N.getX(i), N.getY(i), N.getZ(i)], j: J ? [0, 1, 2, 3].map(k => J.getComponent(i, k)) : [4, 0, 0, 0], w: J ? [0, 1, 2, 3].map(k => Wt.getComponent(i, k)) : [1, 0, 0, 0], hold: slot === 1 ? 0.008 : slot === 2 ? 0.03 : 0, push: beard ? 0.014 : 0 });
+        let c = [1, 1, 1]; if (robe) c = [0.9, 0.9, 0.9]; else if (beard) c = [0.9, 0.9, 0.9]; else if (data && !o.alpha) { const x = Math.min(127, Math.max(0, uv.getX(i) * 128 | 0)), y = Math.min(127, Math.max(0, (1 - uv.getY(i)) * 128 | 0)), d = (y * 128 + x) * 4; c = [lin(data[d]), lin(data[d + 1]), lin(data[d + 2])]; } else if (C && !o.plain) c = [C.getX(i), C.getY(i), C.getZ(i)];
+        const e = verts[v]; e.src.push({ p: [P.getX(i), P.getY(i), P.getZ(i)], n: [N.getX(i), N.getY(i), N.getZ(i)], j: J ? [0, 1, 2, 3].map(k => J.getComponent(i, k)) : [4, 0, 0, 0], w: J ? [0, 1, 2, 3].map(k => Wt.getComponent(i, k)) : [1, 0, 0, 0], hold: slot === 1 ? 0.008 : slot === 2 ? 0.03 : 0, push: beard ? 0.014 : robe ? (spec.mantle ? 0.006 : 0.022) : seats && slot === 2 ? 0.022 : !slot && under(P.getX(i), P.getY(i)) ? -0.02 : 0 });
         for (let q = 0; q < 3; q++) e.c[q] += c[q]; id[i] = v; }
         t.push(id[i]); }
       if (t[0] !== t[1] && t[1] !== t[2] && t[0] !== t[2]) tri.push(t[0], t[2], t[1]); } // wound the other way, because the body is mirrored below
@@ -35,10 +37,10 @@ function bake(THREE, rig, spec, cell) {
   part(geo('body_' + rig.sex, 2), 0, { tex: 'body_' + rig.sex }); part(geo(spec.head, 2), 0, { tex: spec.head, beard: spec.beard, fine: true });
   part(geo(spec.tunic, 2), 1); if (spec.mantle) part(spec.mantle, 2); if (spec.veil) part(geo('veil_f', 2), 2); else if (spec.net) part(window.__people.netGeo(2), 2); else part(geo(rig.hairName, 2), 3, { tex: rig.hairName, alpha: true });
   // 2. every frame of the walk, a standing pose and a talking one
-  const n = verts.length, tex = new Uint16Array(n * FR * 2 * 4), half = THREE.DataUtils.toHalfFloat, Q = B.map(() => new THREE.Quaternion()), J = B.map(() => new THREE.Vector3()), v = new THREE.Vector3(), m = new THREE.Vector3(), a = new THREE.Vector3(), par = rig.spec.parents, legs = rig.cloth.legs.value;
+  const n = verts.length, tex = new Uint16Array(n * FRS * 2 * 4), half = THREE.DataUtils.toHalfFloat, Q = B.map(() => new THREE.Quaternion()), J = B.map(() => new THREE.Vector3()), v = new THREE.Vector3(), m = new THREE.Vector3(), a = new THREE.Vector3(), par = rig.spec.parents, legs = rig.cloth.legs.value;
   const cam = window.__threeEng.camera.position; rig.plantFeet = () => {}; rig.lt = 5;
-  for (let f = 0; f < FR; f++) { rig.look = 0;
-    rig.animate(cam.x, cam.y - 1, cam.z, 0, f < W ? f / W * TAU : 0, f < W ? 1 : 0, 1, 5, 3, f === W + 1 ? { talk: 1 } : null);
+  for (let f = 0; f < FRS; f++) { rig.look = 0;
+    if (seats) rig.animate(cam.x, cam.y - 1, cam.z, 0, 0, 0, 1, 5, 3, { house: seats[f] }); else rig.animate(cam.x, cam.y - 1, cam.z, 0, f < W ? f / W * TAU : 0, f < W ? 1 : 0, 1, 5, 3, f === W + 1 ? { talk: 1 } : null);
     rig.bones.forEach((b, i) => { if (par[i] < 0) { Q[i].copy(b.quaternion); J[i].copy(b.position); } else { Q[i].multiplyQuaternions(Q[par[i]], b.quaternion); J[i].copy(b.position).applyQuaternion(Q[par[i]]).add(J[par[i]]); } });
     for (let i = 0; i < n; i++) { let x = 0, y = 0, z = 0, nx = 0, ny = 0, nz = 0; const S = verts[i].src;
       for (const s of S) { v.set(0, 0, 0); m.set(0, 0, 0);
@@ -50,14 +52,18 @@ function bake(THREE, rig, spec, cell) {
   const g = new THREE.InstancedBufferGeometry(), pos = new Float32Array(n * 3), col = new Float32Array(n * 3), vid = new Float32Array(n * 2);
   verts.forEach((e, i) => { for (let q = 0; q < 3; q++) col[i * 3 + q] = e.c[q] / e.src.length; vid[i * 2] = i; vid[i * 2 + 1] = e.slot; });
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(pos.slice(), 3)); g.setAttribute('aCol', new THREE.BufferAttribute(col, 3)); g.setAttribute('aVid', new THREE.BufferAttribute(vid, 2)); g.setIndex(tri);
-  const t = new THREE.DataTexture(tex, n, FR * 2, THREE.RGBAFormat, THREE.HalfFloatType); t.needsUpdate = true; return { g, t, tris: tri.length / 3 };
+  const t = new THREE.DataTexture(tex, n, FRS * 2, THREE.RGBAFormat, THREE.HalfFloatType); t.needsUpdate = true; return { g, t, tris: tri.length / 3 };
 }
+const under = (x, y) => { x = Math.abs(x); return y > 1.17 && y < (x < 0.11 ? 1.31 : 1.5) && x < 0.3; }; // skin well under the tunic keeps back from it, as in skinShader (human.js)
 // thighs and shins hold the cloth out: the same rule as the cloth shader in three_people.js
 function clear(s, v, m, L) {
   const h = s.hold; if (h > 0.01) v.addScaledVector(m, 0.008); let q = Math.hypot(s.p[0], s.p[2]) + 1e-4, nx = s.n[0] * 0.6 + s.p[0] / q, nz = s.n[2] * 0.6 + s.p[2] / q; q = Math.hypot(nx, nz) || 1; nx /= q; nz /= q;
   const st = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, keep = 1 - st(0.68, 0.95, s.p[1]);
   for (const i of [0, 1, 3, 4]) { const a = L[i], b = L[i + 1], t = Math.max(0, Math.min(1, (a.y - v.y) / Math.max(a.y - b.y, 0.02))), dx = a.x + (b.x - a.x) * t - v.x, dz = a.z + (b.z - a.z) * t - v.z, r = (i % 3 === 0 ? 0.085 - 0.023 * t : 0.084 - 0.028 * t) + h;
-    const o = dx * nx + dz * nz + r, side = Math.abs(-dx * nz + dz * nx), k = Math.max(0, Math.min(h > 0.01 ? 0.17 : 0.4, o)) * keep * (1 - st(r * 0.7, r * 2, side)); v.x += nx * k; v.z += nz * k; }
+    const o = dx * nx + dz * nz + r, side = Math.abs(-dx * nz + dz * nx), k = Math.max(0, Math.min(h > 0.01 ? 0.17 : 0.4, o)) * keep * (1 - st(r * 0.7, r * 2, side)); v.x += nx * k; v.z += nz * k;
+    if (i % 3 === 0 && a.y - b.y < 0.28) { // seated: the cloth lies over the level thigh and the knee
+      const X = b.x - a.x, Y = b.y - a.y, Z = b.z - a.z, q = Math.max(0, Math.min(1, ((v.x - a.x) * X + (v.y - a.y) * Y + (v.z - a.z) * Z) / (X * X + Y * Y + Z * Z))), need = 0.095 - 0.013 * q + h, ox = v.x - a.x - X * q, oy = v.y - a.y - Y * q, oz = v.z - a.z - Z * q, l = Math.hypot(ox, oy, oz);
+      if (l < need) { const w = (1 - st(0.16, 0.28, a.y - b.y)), g = Math.hypot(ox, oy + 0.03, oz) || 1; v.x += (ox / g * need - ox) * w; v.y += ((oy + 0.03) / g * need - oy) * w; v.z += (oz / g * need - oz) * w; } } }
 }
 const HEAD = `attribute vec4 aP, aS; attribute vec3 aTunic, aMantle, aHair, aSkin, aCol; attribute vec2 aVid; uniform sampler2D uVat;
   vec3 vat(float f, float r) { return texelFetch(uVat, ivec2(int(aVid.x), int(f) * 2 + int(r)), 0).xyz; }
@@ -70,10 +76,13 @@ function material(THREE, vat, depth) {
   m.customProgramCacheKey = () => 'throng' + !!depth; return m;
 }
 const INST = [['aP', 4], ['aS', 4], ['aTunic', 3], ['aMantle', 3], ['aHair', 3], ['aSkin', 3]];
+function figures() { const R = window.__peopleRigs; // the bodies and clothes they are made from
+  const man = R.male[1], cloaked = R.male.find(r => r.mantleMesh), woman = R.female[0], mantle = cloaked.parts.find(q => q[0] === cloaked.mantleMesh)[1](2);
+  return [[man, { head: 'm1', beard: true, tunic: man.tunic }], [cloaked, { head: 'm2', beard: true, tunic: cloaked.tunic, mantle }], [woman, { head: 'f0', tunic: woman.tunic, veil: true }], [man, { head: 'f0', tunic: man.tunic }], [woman, { head: 'f0', tunic: woman.tunic, net: true }]]; // the fourth is a child: no beard; the last a woman whose hair is in a net
+}
 function build(THREE) {
   const E = window.__threeEng, R = E && window.__peopleRigs; if (!R || !['body_male', 'body_female', 'm1', 'm2', 'f0', 'hair_m', 'hair_f'].every(pixels)) return;
-  const man = R.male[1], cloaked = R.male.find(r => r.mantleMesh), woman = R.female[0], mantle = cloaked.parts.find(q => q[0] === cloaked.mantleMesh)[1](2);
-  const specs = [[man, { head: 'm1', beard: true, tunic: man.tunic }], [cloaked, { head: 'm2', beard: true, tunic: cloaked.tunic, mantle }], [woman, { head: 'f0', tunic: woman.tunic, veil: true }], [man, { head: 'f0', tunic: man.tunic }], [woman, { head: 'f0', tunic: woman.tunic, net: true }]]; // the fourth is a child: no beard; the last a woman whose hair is in a net
+  const specs = figures();
   const k = (kinds || []).length; if (k === specs.length) { T.ready = true; return; } kinds ||= [];
   const [rig, spec] = specs[k], vis = rig.root.visible; kinds.push(CELL.map((c, l) => { const { g, t, tris } = bake(THREE, rig, spec, c), cap = CAP + 60, I = {};
     for (const [n, s] of INST) g.setAttribute(n, I[n] = new THREE.InstancedBufferAttribute(new Float32Array(cap * s), s).setUsage(THREE.DynamicDrawUsage)); g.instanceCount = 0;
@@ -87,7 +96,9 @@ function put(n) {
   const app = n.appearance ?? n.id, white = n.color === ivory, g = n.group, female = !n.kid && !white && (!g || g === 'villager') && app % 3 === 1, kid = !!n.kid, net = female && app % 5 === 0, k = kid ? 3 : net ? 4 : female ? 2 : !white && ((g && g !== 'villager') || app % 3 === 0) ? 1 : 0;
   const L = kinds[k][n._d2 > (phone ? 700 : 1600) ? 1 : 0]; if (L.n >= L.cap) return; const i = L.n++, I = L.I;
   I.aP.setXYZW(i, n.x, n.visualY ?? n.y, n.z, n.angle); I.aS.setXYZW(i, (((n.phase / TAU) % 1) + 1) % 1, Math.min(1, n.gait || 0), (n.s || 1) * (female ? 0.95 : 1), n.chat || n.talk ? W + 1 : W);
-  const wear = npcDress(n);
+  dress(I, i, n, net);
+}
+function dress(I, i, n, net) { const app = n.appearance ?? n.id, wear = npcDress(n);
   I.aTunic.setXYZ(i, ...rgb(wear.tunic)); I.aMantle.setXYZ(i, ...rgb(net ? window.__people.netDye(app) : wear.mantle)); I.aHair.setXYZ(i, ...rgb(app % 8 === 5 ? 0x8a7661 : HAIR[app % 3]));
   const s = rgb(SKIN[app % 6]), t = rgb(0xd8a278); I.aSkin.setXYZ(i, s[0] / t[0], s[1] / t[1], s[2] / t[2]);
 }
@@ -174,15 +185,18 @@ function live(t) {
   if (tick % 20 === 0) for (let i = crowd.length - 1; i >= 0; i--) { const n = crowd[i]; if (!n.thr || n === speaking || Math.hypot(n.x - p.x, n.z - p.z, Math.sqrt(UP())) < NEAR * 1.7) continue; crowd.splice(i, 1); if (n.inside) continue; if (__mind.keeps(n) && n.tx !== undefined) n.wait = 0; else { __mind.quit(n); n.tx = undefined; n.wait = 0; } n.house = undefined; n.leaving = 0; n.chat = 0; n.buddy = null; n.gone = 0; n.lead = null; n.path = null; if (n.rd) { let b = 1e9, w = n.k; for (let j = Math.max(0, Math.floor(n.k) - 12); j < Math.min(n.rd.length, n.k + 12); j++) { const d = Math.hypot(n.rd[j][0] - n.x, n.rd[j][2] - n.z); if (d < b) { b = d; w = j; } } n.k = w; } n.go = 0; n.dir = n.angle; agents.push(n); }
 }
 T.live = live;
+//@include people/audience.js
 let ps = null, ball = null, fr = null, seen = 0;
 fx.push((t, camera) => {
   const THREE = window.THREE; if (!THREE || !window.__scene || !window.__threeEng || typeof crowd === 'undefined') return;
   if (!T.ready) { if (seen++ > 20) build(THREE); T.list.length = 0; return; }
   if (!T.still) live(t); fr ||= new THREE.Frustum(); ps ||= new THREE.Matrix4(); ball ||= new THREE.Sphere(new THREE.Vector3(), 1.6); camera.updateMatrixWorld(); fr.setFromProjectionMatrix(ps.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
   for (const k of kinds) for (const L of k) L.n = 0; const C = camera.position;
-  const show = n => { const dx = n.x - C.x, dz = n.z - C.z; n._d2 = dx * dx + dz * dz + UP(); if (n._d2 > 48400 || n._d2 < 1) return; ball.center.set(n.x, (n.visualY ?? n.y) + 1, n.z); if (fr.intersectsSphere(ball)) put(n); };
+  const show = n => { if (n.seat && !n.seat.stage) return; /* audience.js draws whoever sits in a theatre */ const dx = n.x - C.x, dz = n.z - C.z; n._d2 = dx * dx + dz * dz + UP(); if (n._d2 > 48400 || n._d2 < 1) return; ball.center.set(n.x, (n.visualY ?? n.y) + 1, n.z); if (fr.intersectsSphere(ball)) put(n); };
   for (const n of T.list) show(n); for (const n of agents) show(n); for (const n of crowd) { const dx = n.x - C.x, dz = n.z - C.z, r = dx * dx + dz * dz; if (r > 7200 && r < 48400 && n.kind !== 'soldier' && activeWalker(n)) show(n); } T.list.length = 0;
+  audience(THREE, t, camera);
   T.drawn = 0; for (const k of kinds) for (const L of k) { L.g.instanceCount = L.n; L.m.visible = L.n > 0; T.drawn += L.n; if (L.n) for (const [n, s] of INST) { const a = L.I[n]; a.clearUpdateRanges(); a.addUpdateRange(0, L.n * s); a.needsUpdate = true; } }
 });
 T.kinds = () => kinds && kinds.map(k => k.map(L => [L.g.attributes.position.count, L.tris, L.n]));
 })();
+//@include people/pantomime.js

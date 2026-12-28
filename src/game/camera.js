@@ -3,12 +3,21 @@
 // It must never jump. Feelers to both sides see a wall before the turn brings the camera to it, so it draws in early and evenly;
 // the need to rise is judged on the camera's own plain height, not on the raised one, or the two would chase each other;
 // and the passage between the shoulder and the eyes (eye: 0..1) is a short glide with a margin, not a switch.
-const camAuto={tilt:0,free:1,t:-1,up:0,rise:0,eye:0,hid:false,yaw:0,spin:0};
+const camAuto={tilt:0,free:1,t:-1,up:0,rise:0,eye:0,hid:false,yaw:0,spin:0,roof:0};
+// Does the way from the player up to the camera go through a roof? (window.__cover: the highest thing at a spot, engine/post.js)
+function underRoof(shape,tl=pitch){
+ const over=window.__cover,d=distance*shape[0],y0=p.y+1.6,y1=p.y+1.01+d*(.161-tl+shape[1]);if(!over)return false;
+ for(let r=0,under=false;r<=d;r+=.35){const top=over(p.x-sin(yaw)*r,p.z+cos(yaw)*r),below=top>p.y+2.3&&mix(y0,y1,r/d)<top-.2;if(under&&!below&&top>p.y+2.3)return true;under=below}
+ return false
+}
 function camera(aspect){return window.__flight?__flight.view(aspect,walkerCamera):walkerCamera(aspect)} // the eagle's own view, and the way to it and back (game/flight.js)
 function walkerCamera(aspect){
  const M=mountOf(),sunk=p.riding?window.__mounts?.lift()||0:0; // sunk: a camel that kneels takes the rider down with it
- const [reach,lift,dip,scale,aside]=first?lenses.first.shape:cameraShape();
+ let shape=first?lenses.first.shape:cameraShape();
  const fresh=camAuto.t<0,cdt=fresh?0:clamp(time-camAuto.t,0,.1);camAuto.t=time; // fresh: placed anew, so nothing to glide from. No time passed (cdt 0) is not a reason to jump
+ const roof=!first&&underRoof(shape)?1:0;camAuto.roof=fresh?roof:mix(camAuto.roof,roof,1-Math.exp(-4*cdt)); // under a roof the high views come down to the plain one
+ if(!first&&camAuto.roof>.001)shape=shape.map((v,i)=>mix(v,lenses.follow.shape[i],camAuto.roof));
+ const [reach,lift,dip,scale,aside]=shape;
  let fh=aspect<.8?.906:aspect<1.2?.76:.62;
  if(first&&current===1&&aspect<.82)fh=max(fh,min(1.51,.616/aspect));
  if(current===1){
@@ -48,12 +57,12 @@ function walkerCamera(aspect){
  if(!first){
   const boom=tl=>{const dd=d*cos(tl*.66);return [-sin(yaw)*dd+cos(yaw)*shoulder,cos(yaw)*dd+sin(yaw)*shoulder,p.y+offFor(tl)+d*lift+camBob]};
   let want=0;
-  if(!p.riding&&lens!=='high'){ // blocked: try the boom higher and steeper before pulling it in
+  if(!p.riding&&lens==='follow'){ // blocked: try the boom higher and steeper before pulling it in
    const plain=freeOf(...boom(clamp(pitch,-1.36,.385)));
    if(plain<(camAuto.up?.97:.88)){
     let best=plain;
     if(camAuto.up){best=freeOf(...boom(clamp(pitch-camAuto.up,-1.36,.385)))+.1;if(best>plain+.04)want=camAuto.up} // stays with its choice unless another is clearly better
-    if(best<.95)for(const up of [.3,.6,.9,1.2]){const g=freeOf(...boom(clamp(pitch-up,-1.36,.385)));if(g>best+.04){best=g;want=up}if(g>=.95)break}
+    if(best<.95)for(const up of [.3,.6,.9,1.2]){if(underRoof(shape,pitch-up))break;const g=freeOf(...boom(clamp(pitch-up,-1.36,.385)));if(g>best+.04){best=g;want=up}if(g>=.95)break}
    }
   }
   camAuto.up=want;const pull=want>camAuto.tilt?8:2.6,ds=min(cdt,.04);if(fresh)camAuto.rise=0;camAuto.rise+=(pull*pull*(want-camAuto.tilt)-2*pull*camAuto.rise)*ds;camAuto.tilt+=camAuto.rise*ds; // a damped spring: it sets off and settles softly

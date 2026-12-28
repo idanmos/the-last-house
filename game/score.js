@@ -49,15 +49,19 @@ const BARS = {
   land(t) { let at = t + rnd(1.5); if (beat % 2) for (let i = 0; i < 4; i++) lyre(t + i * 1.1, hz([0, 4, 7, 4][i], -1), 0.28); else for (const L of pick([[1.2, 0.5, 0.5, 2.2], [0.7, 0.7, 1.6], [1.8, 0.4, 0.4, 0.4, 2]])) { pipe(at, hz(step()), L * 0.94, 0.17); at += L; } return 8 + rnd(4); },
   night(t) { if (beat % 2 === 0) drone(t, hz(0, -1), 8, 0.08); for (let i = 0; i < 3; i++) lyre(t + 1 + i * rnd(2.4, 1.6), hz(pick([0, 2, 4, 6, 7])), rnd(0.24, 0.12)); return 10 + rnd(4); },
   stealth(t) { const b = 0.85; drone(t, hz(0, -1), b * 4, 0.1); drum(t, 0.3); drum(t + 0.28, 0.2); if (beat % 2) { lyre(t + b * 2, hz(1), 0.3); lyre(t + b * 2.5, hz(0), 0.26); } return b * 4; },
+  // the pantomime in a theatre (pantomime.js): the double pipe leads, the iron-shod foot beats time, the chorus sings behind. While the crowd claps there is no tune
+  stage(t) { const b = 0.3; if (!window.__stage?.plays()) return b * 4; let at = 0; for (const L of pick([[2, 1, 1, 4], [1, 1, 2, 1, 3], [3, 1, 2, 2], [1, 1, 1, 1, 4]])) { pipe(t + at * b, hz(step()), L * b * 0.95, 0.2); at += L; } for (let i = 0; i < 8; i += 2) drum(t + i * b, i ? 0.14 : 0.24, 1);
+    if (beat % 2) choir(t, hz([0, 3, 4, 1][(beat >> 1) % 4], -1), b * 8, 0.3); return b * 8; },
   battle(t) { const b = 0.2; for (const [i, v, e] of [[0, 0.62, 0], [3, 0.38, 0], [4, 0.3, 1], [6, 0.55, 0], [8, 0.62, 0], [10, 0.32, 1], [11, 0.3, 1], [12, 0.5, 0], [14, 0.36, 1]]) drum(t + i * b, v * rnd(1.08, 0.9), e); drone(t, hz(0, -1), b * 15, 0.13);
     if (beat % 2) for (const [i, d] of [[0, 4], [3, 5], [6, 4], [8, 3], [11, 1]]) pipe(t + i * b, hz(d), b * 2.2, 0.13); else for (let i = 0; i < 16; i += 2) lyre(t + i * b, hz([0, 0, 4, 0, 3, 0, 2, 1][i / 2], -1), 0.42); return b * 16; },
 };
 const THEME = 0.3; // the recording is some 9 dB louder than the music played live, so it is brought down to it
-const LEVEL = { city: 2.4, temple: 3.6, land: 3.4, night: 1.2, stealth: 1.1, battle: 0.8 }; // evens the states out to about -28 dB, battle at -20
+const LEVEL = { city: 2.4, temple: 3.6, land: 3.4, night: 1.2, stealth: 1.1, battle: 0.8, stage: 2.6 }; // evens the states out to about -28 dB, battle at -20
 
 function pickState() {
   const B = window.__combat && window.__combat.B, M = window.__mission; if ((B && B.on) || (window.__battle && window.__battle.on)) return 'battle';
   if (M && M.on && M.susp > 0.02) return 'stealth';
+  if (window.__stage?.near()) return 'stage';
   const m = hour * 60, dark = typeof times !== 'undefined' && (m < times.rise - 20 || m > times.set + 25); if (dark) return 'night';
   if (p.x > -290 && p.x < 176 && p.z > -185 && p.z < 121 && p.y > -4) return 'temple';
   return p.x > -937 && p.x < 325 && p.z > -980 && p.z < 420 ? 'city' : 'land';

@@ -15,10 +15,10 @@
     if (!g) return base; const n = X - GX, e = Z - GZ, u = (e - E0) / S, v = (n - N0) / S, i = Math.max(0, Math.min(W - 2, u | 0)), j = Math.max(0, Math.min(H - 2, v | 0)), a = u - i, b = v - j, k = j * W + i;
     const y = ((g[k] * (1 - a) + g[k + 1] * a) * (1 - b) + (g[k + W] * (1 - a) + g[k + W + 1] * a) * b) / 50; if (own) return y;
     for (const w of WATER) { const [x, z] = w.poly[0], [x2, z2] = w.poly[2]; if (Math.hypot(e - (x + x2) / 2, -n - (z + z2) / 2) < 75) return Math.min(y - 1.3, w.y - 1.5); } // deep enough under the palace pool
-    const p = (e + 130) * c - (n + 12) * s, q = (e + 130) * s + (n + 12) * c; // inside the walls our own stones are the ground: the land stays a little under them
-    return p < 390.5 && q < 699.5 && q > -560.5 && y > -1 ? y - 1.3 : y;
+    return y > -1 && walled(e, n) ? y - 1.3 : y; // inside the walls our own stones are the ground: the land stays a little under them
   }
-  (window.__landPatches ||= []).push({ id: 'caesarea', x: GX + 50, z: GZ - 120, hw: 800, hd: 630, rot: 0, fade: 120, h: ground });
+  const walled = (e, n) => { const p = (e + 130) * c - (n + 12) * s, q = (e + 130) * s + (n + 12) * c; return p < 390.5 && q < 699.5 && q > -560.5; };
+  (window.__landPatches ||= []).push({ id: 'caesarea', x: GX + 50, z: GZ - 120, hw: 800, hd: 630, rot: 0, fade: 120, h: ground, under: (X, Z) => walled(Z - GZ, X - GX) });
   // The theatre's seats, where the walking grid is shut: its first row stands 0.8 m over the painted floor. Two low steps at the foot of the six
   // inner stairs open the way up. Thirty rows of 0.4 m, a walk behind the fifteenth, a gallery with columns on top (the stones' own measures).
   const TH = { e: -134, n: -489, y: 5.6, c: Math.cos(21.5 * Math.PI / 180), s: Math.sin(21.5 * Math.PI / 180), stairs: [1, 2, 3, 4, 5, 6].map((j) => -Math.PI / 2 + Math.PI * j / 7) };
@@ -37,6 +37,19 @@
     const f = q < 13.3 ? (q < 10.36 ? q % 0.74 : q - 12.56) : (q - 2.2) % 0.74, up = f > 0.37 && q < 24 && TH.stairs.some((k) => Math.abs(t - k) * r < 0.5) ? 0.2 : 0; // on the stairs a half step lies before each row
     return TH.y + up + 0.8 + 0.4 * (q < 11.1 ? Math.floor(q / 0.74) : q < 13.3 ? 14 : Math.min(29, Math.floor((q - 2.2) / 0.74)));
   }
+  // The people of the theatre: who sits where follows the law of Augustus (Suetonius, Augustus 44: the front for the notables, the women in the upper rows), taken
+  // over here from Rome. How many come is a guess: on a common day about a third of the seats. Few Jews went (Tosefta, Avodah Zarah 2:5-7). The show itself: pantomime.js
+  const at = (a, b) => [GX + TH.n - a * TH.s + b * TH.c, GZ + TH.e + a * TH.c + b * TH.s], toward = ([x, z], [X, Z]) => Math.atan2(X - x, z - Z);
+  function audience(yOff) { const out = [], few = matchMedia('(pointer: coarse)').matches ? 0.6 : 1;
+    for (let k = 1; k < 30; k++) { const r = 10 + 0.74 * k + (k > 14 ? 2.2 : 0) + 0.2, n = Math.floor((Math.PI - 0.16) * r / 0.6), y = TH.y + yOff + 0.4 + 0.4 * k;
+      for (let i = 0; i < n; i++) { const t = -Math.PI / 2 + 0.08 + (i + 0.5) / n * (Math.PI - 0.16), id = k * 200 + i; if (TH.stairs.some((q) => Math.abs(t - q) * r < 0.82) || r * Math.cos(t) < 1.6) continue;
+        const crowd = 0.5 + 0.5 * Math.sin(t * 5 + k * 0.35) * Math.sin(t * 2.3 - k * 0.2 + 1); if (rnd(id) > few * (k < 4 ? 0.5 : 0.62 - 0.011 * k) * (0.35 + 0.9 * crowd)) continue; // they sit in knots, thinner toward the top
+        const [x, z] = inTheatre(r, t); out.push({ x, y, z, yaw: toward([x, z], at(-5, 0)) + (rnd(id + 0.4) - 0.5) * 0.3, who: k < 4 ? 'notable' : k > 22 ? (rnd(id + 0.7) < 0.75 ? 'woman' : 'man') : 'man' }); } }
+    return out; }
+  const showing = () => hour > 8 && hour < 17 && !((window.__raining || 0) > 0.45);
+  function show(yOff) { if (!window.__audience || !window.__stage) return; const o = { open: showing };
+    __audience.open('caesarea', { ...o, seats: audience(yOff) });
+    __stage.open('caesarea', { ...o, at, of: (X, Z) => { const n = X - GX - TH.n, e = Z - GZ - TH.e; return [e * TH.c - n * TH.s, e * TH.s + n * TH.c]; }, y: TH.y + 1.27 + yOff, a: [-11, -6.02], b: 4.5, face: toward(at(-8, 0), at(0, 0)), mid: at(-8, 0), crowd: at(18, 0) }); }
   // All its stones are in the model (theatre.mjs of the site's generator): one closed building in three versions, near, middle and far. The side courts with
   // their arched gates (Vitruvius 5.6: the seats and the stage building were joined) and the two rows of arches outside are guesses after theatres of the time.
   const GATE = -9; // where the gates of the side courts are
@@ -55,11 +68,11 @@
       stands = new T3.InstancedMesh(g, new T3.MeshStandardMaterial({ color: 0x5b4426, roughness: 0.5, metalness: 0.6 }), L.length); stands.castShadow = stands.receiveShadow = true;
       const fire = (e, y, z, size) => { const q = { x: GX - z, y: y + site.yOff, z: GZ + e, size, phase: e * 0.7 + z, kind: 2 }; fires.push(q); lamps.push(q); };
       L.forEach(([e, y, z], i) => { at.position.set(GX - z, y + site.yOff, GZ + e); at.updateMatrix(); stands.setMatrixAt(i, at.matrix); fire(e, y + 1.42, z, 0.5); }); FIRES.forEach((q) => fire(...q)); stands.computeBoundingSphere(); window.__scene.add(stands);
-      if (window.__avenue && __avenue.guests) __avenue.guests('caesarea walks', walkers(site)); },
-    gone() { if (window.__avenue && __avenue.guests) __avenue.guests('caesarea walks', null); if (pool) { window.__scene.remove(pool); pool.children.forEach((m) => m.geometry.dispose()); pool = null; } if (stands) { window.__scene.remove(stands); stands.geometry.dispose(); stands.material.dispose(); stands = null; } for (const q of fires.splice(0)) { const i = lamps.indexOf(q); if (i >= 0) lamps.splice(i, 1); } } });
+      if (window.__avenue && __avenue.guests) __avenue.guests('caesarea walks', walkers(site)); show(site.yOff); },
+    gone() { window.__audience?.close('caesarea'); window.__stage?.close('caesarea'); if (window.__avenue && __avenue.guests) __avenue.guests('caesarea walks', null); if (pool) { window.__scene.remove(pool); pool.children.forEach((m) => m.geometry.dispose()); pool = null; } if (stands) { window.__scene.remove(stands); stands.geometry.dispose(); stands.material.dispose(); stands = null; } for (const q of fires.splice(0)) { const i = lamps.indexOf(q); if (i >= 0) lamps.splice(i, 1); } } });
   (window.__villageKit ||= {}).caesarea = KIT;
-  KIT.arrive = inTheatre(-6.8, 0); KIT.look = inTheatre(20, 0); // whoever comes to Caesarea stands on the stage
-  __villageKit.theatre = { arrive: inTheatre(-6.8, 0), look: inTheatre(20, 0) }; // #theatre: on the stage, before the seats
+  KIT.arrive = at(-6.8, -9); KIT.look = at(20, 0); // whoever comes to Caesarea stands on the stage, beside the dancer
+  __villageKit.theatre = { arrive: KIT.arrive, look: KIT.look, at }; // #theatre: on the stage, before the seats
   __villageKit['theatre-seats'] = { arrive: inTheatre(34, (Math.PI - 0.12) / 48), look: inTheatre(-12, 0) }; // #theatre-seats: the gallery over the last row, between two columns, looking at the stage and the sea behind it
   (window.__siteBuild ||= {}).caesarea = () => null; // everything is drawn by baked.js
 })();

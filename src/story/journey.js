@@ -104,6 +104,9 @@ function openTalk(){
    $('chat').hidden=false;$('speak').hidden=true;
    if(n.visitor)visitorTalk(n);else roleTalk(n);updateObjective();return
  }
+ if(n.says){ // whoever has words of his own (audience.js, pantomime.js)
+  $('asks').hidden=$('asks2').hidden=true;$('speaker').textContent=n.says.who;$('words').textContent=n.says.text;$('chat').hidden=false;$('speak').hidden=true;return
+ }
  if(n.group&&n.kind!=='soldier'||n.shepherd){
   $('asks').hidden=$('asks2').hidden=true;
   const P=n.people||'judean',G=n.shepherd?'shepherd':n.group;

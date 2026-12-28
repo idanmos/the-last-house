@@ -339,6 +339,16 @@ window.createPostFX = function createPostFX(THREE, renderer, scene, camera, opts
       scene.overrideMaterial = om; scene.fog = fg; scene.background = bg; if (sky) sky.visible = skyVis; for (const o of nd) o.visible = true;
     }
 
+    // the middle of the picture from above, read back without waiting: __cover(x, z) is the height of the highest thing there, or -1e9. The camera asks it for roofs (game/camera.js)
+    const CN = 64, CS = 22.4, coverRT = new THREE.WebGLRenderTarget(CN, CN, { depthBuffer: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter, generateMipmaps: false }), coverPx = new Uint8Array(CN * CN * 4); let cover = null, reading = false;
+    const coverMat = new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { t: { value: topRT.depthTexture } }, vertexShader: 'varying vec2 v; void main() { v = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+      fragmentShader: `varying vec2 v; uniform highp sampler2D t; void main() { highp float d = min(texture2D(t, 0.5 + (v - 0.5) * ${(CS / TOP).toFixed(5)}).r, 0.99999) * 255.0; gl_FragColor = vec4(floor(d) / 255.0, fract(d), 0.0, 1.0); }` });
+    window.__cover = (x, z) => { if (!cover) return -1e9; const i = Math.floor((x - cover.x + CS) / (2 * CS) * CN), j = Math.floor((cover.z - z + CS) / (2 * CS) * CN); if (i < 0 || j < 0 || i >= CN || j >= CN) return -1e9; const o = (j * CN + i) * 4; return cover.y - (cover.px[o] + cover.px[o + 1] / 255) / 255 * 200; };
+    function readCover(x, y, z) {
+      if (reading) return; reading = true; pass(coverMat, coverRT);
+      renderer.readRenderTargetPixelsAsync(coverRT, 0, 0, CN, CN, coverPx).then(() => { cover = { x, y, z, px: coverPx.slice() }; }).catch(() => {}).finally(() => { reading = false; });
+    }
+
     function updateTop(st) {
       if (Math.hypot(st.player.x - topX, st.player.z - topZ) < 8 && topN++ % 240) return;
       topX = Math.round(st.player.x); topZ = Math.round(st.player.z); topN = 1; const y = st.player.y + 70;
@@ -348,6 +358,7 @@ window.createPostFX = function createPostFX(THREE, renderer, scene, camera, opts
       scene.overrideMaterial = depthMat; scene.background = null; const su = renderer.shadowMap.needsUpdate; renderer.shadowMap.needsUpdate = false;
       renderer.setRenderTarget(topRT); renderer.clear(); renderer.render(scene, topCam);
       renderer.shadowMap.needsUpdate = su; scene.overrideMaterial = om; scene.background = bg; for (const o of off) o.visible = true;
+      readCover(topX, y, topZ);
     }
 
     let fails = 0; const sv = new THREE.Vector3(), sv2 = new THREE.Vector3();

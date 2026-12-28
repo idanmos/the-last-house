@@ -165,7 +165,7 @@ function walkers(p,dt,t){
    const n=crowd[i];
    if(abs(n.x-px)>105||abs(n.z-pz)>105||!activeWalker(n))continue;
    _walkerList.push(n);
-   if((_walkerTick+n.id)%60===0&&!n.role&&!n.rider&&__way.wall(n.x,n.z,n.y,.05)){const q=__way.room(n.x,n.z,n.y,.24,12,n);if(q){[n.x,n.z,n.y]=q;n.visualY=n.y;if(!n.path)n.home=[n.x,n.z]}} // a wall stands where he had his place: he takes the nearest free one
+   if((_walkerTick+n.id)%60===0&&!n.role&&!n.rider&&!n.seat&&__way.wall(n.x,n.z,n.y,.05)){const q=__way.room(n.x,n.z,n.y,.24,12,n);if(q){[n.x,n.z,n.y]=q;n.visualY=n.y;if(!n.path)n.home=[n.x,n.z]}} // a wall stands where he had his place: he takes the nearest free one
    const b=floor(n.x*.33333333)*2000+floor(n.z*.33333333);
    let arr=_walkerBins.get(b);
    if(!arr){arr=[];_walkerBins.set(b,arr);}
