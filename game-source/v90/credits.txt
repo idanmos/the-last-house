@@ -1,0 +1,23 @@
+
+Textures and sky light
+- Stone, paving, wood and soil textures: Poly Haven (polyhaven.com), CC0 — sandstone_blocks_05, sandstone_blocks_08, marble_01, old_stone_wall, raw_plank_wall, dry_ground_rocks.
+- Sky lighting: Poly Haven "Qwantani" puresky HDRIs by Greg Zaal and Jarod Guest, CC0.
+
+Animal sounds (OpenGameArt.org, CC0)
+- Sheep: "Sheep Baa" by AntumDeluge.
+- Donkey: "Donkey Bray" by StarNinjas.
+- Dog: "Dog barking mono" by HaelDB (CC0 option).
+- Camel: "Camel Groan" by AntumDeluge.
+
+Night sky: Yale Bright Star Catalogue, 5th revised edition (Hoffleit & Warren, public domain), via github.com/brettonw/YaleBrightStarCatalog.
+Sun, Moon and star positions for 66 CE: Astronomy Engine by Don Cross (MIT licence), github.com/cosinekitty/astronomy.
+Upgrade ideas (code reimplemented): Three World (sky, weather), WITHIN (night city), The Free Game (economy, gatherings), Explore Painting (fields), Vesper Sunfall and Sandline (camera, feet, combat feel, audio mix).
+
+Synthesized sounds (sound.js): wind, rain, thunder, shofar, doves, swifts, jackals and the cave echo are made in the browser with Web Audio. Ideas after Three World, Explore Painting and Vesper (reimplemented, no code taken).
+Wave 6 (play.js): save queue and field checks after CityMaker (MIT); settings, hints, eye adaptation and the Purkinje shift after Vesper and Three World (ideas only, reimplemented).
+
+World map of the land in 66 CE (ui/map_world.webp, ui/map_land.webp, ui/land/*.webp, land66/map66.json):
+- Relief rendered from Copernicus DEM GLO-30 and GLO-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved.
+- Sites, regions, roads and streams: the project's own 66 CE gazetteer, built from Pleiades (CC BY 3.0, pleiades.stoa.org) and Perseus texts (CC BY-SA). Borders and road lines are reconstructions; some sources are not yet checked.
+
+People (three_humans_data.js, people/*): MakeHuman base mesh, targets, skins, hair and lashes, CC0 (makehumancommunity.org). Heads, skeleton weights, face shapes and the simulated clothes were made for this game with our own tools. Mesh simplification: meshoptimizer (MIT) by Arseny Kapoulkine.

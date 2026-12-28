@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8"><link rel="manifest" href="./manifest.json"><meta name="theme-color" content="#151f28"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="./icon.svg" type="image/svg+xml"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#222c33"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>הבית האחרון | The Last House</title>
+<meta name="claude:search" content="A 3D open-world browser game set in Jerusalem in 66 CE. Walk the market streets, climb to the Temple, ride a horse across the Kidron to the Mount of Olives, and follow quests and guided routes. Hebrew interface, third-person exploration game.">
+<meta name="description" content="מסע תלת־ממדי בירושלים בשנת 66 לספירה. טיילו בין דוכני הרחוב המדורג, עלו למקדש ורכבו דרך הקדרון להר הזיתים.">
+<link rel="preload" href="title.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="style.css?v=74"><link rel="stylesheet" href="judean.css?v=88"><link rel="stylesheet" href="ui2.css?v=86">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="templeIcon" viewBox="0 0 48 48"><path d="M2 41h44M5 37h38M8 33h32M8 32V10h32v22M6 9h36V6H6zM8 13h32M12 15v15m4-15v15m16-15v15m4-15v15M20 33V18h8v15M10 5V3m5 2V3m5 2V3m8 2V3m5 2V3m5 2V3M24 5V1"/></symbol>
+<symbol id="horseIcon" viewBox="0 0 24 24"><path d="M4 21c0-5 2-8 5-10l-4 2-2-3 6-5 1-3 3 2c7 2 8 9 7 17H4Z"/><path d="m14 12-4 5m.2-10h.2M13 4q6 5 4 11"/></symbol>
+<symbol id="soundOff" viewBox="0 0 24 24"><path d="M11 4 5.5 9H2v6h3.5l5.5 5zM16 9l6 6m0-6-6 6"/></symbol>
+<symbol id="soundOn" viewBox="0 0 24 24"><path d="M11 4 5.5 9H2v6h3.5l5.5 5zM15 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
+<symbol id="fullIcon" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5M9 20H4v-5"/></symbol>
+<symbol id="settings" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></symbol>
+<symbol id="mapIcon" viewBox="0 0 24 24"><path d="M2 5l6-3 8 3 6-3v17l-6 3-8-3-6 3zM8 2v17m8-14v17"/></symbol>
+<symbol id="cam-follow" viewBox="0 0 26 26"><path d="M2 9V4a2 2 0 0 1 2-2h5m8 0h5a2 2 0 0 1 2 2v5M2 17v5a2 2 0 0 0 2 2h5m8 0h5a2 2 0 0 0 2-2v-5"/><circle cx="13" cy="9" r="2.8"/><path d="M7.4 19v-1.1c0-5.5 11.2-5.5 11.2 0V19z"/></symbol>
+<symbol id="cam-wide" viewBox="0 0 26 26"><rect x="1.6" y="5" width="22.8" height="16" rx="3"/><path d="M14 13h7m-3-3 3 3-3 3M12 13H5m3-3-3 3 3 3"/></symbol>
+<symbol id="cam-high" viewBox="0 0 26 26"><path d="m2 12 11-6 11 6-11 6ZM2 17l11 6 11-6M13 1v9m-3-3 3 3 3-3"/></symbol>
+<symbol id="cam-first" viewBox="0 0 26 26"><path d="M2 9V3h7m8 0h7v6M2 17v6h7m8 0h7v-6"/><circle cx="13" cy="13" r="4.8"/><circle cx="13" cy="13" r=".7"/></symbol>
+<symbol id="cam-manual" viewBox="0 0 26 26"><path d="M13 2v22M2 13h22M10 5l3-3 3 3m-6 16 3 3 3-3M5 10l-3 3 3 3m16-6 3 3-3 3"/></symbol>
+<symbol id="footIcon" viewBox="0 0 24 24"><circle cx="15" cy="4" r="2"/><path d="m5 12 3-4 4-1 3 5h5M11 8l-2 6 5 2 2 6M9 14l-3 5H2"/></symbol>
+<symbol id="closeIcon" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+<symbol id="infoIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.6"/><path d="M12 11v6m0-10v.4"/></symbol>
+</defs>
+</svg>
+<main id="world">
+<canvas id="game" tabindex="0" aria-label="הבית האחרון · ירושלים בתלת־ממד"></canvas>
+<div class="vignette"></div>
+<button id="place" title="על המקום" aria-label="על המקום"><svg><use href="#templeIcon"/></svg><span><strong id="here">עזרת ישראל</strong><small>ירושלים <i>◆</i> 66 לספירה</small></span></button>
+<div class="compass"><canvas id="comp" width="840" height="124"></canvas></div>
+<button id="clock" aria-label="שעת היום" title="שעת היום (T)" aria-expanded="false" aria-controls="clockPanel">
+ <svg viewBox="0 0 24 24"><g id="solarIcon"><circle cx="12" cy="12" r="4.6"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4.3 4.3l2.1 2.1m11.2 11.2 2.1 2.1m0-15.4-2.1 2.1M6.4 17.6l-2.1 2.1"/></g><path id="lunarIcon" d="M20.9 14.3A9.3 9.3 0 0 1 9.7 3.1a9.1 9.1 0 1 0 11.2 11.2Z"/></svg>
+ <bdi id="clockValue" dir="ltr">09:25</bdi></button>
+ <section id="clockPanel" hidden>
+ <div class="clockHead"><strong id="phase">בוקר</strong><button id="timeClose" aria-label="סגירת השעון"><svg><use href="#closeIcon"/></svg></button></div>
+ <input id="hour" aria-label="שעה במשחק" type="range" min="0" max="1439" step="1" dir="ltr">
+ <div class="time-presets" role="group" aria-label="קיצורי תאורה">
+  <button type="button" class="time-preset" data-min="375">זריחה</button>
+  <button type="button" class="time-preset" data-min="735">צהריים</button>
+  <button type="button" class="time-preset" data-min="1065">שקיעה</button>
+  <button type="button" class="time-preset" data-min="1260">לילה</button>
+ </div>
+ <div class="preset"><button data-minute="378">זריחה</button><button data-minute="615">יום</button><button data-minute="1026">שקיעה</button><button data-minute="1248">לילה</button></div>
+ <p id="sunTimes"></p><button id="flow">עצירת השעון</button><small>זמן ירושלים לפי שעון המכשיר. בחירת שעה ידנית עוצרת את הסנכרון.</small>
+</section>
+<div id="toolbar">
+<button class="round" id="menu" title="תפריט" aria-label="תפריט"><svg><use href="#settings"/></svg></button>
+<button class="round" id="sound" aria-pressed="true" title="השתקת מוזיקה וצלילים" aria-label="השתקת מוזיקה וצלילים"><svg><use href="#soundOn"/></svg></button>
+<button class="round" id="weatherBtn" title="מזג אוויר" aria-label="מזג אוויר"><span id="weatherTag" style="font-size:11px;font-weight:700">בהיר</span></button>
+<button class="round" id="cineBtn" title="מבט קולנועי" aria-label="מבט קולנועי"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9h4M17 9h4M3 15h4M17 15h4"/></svg></button>
+<button class="round" id="codexBtn" title="תנ״ך והיסטוריית ירושלים" aria-label="תנ״ך והיסטוריית ירושלים"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M9 7h7M9 11h7M9 15h4"/></svg></button>
+<button class="round" id="photoBtn" title="מצב צילום גלויה" aria-label="מצב צילום גלויה"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 8a2 2 0 0 1 2-2h2.2l1.4-2h4.8l1.4 2H18a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><circle cx="12" cy="12.5" r="3.4"/></svg></button>
+<button class="round" id="full" title="מסך מלא" aria-label="מסך מלא"><svg><use href="#fullIcon"/></svg></button>
+</div>
+<div id="cineOverlay" hidden>
+  <div class="cine-bar top"></div>
+  <div class="cine-bar bottom">
+    <p id="cineSub"></p>
+    <button id="cineExit">חזרה למשחק</button>
+  </div>
+</div>
+<div id="travelFade" aria-hidden="true"><span id="travelName"></span></div>
+<dialog id="codexModal">
+  <div class="relic-modal-head">
+    <strong>אנציקלופדיית ירושלים · תנ״ך ובית שני</strong>
+    <button id="codexClose" class="round" aria-label="סגור">✕</button>
+  </div>
+  <div class="codex-tabs" role="tablist">
+    <button type="button" class="codex-tab active" data-tab="timeline">ציר זמן מקראי</button>
+    <button type="button" class="codex-tab" data-tab="temple">מקדש ותורה</button>
+    <button type="button" class="codex-tab" data-tab="daily">חיי היומיום 66</button>
+    <button type="button" class="codex-tab" data-tab="regions">אזורי ירושלים</button>
+  </div>
+  <div id="codexList"></div>
+</dialog>
+<div id="photoBar" hidden><button id="photoSnap" class="primary">צלם גלויה PNG</button><button id="photoExit">חזרה למשחק</button></div>
+<button id="mini" title="מפת העיר (M)" aria-label="מפת העיר"><canvas id="radar" width="386" height="386"></canvas><span class="round"><svg><use href="#mapIcon"/></svg></span></button>
+<div class="hints">
+<span><kbd>W A S D</kbd>הליכה</span>
+<span><svg viewBox="0 0 24 24"><rect x="5" y="2" rx="7" width="14" height="20"/><path d="M12 6v4"/></svg>גרירה למבט סביב</span>
+<span><kbd>Shift</kbd>ריצה</span>
+<span><kbd>M</kbd>מפה</span>
+</div>
+<button id="adventure" title="משימות ותרמיל (B)" aria-label="משימות ותרמיל"><svg viewBox="0 0 24 24"><path d="M4 4q4-2 8 1 4-3 8-1v15q-4-2-8 1-4-3-8-1zM12 5v15M7 9h2m-2 3h2m6-3h2m-2 3h2"/></svg>משימות</button>
+<button id="goal" hidden><svg viewBox="0 0 24 24" id="goalArrow"><path d="M12 2 21 22 12 17 3 22Z"/></svg><span id="goalLabel"></span></button>
+<output id="fps" dir="ltr" hidden></output>
+<div id="waypoint"  hidden><svg id="bearing" viewBox="0 0 24 24"><path d="M12 2 21 22 12 17 3 22Z"/></svg><span id="nextTurn"></span><button id="autoFoot" hidden>הליכה</button><button id="stopTour" aria-label="סיום מסלול"><svg><use href="#closeIcon"/></svg></button></div>
+<div id="ridePanel" hidden><span id="gait"></span><button id="follow" title="מעקב אחרי השביל (R)">מעקב אחרי השביל</button></div>
+<div id="actions"><button id="ride" class="round" aria-label="רכיבה על סוס" title="רכיבה (H)" hidden><svg><use href="#horseIcon"/></svg></button><button id="about" class="round" title="על המקום" aria-label="מידע על האתר"><svg><use href="#infoIcon"/></svg></button>
+<button id="cameraSwitch" class="round on" title="מצלמה · מעקב מוגבה (V)" aria-label="מצלמה · מעקב מוגבה" aria-keyshortcuts="V"><svg aria-hidden="true"><use id="cameraIcon" href="#cam-follow"/></svg></button>
+<button id="run" class="round" title="ריצה" aria-label="ריצה"><svg><use href="#footIcon"/></svg></button></div>
+<div id="zone"><div id="stick"><span id="knob"></span></div></div>
+<div id="aim" hidden><div></div><span id="gaze"></span></div><output id="raceTime" dir="ltr" hidden></output><button id="speak" hidden>שיחה</button><div id="chat" hidden><b id="speaker"></b><button id="endChat" aria-label="סיום שיחה">×</button><p id="words"></p><div id="purse" hidden></div><div id="responses" hidden></div><button id="asks">לאן כדאי ללכת?</button><button id="asks2">מה מעשיך כאן?</button></div>
+<div id="toast" role="status"></div></main>
+<dialog id="panel"><div id="inner"><div class="heading">
+<h1 id="panelTitle"></h1><button id="close" class="round" aria-label="סגירה"><svg><use href="#closeIcon"/></svg></button></div>
+<section id="quests" hidden></section><section id="journal" hidden></section><section id="chart" hidden><div id="mapWrap"><div id="regions" aria-label="אזור במפה"><button id="area-all">הכול</button><button id="area-town">העיר</button><button id="area-mount">הר הבית</button><button id="area-east">מזרחה</button><button id="area-land">הארץ</button></div><div id="mapFrame"><canvas width="1" height="1" id="cityMap" aria-label="מפת ירושלים, הצפון למעלה"></canvas><div id="pins"></div></div>
+<section id="ridgeSheet"><strong>משער העיר להר הזיתים</strong>
+<canvas id="sectionLine" width="880" height="190" aria-label="פרופיל הגובה לאורך דרך הרכיבה, ממערב למזרח"></canvas>
+<div id="markers"><button id="ridgeGate">השער</button><button id="ridgeFord">קדרון</button><button id="ridgeOlives">המטעים</button><button id="ridgeSummit">התצפית</button></div>
+<p id="rideInfo"></p><button id="ridgeRide">רכיבה מודרכת על השביל</button><button id="ridgeBeyond">מהר הזיתים לחצר הבאר</button></section></div>
+<div id="destinations"><input id="mapSearch" type="search" placeholder="חיפוש אזור בירושלים ובסביבה..." aria-label="חיפוש אזור במפה" autocomplete="off"><p>במזרח המפה קווי הגובה מסומנים כל 10 מ׳. הקווים העבים מסומנים כל 50 מ׳.</p><div id="places"></div></div></section>
+<section id="information" hidden><p id="story"></p><details id="refDrawer"><summary>מקורות למקום הזה</summary><div id="placeRefs"></div></details><p class="muted">השחזור משלב ממצאים ותיאורים עתיקים עם פרשנות חזותית. המרחקים והמבנים משוחזרים במטרים, חלקם על פי אומדן וחופש התנועה במשחק שונה מהנהוג במקדש.</p><button class="primary" id="seeMap">מפת העיר</button></section>
+<section id="options" hidden>
+<div class="sub">הבית האחרון · ירושלים 66 לספירה</div>
+<button id="travelMenu" class="primary">מסעות · הליכה ורכיבה אוטומטית</button>
+<label class="cameraRow">מצלמה<select id="cameraSelect"><option value="follow">מעקב מוגבה</option><option value="wide">מבט רחב</option><option value="high">מבט מלמעלה</option><option value="first">גוף ראשון</option><option value="manual">מבט ידני</option></select></label>
+<div id="roles" class="menurow"><button data-role="pilgrim" aria-pressed="true">עולה רגל יהודי</button><button data-role="fighter" aria-pressed="false">לוחם יהודי</button></div>
+<p id="identity" class="muted"></p>
+<button class="secondary" id="access" aria-pressed="false">ביקור כעולה רגל</button>
+<button id="westWalk" class="primary">אל המקדש דרך הגשר הגדול</button><div class="menurow"><button id="roofWalk">עלייה לגג האורגים</button><button id="fountainWalk">לחצר המזרקה</button></div>
+<div class="menurow"><button id="questMenu">משימות ותרמיל</button><button id="toTemple">דרך שערי חולדה</button></div>
+<label>צבע הסוס<select id="livery"><option value="flax">ערמוני עם רעמה בהירה</option><option value="bay">חום עם רעמה כהה</option><option value="ash">אפור כסוף</option></select></label>
+<div class="menurow"><button id="vineRide">רכיבה בדרך הכרמים</button><button id="meetHorse">הסוס במרעה</button></div>
+<button class="primary" id="guidedRide">רכיבה להר הזיתים לאורך השביל</button>
+<div class="menurow"><button id="riderStart">רכיבה בשער העיר</button><button id="diary">יומן מסע</button></div>
+
+<div class="menurow" id="tours"><button id="pilgrimWalk">מהבריכות למקדש</button><button id="houseWalk">סיור בעיר העליונה</button></div>
+<div class="menurow"><button id="northWalk">סיור בבריכות בית חסדא</button><button id="alleyWalk">סמטת בעלי המלאכה</button></div>
+<div class="menurow"><button id="lookHorse">הסוס והרוכב · תצוגה ב־360°</button></div>
+<button id="facade" class="primary">תצפית על חזית המקדש</button>
+<div id="comparison">
+
+ <p id="reading"></p>
+ <strong>מבט מקרוב</strong>
+ <div class="menurow spots"><button data-spot="nikanor">שער ניקנור</button><button data-spot="vine">גפן הזהב</button><button data-spot="basin">הכיור</button><button data-spot="north">מצפון להיכל</button><button data-spot="plaque">כתובת הסורג</button></div>
+ </div>
+<div class="menurow"><button data-spot="produce">דוכן הרימונים</button><button id="olivet">תצפית הר הזיתים</button></div>
+<div class="menurow"><button id="openMap">מפת העיר</button><button id="home">רחוב האורגים</button></div>
+<div class="menurow"><button id="volume">השתקת מוזיקה וצלילים</button></div>
+<div id="musicStatus" class="muted" aria-live="polite">טוען את המוזיקה</div>
+<label>מוזיקה<input type="range" id="score" min="0" max="100" value="61"></label>
+<label>צעדים, פרסות וצלילים<input type="range" id="foley" min="0" max="100" value="85"></label>
+<label>רגישות המבט<input type="range" min=".4" max="2" step=".1" value="1" id="sensitivity"></label>
+<label>חודש בשנת 66<select id="calMonth"><option value="0">ניסן</option><option value="1">אייר</option><option value="2">סיון</option><option value="3">תמוז</option><option value="4">אב</option><option value="5">אלול</option><option value="6">תשרי</option><option value="7">מרחשוון</option><option value="8">כסלו</option><option value="9">טבת</option><option value="10">שבט</option><option value="11">אדר</option></select></label>
+<label>יום בחודש<input type="range" id="calDay" min="1" max="30" value="16"></label>
+<p id="calLabel" class="muted"></p>
+<label hidden>עונה בנוף<select id="season"><option value="spring">אביב ופריחה</option><option value="summer">קיץ ובציר</option><option value="rain">לאחר הגשם</option></select></label>
+<label hidden>עלייה לרגל · קהל חג<input type="checkbox" id="festival"></label>
+<label>איכות התצוגה<select id="quality"><option value="auto">מאוזן (מומלץ)</option><option value="high">קולנועי (גבוה)</option><option value="low">חיסכון סוללה</option></select></label>
+<p id="compatInfo" class="muted" hidden>מצב תאימות פעיל. לתנועה חלקה יותר אפשר לנסות <a id="fullLaunch" href="?gpu=1">פתיחה מחדש עם האצה גרפית</a>.</p>
+<div id="streamInfo" hidden><div><span class="streamLight"></span><strong id="streamState">פרטי הסביבה</strong></div><span id="streamMeter" dir="ltr"></span><label>שיפור פרטים ברקע<input type="checkbox" id="streamToggle" checked></label></div>
+<label hidden>מד ביצועים<input type="checkbox" id="showFPS"></label>
+<p class="muted">לחצו על הספר כדי לבחור משימה. כשמתקרבים לתגלית תופיע פעולה בתחתית המסך. במחשב מקש F מפעיל אותה.</p><p class="muted">כפתור המצלמה עובר בין חמישה מצבים. כשהכפתור מוזהב, המצלמה עוקבת אחרי התנועה. במצב ידני גררו כדי לבחור לאן להביט. אפשר לבחור מצלמה גם בראש התפריט.</p>
+<p class="desktop">מקש G פותח את המסעות. מקש R משהה וממשיך הליכה אוטומטית. מקש C עובר למבט ידני ומחזיר למצלמה הקודמת. משימות ותרמיל עם B. רכיבה וירידה מהסוס עם H, מעקב אחרי השביל עם R, שיחה עם F ויומן מסע עם J. הולכים עם WASD או החצים ורצים עם Shift. גוררים את העכבר כדי להסתכל סביב, או מסתובבים עם Q ו־E. הגלגלת משנה את המרחק מהדמות. T פותח את השעון, V עובר למצלמה הבאה, M פותח מפה ו־Esc חוזר למשחק.</p>
+<p class="touch">מחוץ להר הבית לוחצים על סמל הסוס כדי לרכוב או לרדת. בקרבת אדם ניתן ללחוץ על שיחה. גוררים את העיגול השמאלי כדי ללכת ואת שאר המסך כדי להביט סביב. בגוף שלישי אפשר לקרב ולהרחיק את המצלמה בצביטה בשתי אצבעות. סמל הריצה מחליף בין הליכה לריצה ובין רכיבה לדהרה. ליד השביל המזרחי אפשר להפעיל מעקב, להביט סביב בגרירה ולקחת שליטה בכל רגע בתנועה עם הג׳ויסטיק. לחיצה על המפה מאפשרת לעבור בין אתרים.</p>
+<details><summary>תצוגה וביצועים</summary><p>בכרום באייפון המשחק נפתח במצב תאימות עם פחות פרטים. במכשירים אחרים העיר מוצגת ב־WebGL 2 עם גיבוי תוכנה. במחשב, בתצוגת הסוס והרוכב מופעל Three.js עם WebGPU או WebGL 2 במכשיר תומך. המימייה נעזרת ב־Rapier. מד הביצועים מציג את זמני הכנת הדמויות והגשת הפריים ב־JavaScript. בשורת City מופיעים נפח המאגרים של מבני העיר והנוף ומספר המשולשים שנשלחו לציור שלהם במבט הנוכחי. המד אינו מודד ישירות את זמן המעבד הגרפי.</p><a href="vendor/three-LICENSE.txt" target="_blank">Three.js</a><a href="vendor/rapier-LICENSE.txt" target="_blank">Rapier</a></details>
+<details><summary>שלט משחק</summary><p>בשלט תואם לדפדפן, הסטיק השמאלי מניע את הדמות והימני מסובב את המבט. ההדק הימני מגביר מהירות. הכפתור העליון משמש לרכיבה, התחתון לשיחה, השמאלי להחלפת מבט והימני למעקב אחרי השביל ולעצירה. כפתורי התפריט והמפה פותחים וסוגרים אותם. בחירה בתוך תפריטים נעשית במגע או בעכבר.</p></details>
+<details><summary>הנוף, הדמויות וחומרי הגלם</summary>
+<p>ממזרח לחומה התאמנו את נתוני הגובה של ימינו לתוואי המשוער של הקדרון והר הזיתים. מיקומי הדרך, חציית האפיק והטרסות הם הצעת שחזור. המפלסים בתוך העיר נבנו בנפרד. הגבהים והמרחקים במפה מתייחסים למשחק.</p>
+<p>מודל הפנים מבוסס על MakeHuman. הפירות, הסלים, עצמים בשטח וחלק ממרקמי החומרים הותאמו מנכסי Poly Haven ברישיון CC0. הם משמשים המחשה חזותית. את פתחי הלשכות שחזרנו בהשראת הסיור המאויר של מכון המקדש.</p>
+<p dir="ltr" lang="en">produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.</p><p dir="ltr">NASA SRTM courtesy of the U.S. Geological Survey, via Mapzen Terrain Tiles · <a href="credits.txt" target="_blank" rel="noopener">Sources and credits ↗</a></p></details>
+<details><summary>על השחזור והמקורות</summary>
+<p>לחצו על שם המקום בראש המסך כדי לראות את המקורות המתאימים לו. רחוב האורגים, יוסף ומשפחתו הם חלק מהסיפור. המזרקה מוצגת בשלב מוקדם של המבנה. העונות, הקהל והתאורה נועדו להמחשה. מגבלת הגישה בעזרת ישראל מקורבת ואינה מייצגת את כל דיני הכניסה למתחם.</p><p>השחזור מציג את ירושלים סביב שנת 66 לספירה. חזית המקדש פונה למזרח, רוחבה וגובהה 100 אמה וגוף הבית צר ממנה. הגג כולל את ״כלה עורב״, שהרחיק ציפורים. כל אמה בדגם המקדש מייצגת 44 ס״מ בקירוב.</p>
+ <p>״במעלה ההר״ הוא פסקול מקורי עם צלילים מדומים של מיתרים, חליל ותוף מסגרת. ההשראה לכלי הפריטה ולחליל מגיעה, בין השאר, ממסכת ערכין. הלחן, הקצב והעיבוד בני זמננו. צלילי הצעדים והפרסות נוצרו במיוחד למשחק.</p>
+<a target="_blank" rel="noopener" href="https://www.sefaria.org/Mishnah_Arakhin.2.4?lang=he">משנה, מסכת ערכין, פרק ב׳ · חליל וכלי נגינה</a>
+<p>הדגם מציג שחזור ארכאולוגי מאוחד לשנת 66 לספירה: מעטפת הרודיאנית מוזהבת וסורג בגובה 3 אמות לפי יוסף בן מתתיהו והממצא בשטח, בשילוב עזרות הפנים, המזבח ושער ניקנור לפי מסכת מידות. בדגם שמבוסס על המשנה הפתח ברוחב 20 אמה ובגובה 40. מעל לפתח חמש קורות וביניהן נדבכי אבן. גפן הזהב נמצאת בתוך האולם, בפתח ההיכל. המשנה מספרת גם על נברשת זהב שהתקינה המלכה הלני בפתח ההיכל. צורתה, מיקומה ביחס לגפן, חלוקת ציפוי הזהב, פרטי העמודים, הלבוש והצבעים הם פרשנות חזותית.</p>
+ <p>כתובות יווניות מהסורג שרדו. לוחות המשחק מבוססים על נוסח הכתובת השלמה, ומיקומם משוער. לפידים נזכרים בתיאור סיורי השומרים. פריסת האורות נבחרה לצורך ההתמצאות. השעה, מחזור האור והלבוש אינם תיעוד של יום מסוים. לפי מסכת ברכות, אין להיכנס להר הבית במנעל או בפונדה. הדמויות בהר יחפות.</p>
+ <p>הבריכות, הסכר ומדרגות האבן מבוססים על דוח החפירות של שמעון גיבסון. בניית הסטווים, הגבהים והגימור הם הצעת שחזור. כלי העבודה בסמטה נועדו להמחיש מלאכות מן התקופה. מיקומם המשותף, שמות האנשים והשיחות הם בדיוניים.</p>
+ <a target="_blank" rel="noopener" href="https://www.academia.edu/22894959/The_Excavations_at_the_Bethesda_Pool_in_Jerusalem_Preliminary_Report_on_a_Project_of_Stratigraphic_and_Structural_Analysis_Text">בריכות בית חסדא · דוח החפירות</a>
+ <a target="_blank" rel="noopener" href="https://www.academia.edu/22895235/The_Excavations_at_the_Bethesda_Pool_in_Jerusalem_Preliminary_Report_on_a_Project_of_Stratigraphic_and_Structural_Analysis_Illustrations">תכניות וחתכים של הבריכות</a>
+ <a target="_blank" rel="noopener" href="https://publications.iaa.org.il/iaareports/85/">רשות העתיקות · בתי היוצר של ירושלים</a>
+ <p>יחידת אורך בעולם היא מטר. דרך עולי הרגל מיוצגת באורך של כ־600 מטר וברוחב 8.1 מטר בקטע המדורג. צורת הדרך, המדרונות, הרחובות הצדדיים, השער במזרח העיר ומיקום הבתים משוערים. שיחות התושבים בדיוניות. שערי חולדה מובילים למעברים מקורים. השמש מחושבת לפי התאריך הנוכחי בירושלים. העננים, הרוח והמים מדומים. המים הרדודים בקדרון מייצגים עונה גשומה. עיטורי הפרחים, פרטי התבליטים, שער העיר וחפצי הדרך הם פרשנות אמנותית. ביקור בתוך ההיכל ובתחומי הכוהנים הוא אפשרות בסיור הווירטואלי בלבד.</p>
+ <a target="_blank" rel="noopener" href="https://www.gov.il/en/pages/jerusalem-the-upper-city-during-the-second-temple-period">הרובע ההרודיאני · בתי העיר העליונה</a>
+ <a target="_blank" rel="noopener" href="https://cityofdavid.org.il/en/mahane/">עיר דוד · שולחן המידות וכיכר השוק</a>
+ <a target="_blank" rel="noopener" href="https://www.sefaria.org/Mishnah_Berakhot.9.5?lang=he">מסכת ברכות ט׳ · הכניסה להר הבית</a>
+ <a target="_blank" rel="noopener" href="https://www.sefaria.org/Mishnah_Middot.5?lang=he">מסכת מידות ה׳ · העזרה</a>
+ <a target="_blank" rel="noopener" href="https://www.sefaria.org/Mishnah_Yoma.3.10?lang=he">מסכת יומא ג׳ · הכיור</a>
+ <a target="_blank" rel="noopener" href="https://www.sefaria.org/Mishnah_Middot.3?lang=he">מסכת מידות ג׳ · האולם וגפן הזהב</a>
+ <a target="_blank" rel="noopener" href="https://www.kchanson.com/ANCDOCS/greek/templewarning.html">כתובת הסורג ביוונית</a>
+ <a target="_blank" rel="noopener" href="https://www.posenlibrary.com/guide/early-jewish-dress-and-adornment">ביגוד בתקופה הרומית</a>
+<a target="_blank" rel="noopener" href="https://www.imj.org.il/ar/node/104">דגם ירושלים במוזיאון ישראל</a>
+<a target="_blank" rel="noopener" href="https://www.sefaria.org/Mishnah_Middot.2.5?lang=he">משנה, מסכת מידות, פרק ב׳</a>
+<a target="_blank" rel="noopener" href="https://www.sefaria.org/Mishnah_Middot.4?lang=he">משנה, מסכת מידות, פרק ד׳</a>
+<a target="_blank" rel="noopener" href="https://penelope.uchicago.edu/josephus/war-5.html">יוסף בן מתתיהו, מלחמת היהודים, ספר ה׳</a>
+<a target="_blank" rel="noopener" href="https://doi.org/10.1007/s12520-024-02079-1">מחקר על דרך עולי הרגל בירושלים</a>
+<a target="_blank" rel="noopener" href="https://cityofdavid.org.il/5-things-road/">עיר דוד · מידות דרך עולי הרגל</a><a target="_blank" rel="noopener" href="https://hadashot.iaa.org.il/report_detail_eng.aspx?id=25046">רשות העתיקות · הרחוב המדורג</a><a target="_blank" rel="noopener" href="https://gml.noaa.gov/grad/solcalc/calcdetails.html">חישוב מיקום השמש</a></details>
+</section></div></dialog>
+<dialog id="stable" aria-labelledby="stableName">
+ <canvas id="stage" hidden></canvas><div id="orbit"></div>
+ <div class="stableHead"><div><strong id="stableName">הסוס והרוכב</strong><small id="tech" dir="ltr">תצוגה בזמן אמת</small></div>
+ <button id="backWorld" class="round" aria-label="חזרה לעיר"><svg><use href="#closeIcon"/></svg></button></div>
+ <div class="studyBar">
+ <div><button data-focus="0" aria-pressed="true">מבט מלא</button><button data-focus="1">הסוס</button><button data-focus="2">הרוכב</button></div>
+ <div><button data-pace="0">עמידה</button><button data-pace="1" aria-pressed="true">הליכה</button><button data-pace="2">טרוט</button><button data-pace="3">דהרה</button></div>
+ <button class="primary" id="rideOut">לרכיבה בנחל קדרון</button></div>
+ <div class="orbitHint">גררו לסיבוב התצוגה</div>
+</dialog>
+<div id="load">
+  <div class="splashTitle">
+    <svg aria-hidden="true"><use href="#templeIcon"/></svg>
+    <strong>הבית האחרון</strong>
+    <span lang="en" dir="ltr">THE LAST HOUSE</span>
+  </div>
+  <div class="splashStatus">
+    <div class="era">ירושלים <i></i> 66 לספירה</div>
+    <div id="loadProgress" role="progressbar" aria-label="טעינת המשחק" aria-valuemin="0" aria-valuemax="100" aria-valuenow="2"><i></i></div>
+    <small id="loadPhase" role="status">פתיחת שערי העיר</small>
+    <a id="safeLaunch" hidden href="?safe=1">פתיחה במצב תאימות</a>
+  </div>
+</div>
+<script>
+// The host serves only web file types, so binary packs ship as base64 text.
+// This shim turns a request for a .bin pack or rider.glb back into the raw bytes.
+(()=>{
+ const raw=window.fetch.bind(window),early={};
+ const packed=u=>{const m=/(?:^|\/)((?:regions\/[\w-]+\.bin)|rider\.glb)(?:\?|$)/.exec(String(u&&u.url||u));return m&&m[1]};
+ const PV='?pv=73'; // bump with every pack re-bake so phones drop cached packs
+ const bytes=(p,signal)=>raw(p+'.txt'+PV,{signal}).then(r=>{if(!r.ok)throw Error(p+' '+r.status);return r.text()}).then(t=>{
+  const s=atob(t),b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return b});
+ for(const p of ['regions/start.bin','regions/first.bin'])early[p]=bytes(p).catch(()=>null);
+ // World packs travel in bundles of 3x3 grid squares: one text file, one "id<TAB>base64" line per pack.
+ const bundles=new Map();
+ const decode=t=>{const s=atob(t),b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return b};
+ const fromBundle=(id,signal)=>{
+  const [t,gx,gz]=id.split('_').map(Number),name=`regions/b${t}_${Math.floor(gx/3)}_${Math.floor(gz/3)}.txt`;
+  let got=bundles.get(name);
+  if(!got){got=raw(name+PV).then(r=>{if(!r.ok)throw Error(name+' '+r.status);return r.text()}).then(txt=>{
+    const m=new Map();for(const line of txt.split('\n')){const k=line.indexOf('\t');if(k>0)m.set(line.slice(0,k),line.slice(k+1))}return m});
+   got.catch(()=>bundles.delete(name));bundles.set(name,got);
+   if(bundles.size>8)bundles.delete(bundles.keys().next().value);}
+  return got.then(m=>{if(signal&&signal.aborted)throw new DOMException('aborted','AbortError');const t=m.get(id);if(!t)throw Error(id);return decode(t)});
+ };
+ window.fetch=(u,init={})=>{
+  const p=packed(u);if(!p)return raw(u,init);
+  const got=early[p];delete early[p];
+  const id=/^regions\/([12]_-?\d+_-?\d+_\d+)\.bin$/.exec(p);
+  if(id)return fromBundle(id[1],init.signal).then(b=>new Response(b,{status:200}),e=>{if(e&&e.name==='AbortError')throw e;return new Response(null,{status:404})});
+  return (got||bytes(p,init.signal)).then(b=>b?b:bytes(p,init.signal))
+   .then(b=>new Response(b,{status:200}),e=>{if(e&&e.name==='AbortError')throw e;return new Response(null,{status:404})});
+ };
+})();
+</script>
+<script type="text/javascript" src="boot.js?v=86"></script>
+<script>
+// Computers build the whole city in the browser (every pool, garden and building).
+// Phones and tablets keep streaming the lighter prebuilt packs.
+(()=>{const mobile=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||navigator.maxTouchPoints>1;
+ if(!mobile&&window.houseLaunch&&!/[?&]packs=1/.test(location.search))Object.defineProperty(window.houseLaunch,'stream',{value:false});})();
+</script>
+<script src="three.min.js?v=74" defer></script>
+<script src="three_humans_data.js?v=90" defer></script>
+<script src="three_people.js?v=92" defer></script>
+<script src="three_post.js?v=91" defer></script>
+<script src="terrain_regions.js?v=74" defer></script>
+<script src="three_engine.js?v=91" defer></script>
+<script src="street.js?v=91" defer></script>
+<script src="sim.js?v=80" defer></script>
+<script src="life.js?v=81" defer></script>
+<script src="facades.js?v=91" defer></script>
+<script src="flames.js?v=91" defer></script>
+<script src="vendor/astronomy.min.js?v=82" defer></script>
+<script src="stars.js?v=82" defer></script>
+<script src="sky.js?v=91" defer></script>
+<script src="combat.js?v=90" defer></script>
+<script src="sound.js?v=86" defer></script>
+<script src="score.js?v=92" defer></script>
+<script src="voice.js?v=92" defer></script>
+<script src="judean.js?v=89" defer></script>
+<script src="ui2.js?v=88" defer></script>
+<script src="missions.js?v=89" defer></script>
+<script src="play.js?v=86" defer></script>
+</body></html>

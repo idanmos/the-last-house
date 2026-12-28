@@ -1,0 +1,11 @@
+// node rm.js w h phone kinds hour : enters one house of each kind and photographs it
+const {chromium}=require('playwright');const [,,w,h,ph,kinds,hr='10',extra='']=process.argv;
+(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const pg=await b.newPage({viewport:{width:+w,height:+h},...(+ph?{hasTouch:true,isMobile:true}:{})});
+pg.on('pageerror',e=>console.log('ERR',e.message));pg.on('console',m=>/room|frameFX|postfx|shot|Error/.test(m.text())&&!/404/.test(m.text())&&console.log('CON',m.text().slice(0,400)));
+await pg.goto('http://localhost:8767/index.html?notitle&packs=0'+extra,{waitUntil:'commit'});await pg.waitForFunction(()=>document.getElementById('load')?.hidden,null,{timeout:100000});await pg.waitForTimeout(1500);
+await pg.evaluate(h=>{gameClock={ms:Date.now(),h:+h,day:0};flow=true;hour=+h;skyStamp=-1},hr);
+for(const k of kinds.split(',')){console.log(k,await pg.evaluate(async k=>{const W=t=>new Promise(r=>setTimeout(r,t));if(k==='farm'){const s=__landSites.find(s=>s.type==='village'&&s.houses>4)||__landSites.find(s=>s.type==='village');travelLand(s.he,s.lat,s.lon);for(let i=0;i<500&&!Object.values(window.__villageKit||{}).some(k=>k.comps);i++)await W(200);await W(1500)}const D=__room.doors().filter(d=>__room.kindOf(d)===k);const d=D[Math.floor(D.length/3)];if(!d)return 'none';p.x=d.x+d.nx*1.1;p.z=d.z+d.nz*1.1;p.y=d.y;p.y=height(p.x,p.z,d.y);await W(1500);__room.enter(d);for(let i=0;i<200&&!__room.on;i++)await W(100);await W(1500);return JSON.stringify([D.length,__room.on,p.y])},k));
+await pg.screenshot({path:`rm_${k}.jpg`,type:'jpeg',quality:85,timeout:90000});
+console.log(await pg.evaluate(async()=>{const W=t=>new Promise(r=>setTimeout(r,t));const S=__room.data;const [x,z]=S.toWorld(0.3,1.6);const n=S.people[0];p.x=x;p.z=z;yaw=p.heading=Math.atan2(n.x-x,z-n.z);distance=1.9;await W(1200);return document.getElementById('rAct').textContent+'|'+(typeof conversationalist!=='undefined'&&conversationalist?.name)}));
+await pg.screenshot({path:`rm_${k}2.jpg`,type:'jpeg',quality:85,timeout:90000});await pg.evaluate(async()=>{await __room.leave()});await pg.waitForTimeout(600);console.log('out',await pg.evaluate(()=>[__room.on,p.y.toFixed(1)].join()))}
+await b.close()})()

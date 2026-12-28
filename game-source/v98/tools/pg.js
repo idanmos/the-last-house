@@ -1,0 +1,5 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});let i=0;
+for(const [w,h,ph,lang] of [[1280,720,0,'he'],[390,844,1,'he'],[390,844,1,'en'],[844,390,1,'he']]){const pg=await b.newPage({viewport:{width:w,height:h},...(ph?{hasTouch:true,isMobile:true}:{})});pg.on('pageerror',e=>console.log('ERR',e.message));
+await pg.goto('http://localhost:8767/index.html?notitle&packs=0&lang='+lang,{waitUntil:'commit'});await pg.waitForFunction(()=>document.getElementById('load')?.hidden,null,{timeout:200000});
+await pg.evaluate(()=>{__prog.add('stealth',60);__prog.add('speech',140);__prog.rep('priests',14);__prog.rep('romans',-15);__prog.give('cloak');__prog.give('ring');__prog.page()});await pg.waitForTimeout(1500);await pg.screenshot({path:__dirname+`/pg${i}a.jpg`,type:'jpeg'});
+await pg.evaluate(()=>__stories.page());await pg.waitForTimeout(1200);await pg.screenshot({path:__dirname+`/pg${i}b.jpg`,type:'jpeg'});if(lang=='en')console.log(await pg.evaluate(()=>[...__langMiss].join('\n')));i++;await pg.close()}await b.close()})();

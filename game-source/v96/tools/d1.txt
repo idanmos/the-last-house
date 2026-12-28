@@ -1,0 +1,435 @@
+0|Beth Horon ascent and Gibeon
+1|Mount of Olives and the Jericho road
+2|Bethlehem and Herodium
+3|The Hebron hills
+4|The hills of Benjamin and Gophna
+5|Samaria
+6|The Judean Desert and the Dead Sea
+7|The Jordan valley
+8|The Shephelah and Lydda
+10|The city and the Temple at their height, on the eve of the revolt
+12|Here the army of Cestius Gallus camped facing the city
+13|Romans
+15|A hill on the mountain road; Titus camped beside it in 70
+16|Gallus camped here on his way to the city and on his retreat
+17|Top of the narrow ascent; the ambush began here
+19|Foot of the ascent, on the way to Lydda and Antipatris
+20|A cemetery, olive groves and a view of the Temple
+22|A village on the Mount of Olives
+24|A village on the eastern slope, first stop on the way to Jericho
+26|The desert road; scene of the parable of the Good Samaritan
+28|Herod's fortress above Jericho; in the summer of 66 the rebels took it, destroyed the garrison and pulled down its defences
+29|Roman garrison (until the summer of 66)
+31|Palaces of the Hasmoneans and Herod on both sides of Wadi Qelt
+32|House of Herod
+34|A mound in ruins since the days of Joshua; Elisha's spring at its foot
+35|David's town; a village on a ridge
+37|Pools and the Lower Aqueduct to Jerusalem
+38|Palace-fortress and tomb of Herod; a district capital
+40|A shepherds' village at the edge of the desert, the town of Amos
+41|An ancient town around Machpelah, in Idumea; the Idumeans became Jews in the days of Hyrcanus
+42|Idumeans (converting to Judaism)
+44|The Herodian enclosure built over the cave
+46|A Herodian enclosure around the terebinth; a fair and a place of worship
+48|A village on the mountain road
+50|A former Hasmonean fortress, a small village
+52|A traditional priests' village in the southern hills
+54|A hilltop village at the edge of the desert
+56|A village in the southern hills, the place of Nabal and Abigail
+58|A large Jewish village in the southern Hebron hills
+59|A district capital at the foot of the hills
+60|A district capital; Gallus burned it in the autumn of 66
+61|The village of the Hasmoneans and their tombs
+63|A fortified village in the Shephelah
+64|A town built by Herod; Gallus's army was chased as far as here
+65|Greek or gentile city
+67|Probably Ramathaim-Zophim, the town of Joseph of Arimathea
+69|A village beside the ruined Maresha
+71|A village on the way to Emmaus, the place of the Ark of the Covenant
+73|A village in the valley; willows for Sukkot were taken from here
+75|A village at a spring west of the city
+78|A priests' village, the town of Jeremiah
+80|A village above Wadi Suweinit
+82|A village across the Michmash pass
+84|A deserted mound by the mountain road
+85|A village on the mountain road, the place of Jacob's dream
+87|A village at the edge of the desert
+88|A district capital
+91|A village on the mound of the Shiloh tabernacle
+93|A village on the mountain road north
+95|A district capital on the border of Judea and Samaria
+97|A gentile city built by Herod; a temple to Augustus; auxiliary soldiers were recruited here for the Romans
+99|A temple on the podium at the top of Sebaste
+101|Ruins of the Samaritan temple; a place of prayer
+103|Facing Mount Gerizim
+105|A Samaritan village beside Jacob's Well
+107|A well in the valley of Shechem
+109|A mound in ruins since Hyrcanus
+111|The village in the valley of Shechem; Josephus calls it Mabartha, and some called it Neapolis
+113|A deserted mound above Wadi Far'ah
+115|A village in north-east Samaria
+117|A village at the entrance to Judea from the Jordan valley
+119|A Hasmonean and Herodian fortress on a peak
+121|A town and date groves founded by Herod
+123|A date village founded by Archelaus
+125|A Hasmonean fortress above Jericho
+126|A city of dates and balsam, a district capital
+128|A fortress in the desert
+129|A secluded settlement by the Dead Sea, active until 68
+131|A farm and spring near Qumran
+132|A village of balsam and dates, a district capital
+133|Herod's fortress; in the summer of 66 the Sicarii led by Menahem took it, destroyed the Roman garrison and took the weapons
+135|A temporary legion camp, Tishri 66
+137|Herod's fortress across the Dead Sea; in the summer of 66 the Roman garrison handed it to the Jews in return for safe passage; outside the area
+139|A race course of 315 by 85 m, a theatre at its north end and a building on the mound behind it (Netzer)
+141|Royal estate
+142|The royal balsam grove, a perfume dearer than any gold, in rows watered by channels
+144|A Jewish village with a small synagogue (9.6 by 9.6 m, four columns and benches)
+146|A Jewish village in the Shephelah: houses, ritual baths, cisterns and tunnels
+148|Broad steps, a rock-cut court of 27 by 26 m, a portico with grape clusters and three pyramids. The place is certain
+150|A priestly family tomb with two courts, a single-column portico and a pyramid. The place is certain
+152|A burial cave with the ossuary of Nicanor, who gave the Temple gates. The place is certain
+154|Burial caves with a decorated gabled front. The place is certain
+156|Burial caves with carved fronts on the slope of the Hinnom Valley. The place is certain
+158|An eight-sided tower 70 cubits high at the north-west corner. The foundations laid by Agrippa I were left unfinished. The place is an estimate
+160|Absalom's Pillar, the tomb of Bnei Hezir and the tomb of Zechariah, cut into the eastern bank of the Kidron facing the Temple Mount. The place is certain
+161|The Beth Horon road
+162|The mountain road north
+163|The Jericho road
+164|The Bethphage road
+165|The Bethlehem road
+166|The Herodium road
+167|To Solomon's Pools
+168|The mountain road south
+169|To Gophna
+170|The Emmaus road
+171|From Beth Horon to Lydda
+172|From Lydda to Antipatris
+173|The valley road
+174|The Dead Sea road
+175|From Jericho to Acraba and Shechem
+176|Jerusalem and the hills (Orine)
+177|Acrabatene
+178|Bethleptepha
+179|Joppa and Antipatris
+180|Jamnia and Azotus, the emperor's estate
+181|Idumea
+182|Land of the Samaritans
+183|Territory of Sebaste
+184|Territory of Caesarea and Narbata
+185|Lower Galilee
+186|The Great Plain
+187|Territory of Gaba of the Cavalry
+188|Upper Galilee
+189|North Perea (Amathus)
+190|Central Perea (Gadara)
+191|South Perea (Machaerus)
+192|Esbonitis
+193|The Golan (Gaulanitis)
+194|Territory of Paneas
+195|The Bashan (Batanea)
+196|Trachonitis
+197|Hauran (Auranitis)
+198|Abilene
+199|Territory of Tiberias
+200|Territory of Taricheae
+201|Julias-Livias and its villages
+202|Scythopolis
+203|Pella
+204|Gerasa
+205|Gadara
+206|Hippos
+207|Abila
+208|Dion
+209|Raphana
+210|Canatha
+211|Philadelphia
+212|Damascus
+213|Territory of Ptolemais
+214|Territory of Tyre
+215|Territory of Sidon
+216|Territory of Berytus
+217|Dora
+218|Ascalon
+219|Gaza and Anthedon
+220|Raphia and Rhinocorura
+221|Moab
+222|Eastern Edom and Petra
+223|The Negev
+224|Hisma and Aila
+225|Nabatean Hauran
+226|Chalcis
+227|The Way of the Sea, coastal route
+228|The Phoenician coast road
+229|The route of Cestius Gallus, autumn 66
+230|Caesarea to Antipatris to Jerusalem
+231|The mountain road
+232|Ginae to Exaloth to Sepphoris
+233|Jerusalem to Jericho
+234|The Jordan valley road
+235|Jericho to Livias to Philadelphia
+236|Joppa to Lydda to Emmaus to Jerusalem
+237|Jerusalem to Beth Govrin to Ascalon
+238|Hebron to Adora to Beth Govrin to Gaza
+239|Hebron to En Gedi
+240|The Way of the Sea, Iron pass
+241|Ptolemais to Sepphoris to Tiberias
+242|Caesarea to Kefar Otnay to Scythopolis
+243|Caesarea to Narbata to Sebaste
+244|Shechem to Koreae
+245|Tyre to Kedesh to Paneas to Damascus
+246|Tiberias to Gischala to Kedesh
+247|Bethsaida to Damascus
+248|Scythopolis to Pella to Gerasa to Philadelphia
+249|Scythopolis to Gadara to Adraa to Bostra
+250|Hippos to Nineve to Damascus
+251|Adraa to Trachonitis to Canatha
+252|Damascus to Phaena to Bostra
+253|The King's Highway
+254|The incense road from Petra to Gaza
+255|Aila to Kadesh to Nessana to Gaza
+256|Hebron to Mampsis to Zoar
+257|Oboda to Mampsis
+258|Damascus to Abila to Chalcis to Berytus
+259|Livias to Machaerus
+260|Adam to Amathus to Pella
+261|The Jordan
+262|The Yarmuk (Hieromices)
+263|The Jabbok
+264|The Arnon
+265|Zered stream
+266|The Kishon
+267|The Belus (Na'aman)
+268|The Yarkon
+269|Crocodile River
+270|Alexander stream
+271|Sorek stream
+272|Lachish stream
+273|Besor stream
+274|Aijalon stream
+275|Wadi Qelt (Perath)
+276|Tirzah stream
+277|Harod stream
+278|Zalmon stream
+279|Nimrin stream
+280|Callirrhoe stream
+281|Heshbon stream
+282|The Litani
+283|The Bostrenus
+284|The Tamyras (Damour)
+285|The Chrysorrhoas (Barada)
+286|The Pharpar
+287|Zin stream
+288|Paran stream and the Arabah
+289|The Golden River of Gerasa
+290|Ruqqad stream
+291|Judea
+292|Perea
+293|Kingdom of Agrippa
+294|The Decapolis
+295|Phoenicia
+296|The coastal cities
+297|Kingdom of the Nabateans
+298|The Great Sea
+299|Sea of Galilee
+300|Lake Semechonitis
+301|Gulf of Aila
+302|Mount Hermon
+303|Mount Carmel
+304|Mount Lebanon
+305|Anti-Lebanon
+306|Mount Hauran
+307|Mount Seir
+308|The hills of Gilead
+309|Trachonitis (Leja)
+310|The Judean Desert
+311|The Sharon
+312|The Shephelah of Judea
+313|Beth Netofa valley
+314|The Arabah
+315|Desert of Zin
+316|The Moab plateau
+317|The Beqaa of Lebanon
+318|Province of Judea, governor Gessius Florus
+319|The heart of Jewish settlement. Its northern border was at the village of Anuath, the southern at the village of Jardan, and it ran from the Jordan to Joppa (Jewish War 3.51).
+320|Descendants of the Idumeans converted in the days of John Hyrcanus. A toparchy of Judea according to Josephus (3.55).
+321|Between Galilee and Judea, from Ginae to the toparchy of Acrabatene (3.48).
+322|Lower Galilee and the Great Plain
+323|From Tiberias to Chabulon, and from Exaloth in the Great Plain to Bersabe of Galilee (3.38–39).
+324|From Bersabe of Galilee to Baca, and from Thella on the Jordan to Meroth (3.39–40).
+325|Perea (across the Jordan)
+326|From Machaerus to Pella in length, and from Philadelphia to the Jordan in width (3.46–47). Its people are Jews.
+327|Kingdom of Agrippa II
+328|A client king of Rome
+329|The Golan, Bashan, Trachonitis, Hauran, Paneas and Abila, and since the days of Nero also Tiberias, Taricheae and Julias in Perea with its 14 villages (War 2.247, 252; Antiquities 20.159).
+330|Cities of the Decapolis
+331|Autonomous cities under the governor of Syria
+332|According to Pliny (5.74): Damascus, Philadelphia, Raphana, Scythopolis, Gadara, Hippos, Dion, Pella, Gerasa and Canatha. Not all sources list the same cities.
+333|Cities of Phoenicia
+334|Cities under the governor of Syria, Cestius Gallus
+335|Ptolemais, Tyre, Sidon and Berytus with their lands, and also Dora and the Carmel, "once Galilean and now Tyrian" (3.35).
+336|Cities of the southern coast
+337|Cities under the governor of Syria
+338|Free Ascalon, Gaza, Anthedon and Raphia.
+339|Malichus II, king of the Nabateans
+340|From Bostra in the Hauran, through Moab and Edom, to Aila and the Negev. Annexed to Rome only in 106.
+341|Chalcis and the Beqaa of Lebanon
+342|Under Syria; its status in 66 is unclear
+343|A former Iturean kingdom. Taken from Agrippa in 53.
+344|Capital of the Jews and city of the Temple. Head of the eleven toparchies of Judea, and the "navel of the country" in Josephus. The revolt broke out here in the summer of 66.
+345|Cestius Gallus camped here facing the city in the autumn of 66.
+346|The edge of Jerusalem's bounds for sacred offerings, on the eastern slope of the Mount of Olives.
+347|A village on the Jericho road, about three kilometres from the city.
+348|Gibeah of Saul
+349|Tell el-Ful, on the mountain road north. Titus camped beside it in 70.
+350|Camp of Cestius Gallus, fifty stadia from Jerusalem according to Josephus.
+351|A village on the mountain road, today's er-Ram.
+352|Jaba. A village at the edge of the desert north of Jerusalem.
+353|A town of priests, twenty stadia from Jerusalem according to Josephus.
+354|Hizma stone vessel quarry
+355|A quarry cave where stone vessels, which do not become impure, were turned.
+356|Beeroth
+357|The identification with al-Bireh is accepted but disputed.
+358|Motza (Emmaus-Colonia)
+359|Willows for the Temple were brought from here. After 70, 800 discharged soldiers settled here.
+360|On the way from Jerusalem to the Shephelah.
+361|A farming village. The identification with Beth Hakerem is not certain.
+362|Beth Hakerem (Ramat Rahel)
+363|A settlement with ritual baths. Stones for the altar were brought from the valley of Beth Hakerem.
+364|Bethar
+365|A village of Second Temple times. It became famous only in the Bar Kokhba revolt.
+366|A village on the Hebron road, near the aqueduct to Jerusalem.
+367|Springs of Etam and Solomon's Pools
+368|The source of the Lower Aqueduct that fed the Temple Mount. At least one of the pools is of Second Temple times.
+369|Adasa
+370|Here Judah Maccabee defeated Nicanor.
+371|Palace, fortress and tomb of Herod, and capital of a toparchy. It fell to the rebels.
+372|A village at the edge of the desert that runs down to the Dead Sea.
+373|Netofa
+374|Khirbet Bedd Faluh, an accepted but unproven identification.
+375|Beth Zechariah
+376|The battlefield where Eleazar the Maccabee fell under the elephant.
+377|A city of gardens, palms and balsam. Capital of a toparchy and a seat of priests.
+378|The winter palaces
+379|Tulul Abu el-Alaiq, on both banks of Wadi Qelt. Three palaces of Herod.
+380|Hippodrome of Jericho
+381|Tell es-Samarat. A race course, a theatre and a raised building.
+382|Cypros
+383|The rebels took the fortress in the summer of 66 and pulled down its walls.
+384|Dok
+385|A fortress above Jericho, on Mount Quarantania. Simon Thassi was murdered here.
+386|Naaran
+387|Half of the village's water was diverted to the palms of Archelaus.
+388|A village founded by Archelaus among date groves.
+389|Founded by Herod. It passed to Salome, to Livia and then to the emperors as a date estate.
+390|A station on the desert ascent between Jericho and Jerusalem, a road known for robbers.
+391|A sect settlement, usually identified with Pliny's Essenes. Destroyed in 68.
+392|A farm building and workshops by the springs, linked to Qumran.
+393|A desert fortress and prison of Herod.
+394|Rujm el-Bahr anchorage
+395|An anchorage in the north of the Dead Sea.
+396|Khirbet Mazin anchorage
+397|Near the mouth of the Kidron at the Dead Sea.
+398|Beth Hoglah
+399|An oasis near the Jordan.
+400|Capital of the northern toparchy of Judea. Simon bar Giora was active here in 66.
+401|The entrance to Judea for those coming from the north in the Jordan valley.
+402|A Hasmonean and Herodian fortress. Fire signals for the new month were sent from it.
+403|Anuath Borcaeus
+404|The border village between Judea and Samaria, Judea's northern limit.
+405|Arumah
+406|A fortified hilltop with remains of Hasmonean defences.
+407|Janoah
+408|A village at the edge of the desert.
+409|Duma
+410|A village in Acrabatene, on the edge of the valley.
+411|Capital of the second most important toparchy in Judea, a seat of priestly families.
+412|A town that Vespasian will take in 69.
+413|Ephraim
+414|A town at the edge of the desert, today's Taybeh.
+415|Jeshanah
+416|Here Herod defeated Pappus, the general of Antigonus.
+417|The place of the tabernacle in the days of the Judges, and a village in Second Temple times.
+418|A village on the mountain road, near the border of Samaria.
+419|A village whose fine flour was among the best for the Temple.
+420|A village on a lone rock facing the desert.
+421|Beth Rima
+422|Its excellent wine was brought for the libations in the Temple.
+423|Zeredah
+424|Birthplace of Yose ben Yoezer of Zeredah.
+425|Kerutim
+426|A wine village for the Temple libations, identified at Qarawat Bani Zeid.
+427|Capital of a toparchy. In 66 John the Essene was put in charge of it.
+428|Ramathaim
+429|Birthplace of Joseph of Arimathea.
+430|Beth Laban
+431|A wine village for the Temple libations.
+432|Birthplace of the Hasmoneans and place of the family tombs. The Mishnah names it as the limit of "a distant journey" at Passover.
+433|Umm el-Umdan
+434|A village with a synagogue. It too was proposed as the site of Modiin.
+435|Khirbet Badd Isa (Kiryat Sefer)
+436|A Jewish village excavated almost completely, with a small synagogue and oil presses.
+437|Capital of a toparchy and a weaving centre. Cestius burned it at Sukkot 66, when its people were on pilgrimage.
+438|A fortified town on the Jerusalem road.
+439|Ono
+440|"Ono, the valley of craftsmen". The Mishnah counts it among the ancient walled towns.
+441|Gimzo
+442|A village in the lowland of Lydda.
+443|Bnei Brak
+444|A village in the valley of the Aijalon stream.
+445|Beth Dagon
+446|A village on the road from Joppa to Lydda.
+447|Neballat
+448|A village north-east of Lydda.
+449|Gezer
+450|A fortified Hasmonean town that declined into an estate. "Boundary of Gezer" inscriptions are cut around it.
+451|Capital of a toparchy at the opening of the roads to Jerusalem. It will be called Nicopolis only in the third century.
+452|The ascent where the Twelfth Legion was destroyed on its retreat in Heshvan 66.
+453|Here Cestius hid for a night before the escape.
+454|Shaalbim
+455|A village in the Aijalon valley.
+456|Aijalon
+457|A village above the valley.
+458|Kefar Ruth
+459|A village on the border of the lands of Emmaus and Lydda.
+460|Horvat Mesad road station
+461|On the southern road from Emmaus to Jerusalem.
+462|Horvat Eked fortress
+463|A fortress above Emmaus, identified with the defences of Bacchides.
+464|A fortified village in the Sorek valley.
+465|Capital of a toparchy. In the manuscripts of Josephus it also appears as "Pella".
+466|A village and first-century synagogue beside the mound.
+467|Kefar Zechariah
+468|Khirbet Zakariya in the Shephelah. According to a late tradition, the tomb of Zechariah.
+469|Socoh
+470|Birthplace of Antigonus of Socho.
+471|Adullam
+472|A village in the upper Shephelah.
+473|An excavated Jewish village, destroyed in 69 and again in the days of Bar Kokhba.
+474|The harbour of the Jews. Cestius destroyed it in the autumn of 66, and the rebels returned to it.
+475|A city built by Herod at the sources of the Yarkon, at the crossroads of the coast road.
+476|Tower of Aphek
+477|A Jewish force gathered here in 66 and scattered before Cestius.
+478|Kefar Saba
+479|The village at the opening of the Sharon, on or beside whose land Antipatris was built.
+480|Azor
+481|A village on the Joppa road.
+482|Jamnia
+483|A town of Jews and gentiles in the emperor's estate. After 70 the seat of the Sanhedrin.
+484|Jamnia-on-Sea
+485|The harbour of Jamnia.
+486|Azotus
+487|A mixed town in the emperor's estate together with Jamnia.
+488|Azotus-on-Sea
+489|The harbour of Azotus.
+490|Ekron
+491|A poor village in place of the great Philistine city.
+492|Capital of a toparchy, an oasis of balsam and dates. The Sicarii will loot it at Passover 68.
+493|Herod's fortress. The rebels took it in the summer of 66 from a Roman garrison.
+494|Ein Bokek
+495|A workshop for perfumes and medicines. The fort beside it is later.
+496|The hill town of Idumea. At the Cave of Machpelah stands Herod's giant wall.
+497|A sacred enclosure around an ancient terebinth, six stadia from Hebron. Built in Herodian style.
+498|Maresha
+499|Capital of Hellenistic Idumea, destroyed by the Parthians in 40 BCE.
+500|A large village in the "middle of Idumea" according to Josephus. It will be called Eleutheropolis only from 200 CE.

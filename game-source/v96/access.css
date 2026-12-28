@@ -1,0 +1,25 @@
+/* Language and accessibility (v96) */
+html #jPause #jLang{position:absolute;left:auto;width:auto;height:auto;transform:none;top:max(env(safe-area-inset-top),14px);right:max(env(safe-area-inset-right),16px);z-index:2;min-width:44px;min-height:44px;padding:0 16px;font:600 16px Heebo,Arial,sans-serif;color:#F3E3BE;background:rgba(20,15,10,.55);border:1px solid rgba(200,162,82,.6);border-radius:3px;cursor:pointer}
+html #jPause #jLang:hover,html #jPause #jLang:focus-visible{background:rgba(60,42,20,.8);color:#fff}
+#jCap{position:fixed;z-index:25;left:50%;bottom:22vh;transform:translateX(-50%);padding:5px 14px;font:500 calc(16px*var(--jText,1)) Heebo,Arial,sans-serif;color:#fff;background:rgba(0,0,0,.78);border-radius:3px;pointer-events:none;text-align:center}
+/* high contrast: solid dark ground behind text, pure light letters, heavier marks */
+body.hc{--fg:#fff}
+body.hc #jhud #jQuest,body.hc #jhud #jWhen,body.hc #toast,body.hc #jHint,body.hc #mSay{background:#000!important;color:#fff!important;text-shadow:none!important;outline:1px solid #fff}
+body.hc #jhud{filter:contrast(1.15)}
+body.hc #chat{--ink:#000}
+body.hc #words,body.hc #speaker{color:#fff!important;background:#000!important;text-shadow:none!important}
+body.hc #choices button{background:#000!important;color:#fff!important;border:1px solid #fff!important}
+body.hc button:focus-visible,body.hc input:focus-visible,body.hc select:focus-visible{outline:3px solid #ffd84a!important;outline-offset:2px}
+/* English reads left to right */
+html[lang=en] #jPause,html[lang=en] #jhud,html[lang=en] #markers button,html[lang=en] #jWorld .rb,html[lang=en] #jTabs button{direction:ltr}
+html[lang=en] #jPause.title #jPauseHint:before{content:'Press "Continue" to enter the city · '}
+html[lang=en] #jWorld .rb.here:after{content:"You are here"}
+html[lang=en] #chat #endChat::after{content:'Skip ›'}
+html[lang=en] body #chat #endChat::after{content:'End conversation · Esc'}
+html[lang=en] #jMapTools button{min-width:52px;white-space:nowrap}html[lang=en] #jMapTools{gap:8px}
+@media(max-width:600px){html[lang=en] #panel button.primary{font-size:14px!important;line-height:1.1}
+ html[lang=en] body #chat #endChat::after{content:'Close'}}
+#jKeyPick{grid-column:1/-1;width:100%;margin-top:8px}#jKeyPick summary{cursor:pointer;min-height:36px;font:700 17px Frank,serif;color:#E9C982}#jKeyPick p{margin:4px 0 8px}
+#jKeyPick div{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}#jKeyPick div button{display:flex;justify-content:space-between;align-items:center}
+#jKeyPick kbd{min-width:22px;text-align:center}
+body.hc #jhud .goal{transform:translateX(-50%) rotate(45deg) scale(1.6);outline:2px solid #fff;background:#000}

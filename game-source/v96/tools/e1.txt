@@ -1,0 +1,570 @@
+0|Your character
+1|Journeys and city tours
+2|Riding
+3|At the Temple
+4|Camera and view
+5|Sound
+6|Calendar · year 66
+7|Help, reconstruction and sources
+8|Temple Mount
+9|Antonia Fortress
+10|Upper City
+11|Lower City
+12|Tyropoeon Valley
+13|Kidron Valley
+14|Kidron Brook
+15|Pool of Siloam
+16|The southern pools
+17|Hinnom Valley
+18|Hideout
+19|House in the Upper City
+20|Stables
+21|The Last House|Main story
+22|Jews
+23|Samaritans
+24|Idumeans, converted
+25|Greek Syrians
+26|Jews and Gentiles
+27|Nabateans
+28|Legion veterans
+29|Phoenicians
+30|Itureans and Arabs
+31|City
+32|Town
+33|Village
+34|Fortress
+35|Palace
+36|Harbour
+37|Holy place
+38|Settlement
+39|Estate
+40|Quarry or workshop
+41|Road station
+42|Ruin
+43|Battlefield
+44|Water source
+45|Spring
+46|Hot springs
+47|Mountain
+48|Building
+49|Pass
+50|Certain identification
+51|Likely identification
+52|Estimated identification
+53|. Sources:
+54|Jerusalem
+55|You are here
+56|Jerusalem · 66 CE
+57|prutot
+58|Spur
+59|Dismount
+60|Horse
+61|Focus
+62|Oil lamp
+63|Talk
+64|Map
+65|Wheel
+66|Lamp
+67|Menu
+68|Map (M)
+69|Quests (J)
+70|Menu (Esc)
+71|N
+72|NE
+73|E
+74|SE
+75|S
+76|SW
+77|W
+78|NW
+79|cubits
+80|miles
+81|Night
+82|Dawn
+83|Morning
+84|Noon
+85|Afternoon
+86|Evening
+87|· Sabbath
+88|Road to Revolt · 66
+89|The Merchant's Journey
+90|Quest
+91|— on the way there
+92|Land of Judea · 66 CE
+93|Rest a moment before focusing again
+94|Focus ·
+95|The oil lamp is lit
+96|The oil lamp is out
+97|Lights alleys and cisterns
+98|Water skin
+99|A sip restores your strength
+100|A drink of water · strength restored
+101|Sling
+102|for shepherds, not against a legion
+103|The sling stays in the bag
+104|Dagger
+105|Kept for the hour of danger
+106|The dagger stays hidden under the robe until the revolt
+107|A pilgrim carries no weapon in the holy city
+108|Scroll
+109|Travel journal
+110|Hood
+111|Hides your face
+112|Hood up · you are harder to recognise
+113|Hood down
+114|Whistle
+115|Calls the horse
+116|Purse
+117|Coins and goods
+118|Drag to choose · release to use
+119|Continue
+120|Quests
+121|Codex and sources
+122|Settings
+123|Photo studio
+124|The Last House
+125|Keyboard and mouse
+126|Touch or controller
+127|Road to Revolt · chapter
+128|of 7
+129|The Merchant's Journey · stage
+130|World
+131|Gear
+132|Codex
+133|Index
+134|Centre
+135|Mark route
+136|Fast ride
+137|from you
+138|The city and the Temple at their height, on the eve of the revolt.
+139|Route marked ·
+140|Open without background enhancement
+141|Try again
+142|A game file did not load. You can try again.
+143|The game failed to start
+144|The connection is slow. The city is still loading.
+145|Try again
+146|Not saved
+147|Saving is not available in this browser
+148|Last place
+149|From where you stopped
+150|The display stopped
+151|The device stopped the graphics. Your progress is saved.
+152|Reload to continue from the last save
+153|Ambience and nature
+154|Calm motion (no shakes or animations)
+155|Text size
+156|Normal
+157|Large
+158|Very large
+159|Drag the stick on the left to walk
+160|Arrow keys or WASD to walk
+161|Drag on the right side of the screen to look around
+162|Drag with the mouse to look around
+163|Push the stick all the way to run
+164|Press Shift to run
+165|The map medallion at the top opens the map
+166|The M key opens the map
+167|Draws
+168|Triangles
+169|Geometries
+170|Textures
+171|Resolution
+172|JS memory
+173|Position
+174|Centurion
+175|Battle! Strike, parry, sling or knife
+176|Battle! E strike · Q parry · X sling or knife
+177|The Roman column broke and fled down the Beth Horon descent. Siege engines and baggage were left on the road.
+178|Strike
+179|Parry
+180|Knife
+181|You are wounded. Your friends drag you to the slope.
+182|The Romans are breaking! They drop the baggage and run.
+183|Ascent of Beth Horon
+184|Suspicion
+185|Talk with
+186|The battle
+187|Fellow rebel
+188|We fall back to breathe. Then we go at them again.
+189|Simon
+190|I'm hit. Do not stand still.
+191|Eleazar ben Hananiah, captain of the Temple
+192|Speak with Eleazar ben Hananiah
+193|Simon. You come at the right hour. I told the priests on duty to accept no more offerings from a foreigner. Not even the sacrifice for the emperor's welfare.
+194|The chief priests and elders are on their way here, and they know how to speak. Three priests are wavering. If two of them stand with us, the watch will not give in.
+195|An old priest of the watch
+196|Our fathers accepted gifts from the nations, and the Temple is adorned with them. How is today different?
+197|The emperor will send a legion, and you will run.
+198|Any man may bring a vow. A fixed sacrifice for the ruler's welfare is a mark of servitude.
+199|Because Eleazar ordered it.
+200|There is a difference between a gift and a yoke. I will stand with Eleazar.
+201|That is no answer for a man who has served here forty years.
+202|A young priest
+203|And if Rome sees this as revolt? I have a wife and children in the Lower City.
+204|Rome will not notice.
+205|Whoever is afraid can go home.
+206|Florus already took money from the treasury and killed in the upper market. Silence protects no one.
+207|My brother was in the market that day. I am with you.
+208|You do not understand what you are asking of me.
+209|The priest who keeps the vessels
+210|They say you want war, not Torah. Why should I believe you?
+211|Do not believe me. Ask Eleazar, who built his life inside this court.
+212|Because I have a sword.
+213|The war will bring us all honour.
+214|You answered honestly. I will not offer the sacrifice.
+215|Your words frighten me more than the elders' do.
+216|Persuade the priests ·
+217|of 2
+218|Eleazar ben Hananiah
+219|They still waver. Go back, and listen to what troubles each of them.
+220|One of the leaders of the people
+221|Answer the elders of the city
+222|We ask you to turn back before it is too late. Whoever takes the emperor out of the sacrifices takes the city out of his protection.
+223|We will guard the city ourselves.
+224|We do not want bloodshed either. But there is no way back.
+225|Then at least one of you knows the price.
+226|Others said so before you.
+227|Today the emperor's sacrifice will not be offered.
+228|A man of the Sicarii
+229|Find the men of the Sicarii
+230|Hananiah has already fled. Here is a torch. First this house, then the archive by the Xystus.
+231|There lie the debt bonds of all the city's poor. No bond, no debt. Agrippa's men patrol the streets, so keep to the dark side.
+232|Set fire to the house of Hananiah
+233|Set fire
+234|Now to the archive, quickly.
+235|To the archive
+236|A soldier of Agrippa
+237|Halt! Torches by the archive!
+238|Drive off the patrol
+239|Burn the chests of bonds ·
+240|of 3
+241|Burn the bonds
+242|The archive scribe
+243|The scribe is calling you
+244|Wait! There are widows' marriage contracts here too, and orphans' bonds. Without them they cannot claim a thing. Give me a moment to take them out.
+245|Take what you can carry, and quickly.
+246|There is no time. Everything burns.
+247|I will remember this of you, ben Giora.
+248|Then the poor will pay for this night too.
+249|See how it burns. Tomorrow all the poor are with us.
+250|The rebel commander
+251|Speak with the rebel commander
+252|Two days we have been here, and still they hold. To burn the gate we need wood, and whoever comes close gets a pilum from the wall.
+253|When the shadow falls on you, do not wait to see what it is. Move.
+254|Wood to the gate
+255|Set fire to the gate
+256|The gate is falling! Inside!
+257|Take the fortress
+258|Antonia is ours.
+259|Menahem ben Judah the Galilean
+260|Speak with Menahem
+261|We have no siege engines, so we dig. The tunnel is already under the tower. We lack beams to hold it until we light it.
+262|Take beams from the pile. The Romans are above, and they still have plenty of pila.
+263|Beams to the tunnel
+264|Set fire to the beams
+265|Menahem
+266|Back! Everybody back!
+267|Get away from the tunnel
+268|The tower fell, and behind it another wall. They built it in the night.
+269|Metilius, commander of the garrison
+270|The Romans ask to talk
+271|The king's men have already left under terms. We will lay down our arms, and you will let us leave alive. Your envoys have sworn to it.
+272|And what do you say?
+273|The oath binds me too. Go in peace.
+274|I was not the one who swore.
+275|A voice from the crowd
+276|Stop! We swore to them! Stop!
+277|They have put down their shields. Now!
+278|No one listened to you, Simon. And on the Sabbath, of all days.
+279|Count the tents
+280|Count
+281|Ordered rows. A legion, with auxiliaries and cavalry too.
+282|Examine the pack animals
+283|Observe
+284|The mules are loaded, but there is no fodder. They did not prepare for winter.
+285|Look toward the city
+286|Five days they have tried the northern wall. Now they are packing up.
+287|A sentry
+288|A spy!
+289|Drive off the guard
+290|Niger of Perea
+291|Speak with Niger
+292|They are breaking camp. No reason, but they are. Where do we strike them, Simon?
+293|On the Beth Horon descent. The road is narrow there and the cavalry cannot turn.
+294|Here and now, before they form a column.
+295|Then I will send the slingers to take the slope tonight.
+296|We will harry them as far as Gibeon. But we will reach the ascent tired, and with fewer men.
+297|There they are. The column stretches along the whole descent.
+298|Strike the rear of the column
+299|They are dropping the baggage! After them, down the slope!
+300|Break the last line
+301|Seize the battering ram
+302|Tie to the mules
+303|Seize the bolt thrower
+304|Silas the Babylonian
+305|Speak with Silas
+306|Cestius's cavalry are still running. Do we chase them to Antipatris, or return with the engines before they recover?
+307|Chase them. Let them not come back here.
+308|Return. The engines are worth more than more dead.
+309|To Antipatris, then. We take the engines on the way back.
+310|Wise. But the young men are already running, and no one will stop them.
+311|Ananus ben Ananus, the high priest
+312|Eleazar ben Simon
+313|Speak with Eleazar ben Simon
+314|I hold the Romans' money, and Cestius's treasure too. And still they give me no office. What will you do with your spoils?
+315|I give them to the city. A wall must be built.
+316|I share them among the men who fought with me.
+317|I keep them. We will need them yet.
+318|They will take it, and not remember who gave.
+319|So you are building yourself an army, ben Giora.
+320|You and I are more alike than you think.
+321|Hear the assembly's decision
+322|Joseph ben Gorion and I will be in charge of the city and its walls. Josephus ben Matthias will go to Galilee.
+323|Your name was spoken here, ben Giora, even by priests. But the city needs order, not another captain.
+324|Your name was spoken, ben Giora. But the city needs order, not another captain.
+325|You will receive no command.
+326|Then I will go to Acrabatene, and do what is needed myself.
+327|Remember who stood at Beth Horon.
+328|You will call for me yet.
+329|of
+330|Lift the beam
+331|Set down the beam
+332|The chapter was stopped. You can start it again from the journal.
+333|You are wounded. Breathe a moment, and go on when the shadow is far.
+334|km
+335|m
+336|Down the Beth Horon descent
+337|Events, places and outcomes follow Josephus, The Jewish War, book 2. The people named are historical. Simon's deeds within the chapters and the conversations are fiction.
+338|The bonds of the orphans and widows were saved from the archive.
+339|The orphans' bonds burned with the archive too.
+340|You tried to stop the slaughter of the garrison, and no one listened.
+341|You kept silent when the oath to the garrison was broken.
+342|You chose the Beth Horon descent, and the slingers waited on the slope.
+343|You harried the Romans already at Mount Scopus, and reached the ascent with fewer men.
+344|You gave the spoils to the city walls.
+345|You shared the spoils among the fighters.
+346|You kept the spoils.
+347|What you chose
+348|Olives
+349|Jar of oil
+350|Clay
+351|Clay jar
+352|Barley and wheat
+353|Flour
+354|Loaf of bread
+355|Wool
+356|Woven strap
+357|Lamb
+358|Pair of turtledoves
+359|No clay. Since the Romans camped on Scopus, the carts from the Hinnom Valley do not come up.
+360|No clay. The carts from the clay pits in the Hinnom Valley have not arrived yet.
+361|The shelves are full of jars. The oil press has not asked yet, so I sell cheap.
+362|The oil press is waiting for jars, so I have been at the wheel since morning. One jar for
+363|prutot.
+364|Sabbath eve, double bread. The oven does not rest until sunset.
+365|The flour has run out. The millers are waiting for
+366|the new barley
+367|barley from the coastal plain
+368|A loaf for
+369|. Flour has gone up, what can I do.
+370|. The bread is still warm.
+371|The wool has run out. The shepherds are waiting for the shearing.
+372|A woven strap for
+373|prutot. Our wool is dyed with crimson worm.
+374|The roads have been closed since Cestius marched on the city. What is in the store is all there is. Oil at
+375|prutot a jar.
+376|Olive harvest. Every village is pressing oil, and a jar costs only
+377|The city is full of pilgrims. A lamb for sacrifice now costs
+378|prutot, and a pair of doves
+379|Oil at
+380|prutot a jar, bread at
+381|Oil is dear this year.
+382|The prices are fair.
+383|Have you heard? The Romans are on Mount Scopus. Bread already costs
+384|Have you heard? The Romans are on Mount Scopus. Everyone is stocking flour and oil.
+385|Sabbath eve. Everyone is rushing to buy double bread before sunset.
+386|My whole family is at the olive harvest on the Mount of Olives. Only the old are left in the city.
+387|The omer was brought to the Temple. Now we may eat the new barley.
+388|Wheat harvest. Soon it is Shavuot, and the villages will come up with the first fruits.
+389|We came up from Galilee for the feast. We bought the lamb for
+390|prutot, very dear.
+391|Farmstead
+392|Hamlet
+393|Idumeans
+394|A village of the period. Its place follows the sources and surveys, and its houses follow excavated villages.
+395|The Lower Aqueduct
+396|Character voices
+397|Sunrise
+398|Sunset
+399|Twilight
+400|The road in the model is about
+401|km long. From the Kidron crossing to the lookout you climb about
+402|m.
+403|Kidron Valley
+404|The wall builders
+405|City houses and market
+406|Gardens and orchards
+407|Artisans' alleys
+408|Vineyard road
+409|Nisan
+410|Iyar
+411|Sivan
+412|Tammuz
+413|Av
+414|Elul
+415|Tishri
+416|Marheshvan
+417|Kislev
+418|Tevet
+419|Shevat
+420|Adar
+421|Sunday
+422|Monday
+423|Tuesday
+424|Wednesday
+425|Thursday
+426|Friday
+427|Sabbath
+428|Pilgrims for Passover
+429|Passover eve
+430|Passover
+431|Pilgrims for Shavuot
+432|Shavuot
+433|Pilgrims for Sukkot
+434|Sukkot
+448|day
+449|· Sabbath eve
+450|Roman garrison
+451|The rebels (Sicarii)
+452|The rebels
+453|Roman garrison and Agrippa's men
+454|Joseph
+455|The cloth merchant
+456|Merchants sent me wool from the hills of Judea. Try to make out the colour bands of the cloth in the shade, before the sun dazzles you.
+457|Hananiah
+458|The potter
+459|See the fine lines in the side? My hand stays almost still and the jar turns. Before firing it must be left to dry.
+460|Joel
+461|The baker
+462|The first loaves are already on the shelf. I press the thin dough to the hot wall of the oven, and peel it off when it puffs up.
+463|Shelomzion
+464|The weaver
+465|The weights below pull the warp threads tight. Between them I pass the weft, row after row.
+466|Mattathias
+467|Keeper of the water
+468|From me to the north is the storage pool. On the other side of the dam the long steps go down to the water.
+469|Miriam
+470|Lady of the courtyard
+471|We check the plaster of the basins before the first rain. One crack is enough, and all the water sinks into the ground.
+472|Eleazar
+473|The olive grower
+474|From here you see the whole road. We take the olives down to the press in baskets before they soften.
+475|Judith
+476|A pilgrim from Alexandria
+477|Nathan
+478|A resident of Jerusalem
+479|Alexander
+480|Judith's brother
+481|Lucius
+482|A Roman scribe
+483|Malchus
+484|A Nabatean merchant from Petra
+485|Tamar
+486|A pilgrim from Cyrene
+487|Court of the Women
+488|Court of Israel
+489|Synagogue of Theodotus
+490|The Xystus
+491|Market square
+492|Shushan Gate
+493|Fountain court
+494|Shofar blasts from the Temple: Sabbath eve. The market is closing.
+495|Trumpets from the Temple: the daily offering of dawn.
+496|Passover
+497|Sukkot
+498|High follow
+499|Wide view
+500|Top view
+501|First person
+502|Free view
+503|Camera ·
+504|· next in line
+505|· drag to look around
+506|Free control
+507|Vineyard road · moving takes back control
+508|Mount of Olives · moving takes back control
+509|Back to the gate · moving takes back control
+510|Edge of the Court of Israel · free tour in the menu
+511|You reached the well court
+512|You reached the lookout · Jerusalem to the west
+513|You reached the city gate
+514|The way is blocked · go round the obstacle and press to continue
+515|The way is blocked · free control
+516|From the southern pools to the Temple
+517|Turn to the market square
+518|The measuring table
+519|Back to the stepped street
+520|The pilgrim road
+521|The stepped street
+522|End of the market
+523|Steps of the Hulda Gates
+524|The Double Gate
+525|The covered passage
+526|East side of the Temple Mount
+527|Opening in the soreg
+528|Steps of the Nicanor Gate
+529|View of the Temple
+530|A visit to a house in the Upper City
+531|Turn into the alley
+532|The house doors
+533|The court and the cistern
+534|The mosaic floor
+535|The pools and the court house
+536|The steps to the water
+537|Up from the pool
+538|Entrance to the dam
+539|The dam
+540|The water shaft
+541|The eastern side
+542|The southern exit
+543|Around the wall
+544|Court of the basins
+545|The inner court
+546|By way of the bridge
+547|Entrance to the bridge
+548|Gate of the Mount
+549|The western portico
+550|The east
+551|Turning to the Sanctuary
+552|Nicanor Gate
+553|Top of the steps
+554|The fountain house
+555|Before the bridge
+556|Turn south
+557|Down the valley
+558|Entrance to the court
+559|The court doorway
+560|The court
+561|The fountain
+562|The weavers' roof
+563|Turn on the stairs
+564|Top of the stairs
+565|Crossing the roof
+566|View over the roofs
+567|Follow the golden mark on the compass
+568|Dismount to go on foot
+569|Stop
+570|Walk
+571|Pause automatic walking
+572|Walk automatically to the goal
+573|You have arrived ·
+574|Street of the Weavers
+575|Roads and walking bounds
+576|Extra details paused
+577|Loading of details stopped
+578|Slowed to keep performance
+579|Improving the surroundings
+580|Some details did not load
+581|Adding details gradually
+582|The surroundings are ready

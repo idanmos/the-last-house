@@ -1,0 +1,230 @@
+/* "אבן, קלף וברונזה" UI v2. Every piece of art is a cut Gemini asset in ui/. Positions follow the
+   844x390 landscape mockups; --u is one mockup pixel on this screen. */
+@font-face{font-family:Heebo;font-weight:500;font-display:swap;src:url(fonts/heebo-hebrew-500-normal.woff2) format('woff2');unicode-range:U+0590-05FF,U+200C-2010,U+FB1D-FB4F}
+@font-face{font-family:Heebo;font-weight:700;font-display:swap;src:url(fonts/heebo-hebrew-700-normal.woff2) format('woff2');unicode-range:U+0590-05FF,U+200C-2010,U+FB1D-FB4F}
+@font-face{font-family:Heebo;font-weight:800;font-display:swap;src:url(fonts/heebo-hebrew-800-normal.woff2) format('woff2');unicode-range:U+0590-05FF,U+200C-2010,U+FB1D-FB4F}
+@font-face{font-family:Heebo;font-weight:500;font-display:swap;src:url(fonts/heebo-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Heebo;font-weight:700;font-display:swap;src:url(fonts/heebo-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Heebo;font-weight:800;font-display:swap;src:url(fonts/heebo-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Frank;font-weight:700;font-display:swap;src:url(fonts/frank-ruhl-libre-hebrew-700-normal.woff2) format('woff2');unicode-range:U+0590-05FF,U+200C-2010,U+FB1D-FB4F}
+@font-face{font-family:Frank;font-weight:900;font-display:swap;src:url(fonts/frank-ruhl-libre-hebrew-900-normal.woff2) format('woff2');unicode-range:U+0590-05FF,U+200C-2010,U+FB1D-FB4F}
+@font-face{font-family:Frank;font-weight:700;font-display:swap;src:url(fonts/frank-ruhl-libre-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Frank;font-weight:900;font-display:swap;src:url(fonts/frank-ruhl-libre-latin-900-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:David;font-weight:400;font-display:swap;src:url(fonts/david-libre-hebrew-400-normal.woff2) format('woff2');unicode-range:U+0590-05FF,U+200C-2010,U+FB1D-FB4F}
+@font-face{font-family:David;font-weight:700;font-display:swap;src:url(fonts/david-libre-hebrew-700-normal.woff2) format('woff2');unicode-range:U+0590-05FF,U+200C-2010,U+FB1D-FB4F}
+@font-face{font-family:David;font-weight:400;font-display:swap;src:url(fonts/david-libre-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:David;font-weight:700;font-display:swap;src:url(fonts/david-libre-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+
+:root{--u:1px;--stone:#1E1B18;--parch:#EDE2CC;--parch2:#CBBBA0;--bronze:#9B7F54;--gold:#C8A252;--tekh:#264B73;--pom:#8E2F2A;--fg:#F6EEDC;
+ --tsh:0 1px 2px rgba(0,0,0,.95),0 0 10px rgba(0,0,0,.6)}
+#jhud{position:absolute;inset:0;pointer-events:none;direction:rtl;font-family:Heebo,Arial,sans-serif;color:var(--fg);z-index:1}
+#jhud *{box-sizing:border-box}
+#jhud .a{position:absolute}
+#jhud button{pointer-events:auto;padding:0;border:0;background:none;cursor:pointer}
+#jhud img{display:block;user-select:none;-webkit-user-drag:none}
+.jt{text-shadow:var(--tsh)}
+.jf{font-family:Frank,serif}.jd{font-family:David,serif}
+
+/* The old HUD steps aside; its buttons stay in the page so the game logic keeps working. */
+#toolbar,#place,#clock,#adventure,.hints,.compass,#actions,#goal,#speak{display:none!important}
+
+/* Top left: pursuit eagles, vitals, purse and place, over a soft shade so it reads on any sky. */
+#jhud::before{content:'';position:absolute;left:0;top:0;width:calc(var(--u)*300);height:calc(var(--u)*170);background:radial-gradient(ellipse at 0 0,rgba(14,11,8,.34),rgba(14,11,8,.13) 45%,transparent 72%);pointer-events:none}
+#jhud::after{content:'';position:absolute;right:0;top:0;width:calc(var(--u)*300);height:calc(var(--u)*120);background:radial-gradient(ellipse at 100% 0,rgba(14,11,8,.3),rgba(14,11,8,.1) 45%,transparent 72%);pointer-events:none}
+#jhud.port::before,#jhud.port::after{top:calc(var(--u)*30)}
+#jEagles{display:flex;gap:calc(var(--u)*3)}
+#jEagles img{width:calc(var(--u)*21);filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
+.jbar{overflow:hidden;height:calc(var(--u)*11);filter:drop-shadow(0 1px 2px rgba(0,0,0,.55))}
+.jbar img{width:100%;height:100%}
+.jbar i{position:absolute;top:0;bottom:0;left:0;background:rgba(14,12,10,.82);transition:width .2s}
+#jCoins{display:flex;align-items:center;gap:calc(var(--u)*5);font:700 calc(var(--u)*13) Frank,serif}
+#jCoins img{width:calc(var(--u)*15)}
+#jCoins small{font-size:calc(var(--u)*11);color:var(--parch2)}
+#jWhen{font:700 calc(var(--u)*10.5) Frank,serif;color:var(--gold);letter-spacing:.6px;white-space:nowrap;opacity:.92}
+/* Top center: a transparent compass on the world: fine ticks, light letters, bronze rosette at the centre. */
+#jComp{overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)}
+#jTicks{position:absolute;left:0;right:0;bottom:calc(var(--u)*5);height:calc(var(--u)*7);background-image:linear-gradient(90deg,rgba(243,227,190,.55) 1px,transparent 1px),linear-gradient(90deg,rgba(243,227,190,.95) 1.5px,transparent 1.5px);background-repeat:repeat-x}
+#jTicks::after{content:'';position:absolute;left:0;right:0;bottom:-1px;height:1px;background:rgba(243,227,190,.35)}
+#jComp .jRose{position:absolute;left:50%;bottom:0;width:calc(var(--u)*14);transform:translateX(-50%);filter:drop-shadow(0 1px 2px #000)}
+#jComp b{position:absolute;top:0;transform:translateX(-50%);font:700 calc(var(--u)*12) Frank,serif;color:#F3E3BE;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.9),0 0 6px rgba(0,0,0,.5)}
+#jComp .goal{position:absolute;top:calc(var(--u)*15);width:calc(var(--u)*8);height:calc(var(--u)*8);transform:translateX(-50%) rotate(45deg);background:var(--tekh);border:1px solid #F3E3BE}
+#jDist{text-align:center;font:700 calc(var(--u)*11) Heebo;text-shadow:var(--tsh)}
+/* Top right: quest and its step, small medallions on the same right edge. */
+#jQuest{text-align:right}
+#jQuest b{display:block;font:900 calc(var(--u)*18)/1.1 Frank,serif;color:#F3E3BE;text-shadow:var(--tsh)}
+#jQuest small{display:block;font:500 calc(var(--u)*11.5) Heebo;margin-top:calc(var(--u)*2);color:var(--parch2);text-shadow:var(--tsh)}
+#jSmall{display:flex;gap:calc(var(--u)*7)}
+#jSmall button{position:relative}
+#jSmall img{width:calc(var(--u)*27);filter:drop-shadow(0 1px 3px rgba(0,0,0,.6))}
+#jhud kbd{display:none}
+#jhud.desk kbd{display:block;position:absolute;left:50%;transform:translateX(-50%);font:800 calc(var(--u)*8) Heebo;color:var(--gold);background:rgba(20,17,14,.78);border:1px solid rgba(200,162,82,.6);border-radius:3px;padding:0 calc(var(--u)*3);line-height:1.5;white-space:nowrap}
+#jhud.desk .med kbd{top:calc(var(--u)*-6)}
+#jhud.desk #jSmall kbd{bottom:calc(var(--u)*-11)}
+/* Bottom: minimap, joystick, medallions, subtitle. */
+#jhud .med img{width:100%}
+#jhud .med span{position:absolute;left:50%;top:100%;transform:translate(-50%,calc(var(--u)*1));font:800 calc(var(--u)*10) Heebo;letter-spacing:.4px;white-space:nowrap;text-shadow:0 1px 2px #000,0 0 6px rgba(0,0,0,.9)}
+#jhud .med:active img{filter:brightness(.85)}
+#jhud .med.hot img{filter:drop-shadow(0 0 calc(var(--u)*8) #f6d48a)}
+#jhud .med.on img{filter:sepia(.4) brightness(1.15) drop-shadow(0 0 calc(var(--u)*6) #f3c46b)}
+#jSub{text-align:center}
+#jSub span{display:inline-block;padding:calc(var(--u)*5) calc(var(--u)*14);background:rgba(20,17,14,.55);border-radius:3px;font:500 calc(var(--u)*14)/1.45 Heebo}
+#jSub b{color:var(--gold);font-family:Frank,serif}
+#jKeys{display:none;font:700 calc(var(--u)*11) Heebo;text-shadow:var(--tsh);gap:calc(var(--u)*12)}
+#jKeys kbd{font:800 calc(var(--u)*10) Heebo;color:var(--gold);margin-left:calc(var(--u)*3)}
+
+/* Minimap: the live map inside the Gemini frame. */
+html #mini{position:absolute!important;clip-path:circle(45.5% at 50% 50%);padding:0!important;border:0!important;border-radius:50%!important;background:url(ui/minimap_m.webp) center/100% 100% no-repeat!important;box-shadow:none!important;aspect-ratio:1;overflow:visible!important;z-index:1}
+html #mini canvas{position:absolute;left:16%;top:16%;width:68%!important;height:68%!important;border-radius:50%!important;border:0!important;filter:sepia(.55) saturate(.85) contrast(1.05);opacity:1}
+html #mini span{display:none!important}
+/* Joystick: joy.webp, the knob is the centre of the same image. */
+html #zone{position:absolute!important;display:block}
+html #zone #stick{width:100%!important;height:100%!important;background:url(ui/joy.webp) center/100% 100% no-repeat!important;border:0!important;box-shadow:none!important;border-radius:50%}
+html #zone #knob{background:url(ui/joy.webp) center/250% 250% no-repeat!important;border:0!important;box-shadow:none!important;width:40%!important;height:40%!important;border-radius:50%}
+
+/* Toast: parchment strip, top right. */
+html #toast{top:calc(var(--u)*8)!important;right:calc(var(--u)*12)!important;left:auto!important;transform:none!important;width:calc(var(--u)*220)!important;max-width:none!important;min-height:calc(var(--u)*56);padding:calc(var(--u)*10) calc(var(--u)*16) calc(var(--u)*10) calc(var(--u)*52)!important;background:url(ui/toast_b.webp) center/100% 100% no-repeat!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:#2B2118!important;font:400 calc(var(--u)*14)/1.3 David,serif!important;text-align:right!important;display:flex;align-items:center;white-space:normal!important}
+
+/* Dialogue: dlg_b.webp, speaker in the plaque, choices on the bars. Sizes follow the box width (cqw). */
+html #chat{left:50%!important;transform:translateX(-50%)!important;bottom:0!important;top:auto!important;width:min(calc(var(--u)*512),100vw)!important;height:auto!important;aspect-ratio:512/170;max-height:none!important;padding:0!important;background:url(ui/dlg_b.webp) center/100% 100% no-repeat!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible!important;color:var(--parch)!important;backdrop-filter:none!important;container-type:inline-size}
+html #chat #speaker{position:absolute;left:0;right:0;top:1.4%;text-align:center;font:700 2.75cqw Frank,serif!important;color:var(--gold)!important;letter-spacing:1px!important}
+html #chat #words{position:absolute;left:5.9%;right:5.9%;top:17%;height:19%;margin:0;overflow:auto;text-align:center;font:400 3cqw/1.25 David,serif;color:var(--parch);display:flex;align-items:center;justify-content:center}
+html #chat #asks,html #chat #asks2{position:absolute;left:19.7%;right:13.9%;height:18.2%;margin:0!important;padding:0 1.5%!important;border:0!important;background:none!important;border-radius:0!important;box-shadow:none!important;font:700 2.9cqw David,serif!important;color:var(--parch)!important;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:0!important}
+html #chat #asks{top:37.5%;color:#2B2118!important}
+html #chat #asks2{top:55.8%}
+html #chat #asks:hover{color:#000!important}
+html #chat #asks2:hover{color:#fff!important;text-shadow:0 0 8px #f3c46b}
+html #chat #responses{position:absolute;left:19.7%;right:13.9%;top:74%;height:18.2%;display:flex;flex-wrap:nowrap!important;gap:2%!important;overflow-x:auto;overflow-y:hidden;align-items:center;justify-content:center}
+html #chat #responses[hidden]{display:none}
+html #chat #responses button{flex:0 0 auto;height:100%!important;min-height:0!important;margin:0!important;padding:0 2%!important;border:0!important;background:none!important;font:700 2.6cqw David,serif!important;color:var(--parch)!important;white-space:nowrap}
+html #chat #responses button:hover{color:#fff!important;text-shadow:0 0 8px #f3c46b}
+html #chat #endChat{position:absolute;left:1.5%;top:-16%;width:12.5%!important;height:15%!important;background:url(ui/skip_b.webp) center/100% 100% no-repeat!important;border:0!important;color:#F3E3BE!important;font-size:0!important}
+html #chat #endChat::after{content:'דלג ‹';font:700 2.55cqw Frank,serif}
+html #chat #purse{position:absolute;right:4%;top:-13%;font:700 2.4cqw Frank,serif;color:var(--gold);text-shadow:var(--tsh)}
+#world:has(#chat:not([hidden])) #jSub{display:none}
+/* Pause menu. */
+#jPause{position:fixed;inset:0;z-index:30;backdrop-filter:blur(6px) brightness(.7);-webkit-backdrop-filter:blur(6px) brightness(.7);pointer-events:auto;direction:rtl}
+#jPause[hidden]{display:none}
+#jPause .a{position:absolute}
+#jPause .panel{background:url(ui/menu_b.webp) center/100% 100% no-repeat}
+#jPause button{display:block;position:absolute;left:0;width:100%;text-align:center;font:700 calc(var(--u)*18) Frank,serif;color:#EBD9B0;background:none;border:0;cursor:pointer}
+#jPause button:hover,#jPause button:focus-visible{color:#fff;text-shadow:0 0 10px #f3c46b;outline:0}
+#jPause button.first{color:#2B2118;font-weight:900;font-size:calc(var(--u)*19);line-height:1.1}
+#jPause button.first:hover{color:#000;text-shadow:none}
+#jPause button.first small{display:block;font:500 calc(var(--u)*9) Heebo;color:#4a3a28}
+#jLogo{text-align:center;background:radial-gradient(closest-side,rgba(243,227,190,.62),rgba(243,227,190,0));padding:calc(var(--u)*20) 0}
+#jLogo b{display:block;font:900 calc(var(--u)*52)/1 Frank,serif;color:#7a5a2c;text-shadow:0 1px 0 #F3E3BE,0 2px 6px rgba(255,240,200,.6)}
+#jLogo img{width:calc(var(--u)*300);margin:calc(var(--u)*8) auto}
+#jLogo span{display:block;font:700 calc(var(--u)*18) Frank,serif;letter-spacing:3px;color:#5a4020}
+
+/* Radial wheel. */
+#jWheel{position:fixed;inset:0;z-index:25;backdrop-filter:blur(3px) brightness(.5) saturate(.85);-webkit-backdrop-filter:blur(3px) brightness(.5) saturate(.85);pointer-events:auto;touch-action:none}
+#jWheel[hidden]{display:none}
+#jWheel .wheel{position:absolute;left:50%;top:50%;width:calc(var(--u)*316);height:calc(var(--u)*316);transform:translate(-50%,-50%)}
+#jWheel .wheel img{width:100%;height:100%}
+#jWheel .glow{position:absolute;width:28%;height:28%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(255,214,140,.55),rgba(255,214,140,0) 70%);mix-blend-mode:screen;pointer-events:none}
+#jWheel .center{position:absolute;left:50%;top:50%;width:38%;height:38%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#2b2622,#1a1714);box-shadow:inset 0 0 0 2px #9B7F54;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--parch);padding:0 8%}
+#jWheel .center b{font:700 calc(var(--u)*17) Frank,serif}
+#jWheel .center small{font:400 calc(var(--u)*11) Heebo;color:var(--parch2)}
+#jWheel .hint{position:absolute;bottom:calc(var(--u)*12);left:0;right:0;text-align:center;font:500 calc(var(--u)*13) Heebo;text-shadow:var(--tsh)}
+
+/* Panels: stone and parchment, the Gemini tab bar on top. */
+html #panel,html #codexModal{background:var(--stone)!important;border:1px solid var(--bronze)!important;border-radius:6px!important;color:var(--parch)!important;font-family:David,serif}
+html #panel::backdrop{background:rgba(10,8,6,.7)!important}
+html #panel .heading{display:none!important}
+html #panel #inner{padding-top:0!important}
+html #panel h1,html #panel h2,html #panel h3,html #panelTitle{font-family:Frank,serif!important;color:#F3E3BE!important;letter-spacing:0!important}
+html #panel p,html #panel .muted,html #panel .sub{color:var(--parch)!important;font-family:David,serif}
+html #panel a{color:var(--gold)!important}
+html #panel button.primary,html #panel .primary,html #flow{background:url(ui/btn_gold_b.webp) center/100% 100% no-repeat!important;color:#3a2a14!important;border:0!important;font-family:Frank,serif!important;font-weight:700!important}
+html #panel .secondary,html #panel button.secondary{background:url(ui/btn_blue_b.webp) center/100% 100% no-repeat!important;color:#F3E3BE!important;border:0!important;font-family:Frank,serif!important}
+#jTabs{position:sticky;top:0;z-index:5;margin:0 0 12px;aspect-ratio:2720/217;direction:ltr}
+#jTabs::before{content:'';position:absolute;inset:0;background:url(ui/tabbar_b.webp) center/100% 100% no-repeat;transform:scaleX(-1)}
+#jTabs button{position:absolute;top:63%;width:11.8%;transform:translateY(-50%);font:700 clamp(12px,1.8vw,17px) Frank,serif;color:#C9B791;background:none;border:0;cursor:pointer;direction:rtl}
+#jTabs button.on{color:#F3E3BE}
+#jTabs .plaque{position:absolute;left:81.9%;top:17.5%;width:16.4%;aspect-ratio:448/121;background:url(ui/plaque_b.webp) center/100% 100% no-repeat;text-align:center;line-height:1.05;color:#F3E3BE;display:flex;flex-direction:column;justify-content:center;direction:rtl}
+#jTabs .plaque b{font:900 clamp(10px,1.5vw,14px) Frank,serif}
+#jTabs .plaque small{font:500 clamp(7px,1vw,10px) Heebo;color:#E5D4AE}
+@media (max-width:900px){#jTabs .plaque small{display:none}#jTabs .plaque b{font-size:clamp(9px,2.4vw,13px);white-space:nowrap}} /* small screens: the title alone fits the plaque */
+#jTabs .close{position:absolute;left:1.5%;top:12%;width:7%;height:76%;transform:none;border-radius:50%}
+#jMapTools{display:flex;gap:14px;margin-top:10px}
+#jMapTools button{text-align:center;color:var(--fg);font:800 10px Heebo;background:none;border:0;cursor:pointer;text-shadow:var(--tsh)}
+#jMapTools img{width:44px;display:block;margin:0 auto 2px}
+html #panel.chart{width:100vw!important;max-width:100vw!important;height:100dvh!important;max-height:100dvh!important;border-radius:0!important;border:0!important;margin:0!important}
+html #panel.chart #regions{background:none!important;border-bottom:1px solid var(--bronze)!important}
+html #panel.chart #regions button{color:var(--parch2)!important;font-family:Frank,serif!important}
+html #panel.chart #regions button[aria-pressed=true]{color:#F3E3BE!important;border-bottom-color:var(--gold)!important;background:none!important}
+html #panel.chart #mapFrame{border:2px solid var(--bronze)!important;border-radius:4px!important}
+html #mapSearch{background:rgba(0,0,0,.35)!important;border:1px solid var(--bronze)!important;color:var(--parch)!important}
+html #panel.chart #places button{color:var(--parch)!important;font-family:David,serif!important}
+html #panel.chart #places button.current{background:rgba(200,162,82,.16)!important;border-color:var(--gold)!important;border-right:3px solid var(--gold)!important}
+html #panel.chart #places b{background:var(--tekh)!important;color:#F3E3BE!important;border:0!important}
+/* Place card on the land map. */
+#jCard{position:absolute;z-index:6;width:min(300px,80vw);aspect-ratio:754/713;background:url(ui/card_b.webp) center/100% 100% no-repeat;color:#2B2118;text-align:center;padding:7% 9% 0;direction:rtl}
+#jCard[hidden]{display:none}
+#jCard b{display:block;font:900 19px Frank,serif}
+#jCard small{display:block;font:500 12px Heebo;color:#5a4630}
+#jCard hr{border:0;border-top:1px solid #9B7F54;margin:6px 10px}
+#jCard p{font:400 12px/1.3 David,serif!important;color:#2B2118!important;margin:0!important;max-height:3.9em;overflow-y:auto;overscroll-behavior:contain;display:block!important}
+#jCard button{position:absolute;left:9.4%;width:81%;height:15.5%;font:700 15px Frank,serif;background:none;border:0;cursor:pointer}
+#jCard .route{top:55.3%;color:#F3E3BE;background:url(ui/btn_blue_b.webp) center/100% 100% no-repeat}
+#jCard .go{top:73.5%;color:#3a2a14;background:url(ui/btn_gold_b.webp) center/100% 100% no-repeat}
+#jCard .x{left:auto;right:3%;top:2%;width:12%;height:10%}
+
+/* Desktop and photo mode. */
+#jhud.desk #jKeys{display:none}
+body.photo-mode #jhud,body.cine-mode #jhud{opacity:0!important;pointer-events:none!important}
+body.photo-mode #mini,body.cine-mode #mini{display:none!important}
+#jhud.hidden > :not(#jSub){opacity:0}
+
+#jTabs button:focus{outline:0}#jTabs button:focus-visible{outline:2px solid var(--gold)}
+/* Map pins as inked place names under a small bronze seal, as on a period chart. */
+html #panel.chart #pins button{width:auto!important;height:auto!important;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;
+  transform:translate(-50%,-5px)!important;display:flex!important;flex-direction:column;align-items:center;gap:1px;padding:0!important;color:#2a1a08!important}
+html #panel.chart #pins button i{width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#e9c77d,#8a5f22);box-shadow:0 0 0 1.5px #3a2610,0 1px 3px rgba(0,0,0,.45)}
+html #panel.chart #pins button span{transform:none!important;font:700 12.5px/1.1 Frank,serif!important;white-space:nowrap;color:#2a1a08;
+  text-shadow:0 0 2px #f1e2bd,0 0 3px #f1e2bd,0 0 4px #f1e2bd}
+html #panel.chart #pins button.current i{width:13px;height:13px;background:radial-gradient(circle at 35% 35%,#d0624f,#7a2620);box-shadow:0 0 0 2px #f3e5c1,0 0 0 3.5px #7a2620}
+html #panel.chart #pins button.current span{font-weight:900!important;color:#6d1f18}
+html #panel.chart #pins button:hover{transform:translate(-50%,-5px) scale(1.12)!important;background:none!important;z-index:12}
+html #panel.chart #pins button:hover::after,html #panel.chart #pins button:focus-visible::after{content:none!important;display:none!important}
+html #panel.chart #places b{width:9px!important;height:9px!important;min-width:9px;border-radius:50%!important;background:radial-gradient(circle at 35% 35%,#e9c77d,#8a5f22)!important;box-shadow:0 0 0 1.5px #3a2610!important;font-size:0!important}
+html #panel.chart #places button.current b{background:radial-gradient(circle at 35% 35%,#d0624f,#7a2620)!important}
+html #panel.chart #pins button[hidden]{display:none!important}
+html #panel.chart #pins button.current{background:none!important;border:0!important;box-shadow:none!important}
+/* ---- Cinematic conversation (replaces the dialogue box) ---- */
+#cineBars{position:absolute;inset:0;pointer-events:none;z-index:4}
+#cineBars i{position:absolute;left:0;right:0;height:0;background:#050403;transition:height .45s cubic-bezier(.3,.7,.2,1)}
+#cineBars i:first-child{top:0}#cineBars i:last-child{bottom:0}
+html.cine #cineBars i{height:9.5vh}
+html.cine #jhud,html.cine #mini,html.cine #jWheel,html.cine #speak{opacity:0!important;pointer-events:none!important;transition:opacity .35s}
+#jhud,#mini,#jWheel{transition:opacity .35s}
+html body #chat{left:0!important;right:0!important;top:0!important;bottom:0!important;width:auto!important;height:auto!important;aspect-ratio:auto!important;transform:none!important;
+  background:none!important;pointer-events:none;z-index:5;container-type:normal;color:#F3E3BE!important}
+html body #chat > *{pointer-events:auto}
+html body #chat #speaker{position:absolute;left:12%;right:12%;top:auto;bottom:calc(9.5vh + 4.6em);text-align:center;font:800 clamp(13px,1.45vw,19px) Frank,serif!important;color:#E2B969!important;
+  letter-spacing:.08em!important;text-shadow:0 1px 3px #000,0 0 10px #000}
+html body #chat #words{position:absolute;left:12%;right:12%;top:auto;bottom:calc(9.5vh + 1.1em);height:auto;min-height:0;max-height:3.4em;overflow:hidden;display:block;text-align:center;
+  font:500 clamp(15px,1.75vw,24px)/1.35 David,serif;color:#FBF1DA;text-shadow:0 1px 2px #000,0 0 6px #000,0 0 14px rgba(0,0,0,.8)}
+html body #chat #choices{position:absolute;right:5.5%;bottom:calc(9.5vh + 7.4em);display:flex;flex-direction:column;align-items:stretch;gap:4px;min-width:min(330px,40vw);max-width:44vw;counter-reset:ch}
+html body #chat #choices #responses{display:contents!important;position:static}
+html body #chat #choices #responses[hidden]{display:none!important}
+html body #chat #choices button,html body #chat #choices #asks,html body #chat #choices #asks2{position:relative!important;inset:auto!important;left:auto!important;right:auto!important;top:auto!important;width:auto!important;height:auto!important;
+  margin:0!important;padding:7px 40px 7px 14px!important;text-align:right!important;white-space:normal!important;overflow:visible!important;
+  font:600 clamp(13px,1.3vw,17px)/1.25 David,serif!important;color:#EADBB8!important;text-shadow:0 1px 2px #000!important;
+  background:linear-gradient(270deg,rgba(10,7,4,.72),rgba(10,7,4,.35) 70%,rgba(10,7,4,0))!important;border:0!important;border-right:2px solid rgba(200,162,82,.55)!important;border-radius:0!important;box-shadow:none!important;counter-increment:ch;transition:color .15s,border-color .15s,background .15s}
+html body #chat #choices button[hidden]{display:none!important}
+html body #chat #choices button::before{content:counter(ch);position:absolute;right:9px;top:50%;transform:translateY(-50%);width:19px;height:19px;display:grid;place-items:center;
+  font:700 11px Heebo,sans-serif;color:#2B2118;background:radial-gradient(circle at 35% 35%,#f0d58f,#a27a33);border-radius:50%;box-shadow:0 0 0 1px #3a2610}
+html body #chat #choices button:hover,html body #chat #choices button:focus-visible{color:#fff!important;border-right-color:#F0CD7A!important;background:linear-gradient(270deg,rgba(60,40,14,.85),rgba(30,20,8,.45) 70%,rgba(10,7,4,0))!important}
+html body #chat #endChat{position:absolute;inset:auto auto calc(9.5vh + 1.2em) 5.5%!important;width:auto!important;height:auto!important;padding:5px 12px!important;background:rgba(10,7,4,.55)!important;
+  border:1px solid rgba(200,162,82,.5)!important;border-radius:3px!important;font-size:0!important}
+html body #chat #endChat::after{content:'סיום שיחה · Esc';font:700 12px Frank,serif;color:#EADBB8}
+html body #chat #purse{position:absolute;right:5.5%;top:calc(9.5vh + 10px);font:700 13px Frank,serif;color:#E2B969;text-shadow:0 1px 3px #000}
+@media (max-height:500px){html body #chat #choices{bottom:calc(9.5vh + 5.6em);max-width:52vw}html body #chat #choices button{padding:5px 36px 5px 10px!important}}
+/* card text sits in fixed places above the two buttons, whatever other panel rules do */
+#jCard b,#jCard small,#jCard p{position:absolute;left:11%;right:11%;margin:0!important}
+#jCard b{top:12%;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#jCard small{top:21.5%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#jCard hr{position:absolute;left:20%;right:20%;top:28%;margin:0}
+#jCard p{top:30.5%;max-height:23%!important;overflow-y:auto}
+html #panel #jCard p{color:#2B2118!important;font:400 12.5px/1.3 David,serif!important}

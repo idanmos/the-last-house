@@ -1,0 +1,8 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const pg=await b.newPage({viewport:{width:1280,height:720}});pg.on('pageerror',e=>console.log('ERR',e.message));
+await pg.goto('http://localhost:8767/index.html?packs=0&notitle&lang=he',{waitUntil:'commit'});await pg.waitForFunction(()=>document.getElementById('load')?.hidden,null,{timeout:90000});
+await pg.evaluate(()=>{localStorage.setItem('house.captions','1');openPanel('options');jKeyPick.open=true;jAccess.scrollIntoView({block:'center'});captionsBox=document.getElementById('captions');captionsBox.click()});await pg.waitForTimeout(800);
+await pg.evaluate(()=>document.querySelectorAll('#jKeyPick div button')[10].click());await pg.keyboard.press('n');await pg.waitForTimeout(300);await pg.screenshot({path:'keys_0.jpg',type:'jpeg'});
+console.log(await pg.evaluate(()=>{panel.close();__caption('רעם');return [localStorage.getItem('house.keys'),[...document.querySelectorAll('#jhud kbd')].map(k=>k.textContent).join(' ')]}));
+await pg.waitForTimeout(600);await pg.screenshot({path:'keys_1.jpg',type:'jpeg'});
+await pg.keyboard.press('m');await pg.waitForTimeout(500);console.log('m opens',await pg.evaluate(()=>panel.open));await pg.keyboard.press('n');await pg.waitForTimeout(700);console.log('n opens',await pg.evaluate(()=>panel.open));
+await pg.evaluate(()=>panel.close());const z=await pg.evaluate(()=>[p.x,p.z]);await pg.keyboard.down('w');await pg.waitForTimeout(3000);await pg.keyboard.up('w');console.log('walk',z,await pg.evaluate(()=>[p.x,p.z]));await b.close()})()

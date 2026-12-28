@@ -1,0 +1,161 @@
+/* Makeover v3 (Dec 18): loading screen, title screen, full-screen panels, sorted settings, illustrated city map.
+   Art comes only from the cut Gemini assets in ui/ (frames are cut from card_b and menu_b). */
+:root{--ink:#2B2118;--ink2:#5a4630;--goldt:#E9C982;--fr:'Frank',serif}
+
+/* ---------- Loading screen ---------- */
+#load{background:#0b0907!important;overflow:hidden;align-items:flex-end!important;justify-content:space-between!important;padding:0 6vw!important;box-sizing:border-box}
+#load:before{background:linear-gradient(270deg,rgba(9,7,5,.94) 0%,rgba(9,7,5,.62) 34%,rgba(9,7,5,.08) 66%),linear-gradient(0deg,rgba(9,7,5,.95) 0%,rgba(9,7,5,0) 38%),url(ui/bg_title.webp) 30% center/cover!important;animation:jKen 40s ease-out both;transform-origin:30% 60%}
+@keyframes jKen{from{transform:scale(1.1)}to{transform:scale(1)}}
+#load svg,#load span[lang]{display:none!important}
+#load .splashTitle{margin-top:max(env(safe-area-inset-top),8vh)!important;text-shadow:0 2px 18px rgba(0,0,0,.8)!important;animation:jRise 1.4s ease-out both}
+#load strong{font:900 clamp(40px,7.4vw,84px)/1 var(--fr)!important;color:var(--goldt)!important;text-shadow:0 2px 0 #3a2a12,0 0 26px rgba(233,201,130,.35)!important}
+#load .splashTitle:after{content:'';display:block;width:clamp(190px,30vw,380px);aspect-ratio:652/102;background:url(ui/ornament_a.webp) center/contain no-repeat;filter:drop-shadow(0 2px 6px rgba(0,0,0,.7))}
+#load .splashStatus{margin-bottom:max(env(safe-area-inset-bottom),7vh)!important;width:min(78vw,360px)!important;animation:jRise 1.4s .3s ease-out both}
+#load .era{font:700 clamp(15px,2vw,22px) var(--fr)!important;letter-spacing:.18em;color:#F3E3BE!important}
+#load .era i{display:inline-block;width:5px;height:5px;margin:0 .5em;vertical-align:middle;background:var(--goldt);transform:rotate(45deg)}
+#loadProgress{height:2px!important;background:rgba(200,162,82,.22)!important;border-radius:0!important;overflow:visible!important}
+#loadProgress i{background:linear-gradient(270deg,#fff3cf,#C8A252)!important;box-shadow:0 0 10px rgba(233,201,130,.8)}
+#loadPhase{font:italic 400 clamp(14px,1.6vw,17px)/1.5 'David',serif!important;color:#e9dcbf!important}
+@keyframes jRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (orientation:portrait){#load{align-items:center!important}#load:before{background:linear-gradient(180deg,rgba(9,7,5,.9) 0%,rgba(9,7,5,.3) 30%,rgba(9,7,5,.2) 55%,rgba(9,7,5,.95) 85%),url(ui/bg_title.webp) 38% center/cover!important}}
+
+/* ---------- Title screen (the pause menu, opened over a slowly turning city) ---------- */
+#jPause.title{backdrop-filter:none;-webkit-backdrop-filter:none;background:linear-gradient(270deg,rgba(9,7,5,.15) 0%,rgba(9,7,5,0) 40%),linear-gradient(90deg,rgba(9,7,5,.78) 0%,rgba(9,7,5,.35) 32%,rgba(9,7,5,0) 55%),linear-gradient(0deg,rgba(9,7,5,.7) 0%,rgba(9,7,5,0) 30%);animation:jFade 1.2s ease-out both}
+#jPause.title #jLogo{background:none;animation:jRise 1.6s .2s ease-out both}
+#jPause.title #jLogo b{color:var(--goldt);text-shadow:0 2px 0 #3a2a12,0 0 30px rgba(0,0,0,.65),0 0 22px rgba(233,201,130,.3)}
+#jPause.title #jLogo span{color:#F3E3BE;text-shadow:0 1px 3px #000,0 0 12px rgba(0,0,0,.7)}
+#jPause.title #jLogo img{filter:drop-shadow(0 2px 8px rgba(0,0,0,.8))}
+#jPause.title .panel{animation:jSlide 1s ease-out both}
+#jPause.title #jPauseHint{color:#F3E3BE;letter-spacing:.06em}
+#jPause.title #jPauseHint:before{content:'הקישו על "המשך" כדי להיכנס לעיר · ';color:var(--goldt)}
+@keyframes jFade{from{opacity:0}to{opacity:1}}
+@keyframes jSlide{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}
+
+/* ---------- Panels: one full-screen sheet on every screen ---------- */
+html #panel{width:100vw!important;max-width:100vw!important;height:100dvh!important;max-height:100dvh!important;margin:0!important;border:0!important;border-radius:0!important;padding:0!important;
+ background:radial-gradient(ellipse at 50% 0%,#2d2620 0%,#1a1613 55%,#0f0d0b 100%)!important;overscroll-behavior:contain}
+html #panel #inner{max-width:none!important;padding:0 0 max(env(safe-area-inset-bottom),20px)!important}
+html #panel #jTabs{margin:0 auto 14px!important;width:100%;flex:none;max-height:92px;max-width:calc(92px*2720/217)}
+html #panel section:not(#chart):not(#ridgeSheet){max-width:980px;margin:0 auto!important;padding:0 clamp(12px,3vw,28px)!important;box-sizing:border-box}
+
+/* Frames cut from the art: parchment (card_b) and stone (menu_b) */
+.jParch{border:22px solid transparent;border-image:url(ui/frame_parch.webp) 62 fill / 22px stretch;color:var(--ink);padding:4px 10px}
+.jStone{border:30px solid transparent;border-image:url(ui/frame_stone.webp) 150 / 30px stretch;background:rgba(24,20,17,.92) padding-box;padding:2px 8px}
+.jSecT{display:flex;align-items:center;gap:10px;margin:0 0 10px;font:900 clamp(16px,2vw,20px) var(--fr);color:var(--goldt)}
+.jSecT:after{content:'';flex:1;height:1px;background:linear-gradient(270deg,var(--bronze),transparent)}
+.jParch .jSecT{color:#5a3a12}
+.jParch .jSecT:after{background:linear-gradient(270deg,#9B7F54,transparent)}
+
+/* Settings: sections in a two-column grid on wide screens */
+html #panel #options.jSorted:not([hidden]){display:grid!important;grid-template-columns:1fr 1fr;gap:12px 16px;align-items:start}
+@media (max-width:700px){html #panel #options.jSorted:not([hidden]){grid-template-columns:1fr}}
+#options.jSorted>.sub{grid-column:1/-1;text-align:center;font:700 13px Heebo!important;letter-spacing:.12em;color:var(--parch2)!important;margin:0 0 2px!important}
+#options.jSorted .jWide{grid-column:1/-1}
+#options .jStone .menurow,#options .jStone .jTiles{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:6px 0!important}
+html #panel #options .jStone button:not(.primary):not(.secondary){min-height:40px;padding:6px 10px!important;border-radius:3px!important;border:1px solid rgba(155,127,84,.55)!important;
+ background:linear-gradient(180deg,#2e2721,#221d19)!important;color:#EBD9B0!important;font:700 14px var(--fr)!important;box-shadow:inset 0 1px 0 rgba(255,235,190,.06)}
+html #panel #options .jStone button:not(.primary):not(.secondary):hover{border-color:var(--gold)!important;color:#fff!important}
+html #panel #options .jStone button[aria-pressed=true]{background:linear-gradient(180deg,#e9d6a6,#cdb27a)!important;color:var(--ink)!important;border-color:#f3e3be!important}
+html #panel #options .jStone button.primary,html #panel #options .jStone button.secondary{min-height:42px;width:100%;margin:4px 0!important}
+html #panel #options .jStone label{display:flex!important;align-items:center;justify-content:space-between;gap:12px;margin:8px 0!important;font:700 14px var(--fr)!important;color:#EBD9B0!important}
+html #panel #options .jStone select,html #panel #options .jStone input[type=range]{flex:0 1 58%;min-width:0}
+html #panel #options .jStone select{background:#15120f!important;color:#F3E3BE!important;border:1px solid var(--bronze)!important;border-radius:3px!important;padding:6px 8px!important;font:600 14px Heebo!important}
+html #panel #options .jStone input[type=range]{accent-color:var(--gold)}
+html #panel #options .jStone details{border-top:1px solid rgba(155,127,84,.35);padding:6px 0}
+html #panel #options .jStone summary{cursor:pointer;font:700 14px var(--fr);color:var(--goldt)}
+html #panel #options .jStone a{display:block;margin:3px 0;font:400 13px David,serif}
+html #panel #options .jStone p{font:400 14px/1.45 David,serif!important}
+#options .jHelp{font-size:13px}
+
+/* Place story, quests and journal on parchment */
+html body #panel #information.jParch,html body #panel #quests.jParch,html body #panel #journal.jParch{max-width:860px;margin:6px auto!important;padding:6px 14px!important}
+html body #panel .jParch p,html body #panel .jParch .muted,html body #panel .jParch li,html body #panel .jParch span,html body #panel .jParch div{color:var(--ink)!important}
+html body #panel .jParch h1,html body #panel .jParch h2,html body #panel .jParch h3,html body #panel .jParch strong,html body #panel .jParch b{color:#4a2e0e!important}
+html body #panel .jParch #story{font:400 clamp(16px,1.9vw,19px)/1.6 David,serif!important}
+html body #panel .jParch summary{color:#6b4a1c!important;font:700 15px var(--fr)}
+html body #panel .jParch a{color:#264B73!important}
+html body #panel .jParch button:not(.primary):not(.secondary){color:var(--ink)!important;background:rgba(255,250,235,.55)!important;border:1px solid #9B7F54!important}
+.jPlaceHead{text-align:center;margin:2px 0 8px}
+.jPlaceHead b{display:block;font:900 clamp(22px,3vw,30px) var(--fr);color:#4a2e0e}
+.jPlaceHead small{display:block;font:600 13px Heebo;color:var(--ink2)}
+.jPlaceHead:after{content:'';display:block;width:min(260px,60%);aspect-ratio:652/102;margin:6px auto 0;background:url(ui/ornament_a.webp) center/contain no-repeat;opacity:.85}
+
+/* ---------- Map: the sheet is the map ---------- */
+html #panel.chart{overflow:hidden!important}
+html #panel.chart #inner{height:100%;box-sizing:border-box;display:flex;flex-direction:column}
+html #panel.chart #chart{flex:1;min-height:0;display:flex;flex-direction:column;margin:0!important;padding:0!important}
+html #panel.chart #mapWrap{position:relative;flex:1;min-height:0;display:block!important;margin:0!important}
+html #panel.chart #mapFrame{position:absolute!important;inset:0 10px 10px!important;margin:0!important;border:2px solid var(--bronze)!important;overflow:hidden;background:#e6d6b4}
+html #panel.chart #cityMap{width:100%!important;height:100%!important;object-fit:contain}
+html #panel.chart #regions{position:absolute!important;z-index:7;top:10px;right:18px;left:auto;display:flex!important;gap:6px;border:0!important;flex-wrap:wrap;justify-content:flex-end;max-width:70%}
+html #panel.chart #regions button{height:26px!important;padding:0 12px!important;font:700 13px var(--fr)!important;color:var(--ink)!important;background:linear-gradient(180deg,#F4EAD4,#E0CFAD)!important;border:1px solid #8a6d44!important;border-radius:0!important;box-shadow:0 1.5px 3px rgba(0,0,0,.4)!important}
+html #panel.chart #regions button[aria-pressed=true]{background:linear-gradient(180deg,#2f5a87,#264B73)!important;color:#F3E3BE!important;border-color:#cdb27a!important}
+html #panel.chart #ridgeSheet{display:none!important}
+html #panel.chart #jMapTools{position:absolute;z-index:7;left:20px;bottom:18px;margin:0}
+html #panel.chart #destinations{position:absolute!important;z-index:8;top:44px;right:16px;bottom:16px;width:min(330px,80vw);overflow:auto;margin:0!important;
+ border:30px solid transparent;border-image:url(ui/frame_stone.webp) 150 / 30px stretch;background:rgba(24,20,17,.95) padding-box;padding:0 6px!important;box-sizing:border-box}
+html #panel.chart #destinations[hidden]{display:none!important}
+html #panel.chart #destinations>p{display:none}
+html #panel.chart #mapSearch{width:100%;box-sizing:border-box;background:#15120f!important;color:#F3E3BE!important;border:1px solid var(--bronze)!important;border-radius:3px!important;font:600 14px Heebo!important;padding:7px 9px!important}
+
+/* One map: the whole land, dragged at a fixed scale, with the illustrated city at Jerusalem */
+#jWorld{position:absolute;inset:0;z-index:5;direction:ltr;background:#e9dcbf;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#jWorld[hidden]{display:none}
+#jWorld canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+#jWorld canvas:active{cursor:grabbing}
+#jWorld .labels{position:absolute;inset:0;pointer-events:none}
+#jWorld .rb{position:absolute;left:0;top:0;pointer-events:auto;height:28px;box-sizing:border-box;padding:0 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 15px/1.05 var(--fr);color:var(--ink);
+ background:linear-gradient(180deg,#F4EAD4,#E0CFAD);border:1px solid #8a6d44;box-shadow:0 1.5px 3px rgba(0,0,0,.4);white-space:nowrap;cursor:pointer;direction:rtl}
+#jWorld .rb small{font:500 .72em Heebo;color:var(--ink2)}
+#jWorld .rb.city{font-weight:700}
+
+#jWorld .rb.capital{height:36px;font-size:21px;font-weight:900;padding:0 16px;background:linear-gradient(180deg,#9a3a33,#7a2722);color:#F3E3BE;border-color:#e0c48a}
+#jWorld .rb.r1{height:24px;font-size:13px}
+#jWorld .rb.small{height:20px;font-size:11.5px;padding:0 7px;background:rgba(244,234,212,.88)}
+#jWorld .rb:hover{filter:brightness(1.05)}
+#jWorld .rb.here{background:linear-gradient(180deg,#2f5a87,#264B73);color:#F3E3BE;border-color:#cdb27a}
+#jWorld .rb.here:after{content:"אתם כאן";position:absolute;top:100%;margin-top:3px;font:800 max(11px,.75em) Heebo;color:#F3E3BE;background:#8E2F2A;padding:1px 6px;border:1px solid #e0c48a}
+#jWorld .jHere{position:absolute;left:0;top:0;pointer-events:none;z-index:2}
+#jWorld .jHere[hidden]{display:none}
+#jWorld .jHere i{position:absolute;left:-9px;top:-9px;width:18px;height:18px;border-radius:50%;background:#264B73;border:3px solid #fff3d6;box-shadow:0 0 0 2px #264B73,0 2px 6px rgba(0,0,0,.5)}
+#jWorld .jHere i:after{content:'';position:absolute;inset:-12px;border-radius:50%;border:2px solid rgba(142,47,42,.7);animation:jPulse 1.6s ease-out infinite}
+@keyframes jPulse{from{transform:scale(.5);opacity:1}to{transform:scale(1.4);opacity:0}}
+#jWorld .jHere b{position:absolute;left:0;top:16px;transform:translateX(-50%);white-space:nowrap;font:800 12px Heebo;color:#F3E3BE;background:#8E2F2A;padding:1px 6px;border:1px solid #e0c48a}
+#jWorld .zoom{position:absolute;z-index:3;left:18px;top:14px;display:flex;flex-direction:column;gap:8px}
+#jWorld .zoom button{width:42px;height:42px;border-radius:50%;font:700 26px/1 Heebo;color:#F3E3BE;background:radial-gradient(circle at 50% 35%,#3b342c,#1d1915);border:2px solid #b08a3e;box-shadow:0 2px 6px rgba(0,0,0,.55),inset 0 0 0 2px #2a231c;cursor:pointer;padding:0}
+html #panel.chart #regions,html #panel.chart #pins{display:none!important}
+html #panel.chart #jCard{z-index:9}
+
+/* ---------- Codex, clock and toasts in the same frames ---------- */
+html #codexModal{border:30px solid transparent!important;border-image:url(ui/frame_stone.webp) 150 / 30px stretch!important;background:rgba(24,20,17,.97) padding-box!important;border-radius:0!important}
+html #codexModal h2,html #codexModal h3{font-family:var(--fr)!important;color:var(--goldt)!important}
+#clockPanel{border:30px solid transparent!important;border-image:url(ui/frame_stone.webp) 150 / 30px stretch!important;background:rgba(24,20,17,.95) padding-box!important;border-radius:0!important}
+#clockPanel *{font-family:var(--fr)}
+html #panel.chart #chart:not([hidden]){display:flex!important;flex-direction:column!important}
+html #panel.chart #mapWrap{position:relative!important;flex:1 1 auto!important;height:auto!important;min-height:0!important;overflow:hidden}
+html #panel.chart #mapFrame{width:auto!important;height:auto!important;max-height:none!important;aspect-ratio:auto!important}
+/* wave 6 (play.js): save mark, lost-context message, hints, debug panel, calm motion, text size */
+#jUnsaved{position:fixed;left:calc(var(--u)*12);bottom:calc(var(--u)*10);z-index:60;padding:calc(var(--u)*4) calc(var(--u)*12);background:url(ui/plaque_b.webp) center/100% 100% no-repeat;color:#F3E3BE;font:500 calc(var(--u)*12) Heebo,sans-serif;pointer-events:none}
+#jLost{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:rgba(9,7,5,.82)}
+#jLost>div{width:min(86vw,calc(var(--u)*360));padding:calc(var(--u)*26);background:url(ui/frame_parch.webp) center/100% 100% no-repeat;color:#2B2118;text-align:center;font:400 calc(var(--u)*15)/1.45 David,serif}
+#jLost b{display:block;font:700 calc(var(--u)*22) 'Frank Ruhl Libre',serif;margin-bottom:calc(var(--u)*6)}
+#jLost button{margin-top:calc(var(--u)*12);padding:calc(var(--u)*10) calc(var(--u)*18);border:0;background:url(ui/btn_gold_b.webp) center/100% 100% no-repeat;color:#2B2118;font:600 calc(var(--u)*14) Heebo,sans-serif}
+#jHint{position:fixed;left:0;right:0;margin:0 auto;width:max-content;bottom:calc(var(--u)*78);z-index:40;max-width:80vw;padding:calc(var(--u)*10) calc(var(--u)*20) calc(var(--u)*10) calc(var(--u)*54);background:url(ui/toast_b.webp) center/100% 100% no-repeat;color:#2B2118;font:500 calc(var(--u)*14*var(--jText,1))/1.3 Heebo,sans-serif;text-align:center;pointer-events:none;animation:jRise .5s ease-out both}
+#jDebug{position:fixed;left:50%;transform:translateX(-50%);top:64px;z-index:300;margin:0;padding:6px 9px;background:rgba(0,0,0,.65);color:#cfe;font:11px/1.35 ui-monospace,monospace;direction:rtl;pointer-events:none}
+body.calm *,body.calm *:before,body.calm *:after{animation:none!important;transition:none!important}
+#chat,#cineSub,#toast,#panel p,#panel li{zoom:var(--jText,1)}
+@media (orientation:portrait){#jHint{bottom:auto;top:56vh}}
+#slowNet{display:flex;align-items:center;gap:12px;margin-top:10px;color:#F3E3BE;font:400 14px/1.3 Heebo,sans-serif}
+#slowNet button{padding:7px 16px;border:0;background:url(ui/btn_gold_b.webp) center/100% 100% no-repeat;color:#2B2118;font:600 13px Heebo,sans-serif}
+/* opening: the painting stays on screen until the first 3D frame, then zooms in and opens onto the city */
+#jReveal{position:fixed;inset:0;z-index:150;pointer-events:none;overflow:hidden}
+#jReveal i{position:absolute;inset:0;background:linear-gradient(270deg,rgba(9,7,5,.94) 0%,rgba(9,7,5,.62) 34%,rgba(9,7,5,.08) 66%),url(ui/bg_title.webp) 30% center/cover;transition:transform 1.5s cubic-bezier(.5,0,.75,0),opacity 1.5s ease-in}
+#jReveal.go i{transform:scale(1.6);opacity:0}
+/* fast travel: the parchment map of the land, centred on where you are going, while the place is built */
+#jVeil{position:fixed;inset:0;z-index:150;background:#d9c7a0 url(ui/map_land.webp) no-repeat;pointer-events:none;opacity:0;transition:opacity .35s,background-size 1.1s cubic-bezier(.5,0,.75,0)}
+#jVeil.on{opacity:1}
+#jVeil b{position:absolute;left:0;right:0;top:calc(50% + 22px);text-align:center;font:700 clamp(22px,4vw,40px) 'Frank Ruhl Libre',serif;color:#3a2a12;text-shadow:0 0 12px #f3e3be,0 0 4px #f3e3be}
+#jVeil:after{content:'';position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px;border-radius:50%;background:#8E2F2A;box-shadow:0 0 0 4px rgba(243,227,190,.9)}
+body.calm #jReveal i{transform:none!important}
+
+body.mission #jHint,#jhud.fight~#jHint{display:none}

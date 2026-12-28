@@ -1,0 +1,430 @@
+501|Adora
+502|One of the chief towns of Idumea converted by John Hyrcanus.
+503|The Hasmonean border fortress facing Idumea. In our period mostly abandoned for the village beside it.
+504|The village where the Idumeans camped against Simon bar Giora.
+505|A village in the southern Hebron hills.
+506|Maon
+507|A large village in the southern Hebron hills.
+508|Kefar Aziz
+509|"Near Edom". Rabbi Ishmael lived here.
+510|Kefar Baricha
+511|Bani Na'im, overlooking the desert.
+512|Dumah
+513|A village in the south-west Hebron hills.
+514|En Rimmon
+515|A village in the southern Shephelah.
+516|Beersheba
+517|A small fort and a settlement around it. The southern limit of the settled land.
+518|Malatha
+519|A tower in Idumea to which Agrippa I withdrew in his distress.
+520|Arad
+521|Tel Arad, a guard post on the road.
+522|Tel Ira
+523|A small settlement in the Beersheba valley.
+524|Aroer
+525|A Herodian fortress on the Nabatean road.
+526|Herod's Hellenistic-Roman city, with a temple of Augustus and the sons of discharged soldiers. Attacked and burned in 66.
+527|A village in the pass between Gerizim and Ebal. Neapolis will be founded here only in 72.
+528|Old Shechem
+529|Tell Balata, in ruins since John Hyrcanus. Samaritan villages lie beside it.
+530|The holy mountain of the Samaritans. The temple has been in ruins since about 111 BCE, but the mountain is still a place of pilgrimage.
+531|The mountain facing Gerizim.
+532|A Samaritan village, usually identified at Askar.
+533|A deep well at the foot of Gerizim.
+534|Ginae
+535|Jenin. The northern limit of Samaria. Galilean pilgrims were murdered here in 52.
+536|Arus
+537|The village of Ptolemy, Herod's friend. Burned by the Nabateans in the army of Varus.
+538|Taanath Shiloh
+539|A village in eastern Samaria.
+540|Gitta
+541|Birthplace of Simon Magus.
+542|Capparetaea
+543|Birthplace of Menander the Samaritan.
+544|Tubas, on the road to Scythopolis.
+545|Dothan
+546|A village in the fertile valley on the way to the lowland.
+547|Kedumim
+548|A Samaritan village.
+549|Salem
+550|Salim, east of Shechem.
+551|Pirathon
+552|A village in western Samaria. Bacchides fortified a place of this name.
+553|Narbata
+554|The toparchy to which the Jews of Caesarea fled in the spring of 66, sixty stadia from the city.
+555|Umm Rihan
+556|A village built to an ordered plan, in the land of Narbata.
+557|The harbour of Sebastos, seat of the governor and capital of the province. The massacre of the city's Jews in the summer of 66 set off the revolt.
+558|Crocodile City
+559|Already a memory in Pliny's day. Crocodiles still lived in the stream in the 20th century.
+560|Ramat Hanadiv estate
+561|Horvat Aqav and Ein Tzur, a splendid farm above the Sharon.
+562|Burgata
+563|A village in the Sharon, its place is an estimate.
+564|Apollonia
+565|A small coastal town between Joppa and Caesarea.
+566|An independent coastal city with a Jewish community. In 41 a statue of the emperor was set up in the synagogue.
+567|Zerifin
+568|The omer was once brought from the roofs of Zerifin, when the land around was laid waste.
+569|Sepphoris
+570|"The ornament of Galilee". A large Jewish city that refused to revolt and took in a Roman garrison.
+571|Nazareth
+572|A small farming village of a few hundred people.
+573|Jotapata
+574|The town fortified by Josephus. It will fall after 47 days of siege in July 67.
+575|Cana
+576|Khirbet Qana, the identification scholars prefer. Josephus lived here.
+577|Garis
+578|About twenty stadia from Sepphoris. Here the army of Josephus deserted.
+579|Japhia
+580|"The largest village in Galilee", with a double wall.
+581|Exaloth
+582|The southern limit of Lower Galilee, on the edge of the Great Plain.
+583|Dabaritta
+584|Young men of the village robbed Agrippa's agent, and Josephus was almost killed because of it.
+585|Mount Tabor
+586|Josephus fortified its summit. Also a station in the chain of fire signals in Talmudic tradition.
+587|Simonias
+588|Here the decurion Aebutius tried to surprise Josephus.
+589|Beth Shearim
+590|The grain store of Queen Berenice's estates.
+591|Gaba of the Cavalry
+592|The colony of Herod's discharged cavalry. Two sites compete for the identification: Sha'ar Ha'amakim and Tel Shush.
+593|Asochis (Shihin)
+594|The potters' village at the edge of the Beth Netofa valley.
+595|Sogane
+596|One of the villages fortified by Josephus.
+597|Gabara
+598|One of the three large cities of Galilee. Identified at Arraba or Khirbet Qabra.
+599|Zalmon
+600|A fortified village on the Zalmon stream.
+601|Ruma
+602|The village of the brothers Netiras and Philip, heroes of Jotapata.
+603|A village at the edge of the Beth Netofa valley.
+604|Bersabe of Galilee
+605|The border between Lower and Upper Galilee. A hilltop fortress.
+606|Kefar Hananya
+607|The border of Lower and Upper Galilee according to the Mishnah. Its cooking pots served all Galilee.
+608|Arbel
+609|A village beside the cliff of the caves.
+610|Caves of Arbel
+611|Fortified cliff caves. Herod took them by lowering soldiers in chests.
+612|Wadi Hamam
+613|A village below Arbel.
+614|Capernaum
+615|A fishing village on the border of Agrippa's kingdom.
+616|Chorazin
+617|A basalt village above the Sea of Galilee.
+618|Gennesaret
+619|A fertile plain where it is "always spring", according to Josephus.
+620|Heptapegon
+621|Warm springs that drew fish.
+622|Kefar Hittaya
+623|A village near the Horns of Hattin.
+624|Huqoq
+625|A village above the Sea of Galilee.
+626|Reina stone vessel quarry
+627|A quarry and workshop for stone vessels of purity.
+628|Bethlehem of Galilee
+629|A Jewish village at the edge of the valley.
+630|Gabatha
+631|A village at the edge of the Great Plain.
+632|Usha
+633|A village on the border of Ptolemais. It will be the seat of the Sanhedrin after Bar Kokhba.
+634|Shefaram
+635|A village on the border of the land of Ptolemais.
+636|Chabulon
+637|A border town. Cestius burned it in 66 in spite of its beauty.
+638|Tivon
+639|A village at the edge of the valley. The sages asked whether its people may give the priestly blessing.
+640|Nain
+641|A village at the foot of the Hill of Moreh.
+642|Tel Rekhesh
+643|A Jewish farm with one of the earliest synagogues in Galilee.
+644|Kefar Otnay
+645|Jews and Samaritans, at the entrance to the Iron pass. The legion camp will be set up beside it only in the second century.
+646|Jezreel
+647|A village above the Great Plain.
+648|Shunem
+649|A village on the slopes of the Hill of Moreh.
+650|Taanach
+651|Gischala
+652|The town of John of Gischala, a centre of olive oil. The last in Galilee to surrender.
+653|Meron
+654|A Jewish village. In late tradition the burial place of Shammai.
+655|Meroth
+656|One of the limits of Upper Galilee, fortified by Josephus. Identified at Meron or Marus.
+657|Iamnith
+658|A fortified rock village.
+659|Achabara
+660|"The rock of Achabari", a village and fortified caves.
+661|Safed
+662|Fortified by Josephus. Written Σεπφ in his list.
+663|Thella
+664|A village on the Jordan and Lake Hula, the eastern limit of Galilee.
+665|Baca
+666|The border of Upper Galilee with the land of Tyre, at Peki'in.
+667|Nabratein
+668|A village north of Safed.
+669|Baram
+670|A border village. The famous synagogue is later.
+671|Sasa
+672|A village in the high hills.
+673|Tiberias
+674|A city founded by Antipas around the year 19. In Agrippa's kingdom, torn between the rebels and the king's loyalists.
+675|Hammath Tiberias
+676|Hot springs south of the city. Vespasian will camp here.
+677|Magdala (Taricheae)
+678|A fishing and fish-salting town, with a harbour and a first-century synagogue. The base of Josephus.
+679|Beth Maon
+680|Above Tiberias, four stadia from the city.
+681|Homonoia
+682|About thirty stadia from Tiberias, its place is not certain.
+683|Gamla
+684|A town on a mountain spur, with a synagogue. It joined the revolt and will be destroyed in the autumn of 67.
+685|Bethsaida-Julias
+686|Philip's city in the north of the Sea of Galilee. The digs at el-Araj and et-Tell compete for the identification.
+687|Sogane of the Golan
+688|A fortified village in the upper Golan. It surrendered to Agrippa.
+689|Seleucia
+690|A fortified village near Lake Hula. Qusbiyah is proposed.
+691|Omrit temple
+692|A leading candidate for the temple of Augustus built by Herod near the Paneion.
+693|Caesarea Philippi (Paneas)
+694|Agrippa's capital, beside the cave of Pan and the source of the Jordan. It was then also called Neronias.
+695|Dan (Daphne)
+696|The source of the "Little Jordan" and the place of the "temple of the golden calf" according to Josephus.
+697|Phiale (Birket Ram)
+698|Philip threw chaff into the lake, and it was said to come out at Paneas.
+699|Nineve
+700|A Jewish centre in the Bashan.
+701|Bathyra
+702|The colony of Zamaris's Jewish cavalry from Babylon, who guarded pilgrims from Babylon.
+703|Karnaim
+704|Sheikh Saad. A temple of Atargatis in the days of the Maccabees.
+705|Arpha
+706|The eastern limit of Agrippa's kingdom, its place is not certain.
+707|Phaena
+708|The chief village in the north of Trachonitis, the basalt plain of the robbers.
+709|Zorava
+710|A village at the edge of Trachonitis.
+711|Saura
+712|A village in the heart of Trachonitis that housed Agrippa's troops.
+713|Eitha
+714|A village in northern Mount Hauran where an officer of Agrippa was stationed.
+715|Seia
+716|A large temple on the mountain. A statue of Herod stood here.
+717|Soada
+718|Today's as-Suwayda. The name Dionysias is later.
+719|Sakkaia
+720|A village in northern Mount Hauran.
+721|Abila of Lysanias
+722|Souq Wadi Barada. In Agrippa's kingdom since 53.
+723|Julias-Livias (Beth Haram)
+724|The city of Antipas facing Jericho, in Agrippa's kingdom with 14 villages.
+725|In Perea, sixty stadia from the Jordan, among palms.
+726|Beth Nimrah
+727|The seat of the refugees of Gadara in the revolt. A battle in 68.
+728|Beth Jeshimoth
+729|A village on the northern shore of the Dead Sea.
+730|Herod's fortress-palace facing Arabia. In 66 the Jews persuaded the Roman garrison to leave.
+731|Callirrhoe
+732|Hot baths whose name means "beautiful flow". Herod came here when he was ill.
+733|Baaras (Hammamat Ma'in)
+734|A gorge of hot springs where, according to Josephus, the magic root grew.
+735|Gadara of Perea
+736|"The metropolis of Perea", Tell Jadur near as-Salt. It surrendered to Vespasian in 68.
+737|Amathus
+738|A fortress and seat of a council in the days of Gabinius.
+739|Ragaba
+740|A fortress in the land of Gerasa, known for its olive oil in the Mishnah. Jannaeus died near it.
+741|Sukkoth (Deir Alla)
+742|A village in the Jordan valley near the mouth of the Jabbok.
+743|Adam (Damiya)
+744|The main Jordan crossing between Samaria and Perea.
+745|Tyros of Tobiah
+746|The palace of Hyrcanus the Tobiad with lion reliefs. Half abandoned.
+747|Zia
+748|The village of the quarrel between the Jews of Perea and the people of Philadelphia in 44.
+749|Bethany beyond the Jordan
+750|The place where John baptised, according to tradition.
+751|Mount Nebo
+752|The mountain where Moses died.
+753|Esbus
+754|The district of Esbonitis. Herod settled veterans here. Attacked in 66. Its rule is not certain.
+755|Mount Asamon
+756|"In the heart of Galilee facing Sepphoris". The rebels fled here from Gallus in 66.
+757|Caphareccho
+758|One of the places fortified by Josephus. Proposed at Kafr Yasif.
+759|Scythopolis (Beth Shean)
+760|The largest city of the Decapolis and the only one west of the Jordan. Thousands of Jews were slaughtered in it in 66.
+761|Sennabris
+762|A station on the road from Scythopolis to Tiberias.
+763|Salim and Aenon
+764|"There was much water there", according to John 3:23.
+765|Rehov
+766|A village in the Beth Shean valley.
+767|Pella (Pahal)
+768|A city rich in water. According to Eusebius, the Christians of Jerusalem fled here.
+769|A city on the Golden River. Its people escorted the Jews safely in 66. Most of the splendour seen today is later.
+770|A city of philosophers above the Yarmuk.
+771|Hammat Gader
+772|Hot springs below Gadara. The splendid bath complex was built later.
+773|A city on a hill above the Sea of Galilee, the enemy of Tiberias.
+774|Kursi
+775|A shore village, the tradition of the miracle of the swine.
+776|Aphek
+777|A village on the road to Damascus.
+778|Kefar Akavya
+779|A village on the eastern shore of the Sea of Galilee.
+780|Abila of the Decapolis
+781|A vineyard city north of Irbid.
+782|Tell el-Ash'ari is the accepted identification, not proven.
+783|A Decapolis city according to Pliny, perhaps the Raphon of the Maccabees.
+784|The easternmost city of the Decapolis, an enclave in Mount Hauran.
+785|Philadelphia (Rabbath Ammon)
+786|Amman. A Decapolis city on the edge of the desert.
+787|Arbela
+788|Irbid. A rural settlement in this period.
+789|Gaulane
+790|Sahm el-Jawlan. The village that gave the region its name.
+791|Counted in the Decapolis. Thousands of Jews were slaughtered in its gymnasium in 66.
+792|Ptolemais (Akko)
+793|A Roman colony since Claudius. The bridgehead of every Roman army that came from Syria.
+794|Sycaminum
+795|A small coastal town at the foot of Mount Carmel.
+796|Ecdippa
+797|The border of the Land of Israel for the commandments that depend on the land.
+798|The Ladder of Tyre
+799|The cliffs of Rosh Hanikra, the gateway to Phoenicia.
+800|Tomb of Memnon and the glass sands
+801|The sand of the Belus, raw material for the glass of Sidon.
+802|Tyre
+803|A free city, rich in purple dye. Its coin is the Temple shekel.
+804|Old Tyre
+805|The springs of Ras el-Ain that fed Tyre.
+806|Kedesh
+807|A fortified Tyrian village, "always at odds with the Galileans".
+808|Cana of Tyre
+809|A village in the hills of Tyre.
+810|Sarepta
+811|A town of potters and purple dye.
+812|City of Birds
+813|A small town between Tyre and Sidon.
+814|Sidon
+815|The city of glass. It did not harm its Jews in 66.
+816|Temple of Eshmun
+817|The temple of the healing god of Sidon.
+818|Porphyreon
+819|A shore village north of Sidon.
+820|Platana
+821|A Sidonian village where Herod's sons were hidden during their trial.
+822|Heldua
+823|A coast station.
+824|Berytus
+825|A Roman colony of legion veterans.
+826|Temple of Baal Marqod
+827|The temple of the "Lord of Dances" above Berytus.
+828|Temple on the summit of Hermon
+829|Qasr Antar, one of the highest temples in the Roman world.
+830|Chalcis in Lebanon
+831|The former kingdom of Chalcis. The place near Anjar is an estimate.
+832|A free city. The rebels burned it in 66, and it later drove off their attack.
+833|Gaza
+834|The end of the incense road. Attacked in 66.
+835|Harbour of Gaza
+836|The Nabatean incense harbour.
+837|Anthedon
+838|A coastal city, also called Agrippias. Destroyed in 66.
+839|Raphia
+840|According to Josephus, Syria begins here.
+841|Bitylion
+842|A station on the coast road to Egypt.
+843|Rhinocorura
+844|El-Arish. The border of Egypt and Syria.
+845|Gerar
+846|Tel Haror, a village at the edge of the Negev.
+847|Petra (Raqmu)
+848|Capital of the Nabateans in the days of Malichus II.
+849|Gaia
+850|Wadi Musa, the village at the mouth of the Siq.
+851|Beidha
+852|"Little Petra" and a Nabatean wine palace.
+853|Khirbet et-Tannur
+854|A mountaintop temple to the gods of grain and lightning.
+855|Khirbet edh-Dharih
+856|A village and wayside temple on the King's Highway.
+857|Thana
+858|A Nabatean road town.
+859|Phaino
+860|The copper mines of Faynan.
+861|Adrou
+862|A Nabatean settlement. The Roman camp is later.
+863|Zadagatta
+864|A station on the King's Highway.
+865|Sabra
+866|A suburb of Petra with a theatre and metalworking.
+867|Bir Madhkur
+868|A caravan station in the desert west of Petra.
+869|Hawara
+870|Humayma. A desert town with an aqueduct about 27 km long.
+871|Wadi Rum temple
+872|A temple of Allat below the cliffs.
+873|Aila
+874|The Nabatean harbour on the Red Sea.
+875|Timna
+876|Copper mines, with little activity in this period.
+877|Charachmoba
+878|A town on a cliff.
+879|Rabbathmoba
+880|The chief city of Moab.
+881|Dibon
+882|A Nabatean village and temple.
+883|Aroer on the Arnon
+884|A post above the Arnon canyon.
+885|Lehun
+886|On the edge of the Arnon.
+887|Madaba
+888|A mixed town on the border of Perea. The mosaic map will be made here only in the sixth century.
+889|Samaga
+890|One of the conquests of Hyrcanus, identified with es-Samik.
+891|Zoar
+892|A date oasis south of the Dead Sea.
+893|Dhat Ras
+894|A Nabatean temple on the plateau.
+895|Elusa
+896|The chief town of the Nabatean Negev.
+897|Oboda
+898|The temple of the divine king Obodas and a caravan station.
+899|Nessana
+900|A Nabatean station on the way to Sinai.
+901|Sobata
+902|An early Nabatean village. The houses seen today are Byzantine.
+903|Mampsis
+904|A Nabatean station on the way to the Arabah.
+905|Rehovot-in-the-Negev
+906|A Nabatean settlement that will grow in Byzantine times.
+907|Moa
+908|The incense station on the Arabah, between Petra and Gaza.
+909|Qatzra fort
+910|A fort of the incense road.
+911|Nekarot fort
+912|Mahmal Ascent fort
+913|A fort at the top of the climb out of the Ramon crater.
+914|Saharonim fort
+915|A Nabatean khan in the heart of the Ramon crater.
+916|Kadesh Barnea
+917|Springs. The southern border point of the land of Canaan in the Bible.
+918|Lysa
+919|A station on the road from Aila to Gaza.
+920|Bostra
+921|A growing northern centre of the Nabatean kingdom. Capital of the province of Arabia from 106.
+922|Salcha
+923|On the crater of an extinct volcano.
+924|Adraa
+925|Daraa, a crossroads.
+926|Umm el-Jimal
+927|A basalt village.
+928|Hebran
+929|A temple of Allat.
+930|Beth Hakerem

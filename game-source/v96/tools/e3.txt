@@ -1,0 +1,325 @@
+935|The bag is empty
+936|A letter to the Mount of Olives
+937|The journey is complete
+938|All quests
+939|· in the morning
+940|Hide the goal on screen
+941|Mark the goal in the world
+942|My bag
+943|Trading hours in the game are 06:00 to 18:00. The prices and characters serve the story.
+944|Progress is saved in this browser.
+945|Progress cannot be saved while storage is blocked.
+946|Start over
+947|Reset the quests, bag and coins? The places you discovered will be kept.
+948|Reset the journey
+949|Cancel
+950|prutot ·
+951|Not enough coins or room in the bag. You can help me with the work or sell me spare goods.
+952|You received
+953|. Safe travels!
+954|Thank you, I will add it to the shelf.
+955|On the hot wall
+956|Good, the oven wall bakes the bread quickly. Here is the loaf for Miriam.
+957|Inside the embers
+958|The dough will burn that way. Look at the oven and think where to press the loaf.
+959|The clay weights
+960|Exactly. The weights pull the threads down. Here is a strong strap for the jar.
+961|The weft stick
+962|The stick carries the weft from side to side. Look for what hangs at the bottom of the loom.
+963|The couriers' race
+964|The weavers' seal
+965|I will take the jar
+966|Thank you. Watch both handles. It took us three tries to get them out whole.
+967|Buy bread · 2 prutot
+968|Help with the baking
+969|Which part of the oven will you press the dough to?
+970|I will try to answer
+971|Draw water
+972|The jar is full. Leave the strap tied to the rope. Miriam waits in the court east of the southern pool.
+973|Hand over the water and bread
+974|Take four prutot and the sealed letter. Ride out by the eastern gate and cross the Kidron.
+975|Hand over the letter
+976|Thank you! Here are six prutot and an olive seal. Stay here a moment longer. At sunset the light paints Jerusalem gold.
+977|Buy ·
+978|for
+979|Sell ·
+980|coins
+981|Watch the sunset
+982|About the craft
+983|My quests
+984|Closed ·
+985|You crossed the Kidron · the letter is on its way to the Mount
+986|Joseph the cloth merchant
+987|Leave the lookout
+988|View the Sanctuary
+989|Examine the fountain
+990|Open the chest
+991|Joseph's secret
+992|Aim the circle at the Sanctuary and keep it in the centre
+993|Hold it in the centre
+994|Look right
+995|Look left
+996|Look down
+997|Look up
+998|The line of the roofs
+999|The song of the water
+1000|◆  Vine
+1001|◆  Six streams
+1002|Facing the Sanctuary, on the stone at the edge of the roof, a cluster of grapes is carved. Beside it are the words "The fruit first, the water after it".
+1003|Through the six jets you notice a familiar mark on the rim of the basin. On a potsherd beside it are six dots.
+1004|You have both signs. Now you can solve the seal of the chest at the cloth stall.
+1005|The clue is in the journal. You can go on to it later too.
+1006|Continue to
+1007|Keep roaming freely
+1008|At the cloth stall
+1009|Cloth stall
+1010|To the stairs
+1011|Leave the court
+1012|To the street
+1013|No markers · clues in the journal
+1014|The goal is marked on the map in a straight line
+1015|You have arrived ·
+1016|The sign in the water
+1017|Rumour has it that the dots on the seal are as many as the jets of water. How many jets pour into the pool?
+1018|The marks on the sherd do not match. Look again, also at the edges of the basin.
+1019|See the whole fountain
+1020|Scan the basin from right to left
+1021|The weavers' chest
+1022|Two rings turn on the olive wood lid. Press each one to change its sign, then press the seal.
+1023|Pomegranate
+1024|Vine
+1025|Olive
+1026|Change the fruit
+1027|Change the number of dots
+1028|"The fruit first, the water after it"
+1029|Press the seal
+1030|The rings stopped.
+1031|Remember the carving on the roof.
+1032|Remember the number of streams in the court.
+1033|◆   The chest is open
+1034|Under a folded cloth lies the family seal. Joseph fastens a cluster brooch to your cloak and entrusts you with the couriers' route from the roof to the bridge.
+1035|To the couriers' route
+1036|Back to the street
+1037|Read the clues
+1038|Done  ◆  Cluster brooch
+1039|of 2 clues  ·  in any order
+1040|The family seal is back in Joseph's hands. The brooch is fastened to the cloak of both characters.
+1041|Simon, find out who can open the chest left with us before the gates were closed. Only the household knew the two signs.
+1042|Hanoch, a sealed chest of a weavers' family has reached me. They left a sign on a roof facing the Sanctuary and a sign in the court where the water sings. Help me open it.
+1043|Across the Street of the Weavers
+1044|◆  Vine · the fruit first
+1045|To the weavers' roof
+1046|◆  Six streams · the water after it
+1047|To the fountain court
+1048|Return to Joseph
+1049|The stairs to the roof are at the west end of the street. For the court turn south before the bridge, then east down the slope. You can find the signs without tracking too.
+1050|Turn off road hints
+1051|Turn on road hints
+1052|Free roaming
+1053|The end of the emperor's sacrifice
+1054|Summer of 66, month of Av
+1055|To the Court of Israel
+1056|Eleazar ben Hananiah, captain of the Temple, persuaded the priests on duty to accept no more offerings from a foreigner. This ended the sacrifice made for the emperor's welfare, and it became the foundation of the war. Go to the Court of Israel, facing the altar.
+1057|Priests and townsmen crowded into the court. The leaders of the people and the chief priests tried to turn the rebels back, but they would not listen. The city was divided: the peace party held the Upper City, and the rebels held the Temple and the Lower City.
+1058|Jewish War 2.409–424
+1059|The burning of the archive
+1060|Av 66
+1061|To the house of the High Priest
+1062|The rebels, and the Sicarii with them, broke into the Upper City. They set fire to the house of Hananiah the high priest and the palaces of Agrippa and Berenice, and burned the city archive to destroy the debt bonds. Go to the house of the High Priest in the Herodian Quarter.
+1063|Fire took hold of the houses of the rich. The debt bonds went up in smoke, and the peace party fled to the palace and the tunnels.
+1064|Jewish War 2.425–429
+1065|The capture of Antonia
+1066|The next day, 15 Av
+1067|To the Antonia Fortress
+1068|The next day the rebels attacked the Antonia Fortress at the corner of the Temple Mount. After a siege of two days they took it, killed the Roman garrison and set it on fire. Go to the fortress.
+1069|Antonia is burning. The way from the Temple to the royal palace is open.
+1070|Jewish War 2.430
+1071|The siege of the towers
+1072|Av–Elul 66
+1073|To the towers of Phasael and Hippicus
+1074|Menahem ben Judah the Galilean came from Masada with arms from Herod's armoury and led the siege of Herod's palace. The king's soldiers left under terms, and the Romans withdrew to the three towers: Hippicus, Phasael and Mariamne. Go to the towers at the north-west corner of the Upper City.
+1075|The Romans, commanded by Metilius, asked to surrender. Josephus tells that the rebels broke their promise and slaughtered them, a black day that brought mourning on the city.
+1076|Jewish War 2.431–456
+1077|Cestius Gallus on Mount Scopus
+1078|Autumn of 66
+1079|To Mount Scopus
+1080|Cestius Gallus, governor of Syria, marched on Jerusalem with the Twelfth Legion. Near Gibeon the Jews came out against him, led by the heroes Josephus names: Monobazus and Cenedaeus, kinsmen of the king of Adiabene, Niger of Perea and Silas the Babylonian. Simon bar Giora fell on the rear of the army at the ascent of Beth Horon and carried off many pack animals. Then Cestius camped on Mount Scopus, north of the city. He attacked the northern wall of the Temple, and suddenly withdrew. Leave the city for Mount Scopus.
+1081|From the mountain you see the Roman camp packing up. The army withdraws by the road of Gibeon and Beth Horon, and the rebels go after it.
+1082|Jewish War 2.517–545
+1083|The ambush at the ascent of Beth Horon
+1084|8 Marheshvan
+1085|To Lower Beth Horon
+1086|On the narrow descent of Beth Horon the Roman army was attacked from every side. The Romans abandoned the siege engines and the baggage. Go down the ascent from Upper Beth Horon to Lower Beth Horon.
+1087|According to Josephus about five thousand three hundred foot soldiers and four hundred and eighty horsemen fell. The abandoned siege engines were brought to Jerusalem, and the rebels returned to the city singing.
+1088|Jewish War 2.546–555
+1089|Assembly on the Temple Mount
+1090|End of 66
+1091|To the Temple Mount
+1092|On their return Eleazar ben Simon brought the Romans' spoils and money. The rebels gathered in the Temple and chose commanders for the war: Joseph ben Gorion and Ananus the high priest for Jerusalem, and Josephus ben Matthias for Galilee. Return to the Temple Mount.
+1093|The war has only begun. Four years later Jerusalem will stand under siege. Here ends the journey of Simon bar Giora in the year 66. Four years later he will be among the leaders of besieged Jerusalem, and in 71 he will be led through Rome in the triumph of Vespasian and Titus.
+1094|Jewish War 2.562–568
+1095|Upper Beth Horon
+1096|Road to Revolt · 66
+1097|Josephus,
+1098|The events and places follow Josephus. All the people named here are historical.
+1099|Back to the journal
+1100|Chapter
+1101|Hide the goal
+1102|The events and places follow Josephus, The Jewish War, book 2. All the people named here are historical.
+1103|· done
+1104|Quest journal
+1105|Simon bar Giora  ·  Jewish fighter
+1106|Hanoch  ·  Jewish pilgrim
+1107|Back to the race
+1108|End the race
+1109|Done · after Josephus
+1110|Jewish fighter · chapter
+1111|Journeys
+1112|Lost on the way · done
+1113|Pilgrimage, tales of the road and automatic riding
+1114|Done · cluster brooch
+1115|Lookout and environment puzzle ·
+1116|of 2 clues
+1117|The blue thread
+1118|Done · wool tassel for the bag
+1119|Tailing in the alley · blend into the crowd
+1120|Trade, craft and riding ·
+1121|of 7 stages
+1122|Personal best ·
+1123|seconds
+1124|A running challenge from the roof to the bridge
+1125|Opens when you find the weavers' seal
+1126|At any stage you can leave the path and come back. The characters, quests and stories are fictional.
+1127|Browser storage is blocked.
+1128|Roam without guidance
+1129|My bag ·
+1130|Between the cloths
+1131|Facing the merchant
+1132|Past the stalls
+1133|The bridge entrance
+1134|Finish at the bridge
+1135|Go down from the weavers' roof by the stairs, cross the street and pass between the cloth flags to the middle of the bridge. The clock starts at the first step. Try to beat 40 seconds.
+1136|s
+1137|Pass the seven stations on foot in order. Riding or fast travel will stop the race.
+1138|Reach the roof and start
+1139|The race was stopped
+1140|Off you go
+1141|New personal best
+1142|The errand is done
+1143|You arrived before the gate closed.
+1144|Race again
+1145|Go on from the bridge
+1146|Resume tracking
+1147|Stop tracking
+1148|Done · you can try again
+1149|Tailing quest · Street of the Weavers
+1150|Joseph's apprentice is carrying a gift to his sister. He bets that no one can follow him to the meeting place. Look for a golden tunic and a ball of blue wool in his hand.
+1151|Follow him at about 8 to 15 metres. When he looks back, keep your distance or stand next to a passer-by to blend into the crowd. Stay on foot.
+1152|To the Street of the Weavers to start tailing
+1153|Back to the journal
+1154|Look for the ball of blue wool
+1155|The gift has arrived
+1156|The apprentice and the wool
+1157|◆  A woven blue thread
+1158|"You followed me all the way to the bridge!" The apprentice smiles and ties a blue thread to your bag. Beside him his sister opens the cloth he made for her.
+1159|Go on to the bridge
+1160|This time the apprentice won the bet. Try to stay about ten metres behind him. When he stops and turns, step back a little more or stand next to a passer-by.
+1161|Try again
+1162|Back to roaming
+1163|The tailing ended when you mounted the horse
+1164|Go to the apprentice
+1165|Start walking
+1166|The distance is growing
+1167|Exposure
+1168|You blend into the crowd
+1169|The apprentice turns round
+1170|Meeting the apprentice
+1171|Lucius the scribe
+1172|Malchus of Petra
+1173|Tamar of Cyrene
+1174|For the feast I copied lists of goods in Greek. Today three merchants asked me to check the tax sums again. Each of them heard a different rumour.
+1175|What do they say about the governor?
+1176|Some fear Florus, and some only want to get through the feast quietly. I write in the document what I was paid for, and leave the rumours in the street.
+1177|I brought small bags of spices from Petra. On the way I work out how much room will be left on the animals going back. Here they offer me woollen cloth.
+1178|How do you understand each other?
+1179|At home and with the buyers we do not always speak the same tongue. When we come to the price, I put the coins on the table and count them in front of him.
+1180|At home in Cyrene we read together about Jerusalem. Now we are here, and the whole family stops every few steps to see what hides between the roofs.
+1181|Where will you sleep tonight?
+1182|My cousin went ahead to look for a guest room near the synagogue. He said I can ask the way there in Greek.
+1183|My name is Judith. We came from Alexandria by sea. My brother said we would stay together, but since we stopped at the market measures I have already lost him twice.
+1184|What did you see in the market?
+1185|A man asked for a measure of oil, and the seller showed him the hollow in the stone. It is good to have a measure that everyone knows.
+1186|When the street is full, what one loses another finds. Stand here a moment and you will hear how many people are looking for each other.
+1187|How is lost property returned?
+1188|The finder announces what was found. Whoever lost it must give a sign that the finder kept secret.
+1189|By these steps we go up to the Mount. I waited here for my sister so that we could go up together.
+1190|Where did you come from?
+1191|From Alexandria. My mother asked us to remember every step so that we can tell her at home.
+1192|Lost on the way · the lily brooch is on your bag
+1193|Continue from the current point
+1194|End the journey and keep roaming freely
+1195|· about
+1196|Choose a journey and the character sets out. You can drag the view, stop on the way or take over the movement. On a keyboard press R to continue.
+1197|Tales of the road
+1198|Meet Judith in the market
+1199|Continue from the market to the announcer
+1200|Continue from the announcer to the Hulda Gates
+1201|Continue from the Hulda Gates to the Temple court
+1202|Lost on the way
+1203|of 4
+1204|Lost on the way is complete · the lily brooch is on the bag
+1205|Voices in the Street of the Weavers
+1206|Three meetings on the way to the bridge and the Temple
+1207|Continuous routes
+1208|Pilgrimage
+1209|From the southern pools through the Hulda Gates to the Temple
+1210|By way of the Great Bridge
+1211|From the Street of the Weavers to the Court of Israel
+1212|The court, the cistern and the mosaic room
+1213|Over the dam to the court of the basins
+1214|The way to the fountain
+1215|Down the valley to the dining court
+1216|Above the weavers' roofs
+1217|The stone stairs and a view of the Sanctuary
+1218|On horseback
+1219|Ride to the Mount of Olives
+1220|Through the Kidron and the groves · about 990 m
+1221|From the Mount of Olives past the watch hut and the stone steps to the well
+1222|From the well to Jerusalem
+1223|A long ride through the groves, the Mount of Olives and the Kidron crossing
+1224|Facing the walls of Jerusalem
+1225|A ride back from the Mount of Olives to the eastern gate
+1226|The Theodotus inscription from Jerusalem mentions, in Greek, lodging for guests. The tale of the basket is inspired by a later tradition about announcing lost property. The place of Nathan and the meeting with a merchant from Petra are part of the story. Press the name of a place to see its sources.
+1227|Journeys start at the marked starting point. The stories take place on an imagined feast morning in 66 CE. The conversations and characters are fictional.
+1228|Saving is available for the current meeting only.
+1229|Quests and bag
+1230|The journey has begun · moving by hand pauses the walk
+1231|Continue the journey
+1232|Goodbye
+1233|My brother Alexander lost a basket in the market. We tied two crimson threads to the handle. If someone announces a found basket, could you ask about it for him? He is waiting near the Hulda Gates.
+1234|I will go up to the announcer
+1235|Thank you. Do not forget the two crimson threads. The announcer stands further up the stepped street.
+1236|A basket was found near the measuring table. What sign did its owner leave on the handle?
+1237|A blue glass bead
+1238|Two crimson threads
+1239|A braided leather strap
+1240|That is the basket. Give it to Alexander. Among the figs I also found a small lily brooch.
+1241|That sign is not here. Judith tied a pair of threads to the handle. Which colour did she mention?
+1242|Judith sent you? I wove this basket for my mother. I looked for it all the way from the market.
+1243|Return the basket to Alexander
+1244|That is our basket! Take the lily brooch. From here we will go up to the Temple court by the covered passage.
+1245|I will come back later
+1246|The stepped street in the City of David
+1247|The Lower City and the Tyropoeon Valley
+1248|The Jewish War, book 5
+1249|The Third Wall at the Russian Compound
+1250|The stages of Wilson's Arch
+1251|A street near the south-west corner of the Temple Mount
+1252|The drainage channel under the street
+1253|The pilgrim road and the southern pool
+1254|Siloam or Solomon's Pool
+1255|The new excavations at Birket al-Hamra
+1256|The mosaics in the Herodian Quarter
+1257|A stone seal and house stucco decoration
+1258|Excavations near the Triple Gate
+1259|Mishnah, Middot 4:7
