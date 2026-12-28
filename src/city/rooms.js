@@ -1,12 +1,12 @@
 'use strict';
 // Houses you can walk into. Every open doorway in the city (window.__doorways) and every village house with a yard door
 // (window.__villageKit) leads to a room built on the spot from its place, so the same door always opens on the same home.
-// The room stands 300 m under its own door: nothing has to be loaded, and while the player is inside only the room is drawn.
+// While the player is inside, the room stands 300 m under its own door and only the room is drawn. Going in and out: passage.js.
 // What stands in the rooms follows finds and texts: the Burnt House and the Herodian Quarter (Avigad), village houses at
 // Kiryat Sefer and Gamla, the workshop at Hizma, and the Mishnah's lists of household work. The families are invented.
 (() => {
 const THREE = window.THREE, phone = matchMedia('(pointer: coarse)').matches, $id = (id) => document.getElementById(id);
-const DEEP = -300, PI2 = Math.PI * 2, H = window.__room = { on: false, out: null, group: null, data: null, near: null };
+const DEEP = -300, PI2 = Math.PI * 2, H = window.__room = { on: false, inside: false, pass: false, out: null, group: null, data: null, near: null };
 const hash = (a, b = 0) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
 
 // ---------- materials: photo-scanned sets, tinted per vertex ----------
@@ -15,10 +15,10 @@ function material(k) {
   if (!mats) {
     const L = new THREE.TextureLoader(), an = phone ? 2 : 6;
     const set = (dir, mean, rough, normal = 1) => {
-      const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: rough, side: THREE.DoubleSide }), put = (key, t, srgb) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = an; if (srgb) t.colorSpace = THREE.SRGBColorSpace; m[key] = t; m.needsUpdate = true; };
+      const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: rough, side: THREE.DoubleSide }), got = () => { m.wants--; }, put = (key, t, srgb) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = an; if (srgb) t.colorSpace = THREE.SRGBColorSpace; m[key] = t; m.needsUpdate = true; got(); }; m.wants = 2;
       const lin = mean.map((v) => Math.pow(v / 255, 2.2)), g = lin[0] * 0.3 + lin[1] * 0.59 + lin[2] * 0.11;
-      L.load('pbr/' + dir + '/diff.webp', (t) => { m.color.setRGB(0.55 / lin[0] * 0.8 + 0.11 / g, 0.55 / lin[1] * 0.8 + 0.11 / g, 0.55 / lin[2] * 0.8 + 0.11 / g, THREE.LinearSRGBColorSpace); put('map', t, true); });
-      L.load('pbr/' + dir + '/nor.webp', (t) => { m.normalScale = new THREE.Vector2(normal, normal); put('normalMap', t); });
+      L.load('pbr/' + dir + '/diff.webp', (t) => { m.color.setRGB(0.55 / lin[0] * 0.8 + 0.11 / g, 0.55 / lin[1] * 0.8 + 0.11 / g, 0.55 / lin[2] * 0.8 + 0.11 / g, THREE.LinearSRGBColorSpace); put('map', t, true); }, undefined, got);
+      L.load('pbr/' + dir + '/nor.webp', (t) => { m.normalScale = new THREE.Vector2(normal, normal); put('normalMap', t); }, undefined, got);
       return m;
     };
     const plain = (rough, metal = 0) => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: rough, metalness: metal, side: THREE.DoubleSide });
@@ -96,7 +96,7 @@ function shell(K, S, look) {
       const side = (a, b) => { const p0 = at(...a, 0), p1 = at(...b, 0), q0 = at(...a, -T), q1 = at(...b, -T), g2 = new THREE.BufferGeometry(); g2.setAttribute('position', new THREE.Float32BufferAttribute([...p0, ...p1, ...q0, ...q1], 3)); g2.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(8), 2)); g2.setIndex([0, 1, 2, 1, 3, 2]); g2.computeVertexNormals(); K.add('plaster', g2, lit, 0, 0, 0, null, { flat: true }); };
       side([h[0], h[1]], [h[0], h[3]]); side([h[2], h[1]], [h[2], h[3]]); side([h[0], h[3]], [h[2], h[3]]); side([h[0], h[1]], [h[2], h[1]]); }
   };
-  const door = [-0.62, -0.12, 0.62, 2.08], win = [S.winU - 0.28, 1.72, S.winU + 0.28, 2.22];
+  const door = [-S.hw, -0.12, S.hw, S.hh], win = [S.winU - 0.28, 1.72, S.winU + 0.28, 2.22];
   wall(W, [door], (u, y, k) => [u, y, -k * -1], [0, 0, 1]);
   wall(W, S.winSide === 0 ? [win] : [], (u, y, k) => [u, y, D - k], [0, 0, -1]);
   wall(D, S.winSide === 1 ? [win] : [], (u, y, k) => [W / 2 - k, y, D / 2 + u], [-1, 0, 0]);
@@ -104,13 +104,11 @@ function shell(K, S, look) {
   { // floor
     const g = new THREE.PlaneGeometry(W + 0.1, D + 0.9, phone ? 12 : 24, phone ? 12 : 24); g.rotateX(-Math.PI / 2); const p = g.attributes.position; if (!look.paved) for (let i = 0; i < p.count; i++) p.setY(i, wob(p.getX(i), p.getZ(i), 2) * 0.5); g.computeVertexNormals();
     K.add(look.paved ? 'stone' : 'earth', g, look.floor, 0, 0, D / 2 - 0.4, null, { uv: look.paved ? 0.6 : 0.4 }); }
-  K.slab('stone', 1.24, 0.09, 0.5, mul(C.chalk, 0.8), 0, -0.03, -0.3, null, { flat: true }); // the threshold, worn by feet
-  K.slab('stone', 1.7, 0.24, 0.16, mul(C.chalk, 0.75), 0, 2.08, 0.0); // lintel
+  K.slab('stone', S.hw * 2, 0.09, 0.5, mul(C.chalk, 0.8), 0, -0.03, -0.3, null, { flat: true }); // the threshold, worn by feet
+  K.slab('stone', S.hw * 2 + 0.46, 0.24, 0.16, mul(C.chalk, 0.75), 0, S.hh, 0.0); // lintel
   // ceiling: poles across the room, reeds over them, packed clay above
   { const g = new THREE.PlaneGeometry(W, D, 6, 6); g.rotateX(Math.PI / 2); K.add('wood', g, mul(C.straw, 0.5), 0, Hh, D / 2, null, { uv: 1.6 }); const n = Math.round(D / 0.62); for (let i = 0; i < n; i++) { const z = (i + 0.5) * D / n, r = 0.075 + 0.025 * hash(i, seed); K.rod('wood', r, r * 1.1, W + 0.1, mul(C.wood, 0.55 + 0.3 * hash(i, seed + 3)), 0, Hh - r - 0.02, z, [0, 0, Math.PI / 2], 9); } }
   K.box('earth', W + 1.4, 0.3, D + 1.2, C.floor, 0, -0.38, D / 2 - 0.1); K.box('earth', W + 1.4, 0.3, D + 1.4, C.floor, 0, Hh + 0.02, D / 2); for (const a of [-1, 1]) for (const z of [-0.34, D + 0.34]) K.box('earth', 0.6, Hh + 0.4, 0.6, C.floor, a * (W / 2 + 0.33), -0.2, z); // packed earth outside, so no light leaks in at the seams
-  // the leaf of the door stands open against the wall
-  for (let i = 0; i < 5; i++) K.slab('wood', 0.055, 1.98, 0.23, mul(C.wood, 0.75 + 0.35 * hash(i, seed + 7)), 0.7, 0.03, 0.16 + i * 0.235); for (const y of [0.4, 1.55]) K.slab('wood', 0.05, 0.11, 1.12, mul(C.wood, 0.6), 0.745, y, 0.63); K.solid(0.72, 0.62, 0.12, 1.2, 2);
   // the light of the window
   const wc = [S.winU, 1.97], at = S.winSide === 0 ? [wc[0], wc[1], D + T] : S.winSide === 1 ? [W / 2 + T, wc[1], D / 2 + wc[0]] : [-W / 2 - T, wc[1], D / 2 + wc[0]]; S.winAt = at;
   { const g = new THREE.PlaneGeometry(0.9, 0.8); if (S.winSide) g.rotateY(Math.PI / 2); S.skyMat = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, toneMapped: false }); const m = new THREE.Mesh(g, S.skyMat); m.position.set(...at); S.group.add(m); }
@@ -291,7 +289,7 @@ const GLASS = [-235.2, -426.3]; // the one glass workshop: the city door nearest
 let doors = [], doorN = -1, kitN = -1;
 function listDoors() {
   const city = window.__doorways || [], kits = window.__villageKit || {}, kn = Object.keys(kits).length; if (city.length === doorN && kn === kitN) return; doorN = city.length; kitN = kn;
-  doors = city.map((d) => ({ x: d[0], y: d[1], z: d[2], nx: d[5], nz: d[6] }));
+  doors = city.map((d) => ({ x: d[0], y: d[1], z: d[2], nx: d[5], nz: d[6], open: true }));
   for (const id in kits) for (const c of kits[id].comps || []) { const cs = Math.cos(c.r), sn = Math.sin(c.r), v = 4.02, u = c.door || 0; doors.push({ x: c.x + u * cs + v * sn, y: c.y + 0.25, z: c.z - u * sn + v * cs, nx: -sn, nz: -cs, farm: true }); } // the broad room across the back of the yard
   for (const id in kits) for (const q of kits[id].doors || []) doors.push({ ...q, farm: id !== 'jerusalem' }); // houses without a yard
   let best = null; for (const d of doors) if (!d.farm && (!best || Math.hypot(d.x - GLASS[0], d.z - GLASS[1]) < Math.hypot(best.x - GLASS[0], best.z - GLASS[1]))) best = d; if (best) best.kind = 'glass';
@@ -299,15 +297,15 @@ function listDoors() {
 const kindOf = (d) => { if (d.kind) return d.kind; if (d.farm) return 'farm'; const q = hash(Math.round(d.x * 2), Math.round(d.z * 2)); if (d.z < -330) return q < 0.6 ? 'priest' : q < 0.75 ? 'school' : q < 0.88 ? 'store' : 'stonecutter'; return ['weaver', 'baker', 'potter', 'stonecutter', 'school', 'store', 'weaver', 'baker'][Math.floor(q * 8)]; };
 
 // ---------- building one room ----------
-function build(d) {
+function build(d, door) {
   const kind = kindOf(d), seed = hash(Math.round(d.x * 3), Math.round(d.z * 3)), n = Math.hypot(d.nx, d.nz) || 1, nx = d.nx / n, nz = d.nz / n, rich = kind === 'priest';
   const W = (rich ? 6.4 : 5.2) + 0.7 * seed, D = (rich ? 6.4 : 5.6) + 0.5 * hash(seed, 2), Hh = rich ? 3.3 : 2.85, a = Math.atan2(-nx, -nz), group = new THREE.Group();
-  group.position.set(d.x, DEEP, d.z); group.rotation.y = a;
-  const S = { kind, seed, group, lamps: [], fires: [], winSide: kind === 'school' || kind === 'store' || kind === 'priest' ? 1 : [0, 1][Math.floor(hash(seed, 5) * 2)], winU: 0.3, W, D, Hh, d, nx, nz, ca: Math.cos(a), sa: Math.sin(a), people: [] };
+  const ca = Math.cos(a), sa = Math.sin(a), back = door.rec - LEAF, ox = d.x - nx * back + door.cx * ca, oz = d.z - nz * back - door.cx * sa; group.position.set(ox, d.y + door.b, oz); group.rotation.y = a; // the leaf of the room hangs exactly where the door of the street is
+  const S = { kind, seed, group, lamps: [], fires: [], winSide: kind === 'school' || kind === 'store' || kind === 'priest' ? 1 : [0, 1][Math.floor(hash(seed, 5) * 2)], winU: 0.3, W, D, Hh, d, nx, nz, ca, sa, door, y: d.y + door.b, hw: door.w / 2, hh: door.h, people: [] };
   if (kind === 'weaver') S.winSide = 0, S.winU = -1.4; if (kind === 'potter' || kind === 'stonecutter' || kind === 'glass') S.winSide = 1, S.winU = 0.6; if (kind === 'baker') S.winSide = 1, S.winU = -1.2; if (kind === 'farm') S.winSide = 0, S.winU = 1.2; if (kind === 'school') S.winU = -0.6; if (kind === 'priest') S.winU = 1.5; if (kind === 'store') S.winU = -1.2;
-  const K = Kit(W, D, Hh); shell(K, S, LOOK[kind]); S.folk = homes[kind](K, S); S.solids = K.solids; S.looks = K.looks; K.done(group);
+  const K = Kit(W, D, Hh); shell(K, S, LOOK[kind]); leaf(S, K); S.folk = homes[kind](K, S); S.solids = K.solids; S.looks = K.looks; K.done(group);
   for (const [x, y, z] of S.lamps) { const g = new THREE.PlaneGeometry(0.03, 0.07), m = new THREE.Mesh(g, flameMat()); m.position.set(x, y + 0.03, z); m.userData.flame = true; group.add(m); }
-  S.toWorld = (x, z) => [d.x + x * S.ca + z * S.sa, d.z - x * S.sa + z * S.ca]; S.toLocal = (X, Z) => { const u = X - d.x, v = Z - d.z; return [u * S.ca - v * S.sa, u * S.sa + v * S.ca]; };
+  S.toWorld = (x, z) => [ox + x * S.ca + z * S.sa, oz - x * S.sa + z * S.ca]; S.toLocal = (X, Z) => { const u = X - ox, v = Z - oz; return [u * S.ca - v * S.sa, u * S.sa + v * S.ca]; };
   return S;
 }
 let fm = null; const flameMat = () => fm || (fm = new THREE.ShaderMaterial({ uniforms: { uT: { value: 0 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: 'uniform float uT; varying vec2 v; void main(){ v = uv; vec4 c = modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0); c.xy += vec2(position.x * (1.0 + 0.1 * sin(uT * 13.0)) + sin(uT * 7.0) * 0.004 * uv.y, position.y * (1.0 + 0.12 * sin(uT * 9.0))); gl_Position = projectionMatrix * c; }', fragmentShader: 'varying vec2 v; void main(){ float x = abs(v.x - 0.5) * 2.0, w = sqrt(max(0.0, v.y)) * (1.0 - v.y) * 2.3, a = smoothstep(w, w * 0.3, x) * step(0.01, w); gl_FragColor = vec4(mix(vec3(1.0, 0.36, 0.06), vec3(1.0, 0.82, 0.42), a) * a * 5.0, a); }' }));
@@ -318,57 +316,39 @@ function settle(S) {
   for (const f of S.folk) {
     const [x, z] = S.toWorld(f.x, f.z), [fx, fz] = S.toWorld(...f.face), app = f.who === 'woman' ? [1, 4, 7, 13][S.seed * 4 | 0] : f.who === 'elder' ? 21 : f.who === 'kid' ? (f.girl ? 1 : 2) : f.young ? 12 : [3, 6, 9, 15][S.seed * 4 | 0];
     const act = rest && ['weave', 'grind', 'knead', 'turn', 'carve', 'spin', 'write', 'blow', 'stoke'].includes(f.act) ? (f.sit != null ? 'rest' : null) : f.act; // on the Sabbath no work is done
-    const n = { x, z, y: DEEP, visualY: DEEP, id: 900 + crowd.length, kind: f.who === 'priest' ? 'priest' : 'local', home: [x, z], path: null, index: 0, phase: 0, angle: Math.atan2(fx - x, z - fz), look: 0, wave: 0, wait: 1e9, vx: 0, vz: 0, gait: 0, grace: 0, s: f.who === 'kid' ? 0.64 : 0.98, pace: 1, cool: 1e9, stuck: 0, color: f.who === 'priest' ? ivory : f.who === 'woman' ? [0x7a3b3a, 0x3d5a78, 0x8a6a3c, 0x5e6b45][S.seed * 4 | 0] : [0xcbb28a, 0x8a5a3a, 0x6f7a52, 0xa88a5c, 0x7c4a3c, 0x5a6478][(S.seed * 11 + S.people.length * 2 | 0) % 6], talk: 0, chat: 0, buddy: null,
+    const n = { x, z, y: S.y, visualY: S.y, id: 900 + crowd.length, kind: f.who === 'priest' ? 'priest' : 'local', home: [x, z], path: null, index: 0, phase: 0, angle: Math.atan2(fx - x, z - fz), look: 0, wave: 0, wait: 1e9, vx: 0, vz: 0, gait: 0, grace: 0, s: f.who === 'kid' ? 0.64 : 0.98, pace: 1, cool: 1e9, stuck: 0, color: f.who === 'priest' ? ivory : f.who === 'woman' ? [0x7a3b3a, 0x3d5a78, 0x8a6a3c, 0x5e6b45][S.seed * 4 | 0] : [0xcbb28a, 0x8a5a3a, 0x6f7a52, 0xa88a5c, 0x7c4a3c, 0x5a6478][(S.seed * 11 + S.people.length * 2 | 0) % 6], talk: 0, chat: 0, buddy: null,
       appearance: app, group: f.who === 'kid' ? 'kid' : f.who === 'priest' ? undefined : 'villager', kid: f.who === 'kid' || undefined, combat: 'room', room: true, name: f.name, line: f.line, trade: f.trade };
     Object.defineProperty(n, 'talk', { get: () => (n === speaking ? 36 : 0), set() {} }); n.face0 = n.angle; if (act || f.sit != null || f.kneel) n.house = { act, sit: f.kneel && !act ? 0 : f.sit, kneel: f.kneel && act ? 1 : 0 }; crowd.push(n); S.people.push(n);
   }
 }
 
-// ---------- going in and out ----------
+// ---------- the night's sleep, and the picture of the street for the view out of the room ----------
 const veil = document.createElement('div'); veil.id = 'rVeil'; veil.style.cssText = 'position:fixed;inset:0;background:#060403;opacity:0;pointer-events:none;transition:opacity .32s;z-index:35'; document.body.append(veil);
 let busy = false, wantShot = null, shotRT = null;
-let frames = 0; const drawn = async (n) => { const f = frames + n; for (let i = 0; i < 100 && frames < f; i++) await wait(50); }; // so that the old picture is never seen when the veil lifts
+let frames = 0;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-async function enter(d) {
-  if (busy || H.on) return; const m = hour * 60; if (hour > 22.5 || hour < 4.5) { toast('הבית ישן. חזרו אחרי עלות השחר.'); return; }
-  busy = true; clearInput(); p.pace = 0; if (typeof stopTour === 'function') stopTour(); window.__sound?.bolt?.(); wantShot = d; veil.style.opacity = 1; await wait(360); // the street is photographed from the door for the view out of the room
-  for (let i = 0; i < 60 && wantShot; i++) await wait(30);
-  try {
-    const S = build(d); H.data = S; H.group = S.group; H.out = { x: d.x + S.nx * 0.95, y: p.y, z: d.z + S.nz * 0.95, yaw: Math.atan2(S.nx, -S.nz) }; window.__scene.add(S.group); settle(S); H.on = true;
-    { const g = new THREE.PlaneGeometry(3.4, 3.4), v = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map: shotRT ? shotRT.texture : null, toneMapped: false })); v.position.set(0, 1.5, -1.15); v.scale.x = -1; v.material.side = THREE.DoubleSide; S.group.add(v); S.view = v; }
-    const [x, z] = S.toWorld(0, 1.6); p.x = x; p.z = z; p.y = DEEP; p.vy = 0; p.gait = 0; yaw = p.heading = Math.atan2(-S.nx, S.nz); pitch = 0.02; S.keep = distance; distance = 2.1; camAuto.free = 1; camAuto.tilt = 0; const c = window.__light.sun.shadow.camera; S.span = c.right; c.left = c.bottom = -6.4; c.right = c.top = 6.4; c.updateProjectionMatrix();
-    toast(TITLE[S.kind]); const seen = new Set((localStorage.getItem('house.homes') || '').split('|').filter(Boolean)), key = Math.round(d.x) + ',' + Math.round(d.z); if (!seen.has(key)) { seen.add(key); try { localStorage.setItem('house.homes', [...seen].join('|')); } catch {} window.__prog?.add('lore', 1); } H.count = seen.size;
-  } catch (e) { console.error('room', e); drop(); }
-  await drawn(3); veil.style.opacity = 0; busy = false;
-}
-function drop() { // take the room apart
-  const S = H.data; H.on = false; job = null; p.house = null; if (!S) return; if (speaking && speaking.room) endChat();
-  for (const n of S.people) { const i = crowd.indexOf(n); if (i >= 0) crowd.splice(i, 1); }
-  window.__scene.remove(S.group); S.group.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); if (S.live) for (const o of S.live.children) o.material.dispose(); S.skyMat.dispose(); if (S.mosaic) { S.mosaic.map.dispose(); S.mosaic.dispose(); } if (S.view) S.view.material.dispose();
-  if (S.span) { const c = window.__light.sun.shadow.camera; c.left = c.bottom = -S.span; c.right = c.top = S.span; c.updateProjectionMatrix(); } if (S.keep) distance = S.keep; H.data = H.group = null; say.hidden = true;
-}
-async function leave() {
-  if (busy || !H.on) return; busy = true; clearInput(); p.pace = 0; window.__sound?.bolt?.(); veil.style.opacity = 1; await wait(360); const o = H.out; drop();
-  p.x = o.x; p.z = o.z; p.y = o.y; p.y = height(o.x, o.z, o.y); p.vy = 0; yaw = p.heading = o.yaw; if (typeof updatePlace === 'function') updatePlace(); await drawn(3); veil.style.opacity = 0; busy = false;
-}
+//@include city/passage.js
 
 // ---------- the ground, the walls and the crowd inside ----------
 const deep = (y) => H.on && y < DEEP + 60, height0 = height, valid0 = valid, active0 = activeWalker, surface0 = surfaceAt;
-height = function (x, z, y = 0) { return deep(y) ? DEEP : height0(x, z, y); };
+height = function (x, z, y = 0) { return deep(y) ? DEEP : floorIn(x, z, y) ?? height0(x, z, y); };
 valid = function (x, z, y, margin = 0.31, tall = 1.78) {
   if (!deep(y)) return valid0(x, z, y, margin, tall);
   const S = H.data, [u, v] = S.toLocal(x, z), h = y - DEEP, cam = margin === 0.14; // the camera may sink into the wall a little, so a small room still opens up
-  if (cam) return Math.abs(u) < (v < 0.12 ? 0.32 : S.W / 2 - 0.12) && v > -0.5 && (v > 0.12 || h < 1.62) && v < S.D - 0.12 && h < S.Hh - 0.62 && !S.solids.some((s) => u > s[0] && u < s[2] && v > s[1] && v < s[3] && h < s[4] - 0.3);
-  if (v < 0) return Math.abs(u) < 0.62 - margin && v > -0.42; // the doorway
-  return Math.abs(u) < S.W / 2 - margin && v < S.D - margin && (v > margin || Math.abs(u) < 0.62 - margin * 0.6) && !S.solids.some((s) => u > s[0] - margin * 0.8 && u < s[2] + margin * 0.8 && v > s[1] - margin * 0.8 && v < s[3] + margin * 0.8 && h + 0.08 < s[4]);
+  if (cam) return v > -0.5 && eyeRoom(S, u, v, h);
+  if (v < 0) return Math.abs(u) < Math.max(0.2, S.hw - margin) && v > -0.1; // the doorway
+  return Math.abs(u) < S.W / 2 - margin && v < S.D - margin && (v > margin || Math.abs(u) < Math.max(0.2, S.hw - margin * 0.6)) && !S.solids.some((s) => u > s[0] - margin * 0.8 && u < s[2] + margin * 0.8 && v > s[1] - margin * 0.8 && v < s[3] + margin * 0.8 && h + 0.08 < s[4]);
 };
-activeWalker = function (n) { return H.on ? !!n.room : !n.room && active0(n); };
+activeWalker = function (n) { return H.on ? !!n.room : n.room ? !!W : active0(n); };
 surfaceAt = function (x, z) { return H.on ? 'earth' : surface0(x, z); };
 
 // ---------- light: the sky and the sun through the door and the window, lamps and embers ----------
 const _v = new THREE.Vector3(), _c = new THREE.Color();
 H.shade = function (camera, people) {
-  const S = H.data, L = window.__light, day = H.day ?? 1, hide = [], G = S.group, Q = (x, y, z) => { const [a, b] = S.toWorld(x, z); return _v.set(a, DEEP + y, b); };
+  const S = H.data, L = window.__light, day = H.day ?? 1, hide = [], G = S.group, Q = (x, y, z) => { const [a, b] = S.toWorld(x, z); return _v.set(a, S.y + y, b); }, sun = L.sun, R = L.renderer, lv = window.__lv, scene = window.__scene;
+  const was = [sun.intensity, L.hemi.intensity, L.fill.intensity, scene.environmentIntensity, L.fog.density, lv?.U[12], sun.shadow, sun.position.clone(), sun.target.position.clone()], lit = L.lamps.map((l) => [l.position.clone(), l.color.getHex(), l.intensity, l.distance]);
+  if (!H.shadow) { const s = H.shadow = new THREE.DirectionalLight().shadow, c = s.camera; s.mapSize.set(1024, 1024); s.bias = sun.shadow.bias; s.normalBias = 0.03; c.left = c.bottom = -6.4; c.right = c.top = 6.4; c.near = 70; c.far = 110; c.updateProjectionMatrix(); } // the room has a shadow picture of its own, so the one of the street stays as it is
+  sun.shadow = H.shadow; if ((S.lit = (S.lit || 0) + 1) % 4 === 1) R.shadowMap.needsUpdate = true; if (lv) lv.U[12] = 0; G.visible = true;
   for (const o of window.__scene.children) if (o.visible && o !== G && o !== people && !o.isLight && !o.userData.indoor && !(window.__mission && window.__mission.props.includes(o))) { o.visible = false; hide.push(o); }
   const sx = light.sun[0], sy = light.sun[1], sz = light.sun[2], out = sx * S.nx + sz * S.nz, w = S.winSide === 0 ? [-S.nx, -S.nz] : [S.ca, -S.sa], thr = Math.max(out, sx * w[0] + sz * w[1]); // which opening the sun looks into
   L.sun.intensity *= sy > 0.05 && thr > 0.08 ? 1.35 : 0; L.hemi.intensity = 0.62 + 0.16 * day; L.fill.intensity = 0; window.__scene.environmentIntensity = 0.04 + 0.09 * day; L.fog.density = 0;
@@ -376,16 +356,16 @@ H.shade = function (camera, people) {
   const ground = L.hemi.groundColor.getHex(); L.hemi.groundColor.setRGB(0.5, 0.36, 0.22); const sky = L.hemi.color.getHex(); L.hemi.color.setRGB(0.95, 0.72 + 0.14 * day, 0.46 + 0.26 * day);
   const dark = 1 - day, t = H.t || 0, fl = 1 + 0.08 * Math.sin(t * 11) + 0.05 * Math.sin(t * 23.7), P = L.lamps, set = (i, x, y, z, c, k, r) => { if (!P[i]) return; P[i].position.copy(Q(x, y, z)); P[i].color.setHex(c); P[i].intensity = k; P[i].distance = r; };
   const lamp = S.lamps[0], fire = S.fires[0];
-  set(0, 0, 1.6, -0.7, 0xffeed4, 8 * day, 11); // the bright street
+  set(0, 0, 1.9, -3.2, 0xffeed4, 26 * day, 17); // the bright street: far enough outside that whoever stands in the doorway is not dazzled
   if (lamp) set(1, lamp[0] * 0.92, lamp[1] + 0.14, lamp[2] - 0.12, 0xff9a48, (1.3 + 7 * dark) * fl, 9); else set(1, 0, 2, 3, 0xff9a48, (2 + 5 * dark) * fl, 9);
   const wa = S.winAt, wx = S.winSide === 0 ? wa[0] : wa[0] * 0.78, wz = S.winSide === 0 ? S.D - 0.5 : wa[2]; if (P.length > 3) { set(2, wx, 1.8, wz, 0xcfe0ff, 2.2 * day, 6); if (fire) set(3, fire[0], fire[1] + 0.1, fire[2], 0xff6a22, 1.5 * (1 + 0.15 * Math.sin(t * 7.3)), 4); else if (S.lamps[1]) set(3, S.lamps[1][0], S.lamps[1][1] + 0.12, S.lamps[1][2] - 0.1, 0xff9a48, (0.8 + 2 * dark) * fl, 6); else P[3].intensity = 0; for (let i = 4; i < P.length; i++) P[i].intensity = 0; }
   else if (fire) set(2, fire[0], fire[1] + 0.1, fire[2], 0xff6a22, 1.5, 4); else set(2, wx, 1.8, wz, 0xcfe0ff, 2.2 * day, 6);
   _c.setRGB(0.62, 0.78, 1).multiplyScalar(0.02 + 2.2 * day); S.skyMat.color.copy(_c); S.view.material.color.setScalar(1.25 * Math.max(0.05, day) / Math.max(0.05, S.shotDay ?? day)); flameMat().uniforms.uT.value = t;
-  return () => { L.hemi.groundColor.setHex(ground); L.hemi.color.setHex(sky); for (const o of hide) o.visible = true; for (const l of P) l.color.setHex(0xff9844); };
+  return () => { [sun.intensity, L.hemi.intensity, L.fill.intensity, scene.environmentIntensity, L.fog.density] = was; if (lv) lv.U[12] = was[5]; sun.shadow = was[6]; sun.position.copy(was[7]); sun.target.position.copy(was[8]); L.hemi.groundColor.setHex(ground); L.hemi.color.setHex(sky); G.visible = false; for (const o of hide) o.visible = true; P.forEach((l, i) => { l.position.copy(lit[i][0]); l.color.setHex(lit[i][1]); l.intensity = lit[i][2]; l.distance = lit[i][3]; }); };
 };
 function shoot(d, day) { // the street as it is seen from the threshold
   const R = window.__light.renderer, n = Math.hypot(d.nx, d.nz) || 1; if (!shotRT) shotRT = new THREE.WebGLRenderTarget(phone ? 384 : 640, phone ? 384 : 640, { type: THREE.HalfFloatType, generateMipmaps: false });
-  const c = new THREE.PerspectiveCamera(74, 1, 0.2, 3000); c.position.set(d.x + d.nx / n * 0.2, p.y + 1.55, d.z + d.nz / n * 0.2); c.lookAt(c.position.x + d.nx, c.position.y, c.position.z + d.nz);
+  const c = new THREE.PerspectiveCamera(74, 1, 0.2, 3000); c.position.set(d.x + d.nx / n * 0.2, d.y + 1.55, d.z + d.nz / n * 0.2); c.lookAt(c.position.x + d.nx, c.position.y, c.position.z + d.nz);
   const hero = window.__threeEng && window.__threeEng.heroRig, v = hero && hero.root.visible; if (v) hero.root.visible = false; R.setRenderTarget(shotRT); R.clear(); R.render(window.__scene, c); R.setRenderTarget(null); if (v) hero.root.visible = true;
 }
 
@@ -424,7 +404,7 @@ function show(w, label) { what = w; const on = !!w; if (btn.hidden === on) btn.h
 let last = performance.now(), scan = 0, close = null;
 (window.__frameFX || (window.__frameFX = [])).push((t, camera, player, dayness) => {
   const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now; frames++; H.t = t; H.day = dayness;
-  if (wantShot) { const d = wantShot; try { shoot(d, dayness); } catch (e) { console.warn('shot', e); } wantShot = null; }
+  if (wantShot) { const d = wantShot; try { shoot(d, dayness); if (H.data?.view) { H.data.view.material.map = shotRT.texture; H.data.view.material.needsUpdate = true; } } catch (e) { console.warn('shot', e); } wantShot = null; }
   if (sayT && (now > sayT || speaking || !H.on || Math.hypot(p.x - sayX, p.z - sayZ) > 1.6)) { say.style.opacity = 0; sayT = 0; }
   if (H.on) {
     const S = H.data; if (S.shotDay == null) S.shotDay = dayness; if (S.tick) S.tick(t); if (!busy && (p.y > DEEP + 60 || Math.hypot(p.x - S.d.x, p.z - S.d.z) > 30)) { drop(); return; } // travelled away from inside
@@ -432,6 +412,7 @@ let last = performance.now(), scan = 0, close = null;
     // the nearest person of the house
     if (!speaking) conversationalist = nearby();
     const [u, v] = S.toLocal(p.x, p.z);
+    if (free() && v < 0.25 && pressed > 0.15 && Math.sin(p.heading) * S.nx - Math.cos(p.heading) * S.nz > 0.8) { leave(); return; } // and whoever walks out goes out
     if (!free()) show(null); else if (v < 0.62 && Math.abs(u) < 0.8) { job = null; p.house = null; show({ exit: 1 }, 'יציאה לרחוב'); }
     else if (job) { const q = Math.hypot(job.n.x - p.x, job.n.z - p.z); if (q > 2.6) { job = null; p.house = null; show(null); } else { show({ job: 1 }, job.T.help[0]); job.k = Math.max(0, Math.min(1, job.k + (held ? dt / 3 : -dt * 0.4))); p.house = held ? { act: 'knead' } : null; if (job.k >= 1) { const j = job; job = null; p.house = null; held = false; window.__prog?.add(j.T.help[2], 6); window.__prog?.rep(j.T.rep || 'people', 3); trip.state.coins += 2; saveBag(); note(520, 540, 0.2, 0.05); speaking = j.n; cineOn(j.n); speak(j.n, j.T.help[1], [['תודה, שלום', () => endChat()]]); } } }
     else { let l = null, ld = 1.05; for (const q of S.looks) { const e = Math.hypot(q.x - u, q.z - v); if (e < ld) { ld = e; l = q; } } l ? show({ look: l }, 'התבוננות: ' + l.verb) : show(null); }
@@ -441,6 +422,7 @@ let last = performance.now(), scan = 0, close = null;
   if ((scan += dt) < 0.15) return; scan = 0;
   if (!free() || p.pace > 5) { show(null); return; }
   listDoors(); let best = null, bd = 1.75; for (const d of doors) { const u = p.x - d.x; if (u > 2 || u < -2) continue; const v = p.z - d.z; if (v > 2 || v < -2 || Math.abs(p.y - d.y) > 1.4) continue; const q = Math.hypot(u, v); if (q < bd) { bd = q; best = d; } }
+  if (best && pressed > 0.3) { const k = Math.hypot(best.nx, best.nz) || 1, x = p.x - best.x, z = p.z - best.z; if (Math.abs(x * best.nz - z * best.nx) / k < 0.45 && -(Math.sin(p.heading) * best.nx - Math.cos(p.heading) * best.nz) / k > 0.86) { enter(best); return; } } // whoever walks up against a door goes in
   if (best) show({ door: best }, 'כניסה: ' + TITLE[kindOf(best)]); else { const e = H.extra && H.extra(); e ? show(e, e.label) : show(null); }
 });
 document.head.append(Object.assign(document.createElement('style'), { textContent: `

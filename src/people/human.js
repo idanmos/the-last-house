@@ -362,13 +362,29 @@ class ThreeHuman {
     if (this.headCloth) { const on = !!(look && look.headCloth); this.headCloth.visible = this.cord.visible = on; this.noFuzz = on; if (on) this.fuzz.visible = false; if (on) this.veilMat.color.setHex(look.headCloth); this.tefillin.visible = !!(look && look.tefillin); }
   }
 
-  // The player's pose; from the ground to the saddle and back they swing over in most of a second (from: the pose they leave).
+  // The player's pose. Between the ground and the saddle lies one movement (from: the pose it starts at), and down is the same one backwards. There were no stirrups:
+  // the hands take hold of the saddle, the knees bend, a spring lifts the hips above it, the far leg goes over the rump, and the body turns forward and sits down.
   animate(x, y, z, heading, stridePhase, gait, scale, t, id, pose) {
     if (!this.isHero) return this.stand(x, y, z, heading, stridePhase, gait, scale, t, id, pose);
     const up = !!pose?.rider, now = performance.now(), R = this.root.position; if (this.up !== undefined && up !== this.up && Math.hypot(R.x - x, R.z - z) < 4) this.from = { t: now, p: R.clone(), h: this.root.rotation.y, y: this.bones[0].position.clone(), q: this.bones.map(b => b.quaternion.clone()) }; this.up = up;
-    this.stand(x, y, z, heading, stridePhase, gait, scale, t, id, pose); const f = this.from; if (!f) return; const k = (now - f.t) / 750; if (k >= 1) { this.from = null; return; }
-    const w = k * k * (3 - 2 * k), v = Math.min(1, w * 1.25), h = this.root.rotation.y; R.lerpVectors(f.p, _v1.copy(R), w); R.y += Math.sin(Math.PI * w) * 0.28; this.root.rotation.y = f.h + Math.atan2(Math.sin(h - f.h), Math.cos(h - f.h)) * w;
-    this.bones.forEach((b, i) => { _qa.copy(b.quaternion); b.quaternion.slerpQuaternions(f.q[i], _qa, v); }); _v1.copy(this.bones[0].position); this.bones[0].position.lerpVectors(f.y, _v1, v); this.updateLegs(); }
+    this.stand(x, y, z, heading, stridePhase, gait, scale, t, id, pose); const f = this.from; if (!f) return; const k = (now - f.t) / (up ? 1600 : 1400); if (k >= 1) { this.from = null; return; }
+    this.vault(f, k, up); }
+  vault(f, k, up) {
+    const b = this.bones, R = this.root, q = up ? k : 1 - k, S = (a, c) => { const v = Math.max(0, Math.min(1, (q - a) / (c - a))); return v * v * (3 - 2 * v); }, hump = (a, m, c) => S(a, m) * (1 - S(m, c)), turnTo = (a, c, w) => a + Math.atan2(Math.sin(c - a), Math.cos(c - a)) * w;
+    const G = (up ? f.p : R.position).clone(), D = (up ? R.position : f.p).clone(), hG = -(up ? f.h : R.rotation.y), hD = -(up ? R.rotation.y : f.h), fx = Math.sin(hD), fz = -Math.cos(hD), side = (G.x - D.x) * -fz + (G.z - D.z) * fx > 0 ? 1 : -1, face = hD - side * Math.PI / 2; // side: 1 = the animal's right
+    // where the body is: up beside the saddle first, then in over it
+    const over = 0.42 * S(0.2, 0.5) + 0.58 * S(0.5, 0.82); R.position.set(G.x + (D.x - G.x) * over, G.y + (D.y - G.y) * S(0.2, 0.56) + 0.15 * hump(0.32, 0.6, 0.94), G.z + (D.z - G.z) * over); const h = q < 0.4 ? turnTo(hG, face, S(0, 0.16)) : turnTo(face, hD, S(0.48, 0.86)); R.rotation.y = -h;
+    const w = S(0.44, 0.84), v = up ? w : 1 - w; b.forEach((e, i) => { _qa.copy(e.quaternion); e.quaternion.slerpQuaternions(f.q[i], _qa, v); }); _v1.copy(b[0].position); b[0].position.lerpVectors(f.y, _v1, v);
+    const bend = 0.17 * hump(0, 0.16, 0.3), lean = 0.5 * hump(0.04, 0.45, 0.9); b[0].position.y -= bend; b[0].rotation.x -= lean * 0.7; b[1].rotation.x -= lean * 0.5; b[2].rotation.x -= lean * 0.3; b[3].rotation.x += lean * 0.6; b[4].rotation.x += lean * 0.4; this.updateBodyQuats(); R.updateMatrixWorld(true);
+    const lay = (i, m, g) => { if (m <= 0) return; _qi.copy(b[i].quaternion); g(); _qa.copy(b[i].quaternion); b[i].quaternion.slerpQuaternions(_qi, _qa, m); this.updateBodyQuats(); }, dir = (x, y, z) => new THREE.Vector3(x, y, z).normalize();
+    // the legs. The body's left is +x here; the leg that goes over is the one nearer the rump
+    const far = side < 0 ? 14 : 11, near = side < 0 ? 11 : 14, o = side < 0 ? -1 : 1, crouch = Math.acos(Math.max(0.5, 1 - bend / 0.86)), c1 = Math.sin(crouch), c0 = Math.cos(crouch), fly = hump(0.24, 0.58, 0.82), hang = S(0.22, 0.34) * (1 - S(0.5, 0.78)), held = hump(-0.01, 0.12, 0.34);
+    for (const g of [far, near]) { lay(g, held, () => this.aim(g, dir(0, -c0, -c1))); lay(g + 1, held, () => this.aim(g + 1, dir(0, -c0, c1))); lay(g + 2, held, () => this.footFlat(g + 2, 0)); }
+    lay(near, hang, () => this.aim(near, dir(-o * 0.08, -1, -0.12))); lay(near + 1, hang, () => this.aim(near + 1, dir(-o * 0.04, -1, 0.3))); lay(near + 2, hang, () => this.footFlat(near + 2, -0.5));
+    lay(far, fly, () => this.aim(far, dir(o * 0.85, 0.02, 0.5))); lay(far + 1, fly, () => this.aim(far + 1, dir(o * 0.7, -0.22, 0.75))); lay(far + 2, fly, () => this.aim(far + 2, dir(o * 0.6, -0.5, 0.3)));
+    // the hands hold the front and the back of the saddle, whichever is on their side
+    const grip = S(0.02, 0.15) * (1 - S(0.72, 0.94)); if (grip > 0) for (const l of [1, -1]) { const e = l === -side ? 0.27 : -0.1, i = l > 0 ? 5 : 8, was = [0, 1, 2].map((n) => b[i + n].quaternion.clone()), P = _v3.set(D.x + fx * e, D.y + 0.93, D.z + fz * e); R.worldToLocal(P); this.reach(i, i + 1, i + 2, P.clone(), l); for (let n = 0; n < 3; n++) { _qa.copy(b[i + n].quaternion); b[i + n].quaternion.slerpQuaternions(was[n], _qa, grip); } this.updateBodyQuats(); this.curl(l > 0 ? 0 : 1, 0.5 + 0.6 * grip); }
+    this.updateLegs(); }
   stand(x, y, z, heading, stridePhase, gait, scale, t, id, pose) {
     const E = window.__threeEng, cam = E && E.camera, sc = (scale || 1) * (this.isFemale ? 0.95 : 1), dc = cam ? Math.hypot(cam.position.x - x, cam.position.z - z) : 9;
     // a passer-by who walks right into the camera would fill the screen with a head: hide people that close to the lens
@@ -462,6 +478,7 @@ class ThreeHuman {
     else if (h.act === 'draw') { const q = s(w * 1.7) * 0.17; hands(0.07, 0.34 + q, -0.36, -0.07, 0.34 - q, -0.36, 1.1); } // hand over hand on the rope of the well
     else if (h.act === 'pray') hands(0.33, 0.5 + 0.02 * s(w * 0.8), -0.3, -0.33, 0.5 + 0.02 * s(w * 0.8), -0.3, 0.05); // the hands spread out
     else if (h.act === 'beg') hands(0.2, 0.08, -0.34, -0.06, 0.3 + 0.03 * s(w * 1.3), -0.5, 0.15);
+    else if (h.act === 'push') hands(0.2, -0.05, -0.12, -0.14, 0.36, -0.56, 0.15); // the flat of the hand on a door
     else if (h.act === 'give') hands(0.2, -0.05, -0.12, -0.1, 0.22, -0.5, 0.5);
     else if (h.act === 'reap') { const q = s(w * 2.2); hands(0.16, -0.12, -0.52, -0.14 + 0.2 * q, -0.2, -0.5 - 0.06 * q, 1.1); }
     else if (h.act === 'winnow') { const q = Math.max(0, s(w * 1.6)); hands(0.16, 0.05 + 0.45 * q, -0.44, -0.16, 0.0 + 0.4 * q, -0.46, 1.1); }

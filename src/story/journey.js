@@ -20,11 +20,11 @@ function horseClear(x,z,angle,M=mountOf()){
 function leaveMount(required){
  let a=p.heading;
  const M=mountOf(),wide=max(1,M.size*1.08);
- for(let [right,front] of [[1.18,0],[-1.18,0],[1.4,.4],[-1.4,.4],[0,1.87],[0,-1.8]]){
+ for(let [right,front] of [[-.76,0],[.76,0],[-1.18,0],[1.18,0],[1.4,.4],[-1.4,.4],[0,1.87],[0,-1.8]]){
    right*=wide;front*=wide;let x=p.x+right*cos(a)+front*sin(a),z=p.z+right*sin(a)-front*cos(a),y=height(x,z,p.y);
    if(!valid(x,z,y)||!sight(p.x,p.z,p.y,x,z))continue;
    restingHorse={mount:p.mount||'horse',x:p.x,y:height(p.x,p.z,p.y),z:p.z,heading:a,phase:0,gait:0,pace:0,idle:true,bank:0,grade:p.grade||0};
-   p.x=x;p.z=z;p.y=y;return true
+   p.x=x;p.z=z;p.y=y;p.heading=atan2(restingHorse.x-x,z-restingHorse.z);window.__mounts?.land();return true // down beside it, facing it
  }
  return required
 }

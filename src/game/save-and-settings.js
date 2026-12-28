@@ -29,7 +29,7 @@
   function collect() {
     const keys = {};
     for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^(house\.|lastHouse\.)/.test(k) && k !== SLOT && k !== 'house.run') keys[k] = localStorage.getItem(k); }
-    return { v: VER, seq: ++seq, t: Date.now(), pos: { ...(window.__room && window.__room.on ? window.__room.out : window.__flight && window.__flight.on ? { x: window.__flight.from[0], y: window.__flight.from[1], z: window.__flight.from[2] } : window.__sail && window.__sail.aboard ? { x: window.__sail.shore[0], y: window.__sail.shore[1], z: window.__sail.shore[2] } : { x: p.x, y: p.y, z: p.z }), yaw, here: __src($id('here')) }, hour, keys };
+    return { v: VER, seq: ++seq, t: Date.now(), pos: { ...(window.__room && (window.__room.on || window.__room.pass && window.__room.out) ? window.__room.out : window.__flight && window.__flight.on ? { x: window.__flight.from[0], y: window.__flight.from[1], z: window.__flight.from[2] } : window.__sail && window.__sail.aboard ? { x: window.__sail.shore[0], y: window.__sail.shore[1], z: window.__sail.shore[2] } : { x: p.x, y: p.y, z: p.z }), yaw, here: __src($id('here')) }, hour, keys };
   }
   // a broken or foreign save goes back to nothing, field by field
   function check(s) {
@@ -191,7 +191,7 @@
   function eyeTick(dt, dayness) {
     const under = p.x < -184.4 && (Math.abs(p.z + 59) < 6.42 || Math.abs(p.z - 11) < 8.52) && p.y < -2;
     const room = typeof current !== 'undefined' && (current === 24 || current === 10 || current === 17 || current === 35 || current === 36 || current === 48);
-    const home = window.__room && window.__room.on;
+    const home = window.__room && window.__room.inside;
     let open = window.__lv && !home && dayness > 0.3 ? window.__lv.openAt(p.x, p.y, p.z) : -1; if (!home && dayness > 0.3 && greatHouse.open(p.x, p.z) >= 0) open = greatHouse.open(p.x, p.z); if (open < 0 && !home && dayness > 0.3 && window.__baked && __baked.openAt) open = __baked.openAt(p.x, p.z); const shade = open < 0 || open > 0.4 ? 1 : Math.min(3.4, (0.4 / (open + 0.01)) ** 0.88); // under a deep roof by day
     const target = home ? 1.15 + 0.5 * dayness : dayness > 0.3 ? open > 0.4 ? 1 : Math.max(shade, under ? 1.7 : room ? 1.3 : 1) : (under ? 1.25 : 1) * (1 + 0.3 * (window.__twi || 0));
     const tau = target > eye.k ? 2.6 : 0.5;
