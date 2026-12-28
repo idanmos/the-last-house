@@ -192,7 +192,7 @@ One file owns the land right outside the walls: the city wall itself with its to
 - **From the sources:** the wall ten cubits thick and twenty high with five of battlements, towers twenty cubits square, Psephinus eight-sided and seventy cubits high at the north-west corner (Josephus, War 5.4.2-3); gardens with many hedges and walls outside the northern wall (5.3.2); Helena's three pyramids (Antiquities 20.95). Published surveys: Absalom, Bene Hezir, Zechariah, two rows of square openings at Siloam and the Monolith.
 - **From general knowledge, not checked again:** the inner measures of Helena's court and stair, the measures of the Monolith.
 - **Guessed:** the line of the wall (the old game's), where its towers and the northern and western gates stand, every scattered tomb, the gardens' places, the watchmen's towers, the shape of the thorn hedges.
-- `mtj` parts never fall to a plain box far away; stones for the far version are laid 17 cm in front of the wall, or the bake finds them in the dark behind the near ones.
+- Far away `mtj` parts use a fourth, thin list of faces (`mk4` in the pack4.mjs of that folder; `q.thin` in town-kit.js) and never a plain box; stones for the far version are laid 17 cm in front of the wall, or the bake finds them in the dark behind the near ones.
 
 ## 9. Limits
 
