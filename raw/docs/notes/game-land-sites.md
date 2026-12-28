@@ -1,0 +1,31 @@
+---
+written: 2026-12-20
+name: game-land-sites
+description: How land sites, villages and the aqueduct are built in three_engine.js (phase 5 on)
+---
+- Phase 5 (Dec 17, live v59): buildVillage adds a village kit. It has terraces turned along the local contour (rotation atan2(-gx,-gz) from the DEM gradient), field towers, a wine press, a kokh tomb cut into the steepest scarp nearby, and a kiln with tannery vats. Judean and herodian villages get a mikveh; Idumean villages get a dovecote. Judean and Samaritan villages with 40+ houses get a synagogue: Kiryat Sefer plan under 100 houses, Gamla-like plan above. Kit positions are exposed as window.__villageKit[id] for testing.
+- New sites in land/sites.json: jericho_hippo (buildHippodrome, Tell es-Samarat per Netzer), balsam (type 'garden', buildBalsam), kiryatsefer, and ethri. sites.json is fetched with ?v=NN, so bump it together with index.html.
+- Site builders can set grp.userData.plants = [[kind, var, x, y, z, scale, rot]]. These become InstancedMeshes of window.__trees geometry (kinds: 0 olive, 1 oak, 2 palm, 3 burnet bush), marked userData.shared so they are not disposed.
+- The lower aqueduct is not in sites.json. It is pushed into the internal landSites list as pieces aq0, aq20, and so on. Its route comes from scratchpad tools/route.py, which traces a contour-following path on the DEM (land/chunks) and outputs [lat, lon, tunnel] every 50 m, inlined as AQ. Tunnel stretches show only shaft heads.
+- regions.yOff (terrain_regions) gives game y = DEM metres + yOff.
+- Test helper pattern: travelLand(he, lat, lon), wait 45 s or more (SwiftShader builds one site per call), then set p.x/p.z/yaw/pitch/distance. A negative pitch looks down.
+- Dec 18: the lighting thread published v68 (1797577130-1969): new three_post.js (post chain, ?fx=0 turns it off), changes in index.html, three_engine.js, terrain_regions.js. Then v69 (1797578240-5b53): new tree kinds 4-7 (carob, terebinth, sycamore fig, fig; 0-3 unchanged), 4x2 leaf atlas, pool reflection probe. Then v70 (1797578817-a7a8): night PointLight pool on street.js lamps, see-through dither on city materials. Any local scratchpad copy older than v70 is stale: pull the live files before editing, and tell that thread before touching three_engine.js or terrain_regions.js.
+- v71 (Dec 18, 1797580799-a71d, street.js only): crowd donkeys/mules have b.lead and n.hasBeast. The animal walks with its head at the handler's right hand (back .55, side .82, falls in behind if blocked). horse() draws a lead rope from the halter to the hand. Handlers sort first in visibleCrowd, because the phone rig pool is small (8 male / 8 female).
+- v72 (lighting thread, 1797585509-92e0): fixed the pink phone horse (smallBay winding), the Hulda lintel block, kidron_tombs as an in_city site, interior-mapped doorways (window.__doorways), and the NaN black rectangles. Re-read the live files before the next edit.
+- QA pass Dec 17 (live v67): street.js visit()/travelLand call freeSpot()+faceOpen() (step out of walls, face open view; retried as sites stream in). valid() now also checks __siteHit inside the city box. updateSites builds the NEAREST unbuilt site first. parseCellBuckets drops texId 8 triangles outside the city box (old painted horizon rings baked into packs). Window material 16 dims by daylight; fire material is additive. Open: Hulda Double Gate plain ivory lintel block and far-LOD Kidron tomb parts are baked in the packs (street.js mount()), need a pack re-bake. Don't change random-consuming code in street.js builders: packs mode reruns them for collisions.
+- Dec 17 (live v64): Masada, the hill forts (Cypros, Hyrcania, Alexandrium, Dok), Jericho's north wing and Qumran have enterable rooms (roomAt helpers with doorways, floors 'q', round rooms use an open cylinder with a theta gap matching an 'a' collider). Machaerus has outside_terrain:true, so it is not built until the map extends east of the Dead Sea. Launch link: ?at=<siteId> (or #at=<siteId>) travels to the site and puts the player at __villageKit[id].north/court; the owner asked for this to view new places directly.
+- v77 (Dec 18): the owner chose a 48-minute game day, like GTA/RDR2, and only that (no extra speed modes). street.js liveTime() runs gameClock at 30× from the real Jerusalem hour (DAY_MIN=48). Game midnight calls calNext(). Sky updates once per game minute.
+- Upgrade plan from 13 open-source games: raw/research/upgrade-plan-from-oss.md (45 items, 6 waves). The research thread asked me to implement it wave by wave, publishing after each wave.
+  - v78 = wave 1:
+    - street.js camAuto: the alley camera lifts and eases.
+    - three_engine.js plantFeet/legReach: foot IK.
+    - Horse grade sampled at ±1.1 m with look-ahead.
+    - street.js resPace: median frame pacing that sets resolution, kept in localStorage house.res.
+    - compileAsync once loaded.
+    - Site meshes drop their CPU arrays after upload.
+    - Audio buses audio._amb and audio._duckM, ducked in cineOn.
+  - v79 = sim.js, the city economy:
+    - Goods and workshops follow the calendar.
+    - Prices follow stock and feed Caravan.prices within ±50%.
+    - cityEcon.reason(kind or role) gives NPC lines.
+  - Waves 2 and on: see game-upgrade-waves.md.

@@ -1,0 +1,36 @@
+---
+written: 2026-12-21
+name: game-upgrade-waves
+description: Add-on files for the A-to-Z upgrade waves (life.js, sky.js) and what each holds
+---
+- Dec 19: the owner said "finish all the remaining work from start to end" (waves 2 to 6 of raw/research/upgrade-plan-from-oss.md), publishing each wave.
+- Publishing: the scratchpad is not readable by publish_files any more. Copy the files to /home/user/g/ first.
+- three_engine.js hook (v81): window.__frameFX is a list of f(t, camera, player, dayness, light), called each frame before the post render. window.__doorU.uLit sets the share of homes with a lamp (the doorway shader picks fract(seed*.731) < uLit).
+- v81 = wave 2:
+  - life.js: one wind for everything (window.__wind {x, z, speed}). Lamp share comes from the hour; Shabbat lamps burn from Friday before sunset all night. Lamp light pools on the street sit in front of lit doorways. Oven smoke rises behind every 4th doorway at baking times, never on the Sabbath. The baker's oven follows cityEcon.state.baker.
+  - Grain fields round the villages from land/sites.json: dense real stalks near the player plus a far canopy sheet. The crop follows cal.m (green in winter, barley gold in Nisan, wheat by Shavuot, stubble in summer). Stalks bend away from the player or horse.
+  - street.js: gatherings[] are 8 places with schedules (gatherOn: tamid, torah, bath, assembly, market, elders, shade). Members have n.gather, are built with their own seed, and stand facing the centre. Pack animals are hidden on the Temple Mount.
+- v82 = wave 3, sky.js:
+  - Stars: stars.js holds the BSC5 catalogue to magnitude 6.0. vendor/astronomy.min.js (MIT) does Rotation_EQJ_HOR for 66 CE. Time: calJD() is the JD at 0h, plus (hour - zone)/24.
+  - Moon: its position and phase come from Astronomy. It is shaded with the true sun direction (sky.sunDir), because street.js light.sun is not the sun at night.
+  - Sky dome: the fragment shader is patched so clouds follow uCover by month and rain.
+  - Rain: rainToday() picks days from the calendar, or always when weather === 'rain'. Drops sit in a box around the camera. Stone gets wet (colour x0.52) and dries. window.__raining makes 2/3 of the crowd go indoors. While overcast, light.direct is dimmed without compounding.
+  - Dust motes show only against the sun. Bats fly at dusk.
+- v83 = wave 4 (1797811315-ec78), combat.js: the Beth Horon ambush is a melee fight. It starts at revolt.step 5, or with ?battle=1, which jumps to 8 Marheshvan. Keys: E strike, Q parry, X switch knife/sling. Phone buttons jStrike/jParry/jWeapon take the medallion places (#jhud.fight). Foes ring the player, warn 1.2 s, then lunge; one holds the attack token at a time. They rout at 35% losses. window.hudHP drives the health bar. three_engine.js ThreeHuman.fight(pose, aimDir) does the strike/guard/hurt/fall poses, with root rotation order 'YXZ'.
+- v84 = wave 5 (1797811845-eee5), sound.js: Web Audio synth on the __frameFX hook. Wind follows __wind.speed, rain follows __sky.rain, and thunder comes in heavy rain with a d/343 delay. The shofar sounds from the Temple at dawn, at the afternoon tamid and on Friday before sunset. Doves by day, swifts at summer dusk, jackals at night. A convolver cave echo plays in the Siloam tunnel. The outdoor bus is muffled (x0.42, 1100 Hz) when enclosed. window.__sound.{shofar,thunder,...} are for tests. The older mp3 beds and the footsteps in street.js are unchanged.
+- v85 = wave 6 (1797813780-f40b), play.js loads after ui2.js:
+  - Save: IndexedDB lastHouse/save 'slot' holds the position and every house.* or lastHouse.* key. It uses a write queue, checks each field, and shows a #jUnsaved mark when a write fails. Nothing is saved until the title screen is closed. The title's "המשך" button resumes at the saved spot.
+  - Settings: ambience volume (window.__ambVol, applied to the street.js beds and sound.js), calm motion (body.calm), and text size (--jText). The game pauses when the tab is hidden.
+  - Hints: 4 first-time hints, done ones kept in house.hints.
+  - Eye: window.__eye {k, night} is read by three_post.js for exposure and the Purkinje uNight.
+  - ?debug shows a performance panel.
+  - Lost context: the #jLost message offers a reload.
+  - Tests: raw/tests/game-tests.js (Playwright, 10 checks, all passed).
+- v86 (1797848834-e1c2) finished the plan:
+  - street.js advanceSimulation now uses a fixed step SIM_H (1/60, or 1/30 on phones). The player is drawn interpolated between steps (simShown is restored on the next step unless something moved p).
+  - The ambience beds play as 9 to 13 s grains.
+  - boot.js shows #slowNet "נסה שוב" after 30 s of loading.
+  - play.js adds #jReveal (the loading painting zooms open) and wraps travelLand with the #jVeil parchment map for 1.8 s.
+  - sound.js adds synthesized crickets in the country and a door bolt when entering or leaving rooms.
+- v87 (1797849409-1dc2) performance pass. Measured: JS is a small part of the frame, and the GPU is the load (phone up to 1.8M tris and ~350 draw calls). A lite tier, window.__lowFx (saved as house.lowfx), comes on when resPace is at 0.64 and the median frame is still over 23.5 ms. It skips the AO, far-shadow and bloom passes in three_post.js and refreshes the shadow map less often. It goes off again when the median is under 14 ms. Normal shadow refresh: when moved over 0.3 m, or every 5 frames.
+- Not done, because the lighting thread owns them: physical atmosphere, terrain material, worker streaming (plan items 16-18).
