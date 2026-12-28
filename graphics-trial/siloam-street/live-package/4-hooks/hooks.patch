@@ -1,0 +1,82 @@
+diff --git a/index.html b/index.html
+index 27c78eb..ab746e6 100644
+--- a/index.html
++++ b/index.html
+@@ -253,6 +253,7 @@ window.__at=()=>{const h=location.hash.slice(1);return(new URLSearchParams(locat
+ <script src="wild.js?v=1103" defer></script>
+ <script src="three_engine.js?v=110.2" defer></script>
+ <script src="street.js?v=110" defer></script>
++<script src="avenue.js?v=111" defer></script>
+ <script src="life.js?v=110" defer></script>
+ <script src="facades.js?v=110" defer></script>
+ <script src="country.js?v=1101" defer></script>
+diff --git a/street.js b/street.js
+index 8dcd96e..fe3cf9d 100644
+--- a/street.js
++++ b/street.js
+@@ -4662,6 +4662,7 @@ const pilgrimShift=gradeCurve([[-870,0],[-837,0],[-782,-5.96],[-728,-3.1],[-693,
+ const pilgrimZ=x=>roadZ+pilgrimShift(x);
+ const eastFoot=x=>countryside(x,eastEdge(x))-.3;
+ function height(x,z,level=0){
++ if(window.__avenue&&__avenue.on){const q=__avenue.height(x,z,arguments.length<3?undefined:level);if(q!==undefined)return q}
+  if((x>325||x< -937||z>1550||z< -980)&&window.__regions){let h=window.__regions.heightAt(x,z);if(h!=null){const f=window.__siteFloor&&window.__siteFloor(x,z);return f!=null&&f>h?f:h}}
+  if(x< -58&&x>=-86&&z<=-344&&z>=-377){let Y=roofLevel(x,z);if(Y!=null)return Y}
+  if(banquetArea(x,z))return banquetLevel;
+@@ -4985,6 +4986,7 @@ function water(x,y,z,w,d){
+  }
+ }
+ function valid(x,z,y,margin=.31,tall=1.78){
++ if(window.__avenue&&__avenue.on){const q=__avenue.valid(x,z,y,margin);if(q!==undefined)return q}
+  if(x< -937||x>325||z>1550||z< -980){const h=window.__regions?window.__regions.heightAt(x,z):null;if(h==null||h<window.__seaLevel-.8)return false}
+   if(x< -937||x>325||z>1550||z< -980)return !(window.__siteHit&&window.__siteHit(x,z,margin));
+  if(x< -538&&z< -318)return false;
+@@ -9771,6 +9773,7 @@ async function warmUp(){
+  while(framesShown<4&&performance.now()<end)await sleepMs(30);
+  while(window.__gait&&!__gait.ready('horse')&&performance.now()<end){__gait.warm(250);await sleepMs(0)}
+  if(window.__gait)__gait.prepare();
++ if(window.__avenue&&p.x<-150&&abs(p.z-roadZ)<220)await Promise.race([__avenue.start(),sleepMs(20000)]);
+  await Promise.race([__threeEng.warm(show),sleepMs(15000)])
+ }
+ function revealWorld(){
+diff --git a/three_engine.js b/three_engine.js
+index 8a12a70..6a828dd 100644
+--- a/three_engine.js
++++ b/three_engine.js
+@@ -213,6 +213,7 @@ function parseCellBuckets(cell, packedWorld) {
+     }
+   }
+ 
++  if (window.__avenue && (cell.x == null || window.__avenue.touches(cell.x, cell.z, cell.X, cell.Z))) window.__avenue.cut(buckets); // the stepped street replaces this part (avenue.js)
+   const typed = new Map();
+   for (const [texId, b] of buckets.entries()) {
+     const verts = b.pos.length / 3, norm = new Int8Array(verts * 4), col = new Uint8Array(verts * 4); // 4 bytes each instead of 12
+@@ -1988,7 +1989,8 @@ window.createThreeRenderer = function createThreeRenderer(canvas, hooks) {
+   }
+ 
+   // Phones hold only the packs near the player. Everything else is drawn from the light far version, so the Temple Mount stands whole from the Mount of Olives.
+-  let farCity = null, farKey = '';
++  let farCity = null, farKey = '', farGone = false;
++  window.__recut = () => { cityDirty = true; for (const c of cityMeshes.keys()) if (c.includes('@')) dirtySq.add(c.split('@')[1]); }; // avenue.js has taken its street out
+   function updateFarCity() {
+     const F = lightVolume.far; if (!F || !packedWorld) return;
+     if (!farCity) {
+@@ -2004,8 +2006,9 @@ window.createThreeRenderer = function createThreeRenderer(canvas, hooks) {
+       farCity = new THREE.Mesh(g, m); farCity.scale.set(...S); farCity.updateMatrix(); farCity.matrixAutoUpdate = false; farCity.frustumCulled = false; farCity.castShadow = false; farCity.receiveShadow = false; farCity.name = 'far city'; window.__farCity = farCity; scene.add(farCity);
+     }
+     const near = new Set(); for (const c of cellCache.keys()) if (c.page) near.add(c.page);
+-    const key = [...near].sort().join(); if (key === farKey) return; farKey = key;
+-    const ix = farCity.geometry.index; let v = 0, k = 0; F.ids.forEach((id, i) => { const e = v + F.n[i] * 3; if (!near.has(id)) while (v < e) ix.array[k++] = v++; v = e; });
++    const key = [...near].sort().join(); if (key === farKey && farGone === !!(window.__avenue && window.__avenue.on)) return; farKey = key; farGone = !!(window.__avenue && window.__avenue.on);
++    const gone = farGone && window.__avenue.farGone(F, [0.04, 0.01, 0.05]);
++    const ix = farCity.geometry.index; let v = 0, k = 0; F.ids.forEach((id, i) => { const e = v + F.n[i] * 3; if (!near.has(id)) while (v < e) { if (gone && gone[v / 3 | 0]) { v++; continue; } ix.array[k++] = v++; } v = e; });
+     farCity.geometry.setDrawRange(0, k); ix.clearUpdateRanges(); ix.addUpdateRange(0, k); ix.needsUpdate = true;
+   }
+ 
+@@ -2283,6 +2286,7 @@ window.createThreeRenderer = function createThreeRenderer(canvas, hooks) {
+     const far = window.__throng && window.__throng.ready ? window.__throng : null, rigR2 = far ? far.rigR2 * (window.__lowFx ? 0.5 : 0.4 + (window.__detail ?? 0.6)) : 1e9;
+     for (let i = 0; i < visibleCrowd.length; i++) {
+       const n = visibleCrowd[i];
++      if (window.__avenue && window.__avenue.take(n, camera.position, t)) continue; // drawn by avenue.js
+       if (far && n._r2 > rigR2 && n.kind !== 'soldier' && !n.talk && !n.combat && !n.hasBeast && !n.courier) { far.list.push(n); continue; } // throng.js draws the distant people
+       if ((n.x - camera.position.x) ** 2 + (n.z - camera.position.z) ** 2 < 1 && Math.abs(camera.position.y - (n.visualY ?? n.y) - 1) < 1.6) continue; // never look through the inside of a passer-by
+       const app = n.appearance ?? n.id;
