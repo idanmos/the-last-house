@@ -10122,12 +10122,12 @@ const down=(a,b)=>keys.has(a)||keys.has(b)?1:0;
 // It must never jump. Feelers to both sides see a wall before the turn brings the camera to it, so it draws in early and evenly;
 // the need to rise is judged on the camera's own plain height, not on the raised one, or the two would chase each other;
 // and the passage between the shoulder and the eyes (eye: 0..1) is a short glide with a margin, not a switch.
-const camAuto={tilt:0,free:1,t:-1,up:0,eye:0,hid:false,yaw:0,spin:0};
+const camAuto={tilt:0,free:1,t:-1,up:0,rise:0,eye:0,hid:false,yaw:0,spin:0};
 function camera(aspect){return window.__flight?__flight.view(aspect,walkerCamera):walkerCamera(aspect)} // the eagle's own view, and the way to it and back (game/flight.js)
 function walkerCamera(aspect){
  const M=mountOf(),sunk=p.riding?window.__mounts?.lift()||0:0; // sunk: a camel that kneels takes the rider down with it
  const [reach,lift,dip,scale]=first?lenses.first.shape:cameraShape();
- const cdt=camAuto.t<0?0:clamp(time-camAuto.t,0,.1);camAuto.t=time;
+ const fresh=camAuto.t<0,cdt=fresh?0:clamp(time-camAuto.t,0,.1);camAuto.t=time; // fresh: placed anew, so nothing to glide from. No time passed (cdt 0) is not a reason to jump
  let fh=aspect<.8?.906:aspect<1.2?.76:.62;
  if(first&&current===1&&aspect<.82)fh=max(fh,min(1.51,.616/aspect));
  if(current===1){
@@ -10175,19 +10175,20 @@ function walkerCamera(aspect){
     if(best<.95)for(const up of [.3,.6,.9,1.2]){const g=freeOf(...boom(clamp(pitch-up,-1.36,.385)));if(g>best+.04){best=g;want=up}if(g>=.95)break}
    }
   }
-  camAuto.up=want;camAuto.tilt+=(want-camAuto.tilt)*(1-Math.exp(-(want>camAuto.tilt?5:1.4)*cdt));
+  camAuto.up=want;const pull=want>camAuto.tilt?8:2.6,ds=min(cdt,.04);if(fresh)camAuto.rise=0;camAuto.rise+=(pull*pull*(want-camAuto.tilt)-2*pull*camAuto.rise)*ds;camAuto.tilt+=camAuto.rise*ds; // a damped spring: it sets off and settles softly
   // feelers: a little to both sides, and to where the turn will have brought the camera in a moment. [angle, how much of a wall there is forgiven]
-  camAuto.spin+=((cdt?clamp(deltaTurn(camAuto.yaw,yaw)/cdt,-4,4):0)-camAuto.spin)*(1-Math.exp(-10*cdt));camAuto.yaw=yaw;
+  if(fresh)camAuto.spin=0;else if(cdt)camAuto.spin+=(clamp(deltaTurn(camAuto.yaw,yaw)/cdt,-4,4)-camAuto.spin)*(1-Math.exp(-10*cdt));if(fresh||cdt)camAuto.yaw=yaw;
   const f=freeOf(vx,vz,targetH),w=camAuto.spin,side=w<0?-1:1;let aim=f;
   for(const [a,ease] of [[-side*.12,.4],[side*(.08+abs(w)*.06),.04],[side*(.16+abs(w)*.13),.16],[side*(.26+abs(w)*.2),.4],[side*(.4+abs(w)*.27),.7]]){const c=cos(a),s=sin(a),g=freeOf(vx*c-vz*s,vx*s+vz*c,targetH);aim=min(aim,g+(1-g)*ease)}
-  camAuto.free=cdt?camAuto.free+(aim-camAuto.free)*(1-Math.exp(-(aim<camAuto.free?f<camAuto.free?13:7:2)*cdt)):aim;
+  const old=camAuto.free;camAuto.free=fresh?aim:old+(aim-old)*(1-Math.exp(-(aim<old?f<old?13:7:2)*cdt));
+  if(!fresh&&camAuto.free>old&&!clear(vx,vz,targetH,camAuto.free)&&clear(vx,vz,targetH,old))camAuto.free=old; // it does not back into a wall only to be thrown out of it again
   // a post or a corner that passes between the eyes and the player is no reason to leap; only a camera that stands inside a wall moves at once
   if(f<camAuto.free&&!clear(vx,vz,targetH,camAuto.free)){let t=camAuto.free;const step=.06/max(.5,d);while(t>f&&!clear(vx,vz,targetH,t))t-=step;camAuto.free=max(f,t)}
   const t=camAuto.free;X=p.x+t*vx;Z=p.z+t*vz;Y=mix(p.y+pivot,targetH,t)
  }
  const reachNow=hypot(X-p.x,Z-p.z),least=p.riding?2.07:window.__room?.on?1.05:1.56,steep=p.riding?.39:.55;
  camAuto.hid=first||(camAuto.hid?reachNow<least*1.12||pitch>=steep-.05:reachNow<least*.86||pitch>=steep);
- camAuto.eye=first||!cdt?+camAuto.hid:clamp(camAuto.eye+(camAuto.hid?1:-1)*cdt*4.5,0,1);
+ camAuto.eye=first||fresh?+camAuto.hid:clamp(camAuto.eye+(camAuto.hid?1:-1)*cdt*3.4,0,1);
  let show=!camAuto.hid;const eye=smooth(0,1,camAuto.eye);
  Y=max(p.y+.22,Y)+p.gait*.009*sin(p.phase*2-.62);
  X=mix(X,p.x,eye);Z=mix(Z,p.z,eye);Y=mix(Y,p.y+(p.riding?M.eye+sunk:1.62)+.02*p.gait*sin(2*p.phase),eye);
@@ -10325,28 +10326,51 @@ let meterCount=0,meterStart=0,meterActors=0,meterRender=0;
 let lastClock=0,last=0,simMark=0,prev='',sleep=0,frameCost=0;
 // Clock the physical simulation independently from the rasterizer. Never repay
 // background time as motion. Use short substeps for low refresh rate devices.
-// Fixed step (after Vesper): the world moves in equal steps of SIM_H whatever the screen's refresh rate,
-// and the player is drawn between the last two steps so the camera glides at 60, 90 or 120 Hz.
-const SIM_H=portable?1/30:1/60;let simAcc=0,simPrev=null,simShown=null;
+// Fixed step (after Vesper): the world moves in equal steps of SIM_H whatever the screen's refresh rate, and everything
+// is drawn between the last two steps: the player, the look, the people, the animals and the clock `time` itself.
+// A phone steps 30 times a second and draws 60: whatever is left out of this stands for one picture and jumps in the next.
+const SIM_H=portable?1/30:1/60;let simAcc=0,simPrev=null; // simPrev=null: the player was put somewhere else, do not glide there
+const SLIDE=['x','y','z','visualY','phase','gait','pace','bank','grade','heading','angle'],TURNS=9; // from TURNS on: angles, which go the short way round
+const glides=new WeakMap(),shift={time:0,yaw:0,pitch:0,yaw0:0,pitch0:0};let gliding=[];
+function rememberStep(){ // where everything stands before the last step of this picture
+ gliding=[];simPrev=1;shift.yaw0=yaw;shift.pitch0=pitch;
+ const add=o=>{let g=glides.get(o);if(!g)glides.set(o,g={o,was:[],real:[],shown:[]});for(let i=0;i<SLIDE.length;i++)g.was[i]=o[SLIDE[i]];gliding.push(g)};
+ const near=o=>abs(o.x-p.x)<110&&abs(o.z-p.z)<110;
+ add(p);if(restingHorse)add(restingHorse);
+ for(const list of [crowd,beasts,flock,particles,window.__mounts?.loose||[]])for(const o of list)if(near(o))add(o)
+}
+function showBetween(a){ // a: 0 at the step before the last, 1 at the last
+ const far=o=>o===p?window.__flight?.on?7:3:1.5;
+ for(const g of gliding){
+  const {o,was,real,shown}=g;g.on=(o!==p||simPrev)&&hypot(o.x-was[0],o.z-was[2])<far(o);
+  if(g.on)for(let i=0;i<SLIDE.length;i++){
+   const k=SLIDE[i],v=real[i]=o[k],d=i<TURNS?v-was[i]:deltaTurn(was[i],v);
+   shown[i]=v;if(d&&abs(d)<3)o[k]=shown[i]=v-d*(1-a)
+  }
+ }
+ const turn=(v,v0)=>{const d=deltaTurn(v0,v);return abs(d)<.5?d*(a-1):0};
+ shift.time=(a-1)*SIM_H;shift.yaw=turn(yaw,shift.yaw0);shift.pitch=turn(pitch,shift.pitch0);
+ time+=shift.time;yaw+=shift.yaw;pitch+=shift.pitch
+}
+function backToStep(){ // the true values again, except where someone else has moved a thing since it was drawn
+ for(const {o,on,real,shown} of gliding)if(on)for(let i=0;i<SLIDE.length;i++)if(o[SLIDE[i]]===shown[i]&&real[i]!==shown[i])o[SLIDE[i]]=real[i];
+ time-=shift.time;yaw-=shift.yaw;pitch-=shift.pitch;shift.time=shift.yaw=shift.pitch=0
+}
 function advanceSimulation(){
- // put back the true position if nothing moved the player since it was drawn in between
- if(simShown){if(p.x===simShown[3]&&p.y===simShown[4]&&p.z===simShown[5]){p.x=simShown[0];p.y=simShown[1];p.z=simShown[2]}simShown=null}
+ backToStep();
  const now=performance.now();
- if(!simMark||document.hidden||panel.open||window.__arriving){simMark=now;simAcc=0;return}
+ if(!simMark||document.hidden||panel.open||window.__arriving){simMark=now;simAcc=0;gliding=[];return}
  simAcc+=clamp(.001*(now-simMark),0,.32);
  simMark=now;
  let n=0;
  while(simAcc>=SIM_H&&n<12){
-  simPrev=[p.x,p.y,p.z];
+  if(simAcc<2*SIM_H||n===11)rememberStep();
   time+=SIM_H;move(SIM_H);fordCheck();walkers(p,SIM_H,time);ghostStep(SIM_H);beastsStep(SIM_H);flockStep(SIM_H);animalCalls(SIM_H);updateTour();if((++garrisonFrame&63)===0){garrisonTick();flockTick();banditTick();villageFolk();villageLife()}
   simAcc-=SIM_H;n++
  }
  if(n===12)simAcc=0; // a long stall is not repaid as motion
  if(n){tickSeal();updateJourney()}
- if(simPrev&&hypot(p.x-simPrev[0],p.z-simPrev[2])<(window.__flight?.on?7:3)){
-  const a=simAcc/SIM_H,x=simPrev[0]+(p.x-simPrev[0])*a,y=simPrev[1]+(p.y-simPrev[1])*a,z=simPrev[2]+(p.z-simPrev[2])*a;
-  simShown=[p.x,p.y,p.z,x,y,z];p.x=x;p.y=y;p.z=z
- }
+ if(gliding.length)showBetween(simAcc/SIM_H)
 }
 document.addEventListener('visibilitychange',()=>simMark=performance.now());
 panel.addEventListener('close',()=>{const mc=$('cityMap');if(mc){mc.width=1;mc.height=1}simMark=meterStart=performance.now();meterCount=meterActors=meterRender=0});

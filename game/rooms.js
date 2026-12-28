@@ -367,7 +367,7 @@ const eyeRoom = (S, u, v, h) => Math.abs(u) < (v < 0.12 ? Math.min(0.42, S.hw - 
 const eyeFree = (S, u, v, y) => { if (v > facade(S) - 0.12) return eyeRoom(S, u, v, y - S.y - 0.37); if (v > facade(S) - 0.8) return Math.abs(u) < 0.9; /* right before the door it is always free */ const [x, z] = S.toWorld(u, v); return valid0(x, z, y - 0.37, 0.14) && y > height0(x, z, S.y) + 0.16; };
 
 // ---- the walk
-const shift = (S, y) => { const k = y - S.y; S.y = S.group.position.y = y; for (const n of S.people) { n.y += k; n.visualY += k; } p.y += k; simPrev = simShown = null; window.__flight?.shift?.(k); }; // the room, its people, the player and the view go together, so nothing is seen of it
+const shift = (S, y) => { const k = y - S.y; S.y = S.group.position.y = y; for (const n of S.people) { n.y += k; n.visualY += k; } p.y += k; simPrev = null; window.__flight?.shift?.(k); }; // the room, its people, the player and the view go together, so nothing is seen of it
 const hush = () => { clearInput(); p.pace = Math.min(p.pace, 1.3); if (typeof stopTour === 'function') stopTour(); if (first) return; window.__flight?.glide?.(0.9); };
 H.measure = measure; H.walk = () => W;
 async function enter(d) {
@@ -405,7 +405,7 @@ function finish() {
   const { S, way, done } = W; p.house = null; H.pass = false;
   if (way === 'in') { W = null; H.inside = true; shift(S, DEEP); H.on = true; S.view.visible = true; S.open = 1; swing(S); distance = 2.1; camAuto.free = 1; camAuto.tilt = 0; window.__flight?.glide?.(0.8); P.quad.visible = false;
     toast(TITLE[S.kind]); const seen = new Set((localStorage.getItem('house.homes') || '').split('|').filter(Boolean)), key = Math.round(S.d.x) + ',' + Math.round(S.d.z); if (!seen.has(key)) { seen.add(key); try { localStorage.setItem('house.homes', [...seen].join('|')); } catch {} window.__prog?.add('lore', 1); } H.count = seen.size; busy = false; return; }
-  H.inside = false; distance = S.keep || distance; yaw = p.heading; window.__flight?.glide?.(1); if (typeof updatePlace === 'function') updatePlace(); window.__sound?.bolt?.(); W = { S, way: 'shut', T: 0 }; H.pass = true; done?.(); // the door closes by itself behind the player, who is free to go on
+  H.inside = false; yaw = p.heading; distance = S.keep || distance; H.near = first ? 0 : W.dist * W.boom; if (typeof updatePlace === 'function') updatePlace(); window.__sound?.bolt?.(); W = { S, way: 'shut', T: 0 }; H.pass = true; done?.(); // the door closes by itself behind the player, who is free to go on
 }
 function stop() { const done = W && W.done; W = null; drop(); busy = false; done?.(); }
 function drop() { // take the room apart
@@ -417,8 +417,14 @@ function drop() { // take the room apart
 const move1 = move; move = function (dt) { return W ? pass(dt) : move1(dt); };
 
 // ---- the view: behind the player's back, through the same door
+// just outside, the wall of the house is right behind: the view stays low behind the back and draws away with the player, until there is room for the usual one (H.near: how far it is)
+const outside = (c, show, aspect) => {
+  const now = performance.now(), dt = Math.min(0.1, (now - (H.nt ?? now)) / 1000), sn = Math.sin(yaw), cs = Math.cos(yaw), eye = (d) => Math.max(p.y + 1.7 - pitch * d, height(p.x - sn * d, p.z + cs * d, p.y) + 0.3); H.nt = now; let d = 0.75;
+  if (first || p.riding || H.on || window.__flight?.on || cineSaved) { H.near = 0; window.__flight?.glide?.(0.9); return [c, show]; }
+  while (d < distance && valid0(p.x - sn * (d + 0.3), p.z + cs * (d + 0.3), eye(d) - 0.37, 0.14)) d += 0.1; H.near += clamp1(d - H.near, -3.5 * dt, 1.6 * dt);
+  if (H.near > distance - 0.1) { H.near = 0; window.__flight?.glide?.(1.2); return [c, show]; } const q = camAt(p.x - sn * H.near, eye(H.near), p.z + cs * H.near, yaw, pitch - 0.05, c.fh, aspect); return [q, H.near > 0.72]; };
 H.view = (aspect, walk) => {
-  const [c, show] = walk(aspect); if (!W || W.way === 'shut') return [c, show]; const { S } = W, [pu, pv] = S.toLocal(p.x, p.z), now = performance.now(), dt = Math.min(0.1, (now - (W.t ?? now)) / 1000); W.t = now;
+  const [c, show] = walk(aspect); if (!W || W.way === 'shut') return H.near ? outside(c, show, aspect) : [c, show]; const { S } = W, [pu, pv] = S.toLocal(p.x, p.z), now = performance.now(), dt = Math.min(0.1, (now - (W.t ?? now)) / 1000); W.t = now;
   let q; if (first) q = camAt(p.x, p.y + 1.62, p.z, yaw, pitch, c.fh, aspect); else {
     const long = W.way === 'in' ? 2.1 : pv > -1.4 ? 0.92 + 1.18 * soft1(-1.1, 0.9, pv) : Math.min(2.1, -pv - 0.5); W.dist += (long - W.dist) * Math.min(1, dt * 5);
     const [bu, bv] = S.toLocal(p.x - Math.sin(yaw) * W.dist, p.z + Math.cos(yaw) * W.dist), y0 = p.y + 1.5, y1 = p.y + 1.7 - pitch * W.dist; let f = 1; for (let i = 3; i <= 16; i++) { const t = i / 16; if (!eyeFree(S, pu + (bu - pu) * t, pv + (bv - pv) * t, y0 + (y1 - y0) * t)) { f = (i - 1) / 16; break; } }

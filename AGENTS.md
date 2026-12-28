@@ -172,7 +172,7 @@ node still.js                      # the bird alone, close up
 | shader gate | `engine/shader-gate.js` | new materials in play go through it, so nothing freezes |
 | `__boat`, `__root` | `shared/boat.js`, `shared/plant.js` | a boat with a closed floor; the foot of a plant |
 | sailing | `shared/sail.js`, `shared/ship.js` (the merchantman and the cargo boat, built in code), `shared/boat.js`, `content/berths.js` | `S.moor(id, x, z, heading, kind, length)` adds a vessel; every vessel can be boarded and sailed |
-| rooms and doors | `city/rooms.js`, `city/passage.js` | every house one can enter. The leaf of the door is measured and photographed from the street and swings open; the room stands behind it while one walks through, and is drawn through the opening (`portal`). `strollTo` (`core/motion.js`) walks the player to a spot |
+| rooms and doors | `city/rooms.js`, `city/passage.js` | every house one can enter. The leaf of the door is measured and photographed from the street and swings open; the room stands behind it while one walks through, and is drawn through the opening (`portal`). `strollTo` (`core/motion.js`) walks the player to a spot. After leaving, `outside()` holds the view low behind the back until there is room |
 | `MOUNTS` | `core/motion.js`, `game/mounts.js` | one table of traits for horse, camel and donkey |
 | `__areaBusy` | `game/arrival.js` | anything that loads adds a function here; the curtain waits for it |
 | `__frameFX` | `engine/frame.js` | work to do once a frame |
