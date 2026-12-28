@@ -21,14 +21,15 @@ function ofOldTree(id, x, y, z) { // the middle of a triangle of bark, crown or 
   for (const t of L) { const d = (t[0] - x) ** 2 + (t[1] - z) ** 2; if (d > t[3]) continue; t[4] ??= height(t[0], t[1]); const up = y - t[4]; if (up < t[2] * 1.5 && up > (id === 28 && d < 4 ? -1 : 0.9)) return true; }
   return false; }
 // Parse a street.js static city cell ONCE into compact per-material Float32Array buckets
-// The open slopes outside the walls (picture 8) get the same soil as the land beyond the city's own square (land/wild.js), under the number 108, or a straight line would show on the hills where the two meet.
-function hillSoil(buckets) {
-  const b = buckets.get(8); if (!b) return; const near = { pos: [], norm: [], uv: [], col: [] }, hill = { pos: [], norm: [], uv: [], col: [] }, up = new Map(), P = b.pos;
-  const normal = (x, y, z) => { const k = x + ',' + z; let n = up.get(k); if (n) return n; const h = (a, c) => height(a, c, y + 1), dx = (h(x + 3, z) - h(x - 3, z)) / 6, dz = (h(x, z + 3) - h(x, z - 3)) / 6, L = Math.hypot(dx, 1, dz); n = Math.abs(dx) < 1.2 && Math.abs(dz) < 1.2 ? [-dx / L, 1 / L, -dz / L] : null; up.set(k, n || 0); return n; };
-  for (let i = 0; i < P.length; i += 9) { const x = (P[i] + P[i + 3] + P[i + 6]) / 3, z = (P[i + 2] + P[i + 5] + P[i + 8]) / 3, out = (x > 228 || z > 172) && b.norm[i + 1] > 0.5, t = out ? hill : near;
+// The open slopes outside the walls (picture 8, and what was drawn there as a pavement, 1) get the same soil as the land beyond the city's own square (land/wild.js), under the number 108, or a straight line would show on the hills where the two meet.
+function hillSoil(all) { const O = window.__outskirts, out = { pos: [], norm: [], uv: [], col: [] }; for (const id of [8, 1]) soilOf(all, id, O, out); if (out.pos.length) all.set(108, out); }
+function soilOf(buckets, id, O, hill) {
+  const b = buckets.get(id); if (!b) return; const near = { pos: [], norm: [], uv: [], col: [] }, up = new Map(), P = b.pos;
+  const normal = (x, y, z) => { const k = x + ',' + z; let n = up.get(k); if (n) return n; const h = (a, c) => O && O.open(a, c) ? O.base(a, c) : height(a, c, y + 1), dx = (h(x + 3, z) - h(x - 3, z)) / 6, dz = (h(x, z + 3) - h(x, z - 3)) / 6, L = Math.hypot(dx, 1, dz); n = Math.abs(dx) < 1.2 && Math.abs(dz) < 1.2 ? [-dx / L, 1 / L, -dz / L] : null; up.set(k, n || 0); return n; };
+  for (let i = 0; i < P.length; i += 9) { const x = (P[i] + P[i + 3] + P[i + 6]) / 3, z = (P[i + 2] + P[i + 5] + P[i + 8]) / 3, out = b.norm[i + 1] > 0.5 && (O ? O.soil(id, x, z) : id === 8 && (x > 228 || z > 172)), t = out ? hill : near; if (O && !out && O.open(x, z) && O.edge(x, z) > 4 && !O.houseNear(x, z, 12)) continue; // sides of the old loose stones
     for (let k = i; k < i + 9; k += 3) { t.pos.push(P[k], P[k + 1], P[k + 2]); t.uv.push(b.uv[k / 3 * 2], b.uv[k / 3 * 2 + 1]); const n = out && normal(P[k], P[k + 1], P[k + 2]);
       if (n) t.norm.push(...n); else t.norm.push(b.norm[k], b.norm[k + 1], b.norm[k + 2]); if (out) t.col.push(0.285, 0.22, 0.1); else t.col.push(b.col[k], b.col[k + 1], b.col[k + 2]); } }
-  if (near.pos.length) buckets.set(8, near); else buckets.delete(8); if (hill.pos.length) buckets.set(108, hill);
+  if (near.pos.length) buckets.set(id, near); else buckets.delete(id);
 }
 
 function parseCellBuckets(cell, packedWorld) {
@@ -81,6 +82,7 @@ function parseCellBuckets(cell, packedWorld) {
   if (window.__avenue && (cell.x == null || window.__avenue.touches(cell.x, cell.z, cell.X, cell.Z))) window.__avenue.cut(buckets); // the stepped street replaces this part (avenue.js)
   if (cell.x == null || porticoes().touches(cell.x, cell.z, cell.X, cell.Z)) porticoes().cut(buckets); // and porticoes.js the columns of the Temple Mount
   houses.cut(buckets, cell); // and the town kit's houses its plain blocks (city/houses.js)
+  if (window.__outskirts) window.__outskirts.cut(buckets, cell); // what stood outside the walls (land/outskirts.js)
   hillSoil(buckets);
   const typed = new Map();
   for (const [texId, b] of buckets.entries()) {

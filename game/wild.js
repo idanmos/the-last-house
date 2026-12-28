@@ -24,6 +24,15 @@ window.__noiseTex = () => { if (window.__nz) return window.__nz; const T = windo
 const NOISE = (f) => `float ${f}(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return textureLod(uNz, (i + f + 0.5) / 256.0, 0.0).r; }`; // one read in place of four hashes
 const LAYERS = window.__wildLayers = { uNz: { value: null }, uGD: { value: null }, uGN: { value: null }, uOn: { value: 0 }, uCT: { value: null }, uCo: { value: [1e9, 1e9, 1] } }; // the scanned ground and stone
 
+const stair = (y, p, a, b) => { const q = y / p, f = q - Math.floor(q); return p * ((f < a ? f * b / a : b + (1 - b) * (f - a) / (1 - a)) - f); };
+function ledges(x, z, h, s, ax) {
+  const n1 = noise(x / 85, z / 85), n2 = noise(x / 21 + 9, z / 21), n3 = noise(x / 5.3, z / 5.3 + 4), arid = ss(3500, 9000, ax); let d = (n3 - 0.5) * 0.35 + (n2 - 0.5) * 0.8 * ss(0.03, 0.2, s);
+  if (arid > 0) { const y = h + (n1 - 0.5) * 9 + (n2 - 0.5) * 3.5, k = ss(0.12, 0.42, s), gul = 1 - Math.abs(2 * noise(x / 62 + 31, z / 62 + 7) - 1); // chalk and flint beds, cut by gullies
+    d += arid * (k * (0.95 * stair(y, 15, 0.84, 0.26) + 0.8 * stair(y + n3 * 1.2, 3.4, 0.76, 0.22)) - 5 * gul * gul * gul * ss(0.08, 0.5, s)); }
+  if (arid < 1) { const y = h + (n1 - 0.5) * 3 + (n2 - 0.5) * 0.9, k = ss(0.07, 0.22, s) * (0.35 + 0.65 * ss(0.35, 0.6, noise(x / 140 + 5, z / 140))); d += (1 - arid) * k * stair(y, 2.6, 0.84, 0.2); } // the farmers' terraces and the limestone's own steps
+  return d; }
+window.__wildLedges = ledges; // the open land inside the city's square has the same steps (land/outskirts.js)
+
 window.createWild = function createWild(THREE, grp, api) {
   const { T, S, ST, tiles, blend, outside, toData, toGame, tint, sites, vegCircles, seaAt } = api, EA = (x, z) => api.east(z - api.anchor.z, api.anchor.x - x); // EA: how far into the dry east
 
@@ -44,23 +53,21 @@ window.createWild = function createWild(THREE, grp, api) {
     const p1 = row(i), p2 = row(i + S); at.c = cr(r0 ? row(i - S) : 2 * p1 - p2, p1, p2, r0 < S - 2 ? row(i + 2 * S) : 2 * p2 - p1, v) / 10;
     return true; }
   // roads by squares of 64 m; distance up to 40 m
-  const RD = 40, roads = new Map(), HALF = { r_scopus: 1.5, r_bethphage: 1.4, r_engedi: 1.5, r_gophna: 1.7, r_herodium: 2 };
-  for (const r of sites.roads) for (let i = 0; i + 1 < r.game.length; i++) { const a = r.game[i], b = r.game[i + 1], q = (v) => Math.floor(v / 64), e = [a[0], a[2], b[0], b[2], HALF[r.id] || 2.5];
+  const ROADS = [...sites.roads]; if (typeof roadEast === 'function') { const g = []; for (let z = 132; z <= 1572; z += 6) g.push([roadEast(z), 0, z]); ROADS.push({ id: 'r_kidron', game: g }); const b = []; for (let x = -925; x <= 320; x += 15) b.push([x, 0, 333 + 1.1 * Math.sin(x * 0.05) + 0.6 * Math.sin(x * 0.17)]); ROADS.push({ id: 'r_brook', game: b }); } // the way from the eastern gate over the Kidron to the Mount of Olives
+  const RD = 40, roads = new Map(), HALF = { r_brook: 1.7, r_scopus: 1.5, r_bethphage: 1.4, r_engedi: 1.5, r_gophna: 1.7, r_herodium: 2 };
+  for (const r of ROADS) for (let i = 0; i + 1 < r.game.length; i++) { const a = r.game[i], b = r.game[i + 1], q = (v) => Math.floor(v / 64), e = [a[0], a[2], b[0], b[2], HALF[r.id] || 2.5];
     for (let u = q(Math.min(a[0], b[0]) - RD); u <= q(Math.max(a[0], b[0]) + RD); u++) for (let w = q(Math.min(a[2], b[2]) - RD); w <= q(Math.max(a[2], b[2]) + RD); w++) { const k = u * 8192 + w; let L = roads.get(k); if (!L) roads.set(k, L = []); L.push(e); } }
   function roadDist(x, z) { const L = roads.get(Math.floor(x / 64) * 8192 + Math.floor(z / 64)); let m = RD; if (L) for (const e of L) { const ux = e[2] - e[0], uz = e[3] - e[1], t = clamp(((x - e[0]) * ux + (z - e[1]) * uz) / (ux * ux + uz * uz || 1)), d = Math.hypot(x - e[0] - t * ux, z - e[1] - t * uz) - e[4]; if (d < m) m = d; } for (const p of window.__landPatches || []) if (p.bare && Math.abs(x - p.x) < p.hw && Math.abs(z - p.z) < p.hd) m = Math.min(m, p.bare(x, z)); return m; } // from the road's edge, or from the trodden lanes of a site (bare: metres to the nearest one)
   // built places keep the plain land they were measured on
   const built = new Map(); for (const [x, z, r] of vegCircles()) { const R = r + 70, q = (v) => Math.floor(v / 256); for (let u = q(x - R); u <= q(x + R); u++) for (let w = q(z - R); w <= q(z + R); w++) { const k = u * 8192 + w; if (!built.has(k)) built.set(k, []); built.get(k).push([x, z, r]); } }
   function wildness(x, z) { const L = built.get(Math.floor(x / 256) * 8192 + Math.floor(z / 256)); let m = 1; if (L) for (const [a, b, r] of L) m = Math.min(m, ss(r + 5, r + 65, Math.hypot(x - a, z - b))); return m; }
   const inPlace = (x, z) => { const L = built.get(Math.floor(x / 256) * 8192 + Math.floor(z / 256)); if (L) for (const [a, b, r] of L) if ((x - a) ** 2 + (z - b) ** 2 < r * r) return true; return false; };
-  const stair = (y, p, a, b) => { const q = y / p, f = q - Math.floor(q); return p * ((f < a ? f * b / a : b + (1 - b) * (f - a) / (1 - a)) - f); };
-  function ledges(x, z, h, s, ax) {
-    const n1 = noise(x / 85, z / 85), n2 = noise(x / 21 + 9, z / 21), n3 = noise(x / 5.3, z / 5.3 + 4), arid = ss(3500, 9000, ax); let d = (n3 - 0.5) * 0.35 + (n2 - 0.5) * 0.8 * ss(0.03, 0.2, s);
-    if (arid > 0) { const y = h + (n1 - 0.5) * 9 + (n2 - 0.5) * 3.5, k = ss(0.12, 0.42, s), gul = 1 - Math.abs(2 * noise(x / 62 + 31, z / 62 + 7) - 1); // chalk and flint beds, cut by gullies
-      d += arid * (k * (0.95 * stair(y, 15, 0.84, 0.26) + 0.8 * stair(y + n3 * 1.2, 3.4, 0.76, 0.22)) - 5 * gul * gul * gul * ss(0.08, 0.5, s)); }
-    if (arid < 1) { const y = h + (n1 - 0.5) * 3 + (n2 - 0.5) * 0.9, k = ss(0.07, 0.22, s) * (0.35 + 0.65 * ss(0.35, 0.6, noise(x / 140 + 5, z / 140))); d += (1 - arid) * k * stair(y, 2.6, 0.84, 0.2); } // the farmers' terraces and the limestone's own steps
-    return d; }
   let road = RD;                                       // distance found by the last height()
+  const OL = () => window.__outskirts, inOpen = (x, z) => !!OL() && OL().open(x, z); window.__landZero = api.yOff;
   function height(gx, gz) {
+    if (outside(gx, gz) === 0 && OL()) { road = roadDist(gx, gz); return OL().edge(gx, gz) > -9 ? OL().land(gx, gz) : window.cityHeight(gx, gz) - 4; } // inside the city's square: its open land, and under the streets out of sight
+    const h = natural(gx, gz); return h == null || !OL() ? h : OL().shape(gx, gz, h, natural); }
+  function natural(gx, gz) {
     if (!sample(gx, gz)) return null; let h = at.b; road = roadDist(gx, gz);
     const lv = h + api.yOff - seaAt(gx, gz), w = wildness(gx, gz) * ss(1, 9, lv);
     if (w > 0) { h += (at.c - at.b) * w; const m = w * ss(1.5, 16, road); if (m > 0) h += m * ledges(gx, gz, at.c, at.s, EA(gx, gz)); }
@@ -86,7 +93,7 @@ window.createWild = function createWild(THREE, grp, api) {
 
   // ---------- two rings of finer ground round the player, cut out of the coarser land under them ----------
   const U = window.__wildU = { uBounce: { value: new THREE.Color() }, uVeg: window.__veg || (window.__veg = { value: 0.5 }), ...LAYERS, ...sunU };
-  const groundMat = groundMaterial();
+  U.uRing = { value: new THREE.Vector4(1e9, 1e9, 1e9, 1e9) }; const groundMat = groundMaterial(), farMat = groundMaterial(true); // farMat: the coarse open land of the city's square, wherever the rings do not reach
   class Ring {
     constructor(cell, n, snap, band) { Object.assign(this, { cell, n, snap, band, m: n + 1, on: false, job: null, half: cell * n / 2 }); const c = this.m * this.m;
       this.F = new Float32Array(c).fill(NaN); this.D = new Float32Array(c); this.F2 = new Float32Array(c); this.D2 = new Float32Array(c); this.cx = this.cz = 1e9;
@@ -123,22 +130,23 @@ window.createWild = function createWild(THREE, grp, api) {
       this.g.setDrawRange(0, j); this.g.index.needsUpdate = true; }
   }
   const wide = PH ? new Ring(10, 96, 30, 8) : new Ring(7.5, 160, 30, 10), fine = PH ? new Ring(2, 100, 10, 10) : new Ring(1.5, 160, 7.5, 12);
-  wide.coarse = (x, z) => api.tileY(x, z); fine.coarse = (x, z) => wide.has(x, z) ? wide.y(x, z) : null;
+  wide.coarse = (x, z) => outside(x, z) === 0 && OL() ? OL().edge(x, z) > -9 ? OL().base(x, z) : window.cityHeight(x, z) - 4 : api.tileY(x, z); fine.coarse = (x, z) => wide.has(x, z) ? wide.y(x, z) : null;
   fine.cut(null); const holes = () => { if ((window.__landPatches || []).some((q) => q.mesh)) fine.cut(null); /* ground that a site draws itself */ api.cutTiles(wide.on ? [wide.cx - wide.half, wide.cx + wide.half, wide.cz - wide.half, wide.cz + wide.half] : null); if (wide.on) wide.cut(fine); };
   const me = [1e9, 1e9], heightAt = (x, z) => fine.has(x, z) ? fine.y(x, z) : Math.hypot(x - me[0], z - me[1]) < 40 ? (wide.has(x, z) ? wide.y(x, z) : api.tileY(x, z)) ?? height(x, z) : height(x, z); // under the player always what is drawn; far off the true height, for what is built there
 
   // ---------- the ground's own look: rock faces, gravel, sand and soil laid by slope, place and noise ----------
-  function groundMaterial() {
+  function groundMaterial(coarse) {
     const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0, envMapIntensity: 0.5 });
     m.onBeforeCompile = (sh) => { LAYERS.uNz.value = window.__noiseTex(); Object.assign(sh.uniforms, U);
       sh.vertexShader = 'attribute vec4 aW; varying vec4 vA; varying vec3 vGW, vGN; varying vec2 vGL; flat varying vec2 vGO;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vA = aW; vGW = (modelMatrix * vec4(position, 1.0)).xyz; vGL = position.xz; vGO = modelMatrix[3].xz; vGN = normal;');
-      sh.fragmentShader = `varying vec4 vA; varying vec3 vGW, vGN; varying vec2 vGL; flat varying vec2 vGO; uniform highp sampler2DArray uGD, uGN; uniform float uVeg, uOn; uniform vec3 uBounce; vec3 gNrm; float gRough, gD, gC; uniform sampler2D uCT; uniform vec3 uCo; ${HILL}
+      sh.fragmentShader = `varying vec4 vA; varying vec3 vGW, vGN; varying vec2 vGL; flat varying vec2 vGO; uniform highp sampler2DArray uGD, uGN; uniform float uVeg, uOn; uniform vec3 uBounce; vec3 gNrm; float gRough, gD, gC; uniform sampler2D uCT; uniform vec3 uCo; ${HILL} ${OL() ? OL().GLSL : ''}
         uniform sampler2D uNz; ${NOISE('gNo')}
         void gAdd(inout vec4 col, inout vec3 nr, float w, float l, vec2 uv, vec2 dx, vec2 dy, vec3 a, vec3 b, float k){ // one layer: colour about 1, normal in the world
           if (w < ${PH ? '0.1' : '0.06'}) return; ${PH ? `float lod = 0.5 * log2(max(dot(dx, dx), dot(dy, dy))) + 8.6; vec3 c = textureLod(uGD, vec3(uv, l), lod).rgb;` : `float lod = 0.5 * log2(max(dot(dx, dx), dot(dy, dy))) + 9.6; bool nr1 = gD < 45.0; vec3 c = nr1 ? textureGrad(uGD, vec3(uv, l), dx, dy).rgb : textureLod(uGD, vec3(uv, l), lod - 0.6).rgb;`}
           vec3 n = vec3(0.0); if (gD < ${PH ? '40.0' : '70.0'}) n = ${PH ? 'textureLod(uGN, vec3(uv, l), lod)' : '(nr1 ? textureGrad(uGN, vec3(uv, l), dx, dy) : textureLod(uGN, vec3(uv, l), lod - 0.6))'}.xyz * 2.0 - 1.0; // relief matters only near
           w *= 0.35 + dot(c, vec3(0.8)); col += vec4(c * c * 4.0, 1.0) * w; nr += (a * n.x - b * n.y) * k * w * (1.0 - smoothstep(${PH ? '25.0, 40.0' : '45.0, 70.0'}, gD)); }
         ` + sh.fragmentShader.replace('#include <color_fragment>', `
+        ${OL() ? coarse ? 'if (openLand(vGW.xz) && vGW.x > uRing.x && vGW.z > uRing.y && vGW.x < uRing.z && vGW.z < uRing.w) discard;' : 'if (inBox(vGW.xz) && !openLand(vGW.xz)) discard;' : ''}
         { vec3 N = normalize(vGN), P = vGW; float dist = length(P - cameraPosition), sl = 1.0 - N.y, big = gNo(P.xz * 0.021), mid = gNo(P.xz * 0.16 + 7.0), sm = gNo(P.xz * 0.9 + 3.0), arid = vA.z; gD = dist;
           float road = vA.x * 23.0 - 3.0, wRoad = 1.0 - smoothstep(-0.5, 0.9, road + (sm - 0.5) * 1.3 + (mid - 0.5) * 0.8);
           float rock = smoothstep(0.17, 0.30, sl + (mid - 0.5) * 0.09 + (sm - 0.5) * 0.07) * (1.0 - wRoad), scree = smoothstep(0.05, 0.16, sl + (big - 0.5) * 0.16) * (1.0 - rock);
@@ -169,7 +177,7 @@ window.createWild = function createWild(THREE, grp, api) {
         .replace('#include <normal_fragment_maps>', 'normal = normalize((viewMatrix * vec4(gNrm, 0.0)).xyz);').replace('#include <roughnessmap_fragment>', 'float roughnessFactor = gRough;')
         .replace('#include <aomap_fragment>', `{ vec2 hl = hillLight(vGW.xz); float o = clamp(vA.y * 1.08, 0.0, 1.0) * hl.y * gC; reflectedLight.directDiffuse *= hl.x * (0.45 + 0.55 * gC); reflectedLight.indirectDiffuse *= 0.25 + 0.75 * o; reflectedLight.indirectSpecular *= o; // light from the slopes across the way, where the sky is hidden
           reflectedLight.indirectDiffuse += diffuseColor.rgb * uBounce * (1.0 - o * o); }`); };
-    m.customProgramCacheKey = () => 'wildGround'; return m; }
+    m.customProgramCacheKey = () => 'wildGround' + (coarse ? 2 : 1); return m; }
 
   // ---------- scanned rocks and plants, laid out by a fixed throw of dice for each square of land ----------
   let kit = null, WH, NEARR = [0, 0], NH; const EYE = { value: new THREE.Vector2() }, Qd = (a, b) => (PH ? a : b) * (0.55 + 0.45 * (window.__detail ?? 1)); // the game may ask for less while it runs
@@ -277,8 +285,8 @@ window.createWild = function createWild(THREE, grp, api) {
   const onCityRoad = (x, z, m) => typeof roadEast === 'function' && z < 880 && Math.abs(x - roadEast(z)) < roadWidth(z) + m;
   const inCity = (x, z) => outside(x, z) === 0, landY = (x, z) => inCity(x, z) ? window.height(x, z) : heightAt(x, z);
   const bare = (x, z) => (window.__landPatches || []).some((q) => Math.abs(x - q.x) < q.hw && Math.abs(z - q.z) < q.hd && (q.mesh && q.bare && q.bare(x, z) < 0 || q.under && q.under(x, z))); // floors, streets and roofs of a site that draws its own ground: nothing grows there
-  const open = (x, z) => !bare(x, z) && (inCity(x, z) ? (x > 228 || z > 172) && !onCityRoad(x, z, 0.5) && window.valid(x, z, window.height(x, z), 0.8) : (outside(x, z) > 25 || x > 325 || z > 1550) && !inPlace(x, z));
-  const openV = (x, z) => open(x, z) || (!bare(x, z) && inPlace(x, z) && outside(x, z) > 25 && roadDist(x, z) > 0 && !(window.__siteHit && window.__siteHit(x, z, 0.35))); // small things lie about in the villages too
+  const open = (x, z) => !bare(x, z) && (inCity(x, z) ? (x > 228 && z < 172 && z > 165 || inOpen(x, z)) && !onCityRoad(x, z, 0.5) && !OL().tombNear(x, z, 1) && window.valid(x, z, window.height(x, z), 0.8) : (outside(x, z) > 25 || x > 325 || z > 1550) && !inPlace(x, z) && !(OL() && (OL().tombNear(x, z, 1) || OL().hit(x, z, heightAt(x, z) ?? 0, 0.8))));
+  const openV = (x, z) => open(x, z) || (!bare(x, z) && !(OL() && OL().tombNear(x, z, 1)) && inPlace(x, z) && outside(x, z) > 25 && roadDist(x, z) > 0 && !(window.__siteHit && window.__siteHit(x, z, 0.35))); // small things lie about in the villages too
   const free = (x, z, m) => roadDist(x, z) > m && open(x, z);
   const slopeAt = (x, z, y, d) => { const a = landY(x + d, z), b = landY(x, z + d); return a == null || b == null ? null : [(a - y) / d, (b - y) / d]; };
   const ground = (y) => y != null && y > seaNow + 0.7; let seaNow = -1e9;
@@ -288,14 +296,14 @@ window.createWild = function createWild(THREE, grp, api) {
   // ---------- the farmers' terraces: a dry-stone wall along every step of the hill, built again each time from the same dice ----------
   const WC = 2.4, HARD = new Set(['walls', 'big', 'mid', 'litter', 'verge']); let wallJob = null, under = null;
   function* wallLines(px, pz) { const R = Qd(84, 165), i0 = Math.floor((px - R) / WC), k0 = Math.floor((pz - R) / WC), n = Math.ceil(2 * R / WC) + 1, G = new Float32Array(n * n), out = [], KH = (i, k) => i * 1e6 + k;
-    const level = (x, z) => { let h; if (inCity(x, z)) { h = window.height(x, z); if (h == null) return NaN; h -= api.yOff; } else { if (!sample(x, z)) return NaN; h = at.c; } return (h + (noise(x / 85, z / 85) - 0.5) * 3 + (noise(x / 21 + 9, z / 21) - 0.5) * 0.9) / 2.6 - 0.9; };
+    const level = (x, z) => { let h; if (inCity(x, z)) { h = inOpen(x, z) ? OL().base(x, z) : window.height(x, z); if (h == null) return NaN; h -= api.yOff; } else { if (!sample(x, z)) return NaN; h = at.c; } return (h + (noise(x / 85, z / 85) - 0.5) * 3 + (noise(x / 21 + 9, z / 21) - 0.5) * 0.9) / 2.6 - 0.9; };
     for (let i = 0; i < n; i++) { for (let k = 0; k < n; k++) G[i * n + k] = level((i0 + i) * WC, (k0 + k) * WC); if (i % 4 === 3) yield; }
     for (let i = 0; i + 1 < n; i++) { for (let k = 0; k + 1 < n; k++) { const a = G[i * n + k], b = G[(i + 1) * n + k], c = G[(i + 1) * n + k + 1], d = G[i * n + k + 1], lo = Math.min(a, b, c, d), hi = Math.max(a, b, c, d); if (!(Math.floor(hi) > Math.floor(lo)) || hi - lo > 0.95) continue; const L = Math.floor(hi), E = [];
         const e = (p, q, x0, z0, x1, z1) => { if ((p < L) !== (q < L)) { const t = (L - p) / (q - p); E.push([x0 + (x1 - x0) * t, z0 + (z1 - z0) * t]); } }; e(a, b, 0, 0, 1, 0); e(b, c, 1, 0, 1, 1); e(c, d, 1, 1, 0, 1); e(d, a, 0, 1, 0, 0); if (E.length !== 2) continue;
         const ux = E[1][0] - E[0][0], uz = E[1][1] - E[0][1], len = Math.hypot(ux, uz) * WC; if (len < 0.85) continue; const x = (i0 + i + (E[0][0] + E[1][0]) / 2) * WC, z = (k0 + k + (E[0][1] + E[1][1]) / 2) * WC, r = Math.hypot(x - px, z - pz); if (r > R) continue;
         if (noise(x / 150 + 40, z / 150) < 0.40 || noise(x / 8 + 3, z / 8) > 0.62 || ss(3500, 9000, EA(x, z)) > 0.3 || !free(x, z, 3.5) || (inCity(x, z) && ((x > 130 && z < 130) /* houses and pools inside the north wall */ || onCityRoad(x, z, 4) || Math.hypot(x + 22, z - 379) < 24 || (window.__siteHit && window.__siteHit(x, z, 2))))) continue; // not every hill, and with openings to pass through
         let gx = (b + c - a - d), gz = (c + d - a - b), gl = Math.hypot(gx, gz) || 1; gx /= -gl; gz /= -gl; let wx = -uz * WC / len, wz = ux * WC / len; if (wx * gx + wz * gz < 0) { wx = -wx; wz = -wz; } // w points down the hill
-        const F = 1.1, y0 = landY(x + wx * F, z + wz * F), city = inCity(x, z), y1 = landY(x + wx * (city ? 0.2 : -0.9), z + wz * (city ? 0.2 : -0.9)), tx = wz, tz = -wx, ya = landY(x + wx * F + tx, z + wz * F + tz), yb = landY(x + wx * F - tx, z + wz * F - tz); if (y0 == null || y1 == null || ya == null || yb == null || !ground(y0)) continue; const dr = y1 - y0, H = clamp(dr + 0.2, 0.6, 1.6); if (dr < (city ? 0.13 : 0.28)) continue;
+        const F = 1.1, y0 = landY(x + wx * F, z + wz * F), city = inCity(x, z) && !inOpen(x, z), y1 = landY(x + wx * (city ? 0.2 : -0.9), z + wz * (city ? 0.2 : -0.9)), tx = wz, tz = -wx, ya = landY(x + wx * F + tx, z + wz * F + tz), yb = landY(x + wx * F - tx, z + wz * F - tz); if (y0 == null || y1 == null || ya == null || yb == null || !ground(y0)) continue; const dr = y1 - y0, H = clamp(dr + 0.2, 0.6, 1.6); if (dr < (city ? 0.13 : 0.28)) continue;
         const yb2 = landY(x + wx * 0.25, z + wz * 0.25) ?? y1; /* the ground right behind it: from above only the tops show */ out.push([x + wx * 0.75, z + wz * 0.75, Math.min(y0, Math.min(y1, yb2) + 0.07 - H) - (PH && city ? 0.15 : 0), H, wx, wz, clamp((ya - yb) / 2, -0.4, 0.4), hash(i0 + i, k0 + k), Math.max(1, len / 2.35)]); } if (i % 6 === 5) yield; }
     return out; }
   let wallList = [], wallFar = 0;
@@ -328,8 +336,8 @@ window.createWild = function createWild(THREE, grp, api) {
         const r = 0.8 + 0.6 * hash(k, i * 3); lay(kit.litter[(hash(i * 3 + 8, k) * 3) | 0], x, y - 0.004, z, s, u * 40, r, r, r, stoneTint(x, z, 0.72 + 0.4 * hash(i, k * 5), CO), R - MOVE.litter); });
       kit.litter.forEach((p) => p.done()); },
     verge(px, pz) { spots.verge = []; const R = Qd(46, 100); // stones cleared to both edges of the road, as they still lie along the old tracks
-      for (const r of sites.roads) for (let i = 0; i + 1 < r.game.length; i++) { const a = r.game[i], b = r.game[i + 1], L = Math.hypot(b[0] - a[0], b[2] - a[2]); if (Math.hypot((a[0] + b[0]) / 2 - px, (a[2] + b[2]) / 2 - pz) > R + L / 2) continue; const ux = (b[0] - a[0]) / L, uz = (b[2] - a[2]) / L, w = (HALF[r.id] || 2.5) + 0.35;
-        for (let j = 0, t = 0.95; t < L; t += 1.9, j++) for (const sd of [-1, 1]) { const x = a[0] + ux * t - uz * w * sd, z = a[2] + uz * t + ux * w * sd, d = Math.hypot(x - px, z - pz); if (d > R || !open(x, z) || (inCity(x, z) && onCityRoad(x, z, 18)) || roadDist(x, z) < 0.1 || noise(x / 6 + 60, z / 6) + 0.3 * hash(i * 97 + j, sd) < 0.5) continue; const y = landY(x, z), s = y == null ? null : slopeAt(x, z, y, 1); if (!s || !ground(y)) continue;
+      for (const r of ROADS) for (let i = 0; i + 1 < r.game.length; i++) { const a = r.game[i], b = r.game[i + 1], L = Math.hypot(b[0] - a[0], b[2] - a[2]); if (Math.hypot((a[0] + b[0]) / 2 - px, (a[2] + b[2]) / 2 - pz) > R + L / 2) continue; const ux = (b[0] - a[0]) / L, uz = (b[2] - a[2]) / L, w = (HALF[r.id] || 2.5) + 0.35;
+        for (let j = 0, t = 0.95; t < L; t += 1.9, j++) for (const sd of [-1, 1]) { const x = a[0] + ux * t - uz * w * sd, z = a[2] + uz * t + ux * w * sd, d = Math.hypot(x - px, z - pz); if (d > R || !open(x, z) || (inCity(x, z) && !inOpen(x, z) && onCityRoad(x, z, 18)) || roadDist(x, z) < 0.1 || noise(x / 6 + 60, z / 6) + 0.3 * hash(i * 97 + j, sd) < 0.5) continue; const y = landY(x, z), s = y == null ? null : slopeAt(x, z, y, 1); if (!s || !ground(y)) continue;
           const h = hash(i * 31 + j, sd + 5); lay(kit.verge[!PH && d < 16 ? 0 : 1][(h * 3) | 0], x, y - 0.02, z, s, Math.atan2(-uz, ux) + (hash(j, i) > 0.5 ? 3.1416 : 0), 1, 0.8 + 0.5 * h, 1, stoneTint(x, z, 0.85 + 0.3 * h, CO), R - MOVE.verge); spot('verge', px, pz, d, x, z, 0.42, 0.5, 0.15, ux, uz, 0.85); } }
       kit.verge.flat().forEach((p) => p.done()); },
     twin(px, pz) { for (const [k, R] of [['shrub', NEARR[0] + 5], ['grass', NEARR[1] + 3]]) for (const [x, y, z, a, h, n, r, g, b, q] of TW[k] || []) if ((x - px) ** 2 + (z - pz) ** 2 < R * R) { const s = h / NH[n]; CO.setRGB(r, g, b); kit.twin[n].add(x, y - 0.03, z, 0, a, 0, s, s, s, CO, [k === 'shrub' ? NEARR[0] : NEARR[1], q, 0, 0]); }
@@ -357,16 +365,19 @@ window.createWild = function createWild(THREE, grp, api) {
     for (const k in LAY) { const w = was[k]; if (!w || Math.hypot(px - w[0], pz - w[1]) > MOVE[k]) { if (HARD.has(k)) under = window.__ground.skin('wild ' + k, { x: Math.round(px), z: Math.round(pz) }); LAY[k](px, pz); under = null; was[k] = [px, pz]; if (k === 'big' && window.__way) __way.things('boulders', spots.big.filter((q) => q[2] > 0.6).map(([x, z, r]) => ({ shape: __way.disc(r / 1.75 * 0.9, r / 1.75 * 0.8), x, z, y: height(x, z) ?? landY(x, z) })), true); if (k === 'shrub' || k === 'grass') was.twin = null; if (spots[k]) soil = 1; if (!window.__arriving) return; } } if (soil || Math.hypot(px - soilAt[0], pz - soilAt[1]) > CS * 0.09) shade(px, pz); }; // one layer a frame in play, all of them behind the curtain
   function update(px, pz) { me[0] = px; me[1] = pz; seaNow = seaAt(px, pz);
     if (!building) start();
-    if (inCity(px, pz)) { if (fine.on || wide.on) { fine.drop(); wide.drop(); holes(); }
-      const near = px > 130 || pz > 60; if (active && !near && kit) for (const k in LAY) { if (kit[k]) [kit[k]].flat(2).forEach((p) => { p.k = 0; p.done(); }); was[k] = null; } if (active && !near) { wallsAt = wallJob = null; wallList = []; }
+    const inside = inCity(px, pz), away = inside && OL() ? Math.max(0, -OL().edge(px, pz), 0) : 0, reach = outside(px, pz) === 0 ? Math.min(away, px - api.box.x0, api.box.x1 - px, pz - api.box.z0, api.box.z1 - pz) : 0; // metres to the open land
+    rings(px, pz, inside && !OL() ? 1e9 : Math.max(0, reach));
+    if (inside) {
+      const near = px > 130 || pz > 60 || inOpen(px, pz) || reach < 60; if (active && !near && kit) for (const k in LAY) { if (kit[k]) [kit[k]].flat(2).forEach((p) => { p.k = 0; p.done(); }); was[k] = null; } if (active && !near) { wallsAt = wallJob = null; wallList = []; }
       active = near; if (near && kit) grow(px, pz); return; }
-    active = true;
+    active = true; if (kit && fine.on) grow(px, pz); }
+  function rings(px, pz, reach) {
+    if (reach > 420) { if (fine.on || wide.on) { fine.drop(); wide.drop(); holes(); } return; } if (reach > 130 && fine.on) { fine.drop(); holes(); }
     for (const r of [fine, wide]) if (r.on && Math.max(Math.abs(px - r.cx), Math.abs(pz - r.cz)) > r.half * 0.9) r.drop(), r === wide && fine.drop(), holes();
-    const until = performance.now() + (window.__arriving ? 150 : fine.on ? 2.5 : 14); wide.want(px, pz); let ch = wide.step(until); if (wide.on) { fine.want(px, pz); ch = fine.step(until) || ch; } if (ch) holes();
-    if (kit && fine.on) grow(px, pz); }
-  (window.__areaBusy ||= []).push((px, pz) => { if (!building) return 'plants'; if (!kit) return building.failed ? '' : 'plants'; if (!active) return; if (!inCity(px, pz) && !fine.on) return 'fine ground';
+    const until = performance.now() + (window.__arriving ? 150 : fine.on ? 2.5 : 14); wide.want(px, pz); let ch = wide.step(until); if (wide.on && reach < 110) { fine.want(px, pz); ch = fine.step(until) || ch; } if (ch) holes(); if (wide.on) U.uRing.value.set(wide.cx - wide.half, wide.cz - wide.half, wide.cx + wide.half, wide.cz + wide.half); else U.uRing.value.set(1e9, 1e9, 1e9, 1e9); }
+  (window.__areaBusy ||= []).push((px, pz) => { if (!building) return 'plants'; if (!kit) return building.failed ? '' : 'plants'; if (!active) return; if ((!inCity(px, pz) || inOpen(px, pz)) && !fine.on) return 'fine ground';
     if (wallJob || soil) return 'plants'; for (const k in LAY) { const w = was[k]; if (!w || Math.hypot(px - w[0], pz - w[1]) > MOVE[k]) return 'plants'; } });
-  const W0 = window.__wild = { height, heightAt, slopes, update, groundMat, holes, fine, wide, uniforms: U, get kit() { return kit; }, sunAt, get stats() { return { walls: wallList.length, spots: Object.fromEntries(Object.entries(spots).map(([k, v]) => [k, v.length])) }; }, redo() { for (const k in was) was[k] = null; } };
+  const W0 = window.__wild = { height, heightAt, slopes, update, groundMat, farMat, holes, fine, wide, uniforms: U, get kit() { return kit; }, sunAt, get stats() { return { walls: wallList.length, spots: Object.fromEntries(Object.entries(spots).map(([k, v]) => [k, v.length])) }; }, redo() { for (const k in was) was[k] = null; } };
   return W0;
 };
 })();

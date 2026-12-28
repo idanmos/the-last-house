@@ -40,7 +40,7 @@ function bareHeight(x,z,level=0){
  if(banquetArea(x,z))return banquetLevel;
  if(banquetApron(x,z))return mix(cityHeight(-143,-276),banquetLevel,(z+276)/6);
  if(x>=214&&x<=340&&z>=-155&&z<160)return northHeight(x,z);
- if(z>=(x>=-270?160:125))return countryside(x,z);
+ if(z>=(x>=-270?160:125))return window.__outskirts&&__outskirts.open(x,z)?__outskirts.at(x,z):countryside(x,z);
  if(onMount(x,z)){
   if(x< -184.4&&(abs(z+59)<6.42||abs(z-11)<8.52)&&(level< -2||x>=-211))return tunnel(x);
   if(abs(x)<=29.7&&z>=-48.84&&z<=92.84){
@@ -64,7 +64,7 @@ function bareHeight(x,z,level=0){
  if(abs(x+55)<7.4&&z< -155&&z>=-300)return 0;
  if(x>=-267&&x<=-252&&z< -155&&z>=-182)return 0;
  if(x>=-307&&x< -267&&abs(z+178)<4)return -17+ceil((x+307)*2)*.2125;
- return cityHeight(x,z)
+ return window.__outskirts&&__outskirts.open(x,z)?__outskirts.at(x,z):cityHeight(x,z)
 }
 function terrain(){
  let X=[-960,-929.5,-878.5,-870,-540,-320,-270,195,214,282,340],Z=[-1000,-429.412,-300,-199.5,-190,-155,-129.5,160];
@@ -358,11 +358,11 @@ function water(x,y,z,w,d){
  }
 }
 function valid(x,z,y,margin=.31,tall=1.78){
+ if(window.__outskirts&&__outskirts.hit(x,z,y,margin,tall))return false; // the walls round the city, tombs, garden walls (land/outskirts.js)
  if(margin!==.14&&window.__way&&__way.thing(x,z,y,margin))return false; // jars, stalls, trees, people who stand (shared/way.js); the camera asks with .14
  if(window.__avenue&&__avenue.on){const q=__avenue.valid(x,z,y,margin);if(q!==undefined)return q}
  if(x< -937||x>325||z>1550||z< -980){const h=window.__regions?window.__regions.heightAt(x,z):null;if(h==null||h<window.__seaAt(x,z)-.8&&!((window.__siteFloor&&window.__siteFloor(x,z)||-1e9)>window.__seaAt(x,z)-.8))return false}
   if(x< -937||x>325||z>1550||z< -980)return !(window.__siteHit&&window.__siteHit(x,z,margin));
- if(x< -538&&z< -318)return false;
  if(x< -270&&z>=125&&z<129&&abs(x+335)>6.3)return false;
  if(x>=-270&&x<194&&z>eastEdge(x)-1.3&&z<161)return false;
  if(window.__siteHit&&window.__siteHit(x,z,margin))return false;

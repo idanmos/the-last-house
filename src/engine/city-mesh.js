@@ -6,9 +6,9 @@
   const cityMeshes = new Map(); // key -> merged mesh
   const cellCache = new Map();  // cell -> { n, buckets, last, sq }
   window.__cells = cellCache; window.__matLib = matLib; // read by the stones in facades.js
-  const soil = () => (window.__wild && window.__wild.groundMat) || matLib.get(8), HEAVY = new Set([1, 2, 3, 4, 8, 108, 9, 18, 24, 26, 28]), SQ = 260, dirtySq = new Set();
+  const soil = () => (window.__wild && window.__wild.farMat) || matLib.get(8), HEAVY = new Set([1, 2, 3, 4, 8, 108, 9, 18, 24, 26, 28]), SQ = 260, dirtySq = new Set();
   let frameNo = 0, cityDirty = false, lastBuild = -1e9;
-  const cityGround = new Map(), NOT = new Set([7, 12, 16, 18, 24, 25, 28]); // cell -> its skin; never leaves, water, windows
+  const cityGround = new Map(), NOT = new Set([7, 12, 16, 18, 24, 25, 28, 108]); // cell -> its skin; never leaves, water, windows, nor the coarse open land that the finer land covers
   function groundCells(x, z) { for (const [key, m] of cityMeshes) if (key.startsWith('108@') && m.material !== soil()) m.material = soil(); // the land's soil may be ready after the city
     for (const [cell, e] of cellCache) { const d = Math.max(cell.x - x, x - cell.X, cell.z - z, z - cell.Z, 0); let s = cityGround.get(cell);
       if (s && (d > 100 || s.e !== e)) { window.__ground.remove(s.id); cityGround.delete(cell); s = null; } if (s || d > 60) continue;
@@ -66,14 +66,14 @@
       g.setAttribute('position', at(P, false)); g.setAttribute('normal', at(nor, true)); g.setAttribute('color', at(F.col, true));
       g.setIndex(new THREE.BufferAttribute(new Uint32Array(F.V), 1).setUsage(THREE.DynamicDrawUsage));
       const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 4 });
-      m.onBeforeCompile = (sh) => { sh.vertexShader = sh.vertexShader.replace('#include <color_vertex>', '#include <color_vertex>\n vColor.rgb *= vColor.rgb;').replace('#include <beginnormal_vertex>', 'vec3 objectNormal = normal * vec3(0.04, 0.01, 0.05);'); }; // undoes the scale of the mesh
+      m.onBeforeCompile = (sh) => { sh.uniforms.uRing = window.__wild ? window.__wild.uniforms.uRing : { value: new THREE.Vector4(1e9, 1e9, 1e9, 1e9) }; sh.fragmentShader = 'varying vec2 vXZ; ' + window.__outskirts.GLSL + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n if (openLand(vXZ) && vXZ.x > uRing.x && vXZ.y > uRing.y && vXZ.x < uRing.z && vXZ.y < uRing.w) discard;'); /* the finer land is drawn there */ sh.vertexShader = 'varying vec2 vXZ; ' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vXZ = (modelMatrix * vec4(position, 1.0)).xz;').replace('#include <color_vertex>', '#include <color_vertex>\n vColor.rgb *= vColor.rgb;').replace('#include <beginnormal_vertex>', 'vec3 objectNormal = normal * vec3(0.04, 0.01, 0.05);'); }; // undoes the scale of the mesh
       m.customProgramCacheKey = () => 'far';
       farCity = new THREE.Mesh(g, m); farCity.scale.set(...S); farCity.updateMatrix(); farCity.matrixAutoUpdate = false; farCity.frustumCulled = false; farCity.castShadow = false; farCity.receiveShadow = false; farCity.name = 'far city'; window.__farCity = farCity; scene.add(farCity);
     }
     const near = new Set(); for (const c of cellCache.keys()) if (c.page) near.add(c.page);
     const key = [...near].sort().join(); if (key === farKey && farGone === !!(window.__avenue && window.__avenue.on)) return; farKey = key; farGone = !!(window.__avenue && window.__avenue.on);
     const street = farGone && window.__avenue.farGone(F, [0.04, 0.01, 0.05]);
-    if (!mountGone) { mountGone = new Uint8Array(F.V / 3); const P = F.pos; for (let t = 0; t < mountGone.length; t++) { const o = t * 12; if (porticoes().gone((P[o] + P[o + 4] + P[o + 8]) / 75, (P[o + 1] + P[o + 5] + P[o + 9]) / 300, (P[o + 2] + P[o + 6] + P[o + 10]) / 60) || houses.gone((P[o] + P[o + 4] + P[o + 8]) / 75, (P[o + 1] + P[o + 5] + P[o + 9]) / 300, (P[o + 2] + P[o + 6] + P[o + 10]) / 60)) mountGone[t] = 1; } }
+    if (!mountGone) { mountGone = new Uint8Array(F.V / 3); const P = F.pos; for (let t = 0; t < mountGone.length; t++) { const o = t * 12; if (porticoes().gone((P[o] + P[o + 4] + P[o + 8]) / 75, (P[o + 1] + P[o + 5] + P[o + 9]) / 300, (P[o + 2] + P[o + 6] + P[o + 10]) / 60) || houses.gone((P[o] + P[o + 4] + P[o + 8]) / 75, (P[o + 1] + P[o + 5] + P[o + 9]) / 300, (P[o + 2] + P[o + 6] + P[o + 10]) / 60) || window.__outskirts && __outskirts.gone(-1, (P[o] + P[o + 4] + P[o + 8]) / 75, (P[o + 1] + P[o + 5] + P[o + 9]) / 300, (P[o + 2] + P[o + 6] + P[o + 10]) / 60)) mountGone[t] = 1; } }
     const ix = farCity.geometry.index; let v = 0, k = 0; F.ids.forEach((id, i) => { const e = v + F.n[i] * 3; if (!near.has(id)) while (v < e) { if (mountGone[v / 3 | 0] || street && street[v / 3 | 0]) { v++; continue; } ix.array[k++] = v++; } v = e; });
     farCity.geometry.setDrawRange(0, k); ix.clearUpdateRanges(); ix.addUpdateRange(0, k); ix.needsUpdate = true;
   }
