@@ -35,9 +35,9 @@ The owner writes in Hebrew. Answer in Hebrew, short and without jargon.
 
 | | |
 |---|---|
-| Live | **version 140**, 28 December 2026 |
+| Live | **version 141**, 28 December 2026 |
 | Where | https://claude.ai/artifact/WgfgJgLeETfBJxJiCDE2SP (public page, published by Claude) |
-| `main` | version 140, file for file what is live (checked by hash), except what section 12 lists |
+| `main` | version 141, file for file what is live (checked by hash), except what section 12 lists |
 | In work | nothing half done. Next: item 1 of section 4 |
 
 The version number is `data-version` in `src/index.html`.
@@ -47,10 +47,9 @@ The version number is `data-version` in `src/index.html`.
 **1. Measure the first arrival in Jerusalem again.** It took 22.3 s on the owner's iPhone with version 127 (city 20.2, animals 9.4, houses 6.9). In 139 the 49 packs of the city travel six at a time and no longer wait for each other; on the bench, with a line of 8 MB a second, the wait fell from 63 to 29 s. Done when a report from the iPhone shows it. Next to look at if it is still long: the animals and the caravan. Tool: `NET=8 node firstload.js`.
 
 **2. Left to the models** (need the raw materials, section 12):
-   1. The mill in the courts: a lever mill of basalt on a stone bench (Olynthus type), not a donkey mill. Lower slab 0.62 x 0.56 x 0.12 m, upper stone 0.46 x 0.42 x 0.17 m with a slit hopper, a pole 1.2 m long on a peg. Donkey mills only in bakeries of the Greek cities. Same shape in code: `baker()` in `src/city/artisan-lane.js`. Source: Frankel, AJA 107 (2003).
-   2. Mezuzah cases on the doors of houses outside Jerusalem: right post, start of the upper third, about 0.10 x 0.02 m.
-   3. Etrogs and fresh grapes only in their season, not in every basket all year.
-   4. The theatre of Caesarea in the model itself: the middle and far versions of thin curved walls are torn when they are made lighter. Until then `bowl()` and `cut` stand in for it. If the model is mended, take both out together.
+   1. The theatre of Caesarea in the model itself: the middle and far versions of thin curved walls are torn when they are made lighter. Until then `bowl()` and `cut` stand in for it. If the model is mended, take both out together.
+   2. The old flat stairs to a roof: at Tekoa one runs across the door of a side room (`part()` in town.py, `village.js`).
+   3. Standing soldiers of the towns are still posts and do not wake.
 
 **3. Small open ideas from the sources**: a glass workshop (furnace, broken glass and blown vessels, by the finds of the Jewish Quarter).
 
@@ -243,7 +242,7 @@ Credits and licences of others' work: `game/credits.txt`, `licenses/`.
   - Climb and landing: done in 134. The bird: rebuilt in 135. The theatre: rebuilt in 136.
 - **v134:** "When the game opens there is some loud, annoying sound." It was the recorded theme (`ascent.mp3`): full volume from the first touch, and some 9 dB louder than all the other music. In 135 it is brought down to the rest and comes up over about ten seconds (`THEME` in `sound/score.js`, `applyMix()` in `sound/ambience.js`; `bench/opening.py`, `bench/sound.js`). Only his ear can say whether that is enough.
 - **v135:** "The eagle is amazing." Nothing yet about the opening sound.
-- **v136 to v140:** no word yet.
+- **v136 to v141:** no word yet.
 
 ## 14. Versions
 
@@ -265,6 +264,7 @@ Credits and licences of others' work: `game/credits.txt`, `licenses/`.
 - **138**: soldiers' hobnails ring on paving, softly, within 15 m (`sound/hobnails.js`, made in code); a woman without a veil gathers her hair in a coloured sprang net, near and far (`netGeo` in `people/human.js`, the fifth kind in `people/throng.js`); from the deck of a ship the camera no longer jumps straight overhead beside a quay (`S.open` in `shared/sail.js`).
 - **139**: a shorter first arrival: `fetchAhead()` in `render/stream.js` fetches the next packs of the city together while the curtain is down, and a pack is given up only after a long silence, not on a slow line.
 - **140**: the money changers sit at their tables (`life/changers.js`): two at the market below Robinson's arch all year, more from 15 Adar, and in the Royal Stoa from 25 Adar to the end of Passover (Mishnah Shekalim 1:3; John 2:14). To see them in the Temple, set the date in the game's settings.
+- **141**: the far crowd has errands of its own (well, stall, neighbour, home, alms, prayer) and keeps them when the player comes near or leaves; people find ways round corners (`__way.ask`, a little in every step); the donkey of the threshing floor and the oil press works in spells and rests at night, on the Sabbath and in rain. A lever mill of basalt in the courts (`p_mill`), the hourglass mill only behind shops of Greek cities (`p_donkey`); mezuzot on the doors of Jewish, Idumean and Herodian places (`town-kit.js`); no etrogs, fresh grapes or fresh figs in baskets that stand all year; no more black tips on loaves, fruit and jars.
 
 ## 15. How the work was checked, and what never was
 
@@ -287,5 +287,6 @@ Checked on the bench only: everything since 122. Never checked: a real browser r
 | 2026-12-28 | Claude | version 137: sailing from any ship or boat | 9a781d0 to e1b41a5 |
 | 2026-12-28 | Claude | version 138: hobnails, hair nets, the camera beside a quay; the 49 big data files | e54afae to aef404c |
 | 2026-12-28 | Claude | version 139: a shorter first arrival in Jerusalem | 01a8947 |
-| 2026-12-28 | Claude | version 140: the money changers | see `git log` |
+| 2026-12-28 | Claude | version 140: the money changers | 3651c10 |
+| 2026-12-28 | Claude | version 141: people and animals with errands, mills, mezuzot, baskets | see `git log` |
 | 2026-12-27 | Claude | this file | see `git log AGENTS.md` |
