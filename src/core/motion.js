@@ -221,6 +221,16 @@ function canWalk(x,z){
  }
  return true
 }
+// The player walks by themselves to a spot, with the same steps and sounds as under the stick: to a door, to the side of an animal. Gives the distance that is left.
+function strollTo(x,z,dt,speed=1.35){
+ const u=x-p.x,v=z-p.z,d=hypot(u,v),q=d>.03?deltaTurn(p.heading,atan2(u,-v)):0,old=p.pace;
+ if(d>.03)p.heading+=clamp(q*7,-6,6)*dt;
+ const want=d>.03?min(speed,d*3.2+.12)*clamp(cos(q),d<.4?.35:.12,1):0;p.pace+=clamp(want-p.pace,-9*dt,4.5*dt);if(!want&&p.pace<.05)p.pace=0;
+ const s=min(d,p.pace*dt),was=p.phase/TAU;if(d>1e-4){p.x+=u/d*s;p.z+=v/d*s}
+ p.phase+=TAU*s/(window.__stride?__stride(p.id,max(.4,p.pace)):1.5);p.gait=mix(p.gait,min(1,s/dt/1.55),1-Math.exp(-dt*12));p.turn=p.bank=p.accel=0;
+ for(let i=0;i<2;i++)if(s>0&&floor(p.phase/TAU-.25-i*.5)>floor(was-.25-i*.5))stepImpact(i);
+ return d-s
+}
 function move(dt){
  if(p.fall)return; // knocked down in a fight
  if(window.__flight?.on&&__flight.move(dt)){sounds(false,false,dt);return} // game/flight.js

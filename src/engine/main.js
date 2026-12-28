@@ -277,6 +277,7 @@ window.createThreeRenderer = function createThreeRenderer(canvas, hooks) {
     scene,
     camera,
     renderer,
+    post,
     heroRig,
     cityMeshes,
     dynBuckets,

@@ -126,6 +126,7 @@ const GONE = window.__heroGone ||= { value: 0 }; // 1: the player is not to be s
 
 // ---------- the view ----------
 F.glide = (long) => { F.mix = F.last ? { a: F.last, t0: performance.now(), long: long * 1000 } : null; }; // from the last picture to the next way of looking, without a cut
+F.shift = (y) => { for (const c of new Set([F.last, F.mix?.a])) if (c) c.y += y; }; // the whole room moves with the player and the view (city/passage.js)
 let clock = 0;
 function chase(aspect, now) { // behind the bird: it draws away as it gathers speed, and the view comes after
   const dt = cl((now - clock) / 1000, 0, 0.1), k = 4.2, u = Math.min(1, 21 / Math.max(1, Math.hypot(V.v, V.vy))), w = [Math.sin(V.h) * V.v * go * u / k, V.vy * u / k, -Math.cos(V.h) * V.v * go * u / k], e = Math.exp(-k * dt); clock = now; F.lag = F.lag ? F.lag.map((l, i) => w[i] + (l - w[i]) * e) : [0, 0, 0];
@@ -133,9 +134,9 @@ function chase(aspect, now) { // behind the bird: it draws away as it gathers sp
   let free = 1; if (V.y < ground(V.x, V.z) + 14) for (let i = 1; i <= 14; i++) { const t = i / 14, x = V.x + (X - V.x) * t, y = V.y + 0.5 + (Y - V.y - 0.5) * t, z = V.z + (Z - V.z) * t; if (!valid(x, z, y - 0.37, 0.14) || y < floorAt(x, z, y) + 0.3) { free = Math.max(0.2, (i - 1) / 14); break; } }
   F.pull = (F.pull ?? 1) + cl((free - (F.pull ?? 1)) * 9, -1.7, 0.5) * dt; F.free = ease(F.free ?? 1, F.pull, 9, dt); const t = F.free, tall = aspect < 0.8 ? 0.95 : 0.66;
   return camAt(V.x + (X - V.x) * t, V.y + 0.5 + (Y - V.y - 0.5) * t, V.z + (Z - V.z) * t, yaw, pitch - 0.1, tall * (1 + 0.1 * sm(16, 34, V.v)), aspect); }
-F.view = (aspect, walk) => { const now = performance.now(), M = F.mix; let c, show = false; if (F.on && stage !== 'come') c = chase(aspect, now); else { clock = now; [c, show] = walk(aspect); }
+F.view = (aspect, walk) => { const now = performance.now(), M = F.mix; let c, show = false; if (F.on && stage !== 'come') c = chase(aspect, now); else { clock = now; [c, show] = window.__room?.view ? __room.view(aspect, walk) : walk(aspect); }
   if (M) { const k = (now - M.t0) / M.long; if (k >= 1) F.mix = null; else { const w = soft(cl(k, 0, 1)), a = M.a, m = (n) => a[n] + (c[n] - a[n]) * w, y0 = Math.atan2(a.si, a.co); c = camAt(m('x'), m('y'), m('z'), y0 + deltaTurn(y0, Math.atan2(c.si, c.co)) * w, Math.asin(cl(m('sp'), -1, 1)), m('fh'), aspect); } }
-  F.last = c; const B = F.body || p; if (F.on || F.mix) show = GONE.value < 1 && Math.hypot(c.x - B.x, c.y - B.y - (B.riding ? 2.3 : 1.5), c.z - B.z) > 1.1 && (B.x - c.x) ** 2 + (B.z - c.z) ** 2 < 67600; F.seen = show; return [c, show]; };
+  F.last = c; window.__room?.seen?.(c); const B = F.body || p; if (F.on || F.mix) show = GONE.value < 1 && Math.hypot(c.x - B.x, c.y - B.y - (B.riding ? 2.3 : 1.5), c.z - B.z) > (window.__room?.pass ? 0.72 : 1.1) && (B.x - c.x) ** 2 + (B.z - c.z) ** 2 < 67600; F.seen = show; return [c, show]; };
 const make = () => { bird = window.__bird.build(window.THREE); bird.visible = false; window.__scene.add(bird); };
 (window.__areaBusy ||= []).push(() => { if (window.THREE && window.__scene && window.__threeEng && !bird) make(); return bird ? '' : 'eagle'; }); // the bird is made behind the first curtain, so that its shaders are ready before it is called
 (window.__frameFX ||= []).push((t) => {
