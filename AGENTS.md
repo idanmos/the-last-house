@@ -202,6 +202,7 @@ node still.js                      # the bird alone, close up
 - A material built during play freezes the picture for a moment. Build it behind the curtain, through `__areaBusy`.
 - A camel or donkey that is called needs a ground height before its first frame, or its feet become NaN and it vanishes.
 - `freeSpot()` moves the player to open ground. It must not run for a spot that has a view of its own (`k.look`), or one is led out of the theatre.
+- A phone steps the world 30 times a second and draws 60 pictures. Whatever moves in a step must be drawn between two steps (`SLIDE`, `rememberStep`, `showBetween` in `game/loop.js`), or it shakes. `time` flows with the pictures; a frame in which no time passed is no reason to jump.
 - Measure distances for detail from `__lodAt`. From the camera, houses flicker when the view turns.
 - Faces without a direction in the city packs turn black; `engine/city-cells.js` gives them one.
 - A name in one add-on (`people/human.js` is a closed function) is not seen in another. An error while the 3D engine starts does not stop the game: it goes on, without a word, with its old renderer. `bench/bench.js` now counts that as an error.

@@ -2,28 +2,51 @@ let meterCount=0,meterStart=0,meterActors=0,meterRender=0;
 let lastClock=0,last=0,simMark=0,prev='',sleep=0,frameCost=0;
 // Clock the physical simulation independently from the rasterizer. Never repay
 // background time as motion. Use short substeps for low refresh rate devices.
-// Fixed step (after Vesper): the world moves in equal steps of SIM_H whatever the screen's refresh rate,
-// and the player is drawn between the last two steps so the camera glides at 60, 90 or 120 Hz.
-const SIM_H=portable?1/30:1/60;let simAcc=0,simPrev=null,simShown=null;
+// Fixed step (after Vesper): the world moves in equal steps of SIM_H whatever the screen's refresh rate, and everything
+// is drawn between the last two steps: the player, the look, the people, the animals and the clock `time` itself.
+// A phone steps 30 times a second and draws 60: whatever is left out of this stands for one picture and jumps in the next.
+const SIM_H=portable?1/30:1/60;let simAcc=0,simPrev=null; // simPrev=null: the player was put somewhere else, do not glide there
+const SLIDE=['x','y','z','visualY','phase','gait','pace','bank','grade','heading','angle'],TURNS=9; // from TURNS on: angles, which go the short way round
+const glides=new WeakMap(),shift={time:0,yaw:0,pitch:0,yaw0:0,pitch0:0};let gliding=[];
+function rememberStep(){ // where everything stands before the last step of this picture
+ gliding=[];simPrev=1;shift.yaw0=yaw;shift.pitch0=pitch;
+ const add=o=>{let g=glides.get(o);if(!g)glides.set(o,g={o,was:[],real:[],shown:[]});for(let i=0;i<SLIDE.length;i++)g.was[i]=o[SLIDE[i]];gliding.push(g)};
+ const near=o=>abs(o.x-p.x)<110&&abs(o.z-p.z)<110;
+ add(p);if(restingHorse)add(restingHorse);
+ for(const list of [crowd,beasts,flock,particles,window.__mounts?.loose||[]])for(const o of list)if(near(o))add(o)
+}
+function showBetween(a){ // a: 0 at the step before the last, 1 at the last
+ const far=o=>o===p?window.__flight?.on?7:3:1.5;
+ for(const g of gliding){
+  const {o,was,real,shown}=g;g.on=(o!==p||simPrev)&&hypot(o.x-was[0],o.z-was[2])<far(o);
+  if(g.on)for(let i=0;i<SLIDE.length;i++){
+   const k=SLIDE[i],v=real[i]=o[k],d=i<TURNS?v-was[i]:deltaTurn(was[i],v);
+   shown[i]=v;if(d&&abs(d)<3)o[k]=shown[i]=v-d*(1-a)
+  }
+ }
+ const turn=(v,v0)=>{const d=deltaTurn(v0,v);return abs(d)<.5?d*(a-1):0};
+ shift.time=(a-1)*SIM_H;shift.yaw=turn(yaw,shift.yaw0);shift.pitch=turn(pitch,shift.pitch0);
+ time+=shift.time;yaw+=shift.yaw;pitch+=shift.pitch
+}
+function backToStep(){ // the true values again, except where someone else has moved a thing since it was drawn
+ for(const {o,on,real,shown} of gliding)if(on)for(let i=0;i<SLIDE.length;i++)if(o[SLIDE[i]]===shown[i]&&real[i]!==shown[i])o[SLIDE[i]]=real[i];
+ time-=shift.time;yaw-=shift.yaw;pitch-=shift.pitch;shift.time=shift.yaw=shift.pitch=0
+}
 function advanceSimulation(){
- // put back the true position if nothing moved the player since it was drawn in between
- if(simShown){if(p.x===simShown[3]&&p.y===simShown[4]&&p.z===simShown[5]){p.x=simShown[0];p.y=simShown[1];p.z=simShown[2]}simShown=null}
+ backToStep();
  const now=performance.now();
- if(!simMark||document.hidden||panel.open||window.__arriving){simMark=now;simAcc=0;return}
+ if(!simMark||document.hidden||panel.open||window.__arriving){simMark=now;simAcc=0;gliding=[];return}
  simAcc+=clamp(.001*(now-simMark),0,.32);
  simMark=now;
  let n=0;
  while(simAcc>=SIM_H&&n<12){
-  simPrev=[p.x,p.y,p.z];
+  if(simAcc<2*SIM_H||n===11)rememberStep();
   time+=SIM_H;move(SIM_H);fordCheck();walkers(p,SIM_H,time);ghostStep(SIM_H);beastsStep(SIM_H);flockStep(SIM_H);animalCalls(SIM_H);updateTour();if((++garrisonFrame&63)===0){garrisonTick();flockTick();banditTick();villageFolk();villageLife()}
   simAcc-=SIM_H;n++
  }
  if(n===12)simAcc=0; // a long stall is not repaid as motion
  if(n){tickSeal();updateJourney()}
- if(simPrev&&hypot(p.x-simPrev[0],p.z-simPrev[2])<(window.__flight?.on?7:3)){
-  const a=simAcc/SIM_H,x=simPrev[0]+(p.x-simPrev[0])*a,y=simPrev[1]+(p.y-simPrev[1])*a,z=simPrev[2]+(p.z-simPrev[2])*a;
-  simShown=[p.x,p.y,p.z,x,y,z];p.x=x;p.y=y;p.z=z
- }
+ if(gliding.length)showBetween(simAcc/SIM_H)
 }
 document.addEventListener('visibilitychange',()=>simMark=performance.now());
 panel.addEventListener('close',()=>{const mc=$('cityMap');if(mc){mc.width=1;mc.height=1}simMark=meterStart=performance.now();meterCount=meterActors=meterRender=0});
