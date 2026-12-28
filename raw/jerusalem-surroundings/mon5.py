@@ -53,7 +53,8 @@ def afar(o,u,w,h,n,bw=3.5,bh=1.35):      # what is drawn of a wall from far away
     k,j=max(1,round(w/bw)),max(1,round(h/bh))
     for i in range(k):
         for q in range(j): Q(o+u*(w*i/k)+Y*(h*q/j)+n*.17,u*(w/k),Y*(h/j),n,ASHLAR,PALE*(.9+.16*g.R.random()),far=4)
-def teeth(x0,x1,s0,s1,y,h=.95): M().box(V(x0,s0,y),X*(x1-x0),NO*(s1-s0),Y*h,ASHLAR,PALE,.01,4)
+def teeth(x0,x1,s0,s1,y,h=.95):      # plain blocks: five faces each, there are thousands of them
+    a,b,d=X*(x1-x0),NO*(s1-s0),Y*h; o=V(x0,s0,y); [Q(p,u,v,n,ASHLAR,PALE*q,far=4) for p,u,v,n,q in((o,b,d,-X,1),(o+a,b,d,X,1),(o,a,d,-NO,.9),(o+b,a,d,NO,.9),(o+d,a,b,Y,1.02))]
 def near_only():      # the stones laid so far are for near and middle distance
     m=M(); m.flush(); m.b=[b[:6]+(3 if b[6]==1 else b[6],) for b in m.b]
 _bay,_tower,_gate=bay,wtower,gate
