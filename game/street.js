@@ -6355,7 +6355,7 @@ function wallParts(){
 // ---------- the old things of the city's cells
 const PLANT=new Set([18,19,24,25,28,29]);
 function gone(id,x,y,z){ // id: the number of the old picture; -1 = unknown, in the far version
- if(oldWall(x,z,2.15)&&id!==1&&id!==8&&y>height(x,z,-1e4)-9&&(id>=0||y>height(x,z,-1e4)+.6))return true;if(oldTower(x,z)&&id!==1&&id!==8&&y>height(x,z,-1e4)+(id<0?.6:-9))return true;
+ if(oldWall(x,z,2.15)&&id!==1&&id!==8&&y>height(x,z,-1e4)-60&&(id>=0||y>height(x,z,-1e4)+.6))return true;if(oldTower(x,z)&&id!==1&&id!==8&&y>height(x,z,-1e4)+(id<0?.6:-60))return true;
  if(!open(x,z)||id===7)return false;if(PLANT.has(id))return true;const up=y-base(x,z);if(id===8||id===1||id<0)return up>.35&&!houseNear(x,z,16);return !houseNear(x,z,16)
 }
 function cut(buckets,cell){
@@ -6364,7 +6364,7 @@ function cut(buckets,cell){
   if(keep.length*9===P.length)continue;for(const [k,n] of [['pos',9],['norm',9],['uv',6],['col',9]]){const from=b[k],to=[];for(const t of keep)for(let j=0;j<n;j++)to.push(from[t*n+j]);b[k]=to}}
 }
 // ground that the finer land takes over, or that lies outside the walls and was drawn as a pavement
-const soil=(id,x,z)=>open(x,z)||x>228&&z>165||id===1&&(x>331.5||z<-988||x<-944||x<curve(z)-3&&z<-324&&x<-540);
+const soil=(id,x,z)=>open(x,z)||x>228&&z>165||z>126&&x<-268||z>160.5&&x>216||id===1&&(x>331.5||z<-988||x<-944||x<curve(z)-3&&z<-324&&x<-540);
 
 // ---------- putting it all up: one place after another, each when the land under it is there
 const K=()=>window.__townKit,squares=(id,L)=>{const m=new Map();for(const q of L){const k=round(q.x/320)+'_'+round(q.z/320);m.has(k)?m.get(k).push(q):m.set(k,[q])}for(const [k,l] of m)K().place(id+' '+k,l)};

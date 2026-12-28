@@ -185,6 +185,15 @@ node still.js                      # the bird alone, close up
 
 **Keys:** H opens the wheel (hold and choose with arrows, or 1 to 4), Z the eagle. Gamepad: Y the wheel.
 
+### The surroundings of Jerusalem (`src/land/outskirts.js`)
+
+One file owns the land right outside the walls: the city wall itself with its towers and gates, the Kidron, the lower Mount of Olives, Hinnom, and a belt to the north and west. Its header lists the calls. The open land inside the city's own square is now drawn, planted and walked like all other land (`wild.js`); the old sheet, plants and blocks there are cut out of the city's cells. The stones are the kit's set `mtj` (generator: `raw/jerusalem-surroundings/`). Rows of tombs and gardens: `outskirts-tombs.txt`, `outskirts-gardens.txt`.
+
+- **From the sources:** the wall ten cubits thick and twenty high with five of battlements, towers twenty cubits square, Psephinus eight-sided and seventy cubits high at the north-west corner (Josephus, War 5.4.2-3); gardens with many hedges and walls outside the northern wall (5.3.2); Helena's three pyramids (Antiquities 20.95). Published surveys: Absalom, Bene Hezir, Zechariah, two rows of square openings at Siloam and the Monolith.
+- **From general knowledge, not checked again:** the inner measures of Helena's court and stair, the measures of the Monolith.
+- **Guessed:** the line of the wall (the old game's), where its towers and the northern and western gates stand, every scattered tomb, the gardens' places, the watchmen's towers, the shape of the thorn hedges.
+- `mtj` parts never fall to a plain box far away; stones for the far version are laid 17 cm in front of the wall, or the bake finds them in the dark behind the near ones.
+
 ## 9. Limits
 
 - iPhone: 60 frames a second is the aim. Measured once, on version 127, iPhone with iOS 27.3 in Chrome, at Caesarea: middle 59.9, 2.6% uneven frames, script 4.7 ms a frame, 244 draws, 631 thousand triangles. The market of Jerusalem, the densest place, was never measured.

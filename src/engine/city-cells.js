@@ -26,9 +26,14 @@ function hillSoil(all) { const O = window.__outskirts, out = { pos: [], norm: []
 function soilOf(buckets, id, O, hill) {
   const b = buckets.get(id); if (!b) return; const near = { pos: [], norm: [], uv: [], col: [] }, up = new Map(), P = b.pos;
   const normal = (x, y, z) => { const k = x + ',' + z; let n = up.get(k); if (n) return n; const h = (a, c) => O && O.open(a, c) ? O.base(a, c) : height(a, c, y + 1), dx = (h(x + 3, z) - h(x - 3, z)) / 6, dz = (h(x, z + 3) - h(x, z - 3)) / 6, L = Math.hypot(dx, 1, dz); n = Math.abs(dx) < 1.2 && Math.abs(dz) < 1.2 ? [-dx / L, 1 / L, -dz / L] : null; up.set(k, n || 0); return n; };
-  for (let i = 0; i < P.length; i += 9) { const x = (P[i] + P[i + 3] + P[i + 6]) / 3, z = (P[i + 2] + P[i + 5] + P[i + 8]) / 3, out = b.norm[i + 1] > 0.5 && (O ? O.soil(id, x, z) : id === 8 && (x > 228 || z > 172)), t = out ? hill : near; if (O && !out && O.open(x, z) && O.edge(x, z) > 4 && !O.houseNear(x, z, 12)) continue; // sides of the old loose stones
-    for (let k = i; k < i + 9; k += 3) { t.pos.push(P[k], P[k + 1], P[k + 2]); t.uv.push(b.uv[k / 3 * 2], b.uv[k / 3 * 2 + 1]); const n = out && normal(P[k], P[k + 1], P[k + 2]);
-      if (n) t.norm.push(...n); else t.norm.push(b.norm[k], b.norm[k + 1], b.norm[k + 2]); if (out) t.col.push(0.285, 0.22, 0.1); else t.col.push(b.col[k], b.col[k + 1], b.col[k + 2]); } }
+  const V = (k) => [P[k], P[k + 1], P[k + 2], b.uv[k / 3 * 2], b.uv[k / 3 * 2 + 1], b.norm[k], b.norm[k + 1], b.norm[k + 2], b.col[k], b.col[k + 1], b.col[k + 2]], half = (a, c) => a.map((v, q) => (v + c[q]) / 2);
+  const soil = (x, z) => O ? O.soil(id, x, z) : id === 8 && (x > 228 || z > 172);
+  function lay(A, B, C, deep) { const x = (A[0] + B[0] + C[0]) / 3, z = (A[2] + B[2] + C[2]) / 3, up = A[6] > 0.5, is = up && soil(x, z);
+    if (O && !is && O.open(x, z) && O.edge(x, z) > 4 && !O.houseNear(x, z, 12)) return; // sides of the old loose stones
+    if (up && deep && [A, B, C].some((q) => soil(q[0], q[2]) !== is) && Math.max(Math.hypot(A[0] - B[0], A[2] - B[2]), Math.hypot(B[0] - C[0], B[2] - C[2]), Math.hypot(C[0] - A[0], C[2] - A[2])) > 1.2) { // a big flag that lies half inside a wall and half outside it
+      const a = half(B, C), c = half(A, B), e = half(C, A); lay(A, c, e, deep - 1); lay(c, B, a, deep - 1); lay(e, a, C, deep - 1); lay(c, a, e, deep - 1); return; }
+    const t = is ? hill : near; for (const q of [A, B, C]) { t.pos.push(q[0], q[1], q[2]); t.uv.push(q[3], q[4]); const n = is && normal(q[0], q[1], q[2]); if (n) t.norm.push(...n); else t.norm.push(q[5], q[6], q[7]); if (is) t.col.push(0.285, 0.22, 0.1); else t.col.push(q[8], q[9], q[10]); } }
+  for (let i = 0; i < P.length; i += 9) lay(V(i), V(i + 3), V(i + 6), 6);
   if (near.pos.length) buckets.set(id, near); else buckets.delete(id);
 }
 
