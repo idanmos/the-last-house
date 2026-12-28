@@ -6402,6 +6402,9 @@ function putGarden([x0,z0,r,A,B,kind,tower]){
 const hash2=(a,b)=>{const q=sin(a*12.9898+b*78.233)*43758.5453;return q-floor(q)};
 const roadAt=(x,z,m)=>z>124&&z<1575&&abs(x-roadEast(z))<roadWidth(z)+m||!!(window.__regions&&__regions.onRoad(x,z,min(9,m+2.6)));
 const blocked=(x,z,m)=>roadAt(x,z,m)||tombNear(x,z,1)||abs(z-333)<6&&inBox(x,z);
+// where a direct link (#at-<id>) puts the player, and what he looks at
+const VIEWS={helena_tomb:[1181,-506,1181,-530],kidron_tombs:[-147,332,-125,366],akeldama:[-1184,-301,-1209,-320],psephinus:[385,-1012,327.5,-983.5]};
+for(const id in VIEWS){const [x,z,u,w]=VIEWS[id];(window.__villageKit||={})[id]={arrive:[x,z],look:[u,w]}}
 let started=false;
 function step(){
  if(!started){if(!K()||!window.__wild||!window.__cells||!window.__cells.size||typeof mapped==='undefined'||mapped.length<200)return;started=true;clearOld();squares('jerusalem wall',wallParts())}

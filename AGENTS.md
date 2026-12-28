@@ -242,7 +242,7 @@ Saved games do not move from one address to another.
 |---|---|
 | `raw/` | the generators, map data, plans, free models, screen designs, trials, research, working notes, and the first version with its full-size pictures (`raw/original`). Start with `raw/README.md`. The build never reads this folder |
 | branch `archive` | old versions of the game (19 to 28, 88 to 122), live copies of 109 and 111, older baked data. Fetch it only when needed |
-| `game/baked`, `game/town`, `game/*.txt` | all 59 big data files, about 390 MB, so a clone holds every town |
+| `game/baked`, `game/town`, `game/*.txt` | all 60 big data files, about 400 MB, so a clone holds every town |
 
 The generators run from a clone: `bash raw/workshop.sh` lays out a working folder for a place, and `raw/README.md` has the times and how close each result came to the live file.
 
