@@ -35,10 +35,10 @@ The owner writes in Hebrew. Answer in Hebrew, short and without jargon.
 
 | | |
 |---|---|
-| Live | **version 147**, 28 December 2026 |
+| Live | **version 148**, 28 December 2026 |
 | Where | https://claude.ai/artifact/WgfgJgLeETfBJxJiCDE2SP (public page, published by Claude) |
 | Second copy | https://idanmos.github.io/the-last-house/ : `game/` from `main`, served by GitHub Pages. `.github/workflows/pages.yml` deploys it by itself whenever `game/` changes on `main` |
-| `main` | version 147, file for file what is live (checked by hash), except what section 12 lists |
+| `main` | version 148, file for file what is live (checked by hash), except what section 12 lists |
 | In work | nothing half done. Next: item 1 of section 4 |
 
 The version number is `data-version` in `src/index.html`.
@@ -46,6 +46,8 @@ The version number is `data-version` in `src/index.html`.
 ## 4. Open list, in order
 
 **1. A steady 60 on the owner's iPhone.** Version 145 in the market and the streets of Jerusalem: middle 39 frames a second, 29 at the slowest, because the game remembered "30" from an old version and then spent the time left on more pixels. 146 measures anew and tries 60 with a slightly softer picture first (`game/pace.js`, `bench/pace.js`). Done when a report from the iPhone shows it. The same report said "still loading: city" after minutes and one small picture that took 291 s; neither is explained.
+
+On the owner's Mac (147) the game ran at 62 in the middle of a long tour and at about 90 by Helena's tomb, with two stretches of 21 and 28 there. 148 removes a long frame every 3 metres in the open country; a new report should show whether that was all. Arrivals take 8 to 11 s there.
 
 **2. Left to the models** (with the generators in `raw/`):
    1. The old flat stairs to a roof: at Tekoa one runs across the door of a side room (`part()` in town.py, `village.js`).
@@ -131,6 +133,8 @@ node model.js ship|coaster [sail]  # a vessel alone, from several sides, without
 node camship.js caesarea-3 [pics]  # the camera at the stern beside a quay, all round
 node person.js 10,1                # people of the crowd close up: 10, 25, 40.. women in a hair net, 1, 4, 7.. in a veil
 NET=8 node firstload.js            # what the first arrival asks for and what the curtain waited for, on a line of 8 MB a second
+node spikes.js '#at-helena_tomb' 15 # the longest frame of each per-frame job at 15 m a second; PHONE=1. A job that runs every few metres shows here
+node after.js '#at-helena_tomb' 25 2 # what is still sent to the graphics chip after an arrival, standing (1) or moving (2); PROF=1: script time by function
 node changers.js                   # the money changers: on which day where, talk, the table is solid, pictures
 node climb.js                      # the stick in the air
 node theatre.js                    # the theatre of Caesarea from eleven places; 0, 1 or 2 after it: near, middle or far stones only; climbseats.js: up a stair and down
@@ -310,6 +314,7 @@ Credits and licences of others' work: `game/credits.txt`, `licenses/`, `raw/mode
 - **145**: phones pack their pictures for the graphics chip at a quarter of the size (`shared/astc.js`, `engine/squeeze.js`; `&astc=0` switches it off to compare); the street and the houses share one set of surfaces; the paving is six small pictures on a phone (`raw/tests/paving-phone.py`); the far houses of Jerusalem are drawn again (their shader was broken in 143 and 144).
 - **146**: the focus button, which did nothing, is a camera button: seven views (`lenses` in `core/motion.js`), on foot, riding and in flight; `field` keeps its direction, as in a broadcast. Arriving at a place no longer switches to first person. The game tries for 60 frames before it settles for 30.
 - **147**: an audience of some 540 (phones) or 920 people and a pantomime with pipe and chorus in the theatre of Caesarea (`people/audience.js`, `people/pantomime.js`; what is told and what is guessed is in the comments there and in `game/baked/caesarea.js`); under a roof or a portico the high views come down to the plain one (`underRoof` in `game/camera.js`, `__cover` in `engine/post.js`).
+- **148**: walking and riding outside the city without a long frame every 3 metres: grass is worked out only for the new edge of the circle (`kept` in `land/country.js`), and a field asks only the villages near it (`villagesAt` in `life/life.js`). Longest frame of that job on the test machine: 155 ms before, some 7 after.
 
 ## 15. How the work was checked, and what never was
 
@@ -337,6 +342,7 @@ Checked on the bench only: everything since 122. Never checked: a real browser r
 | 2026-12-28 | Claude | version 142: soldiers on guard, the theatre in the model, the glass workshop | see `git log` |
 | 2026-12-28 | Claude | version 143: surroundings of Jerusalem, a steady camera, plants off the stone, going on after a cut-off | see `git log` |
 | 2026-12-28 | Claude | version 144: natural riding and doors, whole roofs, Magdala, Yodfat, Gamla and Masada's garden by the sources | see `git log` |
+| 2026-12-28 | Claude | version 148: no long frame every 3 metres in the open country | see `git log` |
 | 2026-12-28 | Claude | version 145: packed textures on phones, the far houses drawn again | see `git log` |
 | 2026-12-28 | Claude | version 146: the camera button, 60 frames before 30 | see `git log` |
 | 2026-12-28 | Claude | version 147: audience and pantomime at Caesarea, the camera under roofs | see `git log` |

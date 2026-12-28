@@ -35,14 +35,25 @@ function buildGrass(THREE) {
 }
 let floors = 0, paths = []; // {x, z, R, segs: [x0, z0, x1, z1]} of the villages near the player
 const onPath = (x, z) => { for (const v of paths) { if (Math.hypot(x - v.x, z - v.z) > v.R) continue; for (const [a, b, c, d] of v.segs) { const L = (c - a) ** 2 + (d - b) ** 2 || 1, t = Math.max(0, Math.min(1, ((x - a) * (c - a) + (z - b) * (d - b)) / L)); if (Math.hypot(x - a - t * (c - a), z - b - t * (d - b)) < 1.1) return true; } } return false; };
+// what grows in each cell is asked once and kept: 3 metres on, only the new edge of the circle is worked out, or every third metre would cost a long frame.
+// All of it is asked again when something new was built there or the land changed.
+const kept = new Map(); let keptFor = '';
+const cellKey = (i, k) => i * 4194304 + k;
+function growsAt(i, k, x, z, s) { // [height, kind] or 0; undefined while the land there is not loaded
+  const field = window.__life && window.__life.inField, G = window.__regions;
+  const clump = 0.5 + 0.5 * Math.sin(x * 0.31 + 2 * Math.sin(z * 0.17)) * Math.sin(z * 0.27 + 1.7 * Math.sin(x * 0.13)), arid = Math.max(0.1, 1 - Math.max(0, z - 3000) / 8000); // thinner toward the desert
+  if (s > (0.16 + 0.6 * clump) * arid * (window.__lowFx ? 0.5 : 1) || (field && field(x, z) >= 0) || (G.onRoad && G.onRoad(x, z, 2.4)) || (window.__siteHit && window.__siteHit(x, z, 0.12)) || (window.__outskirts && window.__outskirts.tombNear(x, z, 1)) || (window.__landPatches || []).some((p) => Math.abs(x - p.x) < p.hw && Math.abs(z - p.z) < p.hd && (p.bare && p.bare(x, z) < 0.25 || p.under && p.under(x, z)))) return 0;
+  const y = G.heightAt(x, z); if (y == null) return undefined; if (y < window.__seaAt(x, z) + 1.5 || __ground.at(x, z, y + 0.5, y) > y + 0.05) return 0; // not through a floor or a stone
+  const q = hash(i + 31, k + 17); return [y - 0.02, (q < 0.07 ? 1 : q < 0.07 + 0.22 * clump ? 2 : 0) + hash(i + 3, k + 71) * 0.999];
+}
 function placeGrass(cx, cz) {
-  const h = window.__regions.heightAt, I = grass.geometry.attributes.inst, A = I.array, field = window.__life && window.__life.inField; let n = 0;
+  const I = grass.geometry.attributes.inst, A = I.array; let n = 0;
+  const now = [__ground.built, window.__builtSites && window.__builtSites.size, (window.__landPatches || []).length, !!window.__lowFx, !!(window.__life && window.__life.fieldsKnown()), !!window.__outskirts].join(); if (now !== keptFor || kept.size > 60000) { kept.clear(); keptFor = now; }
   const x0 = Math.floor((cx - R) / STEP), x1 = Math.ceil((cx + R) / STEP), z0 = Math.floor((cz - R) / STEP), z1 = Math.ceil((cz + R) / STEP);
   for (let i = x0; i <= x1 && n < CAP; i++) for (let k = z0; k <= z1 && n < CAP; k++) {
     const s = hash(i, k), x = (i + hash(k, i + 9)) * STEP, z = (k + hash(i + 5, k)) * STEP; if ((x - cx) ** 2 + (z - cz) ** 2 > R * R || inCityBox(x, z)) continue;
-    const clump = 0.5 + 0.5 * Math.sin(x * 0.31 + 2 * Math.sin(z * 0.17)) * Math.sin(z * 0.27 + 1.7 * Math.sin(x * 0.13)), arid = Math.max(0.1, 1 - Math.max(0, z - 3000) / 8000); // thinner toward the desert
-    if (s > (0.16 + 0.6 * clump) * arid * (window.__lowFx ? 0.5 : 1) || (field && field(x, z) >= 0) || onPath(x, z) || (window.__regions.onRoad && window.__regions.onRoad(x, z, 2.4)) || (window.__siteHit && window.__siteHit(x, z, 0.12)) || (window.__outskirts && window.__outskirts.tombNear(x, z, 1)) || (window.__landPatches || []).some((p) => Math.abs(x - p.x) < p.hw && Math.abs(z - p.z) < p.hd && (p.bare && p.bare(x, z) < 0.25 || p.under && p.under(x, z)))) continue; const y = h(x, z); if (y == null || y < window.__seaAt(x, z) + 1.5 || __ground.at(x, z, y + 0.5, y) > y + 0.05) continue; // not through a floor or a stone
-    const q = hash(i + 31, k + 17), kind = q < 0.07 ? 1 : q < 0.07 + 0.22 * clump ? 2 : 0; A[n * 4] = x; A[n * 4 + 1] = y - 0.02; A[n * 4 + 2] = z; A[n * 4 + 3] = kind + hash(i + 3, k + 71) * 0.999; n++;
+    const key = cellKey(i, k); let g = kept.get(key); if (g === undefined) { g = growsAt(i, k, x, z, s); if (g !== undefined) kept.set(key, g); }
+    if (!g || onPath(x, z)) continue; A[n * 4] = x; A[n * 4 + 1] = g[0]; A[n * 4 + 2] = z; A[n * 4 + 3] = g[1]; n++;
   }
   grass.geometry.instanceCount = n; I.needsUpdate = true; at = [cx, cz];
 }

@@ -265,12 +265,18 @@
     if (m === 2) return [[0.14, 1, 1], d > 15 ? [0.14, 1, 1] : [1.0, 1, 0]];
     return [[0.1, 1, 1], [0.1, 1, 1]]; // Tammuz to Elul: stubble, gleaned
   }
+  // the villages whose fields may reach a square of 128 m, in the order of the list: over a thousand are too many to ask for every blade
+  const nearby = new Map(), villagesAt = (x, z) => {
+    const i = Math.floor(x / 128), k = Math.floor(z / 128), key = i * 65536 + k; let L = nearby.get(key);
+    if (!L) { if (nearby.size > 500) nearby.clear(); const cx = (i + 0.5) * 128, cz = (k + 0.5) * 128; nearby.set(key, L = villages.filter((v) => Math.hypot(cx - v[0], cz - v[1]) < (v[3] || 560) + 91)); }
+    return L;
+  };
   function inField(x, z) {
     if (!villages || !window.__regions) return -1;
     if (Math.hypot(x - 11930, z + 11720) < 330) return -1; // not on the stony descent of Beth Horon
     if (x < 340 && x > -950 && z < 1560 && z > -990) return -1; // not inside the city box
     let near = null;
-    for (const v of villages) { const d = Math.hypot(x - v[0], z - v[1]); if (d < (v[3] || 560) && d > v[2]) { near = v; break; } }
+    for (const v of villagesAt(x, z)) { const d = Math.hypot(x - v[0], z - v[1]); if (d < (v[3] || 560) && d > v[2]) { near = v; break; } }
     if (!near) return -1;
     // plots of about 24 x 16 m with a path between; some lie fallow
     const px = Math.floor(x / 24), pz = Math.floor(z / 16), fx = x / 24 - px, fz = z / 16 - pz;
@@ -396,5 +402,5 @@
     if (light.sun) fieldU.uSun.value.set(light.sun[0], light.sun[1], light.sun[2]).normalize();
     fieldU.uDay.value = 0.2 + 0.8 * dayness;
   });
-  window.__life = { lampShare, ovens: () => ovens, wind, crop, inField, fieldCount: () => field ? field.geometry.instanceCount : 0 };
+  window.__life = { lampShare, ovens: () => ovens, wind, crop, inField, fieldsKnown: () => !!villages, fieldCount: () => field ? field.geometry.instanceCount : 0 };
 })();
