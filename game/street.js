@@ -10585,7 +10585,7 @@ function setupView(){
     graphics=threeEng.gl;window.__threeEng=threeEng;
      window.__THREE_ACTIVE__=true;
      gpu=true;liveShadows=true;
-     uploadMaterials=ids=>threeEng.uploadMaterials(ids);
+     uploadMaterials=ids=>threeEng.uploadMaterials(ids);if(portable)lampMap=null; // only the old renderers read it; they make it again
      render=(c,parts,figs,t)=>threeEng.renderFrame(c,parts,figs,t,{
        light,player:p,showHero:window.__flight&&(__flight.on||__flight.mix)?__flight.seen:!first&&hypot(c.x-p.x,c.y-p.y-(p.riding?2.3:1.5),c.z-p.z)>.75,visibleCrowd,onMount,npcDress,ivory,persona
      });

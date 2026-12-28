@@ -6,6 +6,7 @@
 (() => {
 //@include shared/up.js
 //@include shared/unpack.js
+//@include shared/astc.js
   const files = new Map(), lines = (url) => { let p = files.get(url); if (!p) { p = fetch(url).then((r) => { if (!r.ok) throw Error(url + ' ' + r.status); return r.text(); }).then((t) => t.split('\n')); files.set(url, p); p.catch(() => 0).then(() => setTimeout(() => files.delete(url), 30000)); } return p; };
   // ---- stones laid near the player. A wall that carries a pattern layer (13 field stones, 14 stucco blocks) is a flat sheet with the picture of
   // the stones; here the very same stones are laid on it as geometry, in its light. Bare ground gets loose stones. Nothing of this is in the files.
@@ -70,9 +71,12 @@
     },
     async raw({ text }) { return { a: await inflate(text) }; },
     async ground({ text, n }) { const z = await inflate(text), N = n * n, a = new Int16Array(N); for (let r = 0; r < n; r++) for (let c = 0, p = 0; c < n; c++) { const i = r * n + c; p = (p + (z[i] | z[N + i] << 8)) << 16 >> 16; a[i] = p; } return { a }; },
-    async layers({ from, S }) { // pictures under each other as one block of pixels; from = [url, first line, count]...
+    async squeeze({ src, w, h, n, flip, srgb }) { // one picture for the graphics chip; nothing comes back for a picture with holes
+      let px = src; if (!(px instanceof Uint8Array)) { const g = new OffscreenCanvas(w, h).getContext('2d', { willReadFrequently: true }); g.drawImage(src, 0, 0); src.close(); px = g.getImageData(0, 0, w, h).data; }
+      for (let i = 3; i < px.length; i += 4) if (px[i] < 255) return {}; if (flip) { const a = new Uint8Array(px.length); for (let y = 0; y < h; y++) a.set(px.subarray(y * w * 4, (y + 1) * w * 4), (h - 1 - y) * w * 4); px = a; } return astc(px, w, h, n, srgb); },
+    async layers({ from, S, pack }) { // pictures under each other as one block of pixels; from = [url, first line, count]...
       const cv = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(S, S) : Object.assign(document.createElement('canvas'), { width: S, height: S }), g = cv.getContext('2d', { willReadFrequently: true }), data = new Uint8Array(S * S * 4 * from.reduce((s, f) => s + f[2], 0)); let k = 0;
-      for (const [url, a, n] of from) { const L = await lines(url); for (let i = 0; i < n; i++) { if (!L[a + i]) { k++; continue; } const b = await img(L[a + i]); g.clearRect(0, 0, S, S); g.drawImage(b, 0, 0, S, S); data.set(g.getImageData(0, 0, S, S).data, k++ * S * S * 4); b.close(); } } return { data };
+      for (const [url, a, n] of from) { const L = await lines(url); for (let i = 0; i < n; i++) { if (!L[a + i]) { k++; continue; } const b = await img(L[a + i]); g.clearRect(0, 0, S, S); g.drawImage(b, 0, 0, S, S); data.set(g.getImageData(0, 0, S, S).data, k++ * S * S * 4); b.close(); } } return pack ? astc(data, S, S, k) : { data };
     },
   };
   if (typeof document === 'undefined') { self.onmessage = async (e) => { const { id, job, a } = e.data; try { const r = await jobs[job](a); self.postMessage({ id, r }, Object.values(r).map((v) => v.buffer).filter(Boolean)); } catch (x) { self.postMessage({ id, err: String(x) }); } }; return; }
@@ -127,7 +131,7 @@
   let tex = null;
   const textures = () => tex || (tex = (async () => { // ten kinds of surface from the stepped street, and two of rock
     const R = eng().renderer, S = !phone ? 1024 : (window.__detail ?? 0.6) < 0.45 ? 256 : 512, st = abs((phone ? 'street/tex5.txt' : 'street/tex.txt') + '?v=111'), rk = abs('baked/rock.txt' + V);
-    const arr = async (a, b) => { const { data } = await unpack('layers', { url: st, S, from: [[st, a, 10], [rk, b, 2], [rk, b + 4, 2]] }), x = new THREE.DataArrayTexture(data, S, S, 14); x.wrapS = x.wrapT = THREE.RepeatWrapping; x.minFilter = THREE.LinearMipmapLinearFilter; x.magFilter = THREE.LinearFilter; x.generateMipmaps = true; x.anisotropy = phone ? 2 : 8; x.needsUpdate = true; R.initTexture(x); x.image.data = null; return x; };
+    const arr = async (a, b) => { const pack = !!window.__squeeze?.on, r = await unpack('layers', { url: st, S, pack, from: [[st, a, 10], [rk, b, 2], [rk, b + 4, 2]] }), x = pack ? new THREE.CompressedArrayTexture([], S, S, 14, THREE.RGBA_ASTC_4x4_Format) : new THREE.DataArrayTexture(r.data, S, S, 14); if (pack) __squeeze.fill(x, r); x.wrapS = x.wrapT = THREE.RepeatWrapping; x.minFilter = THREE.LinearMipmapLinearFilter; x.magFilter = THREE.LinearFilter; x.generateMipmaps = !pack; x.anisotropy = phone ? 2 : 8; x.needsUpdate = true; R.initTexture(x); if (pack) x.mipmaps = []; else x.image.data = null; return x; };
     [U.uMapD.value, U.uMapN.value] = await Promise.all([arr(0, 0), arr(10, 2)]);
   })().catch((e) => { tex = null; throw e; }));
 

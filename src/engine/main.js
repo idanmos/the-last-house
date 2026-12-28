@@ -27,6 +27,8 @@ const ThreeHuman = window.__people.ThreeHuman; // three_people.js
 
 //@include engine/sky-dome.js
 
+//@include engine/squeeze.js
+
 // Main Factory exposed globally as window.createThreeRenderer
 window.createThreeRenderer = function createThreeRenderer(canvas, hooks) {
   const { portable, packedWorld, textures, waresRGB } = hooks;
@@ -37,6 +39,7 @@ window.createThreeRenderer = function createThreeRenderer(canvas, hooks) {
     alpha: false,
     stencil: false,
   });
+  if (portable) squeezer(renderer);
   renderer.setPixelRatio(1); // street.js picks the canvas resolution
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;

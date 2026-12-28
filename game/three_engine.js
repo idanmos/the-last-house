@@ -678,7 +678,7 @@ function createWorldMaterialLibrary(textures, waresRGB, portable) {
     const [set, real] = e, rep = (id >= 100 ? 8 : TSIZE[id]) / real, L = new THREE.TextureLoader(), base = 'pbr/' + set + '/', street = id === 1 || id === 4, size = street ? (portable ? (id === 1 ? 1024 : 768) : 1536) : portable ? 512 : 1024;
     const prep = (t, srgb) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); t.anisotropy = maxAniso; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.needsUpdate = true; return t; };
     // street stone (made offline, pave/bake.py) is one picture: colour, normal, light and roughness side by side; slabs above, plain blocks below
-    const load = (n, f) => { const k = ['diff', 'nor', 'arm'].indexOf(n); if (!street) return L.load(base + n + '.webp', f); (loadPBR.pic || (loadPBR.pic = new Promise((ok) => L.load('pbr/paving.webp', ok)))).then((t) => { const w = t.image.height / 2, c = document.createElement('canvas'); c.width = c.height = w; c.getContext('2d').drawImage(t.image, -k * w, id === 1 ? 0 : -w); f({ image: c, dispose() {} }); }); };
+    const load = (n, f) => { const k = ['diff', 'nor', 'arm'].indexOf(n); if (!street) return L.load(base + n + '.webp', f); if (portable) return L.load(`pbr/paving_${id}_${n}.webp`, f); /* the one picture opens to 54 MB; for phones it is cut into six (raw/tests/paving-phone.py) */ (loadPBR.pic || (loadPBR.pic = new Promise((ok) => L.load('pbr/paving.webp', ok)))).then((t) => { const w = t.image.height / 2, c = document.createElement('canvas'); c.width = c.height = w; c.getContext('2d').drawImage(t.image, -k * w, id === 1 ? 0 : -w); f({ image: c, dispose() {} }); }); };
     const shrink = (img, f) => { const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d'); g.drawImage(img, 0, 0, size, size); if (f) { const d = g.getImageData(0, 0, size, size); f(d.data); g.putImageData(d, 0, 0); } return c; };
     load('diff', (t) => {
       // ground: take out the photo's own large light and dark patches, which would repeat as bands across a hillside
@@ -868,6 +868,25 @@ function createSkyDome() {
   return new THREE.Mesh(geo, mat);
 }
 
+// Phones: a picture that has reached the graphics chip is packed to a quarter of its size (shared/astc.js, in the worker of baked.js) and put
+// back in the same texture, so no other code has to know. Left alone: pictures with holes, small ones, and those drawn again and again.
+function squeezer(renderer) {
+  const gl = renderer.getContext(), S = window.__squeeze = { on: /[?&]astc=0/.test(location.search) ? false : !!gl.getExtension('WEBGL_compressed_texture_astc'), n: 0, saved: 0 }; if (!S.on) return;
+  const P = THREE.Texture.prototype, old = Object.getOwnPropertyDescriptor(P, 'needsUpdate').set, wait = new Map(), mips = [THREE.LinearMipmapLinearFilter, THREE.LinearMipmapNearestFilter]; let busy = false;
+  Object.defineProperty(P, 'needsUpdate', { configurable: true, set(v) { old.call(this, v); if (v && !this._packed && !this.isCompressedTexture && !this.isRenderTargetTexture && !this.isData3DTexture && this.type === THREE.UnsignedByteType && this.format === THREE.RGBAFormat) wait.set(this, performance.now()); } });
+  const small = (im) => { const c = document.createElement('canvas'); c.width = c.height = 128; c.getContext('2d').drawImage(im, 0, 0, 128, 128); return c; }; // enough for the colours of the far crowd (people/throng.js); the open picture can go
+  async function pack(t) {
+    const im = t.image, w = im && im.width, h = im && im.height, flat = !im || !im.data, seen = t.version, srgb = t.colorSpace === THREE.SRGBColorSpace; if (!w || w * h < 65536 || w % 4 || h % 4 || !t.generateMipmaps || !mips.includes(t.minFilter) || !flat && !(im.data instanceof Uint8Array)) return;
+    const src = flat ? await createImageBitmap(im, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }) : im.data.slice(), r = await window.__baked.kit.unpack('squeeze', { src, w, h, n: im.depth || 1, flip: flat && t.flipY, srgb }, flat ? [src] : [src.buffer]);
+    if (!r.out || t.version !== seen || !renderer.properties.get(t).__webglTexture) return;
+    t.dispose(); t._packed = t.isCompressedTexture = true; t.isDataTexture = false; if (t.isDataArrayTexture) { t.isDataArrayTexture = false; t.isCompressedArrayTexture = true; } t.format = THREE.RGBA_ASTC_4x4_Format; t.generateMipmaps = false; S.fill(t, r);
+    t.source = new THREE.Source(im instanceof HTMLImageElement ? small(im) : { width: w, height: h, depth: im.depth || 1 }); t.needsUpdate = true; renderer.initTexture(t); t.mipmaps = []; S.n++; S.saved += w * h * (im.depth || 1) * 4 / 1048576;
+  }
+  S.fill = (t, r) => { t.mipmaps = r.lv.map(([width, height, at], l) => ({ width, height, data: r.out.subarray(at, l + 1 < r.lv.length ? r.lv[l + 1][2] : r.out.length) })); };
+  setInterval(async () => { if (busy || !window.__baked?.kit) return; busy = true;
+    for (const [t, at] of [...wait]) { if (renderer.properties.get(t).__webglTexture) { wait.delete(t); await pack(t).catch((e) => console.warn('squeeze', e)); } else if (performance.now() - at > 3e5) wait.delete(t); } busy = false; }, 200);
+}
+
 // Main Factory exposed globally as window.createThreeRenderer
 window.createThreeRenderer = function createThreeRenderer(canvas, hooks) {
   const { portable, packedWorld, textures, waresRGB } = hooks;
@@ -878,6 +897,7 @@ window.createThreeRenderer = function createThreeRenderer(canvas, hooks) {
     alpha: false,
     stencil: false,
   });
+  if (portable) squeezer(renderer);
   renderer.setPixelRatio(1); // street.js picks the canvas resolution
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
@@ -2385,7 +2405,7 @@ window.createThreeRenderer = function createThreeRenderer(canvas, hooks) {
       g.setAttribute('position', at(P, false)); g.setAttribute('normal', at(nor, true)); g.setAttribute('color', at(F.col, true));
       g.setIndex(new THREE.BufferAttribute(new Uint32Array(F.V), 1).setUsage(THREE.DynamicDrawUsage));
       const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 4 });
-      m.onBeforeCompile = (sh) => { sh.uniforms.uRing = window.__wild ? window.__wild.uniforms.uRing : { value: new THREE.Vector4(1e9, 1e9, 1e9, 1e9) }; sh.fragmentShader = 'varying vec2 vXZ; ' + window.__outskirts.GLSL + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n if (openLand(vXZ) && vXZ.x > uRing.x && vXZ.y > uRing.y && vXZ.x < uRing.z && vXZ.y < uRing.w) discard;'); /* the finer land is drawn there */ sh.vertexShader = 'varying vec2 vXZ; ' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vXZ = (modelMatrix * vec4(position, 1.0)).xz;').replace('#include <color_vertex>', '#include <color_vertex>\n vColor.rgb *= vColor.rgb;').replace('#include <beginnormal_vertex>', 'vec3 objectNormal = normal * vec3(0.04, 0.01, 0.05);'); }; // undoes the scale of the mesh
+      m.onBeforeCompile = (sh) => { sh.uniforms.uRing = window.__wild ? window.__wild.uniforms.uRing : { value: new THREE.Vector4(1e9, 1e9, 1e9, 1e9) }; sh.fragmentShader = 'varying vec2 vXZ; ' + window.__outskirts.GLSL + '\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n if (openLand(vXZ) && vXZ.x > uRing.x && vXZ.y > uRing.y && vXZ.x < uRing.z && vXZ.y < uRing.w) discard;'); /* the finer land is drawn there */ sh.vertexShader = 'varying vec2 vXZ;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vXZ = (modelMatrix * vec4(position, 1.0)).xz;').replace('#include <color_vertex>', '#include <color_vertex>\n vColor.rgb *= vColor.rgb;').replace('#include <beginnormal_vertex>', 'vec3 objectNormal = normal * vec3(0.04, 0.01, 0.05);'); }; // undoes the scale of the mesh
       m.customProgramCacheKey = () => 'far';
       farCity = new THREE.Mesh(g, m); farCity.scale.set(...S); farCity.updateMatrix(); farCity.matrixAutoUpdate = false; farCity.frustumCulled = false; farCity.castShadow = false; farCity.receiveShadow = false; farCity.name = 'far city'; window.__farCity = farCity; scene.add(farCity);
     }

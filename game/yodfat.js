@@ -154,8 +154,9 @@
   function workerPool(src, jobs, pick, many = 2) {
     const W = [], wait = new Map(); let n = 0, dead = false;
     const fail = () => { if (dead) return; dead = true; for (const q of wait.values()) jobs[q.job](q.a).then(q.ok, q.no); wait.clear(); };
+    const start = () => { try { for (let i = 0; i < many; i++) { const w = new Worker(src); w.onerror = fail; w.onmessage = (e) => { const q = wait.get(e.data.id); if (!q) return; wait.delete(e.data.id); e.data.err ? jobs[q.job](q.a).then(q.ok, q.no) : q.ok(e.data.r); }; W.push(w); } } catch (e) { dead = true; } }; // apart from the jobs, or it would hold on to the text of the first one
     return (job, a) => {
-      if (!W.length && !dead) try { for (let i = 0; i < many; i++) { const w = new Worker(src); w.onerror = fail; w.onmessage = (e) => { const q = wait.get(e.data.id); if (!q) return; wait.delete(e.data.id); e.data.err ? jobs[q.job](q.a).then(q.ok, q.no) : q.ok(e.data.r); }; W.push(w); } } catch (e) { dead = true; }
+      if (!W.length && !dead) start();
       return dead ? jobs[job](a) : new Promise((ok, no) => { const id = ++n; wait.set(id, { ok, no, job, a }); W[pick(a, id) % W.length].postMessage({ id, job, a }); });
     };
   }

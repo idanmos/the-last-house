@@ -12,7 +12,7 @@ function noise(x, z) { const i = Math.floor(x), k = Math.floor(z); let u = x - i
 
 // the stones, plants and ground pictures (8 MB) come after the city is on screen, so they never hold up the start
 const shown = new Promise((ok) => { const el = document.getElementById('load'), t = setInterval(() => { if (!el || el.hidden || window.__arriving) { clearInterval(t); ok(); } }, 400); });
-const pack = shown.then(() => fetch('wild.pack.txt?v=110')).then((r) => { if (!r.ok) throw Error('wild.pack ' + r.status); return r.text(); }).then((t) => {
+let pack = shown.then(() => fetch('wild.pack.txt?v=110')).then((r) => { if (!r.ok) throw Error('wild.pack ' + r.status); return r.text(); }).then((t) => {
   const n = t.indexOf('\n'), head = JSON.parse(t.slice(0, n)), s = atob(t.slice(n + 1)), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
   const img = (k) => createImageBitmap(new Blob([u.subarray(head[k][0], head[k][0] + head[k][1])], { type: 'image/webp' }), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
   return { head, u, img }; });
@@ -218,13 +218,13 @@ window.createWild = function createWild(THREE, grp, api) {
           reflectedLight.indirectDiffuse += diffuseColor.rgb * uBounce * vL.y * 2.0; }`); };
     rockMat.customProgramCacheKey = () => 'wildRock';
     const off = p.head.rocks[0], light = (o, n) => { const s = new Uint8Array(p.u.buffer, p.head.kit[0] + o, n * 2), d = new Uint8Array(n * 4); for (let i = 0; i < n; i++) { d[i * 4] = s[i * 2]; d[i * 4 + 1] = s[i * 2 + 1]; d[i * 4 + 2] = 128; } return new THREE.BufferAttribute(d, 4, true); },
-      geos = p.head.meta.map((r, ri) => ({ s: r.s, h: r.size[1] / Math.max(...r.size), lod: r.lod.filter((l) => l[1]).map(([nv, ni, a, b, c, d], l) => { const G = new THREE.BufferGeometry(), A = (C, o, n) => new C(p.u.buffer, off + o, n);
+      geos = p.head.meta.map((r, ri) => ({ s: r.s, h: r.size[1] / Math.max(...r.size), lod: r.lod.filter((l) => l[1]).map(([nv, ni, a, b, c, d], l) => { const G = new THREE.BufferGeometry(), A = (C, o, n) => new C(p.u.buffer, off + o, n).slice();
       G.setAttribute('aL', light(p.head.kitm.rocks[ri][l], nv)); const pp = new Float32Array(nv * 3), q = A(Int16Array, a, nv * 4); for (let i = 0; i < nv; i++) for (let j = 0; j < 3; j++) pp[i * 3 + j] = q[i * 4 + j] / 32700;
       G.setAttribute('position', new THREE.BufferAttribute(pp, 3)); G.setAttribute('normal', new THREE.BufferAttribute(A(Int8Array, b, nv * 4), 4, true)); G.setAttribute('uv', new THREE.BufferAttribute(A(Uint16Array, c, nv * 2), 2, true)); G.setIndex(new THREE.BufferAttribute(A(Uint16Array, d, ni), 1)); return G; }) }));
     const pool = (list, l, cap, sh) => list.map((i) => new Pool(geos[i].lod[Math.min(l, geos[i].lod.length - 1)], rockMat, cap, sh)), by = (s) => geos.map((g2, i) => s.includes(g2.s) ? i : -1).filter((i) => i >= 0);
     const big = by([0, 1, 2, 3]), mid = by([3, 5]), face = by([4, 6]);
     // terrace walls, verges and pebbles: laid stone by stone beforehand, each with its own shade and the traced light
-    const made = (bin) => ([nv, ni, a, b, c, d, e, k]) => { const G = new THREE.BufferGeometry(), o = p.head[bin][0], A = (C, q, n) => new C(p.u.buffer, o + q, n), q = A(Int16Array, a, nv * 4), P = new Float32Array(nv * 3); for (let i = 0; i < nv; i++) for (let j = 0; j < 3; j++) P[i * 3 + j] = q[i * 4 + j] / 32700 * k;
+    const made = (bin) => ([nv, ni, a, b, c, d, e, k]) => { const G = new THREE.BufferGeometry(), o = p.head[bin][0], A = (C, q, n) => new C(p.u.buffer, o + q, n).slice(), q = A(Int16Array, a, nv * 4), P = new Float32Array(nv * 3); for (let i = 0; i < nv; i++) for (let j = 0; j < 3; j++) P[i * 3 + j] = q[i * 4 + j] / 32700 * k;
       G.setAttribute('position', new THREE.BufferAttribute(P, 3)); G.setAttribute('normal', new THREE.BufferAttribute(A(Int8Array, b, nv * 4), 4, true)); G.setAttribute('uv', new THREE.BufferAttribute(A(Uint16Array, c, nv * 2), 2, true)); G.setAttribute('aL', new THREE.BufferAttribute(A(Uint8Array, e, nv * 4), 4, true)); G.setIndex(new THREE.BufferAttribute(A(Uint16Array, d, ni), 1)); return G; };
     // earth and rubble packed behind the stones, so that no sky or grass shows between them, and the inside of a stone is drawn too
     const wallMat = rockMat.clone(); wallMat.side = THREE.DoubleSide; wallMat.onBeforeCompile = rockMat.onBeforeCompile; wallMat.customProgramCacheKey = () => 'wildWall';
@@ -369,7 +369,7 @@ window.createWild = function createWild(THREE, grp, api) {
   const big4 = () => kit.big[0].length;
   const MOVE = { big: PH ? 25 : 35, face: 35, mid: 9, houses: PH ? 9 : 14, litter: 3, verge: PH ? 12 : 20, walls: PH ? 5 : 8, twin: PH ? 2 : 2.5, shrub: PH ? 20 : 35, grass: PH ? 6 : 11 }, was = {};
 
-  let building = null, active = false; const start = () => { const b = building = build().catch((e) => { console.warn('wild', e); b.failed = true; }); };
+  let building = null, active = false; const start = () => { const b = building = build().then(() => { pack = null; }).catch((e) => { console.warn('wild', e); b.failed = true; }); };
   let wallsAt = null;
   let floors = 0; const grow = (px, pz) => { EYE.value.set(px, pz); if (floors !== __ground.built && !__ground.busy) { floors = __ground.built; was.grass = null; } // a place was built since: grass off its floors
     if (!wallJob && (!wallsAt || Math.hypot(px - wallsAt[0], pz - wallsAt[1]) > 26)) { wallJob = wallLines(px, pz); wallsAt = [px, pz]; }

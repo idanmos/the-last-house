@@ -12,7 +12,7 @@ let kinds = null, U = { uVat: null };
 
 // ---------- baking ----------
 const px = {}; function pixels(name) { // a skin texture as pixels, to colour the vertices of faces, arms and legs
-  if (px[name]) return px[name]; const im = window.__people.tex(name).image; if (!im || !im.complete || !im.width) return null;
+  if (px[name]) return px[name]; const im = window.__people.tex(name).image; if (!im || im.complete === false || !im.width) return null;
   const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, 128, 128); return px[name] = g.getImageData(0, 0, 128, 128).data;
 }
 const lin = v => Math.pow(v / 255, 2.2);

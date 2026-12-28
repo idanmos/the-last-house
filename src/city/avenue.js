@@ -14,9 +14,6 @@
       for (let a = 0; a < 4; a++) { const lo = a * 2 * N, hi = lo + N; for (let f = 0; f < nf; f++) for (let i = 0; i < nv; i++) { const q = f * nv + i, d = (z[lo + q] | z[hi + q] << 8) << 16 >> 16; all[q * 4 + a] = d + (f ? all[(q - nv) * 4 + a] : i ? all[(q - 1) * 4 + a] : 0); } } keep.forEach((f, i) => P.set(all.subarray(f * nv * 4, (f + 1) * nv * 4), i * nv * 4)); m.clips = clips;
       let o = N * 8; const A = z.slice(o, o += nv * 4), U = z.slice(o, o += nv * 4), I = idx.map((n) => { const q = indices(z, o, n); o += n * 4; return q; }); return { m, P, A, U, I, H };
     },
-    async layers({ url, from, S }) { // ten pictures under each other, as one block of pixels
-      const L = (await get(url)).split('\n'), data = new Uint8Array(S * S * 40), cv = typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(S, S) : Object.assign(document.createElement('canvas'), { width: S, height: S }), g = cv.getContext('2d', { willReadFrequently: true });
-      for (let i = 0; i < 10; i++) { const b = await img(L[from + i]); g.clearRect(0, 0, S, S); g.drawImage(b, 0, 0, S, S); data.set(g.getImageData(0, 0, S, S).data, i * S * S * 4); b.close(); } return { data }; },
     async under(o) { return under(o); }, // what a foot stands on
     async raw({ text }) { return { z: await inflate(text) }; },
   };
@@ -153,22 +150,21 @@
   const drop = (c, l) => { const m = c.m[l]; if (!m) return; root.remove(m); m.geometry.dispose(); c.m[l] = null; if (l === 0) window.__ground.remove('street ' + c.i); };
   const away = (c, x, z) => { const dx = Math.max(c.box[0][0] - x, 0, x - c.box[1][0]), dz = Math.max(c.box[0][2] - z, 0, z - c.box[1][2]); return Math.hypot(dx, dz); };
   function stream(X, Z, all) {
-    const d = window.__detail ?? (phone ? 0.6 : 1), R0 = phone ? 3 + 10 * d : 12 + 22 * d, R1 = phone ? 18 + 36 * d : 60 + 60 * d, x = Z + ZB, z = -(X + XB); let ok = true;
-    for (const c of list) c.d = away(c, x, z); order.sort((a, b) => a.d - b.d); let asks = window.__arriving ? -30 : 0; A.wait = false; // the nearest first; the middle level of the whole street stays in memory while the player is about
+    const d = window.__detail ?? (phone ? 0.6 : 1), RM = phone ? 250 : 500, R0 = phone ? 3 + 10 * d : 12 + 22 * d, R1 = phone ? 18 + 36 * d : 60 + 60 * d, x = Z + ZB, z = -(X + XB); let ok = true;
+    for (const c of list) c.d = away(c, x, z); order.sort((a, b) => a.d - b.d); let asks = window.__arriving ? -30 : 0; A.wait = false; // the nearest first; the middle level is kept far ahead of the player
     for (const c of order) { const q = c.d, keep = c.w === 0 ? 3 : 0, w = c.w = q < R0 + keep ? 0 : q < R1 + (c.w <= 1 ? 6 : 0) ? 1 : 2;
-      if (asks < 6 && q < 500 && !c.m[1] && !c.busy[1]) { asks++; want(c, 1); } if (asks < 6 && q < R0 + 40 && !c.m[0] && !c.busy[0]) { asks++; want(c, 0); } if (q < 300 && !c.m[1] || q < R0 + 40 && !c.m[0]) A.wait = true; let s = 2; for (const l of [w, 1, 2]) if (c.m[l]) { s = l; break; }
+      if (asks < 6 && q < RM && !c.m[1] && !c.busy[1]) { asks++; want(c, 1); } if (asks < 6 && q < R0 + 40 && !c.m[0] && !c.busy[0]) { asks++; want(c, 0); } if (q < Math.min(300, RM) && !c.m[1] || q < R0 + 40 && !c.m[0]) A.wait = true; let s = 2; for (const l of [w, 1, 2]) if (c.m[l]) { s = l; break; }
       if (w === 0 && !c.m[0]) ok = false; c.show = s; c.m.forEach((m, i) => { if (m) { m.visible = i === s || i === 1 && s === 0; m.castShadow = i === 1; } });
-      if (q > R0 + 60) drop(c, 0); if (q > 600) drop(c, 1); }
+      if (q > R0 + 60) drop(c, 0); if (q > RM + 100) drop(c, 1); }
     return ok;
   }
 
-  // ---- textures: ten kinds of surface in two arrays
+  // ---- textures: ten kinds of surface in two arrays, the same ones as in baked.js
   let surf = null; const textures = () => surf ||= loadTextures().catch((e) => { surf = null; throw e; }); // once, also for towns that lay their own stones (stone-town-page.js)
   A.surfaces = () => { THREE = window.THREE; return textures().then(() => U); };
   async function loadTextures() {
-    const R = eng().renderer, S = !phone ? 1024 : (window.__detail ?? 0.6) < 0.45 ? 256 : 512, url = (phone ? 'street/tex5.txt' : 'street/tex.txt') + V;
-    const arr = async (from) => { const { data } = await unpack('layers', { url, from, S, line: 0 }), x = new THREE.DataArrayTexture(data, S, S, 10); x.wrapS = x.wrapT = THREE.RepeatWrapping; x.minFilter = THREE.LinearMipmapLinearFilter; x.magFilter = THREE.LinearFilter; x.generateMipmaps = true; x.anisotropy = phone ? 2 : 4; x.needsUpdate = true; R.initTexture(x); x.image.data = null; return x; };
-    [U.uMapD.value, U.uMapN.value] = await Promise.all([arr(0), arr(10)]); const L = (await get(url)).split('\n');
+    const R = eng().renderer, url = (phone ? 'street/tex5.txt' : 'street/tex.txt') + V;
+    const K = window.__baked.kit; await K.textures(); U.uMapD.value = K.U.uMapD.value; U.uMapN.value = K.U.uMapN.value; const L = (await get(url)).split('\n');
     const one = async (b64, s) => { const b = await img(b64), c = document.createElement('canvas'); c.width = c.height = Math.min(b.width, s); c.getContext('2d').drawImage(b, 0, 0, c.width, c.height); b.close(); const x = new THREE.CanvasTexture(c); x.flipY = false; x.anisotropy = 4; R.initTexture(x); return x; };
     U.uSkin.value = await one(L[20], phone ? 1024 : 2048); U.uSkinA.value = await one(L[21], phone ? 512 : 1024);
   }
@@ -238,7 +234,7 @@
   // people live in memory only while the player is in or near the city
   let folkBusy = false;
   async function folk() { if (folkBusy || A.people || !window.THREE || !eng()) return; folkBusy = true; THREE = window.THREE;
-    try { await Promise.all(['m1', 'f0', 'm2', 'f1', 'm3'].filter((n) => !kinds[n]).map(person)); A.settled = false; A.people = true; setTimeout(() => { A.settled = true; }, 1500); if (!A.stored && A.on) { A.stored = true; for (let i = 0; i * 6 < list.length; i++) await get(`street/half${i}.txt${PIECES}`); } } // in the browser's store, for a jump to anywhere on the street
+    try { for (const n of ['m1', 'f0', 'm2', 'f1', 'm3']) if (!kinds[n]) await person(n); /* one after another: unpacking takes much memory */ A.settled = false; A.people = true; setTimeout(() => { A.settled = true; }, 1500); if (!A.stored && A.on) { A.stored = true; for (let i = 0; i * 6 < list.length; i++) await get(`street/half${i}.txt${PIECES}`); } } // in the browser's store, for a jump to anywhere on the street
     catch (e) { console.warn('street people', e); } folkBusy = false; }
   function folkGone() { A.people = false; taken.length = 0; for (const k in kinds) { const K = kinds[k]; for (const l of K.lod) for (const o of [l.see, l.cast]) { window.__scene.remove(o.q); o.g.dispose(); const L = window.__noDepth, i = L.indexOf(o.q); if (i >= 0) L.splice(i, 1); } K.free(); delete kinds[k]; } }
 
