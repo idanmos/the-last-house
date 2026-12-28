@@ -52,7 +52,7 @@ def gate():        # closes the 7.5 m between two towers; an opening 4.4 m wide
 def afar(o,u,w,h,n,bw=3.5,bh=1.35):      # what is drawn of a wall from far away: a few blocks of its colour, in place of every stone
     k,j=max(1,round(w/bw)),max(1,round(h/bh))
     for i in range(k):
-        for q in range(j): Q(o+u*(w*i/k)+Y*(h*q/j)+n*.02,u*(w/k),Y*(h/j),n,ASHLAR,PALE*(.9+.16*g.R.random()),far=4)
+        for q in range(j): Q(o+u*(w*i/k)+Y*(h*q/j)+n*.17,u*(w/k),Y*(h/j),n,ASHLAR,PALE*(.9+.16*g.R.random()),far=4)
 def teeth(x0,x1,s0,s1,y,h=.95): M().box(V(x0,s0,y),X*(x1-x0),NO*(s1-s0),Y*h,ASHLAR,PALE,.01,4)
 def near_only():      # the stones laid so far are for near and middle distance
     m=M(); m.flush(); m.b=[b[:6]+(3 if b[6]==1 else b[6],) for b in m.b]
@@ -64,7 +64,7 @@ def bay(slit):
     M().flush()
 def wtower():
     _tower(); near_only(); W=4.5; h=16.4
-    for o,u,n in((V(0,-W,0),NO,-X),(V(9,-W,0),NO,X),(V(0,-W,0),X,-NO),(V(0,W,0),X,NO)): afar(o-Y*7,u,9,h+7.5,n,3); Q(o+u*4.05+Y*(WH+2.2)+n*.05,u*.9,Y*1.8,n,EARTH,BLACK,far=4)
+    for o,u,n in((V(0,-W,0),NO,-X),(V(9,-W,0),NO,X),(V(0,-W,0),X,-NO),(V(0,W,0),X,NO)): afar(o-Y*7,u,9,h+7.5,n,3); Q(o+u*4.05+Y*(WH+2.2)+n*.2,u*.9,Y*1.8,n,EARTH,BLACK,far=4)
     Q(V(0,-W,h+.1),X*9,NO*9,Y,PAVE,PALE*.95,far=4)
     for i in range(4):
         t=-W+9/4*(i+.2); [teeth(x,x+.6,t,t+1.3,h+.5) for x in(0,8.4)]; [teeth(t+W,t+W+1.3,q,q+.6,h+.5) for q in(-W,W-.6)]
@@ -266,7 +266,7 @@ def psephinus():
     near_only()
     for i in range(8):
         a=i*np.pi/4; n=np.array([-np.cos(a),0,np.sin(a)]); u=np.cross(Y,n); u=u if np.dot(np.cross(u,Y),n)>0 else -u; o=n*r-u*w/2; afar(o-Y*6,u,w,h+6.5,n,3.5,3.2)
-        for y in(hs+(20.6-hs)*.45,20.6+(h-20.6)*.45): Q(o+u*(w/2-.42)+Y*y+n*.06,u*.84,Y*1.8,n,EARTH,BLACK,far=4)
+        for y in(hs+(20.6-hs)*.45,20.6+(h-20.6)*.45): Q(o+u*(w/2-.42)+Y*y+n*.2,u*.84,Y*1.8,n,EARTH,BLACK,far=4)
         for j in range(4): m.box(o+u*w*(j+.2)/4+Y*(h+.5)-n*.6,u*w*.15,Y*.95,n*.6,ASHLAR,PALE,.01,4)
     m.flush()
 

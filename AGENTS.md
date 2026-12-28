@@ -35,9 +35,9 @@ The owner writes in Hebrew. Answer in Hebrew, short and without jargon.
 
 | | |
 |---|---|
-| Live | **version 142**, 28 December 2026 |
+| Live | **version 143**, 28 December 2026 |
 | Where | https://claude.ai/artifact/WgfgJgLeETfBJxJiCDE2SP (public page, published by Claude) |
-| `main` | version 142, file for file what is live (checked by hash), except what section 12 lists |
+| `main` | version 143, file for file what is live (checked by hash), except what section 12 lists |
 | In work | nothing half done. Next: item 1 of section 4 |
 
 The version number is `data-version` in `src/index.html`.
@@ -49,6 +49,10 @@ The version number is `data-version` in `src/index.html`.
 **2. Left to the models** (with the generators in `raw/`):
    1. The old flat stairs to a roof: at Tekoa one runs across the door of a side room (`part()` in town.py, `village.js`).
    2. The stones of Caesarea and Masada are divided into pieces by the middle of each triangle, so the edge between two pieces differs from level to level. At the theatre this opened holes where a near piece met a middle one, and the theatre is now cut exactly on the borders (`raw/caesarea/build/theatre/split.py`). Long roofs elsewhere may show the same: look at them with neighbours at different levels, and cut the whole site the same way if they do.
+
+**3. Memory on phones.** A run of 142 on the owner's iPhone ended after 15 s without a word; the phone probably closed the page (not proven). Measured in Chromium with a phone's settings: a peak of 1.3 to 1.45 GB while loading, 1.0 to 1.1 GB in play; script 116 MB, its buffers 255, textures 305. Largest things to win: pieces of the street never drawn keep their copy in script (33 MB), the canvases of the materials (34), the text of the town kit (23), `_visCells` (24). The report now gives the hour at which each run began and how the page was opened, so the next one can tell a refresh by the site from a cut-off.
+
+**4. A package that waits for a release:** gardens in Masada, and Magdala, Yodfat and Gamla corrected by the excavations (handed over by the thread of the cities as `batch4-sites`; three big files need new places in the asset store).
 
 **Waits for the owner:** a performance report from the market of Jerusalem on his iPhone; how the wheel of the animals feels under a finger; sound and speed on a Mac.
 
@@ -185,6 +189,15 @@ node still.js                      # the bird alone, close up
 
 **Keys:** H opens the wheel (hold and choose with arrows, or 1 to 4), Z the eagle. Gamepad: Y the wheel.
 
+### The surroundings of Jerusalem (`src/land/outskirts.js`)
+
+One file owns the land right outside the walls: the city wall itself with its towers and gates, the Kidron, the lower Mount of Olives, Hinnom, and a belt to the north and west. Its header lists the calls. The open land inside the city's own square is now drawn, planted and walked like all other land (`wild.js`); the old sheet, plants and blocks there are cut out of the city's cells. The stones are the kit's set `mtj` (generator: `raw/jerusalem-surroundings/`). Rows of tombs and gardens: `outskirts-tombs.txt`, `outskirts-gardens.txt`.
+
+- **From the sources:** the wall ten cubits thick and twenty high with five of battlements, towers twenty cubits square, Psephinus eight-sided and seventy cubits high at the north-west corner (Josephus, War 5.4.2-3); gardens with many hedges and walls outside the northern wall (5.3.2); Helena's three pyramids (Antiquities 20.95). Published surveys: Absalom, Bene Hezir, Zechariah, two rows of square openings at Siloam and the Monolith.
+- **From general knowledge, not checked again:** the inner measures of Helena's court and stair, the measures of the Monolith.
+- **Guessed:** the line of the wall (the old game's), where its towers and the northern and western gates stand, every scattered tomb, the gardens' places, the watchmen's towers, the shape of the thorn hedges.
+- `mtj` parts never fall to a plain box far away; stones for the far version are laid 17 cm in front of the wall, or the bake finds them in the dark behind the near ones.
+
 ## 9. Limits
 
 - iPhone: 60 frames a second is the aim. Measured once, on version 127, iPhone with iOS 27.3 in Chrome, at Caesarea: middle 59.9, 2.6% uneven frames, script 4.7 ms a frame, 244 draws, 631 thousand triangles. The market of Jerusalem, the densest place, was never measured.
@@ -255,6 +268,7 @@ Credits and licences of others' work: `game/credits.txt`, `licenses/`, `raw/mode
 - **v134:** "When the game opens there is some loud, annoying sound." It was the recorded theme (`ascent.mp3`): full volume from the first touch, and some 9 dB louder than all the other music. In 135 it is brought down to the rest and comes up over about ten seconds (`THEME` in `sound/score.js`, `applyMix()` in `sound/ambience.js`; `bench/opening.py`, `bench/sound.js`). Only his ear can say whether that is enough.
 - **v135:** "The eagle is amazing." Nothing yet about the opening sound.
 - **v136 to v141:** no word yet.
+- **v142:** the game refreshed by itself; plants grow out of the stones; things shake in place when the camera moves. All three in 143.
 
 ## 14. Versions
 
@@ -278,6 +292,7 @@ Credits and licences of others' work: `game/credits.txt`, `licenses/`, `raw/mode
 - **140**: the money changers sit at their tables (`life/changers.js`): two at the market below Robinson's arch all year, more from 15 Adar, and in the Royal Stoa from 25 Adar to the end of Passover (Mishnah Shekalim 1:3; John 2:14). To see them in the Temple, set the date in the game's settings.
 - **141**: the far crowd has errands of its own (well, stall, neighbour, home, alms, prayer) and keeps them when the player comes near or leaves; people find ways round corners (`__way.ask`, a little in every step); the donkey of the threshing floor and the oil press works in spells and rests at night, on the Sabbath and in rain. A lever mill of basalt in the courts (`p_mill`), the hourglass mill only behind shops of Greek cities (`p_donkey`); mezuzot on the doors of Jewish, Idumean and Herodian places (`town-kit.js`); no etrogs, fresh grapes or fresh figs in baskets that stand all year; no more black tips on loaves, fruit and jars.
 - **142**: soldiers on guard are characters: they stand at their places and look outward, walk to one another and change places, stop whoever runs, is armed or comes at night, and send on whoever lingers; at a clash two go and the others watch (`guard`, `patrol` in `shared/mind-people.js`; a post is one line in `garrisonPosts`, `city/districts.js`). The theatre of Caesarea is whole in the model itself, at all three distances, so `bowl()`, `sides()` and the ring in `cut` are gone. A glass blower's workshop in the Upper City (`#at-glass`).
+- **143**: after a cut-off the game goes on by itself at the same spot (`restarted` in `game/save-and-settings.js`; not twice in three minutes); one slow moment no longer halves the pixels for the rest of the run (`cooling()` in `render/stream.js`); the camera, people and animals are drawn between two steps, so nothing shakes on phones; plants never grow out of paving, floors, walls or boulders; the surroundings of Jerusalem (walls, valleys, tombs, gardens) are at the level of the sample street (`land/outskirts.js`, set `mtj`).
 
 ## 15. How the work was checked, and what never was
 
@@ -303,6 +318,7 @@ Checked on the bench only: everything since 122. Never checked: a real browser r
 | 2026-12-28 | Claude | version 140: the money changers | 3651c10 |
 | 2026-12-28 | Claude | version 141: people and animals with errands, mills, mezuzot, baskets | see `git log` |
 | 2026-12-28 | Claude | version 142: soldiers on guard, the theatre in the model, the glass workshop | see `git log` |
+| 2026-12-28 | Claude | version 143: surroundings of Jerusalem, a steady camera, plants off the stone, going on after a cut-off | see `git log` |
 | 2026-12-28 | Claude | originals of the first version; the generators run from a clone | 75f1634 to 969b587 |
 | 2026-12-27 | Claude | this file | see `git log AGENTS.md` |
 | 2026-12-28 | Claude | raw materials, research and notes in `raw/`; old versions on the branch `archive` | 9338241 to a7dd657 |
