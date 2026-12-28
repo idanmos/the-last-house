@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The last house: Jerusalem prototype</title>
+<meta name="claude:search" content="A small top-down browser game prototype where you walk through a stylised ancient Jerusalem. Explore the city walls, a gate, the market, a palace, a pool and the Temple Mount, talk to townspeople and fill a journal of places found. Warm limestone colours drawn on a 2D canvas, like an early open world RPG map.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600&family=Alegreya+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:#2a1d12;--ink:#f3e6cc;--gold:#d9a441;--panel:rgba(30,20,12,.82)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.45 "Alegreya Sans",system-ui,sans-serif;overflow:hidden}
+#game{position:fixed;inset:0;display:block;width:100%;height:100%;touch-action:none}
+header{position:fixed;top:0;left:0;right:0;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;pointer-events:none;background:linear-gradient(var(--panel),transparent)}
+h1{margin:0;font:600 clamp(20px,3vw,30px)/1.05 Cinzel,serif;color:var(--gold);text-shadow:0 2px 0 #000}
+h1 small{display:block;font:400 13px "Alegreya Sans",sans-serif;color:var(--ink);opacity:.8;margin-top:4px}
+button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--gold);border-radius:8px;min-height:44px;padding:0 14px;cursor:pointer;pointer-events:auto}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#journal{position:fixed;right:12px;top:70px;width:min(260px,70vw);background:var(--panel);border:1px solid #6b4f2a;border-radius:10px;padding:10px 14px;display:none}
+#journal.open{display:block}
+#journal h2{margin:0 0 6px;font:600 17px Cinzel,serif;color:var(--gold)}
+#journal ul{margin:0;padding-left:18px;font-size:15px}
+#journal li.no{opacity:.45}
+#say{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);width:min(620px,92vw);background:var(--panel);border:1px solid var(--gold);border-radius:12px;padding:12px 16px;display:none}
+#say b{color:var(--gold)}
+#banner{position:fixed;left:50%;top:28%;transform:translateX(-50%);font:600 clamp(22px,4vw,40px) Cinzel,serif;color:var(--gold);text-shadow:0 3px 0 #000;opacity:0;transition:opacity .6s;pointer-events:none;text-align:center}
+#banner small{display:block;font:400 16px "Alegreya Sans",sans-serif;color:var(--ink)}
+#help{position:fixed;left:12px;bottom:12px;font-size:13px;opacity:.75;pointer-events:none}
+#talk{position:fixed;right:18px;bottom:110px;display:none}
+@media(prefers-reduced-motion:reduce){#banner{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<header>
+  <h1>The last house<small>Jerusalem, 1st century CE (prototype guess)</small></h1>
+  <button id="jbtn" aria-expanded="false">Journal 0/7</button>
+</header>
+<div id="journal"><h2>Places found</h2><ul id="jlist"></ul></div>
+<div id="banner"></div>
+<div id="say"></div>
+<button id="talk">Talk (E)</button>
+<div id="help">Move: WASD / arrows, or drag on screen. Talk: E or tap. Journal: J</div>
+<script>
+{
+const cv=document.getElementById('game'),cx=cv.getContext('2d');
+const W=3200,H=2400,R=11;
+let vw,vh,dpr;
+function size(){dpr=devicePixelRatio||1;vw=innerWidth;vh=innerHeight;cv.width=vw*dpr;cv.height=vh*dpr;cx.setTransform(dpr,0,0,dpr,0,0)}
+addEventListener('resize',size);size();
+
+// deterministic random
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+
+// City wall ring: x 500..2700, y 400..2000, thickness 40, gates as gaps
+const solids=[],houses=[],trees=[],stalls=[];
+const wall=(x,y,w,h)=>solids.push({x,y,w,h,t:'wall'});
+wall(500,400,1000,40);wall(1580,400,1120,40);          // north, gap = Damascus-side gate
+wall(500,1960,700,40);wall(1280,1960,1420,40);         // south, gap = Dung/Siloam gate
+wall(500,440,40,560);wall(500,1080,40,880);            // west, gap = Jaffa-side gate
+wall(2660,440,40,1520);                                // east
+// gate towers
+const towers=[[1460,380],[1580,380],[1160,1940],[1280,1940],[480,960],[480,1080]];
+towers.forEach(([x,y])=>solids.push({x,y,w:60,h:80,t:'tower'}));
+// Temple Mount platform (raised, entered by steps on south)
+const mount={x:1900,y:520,w:700,h:760};
+solids.push({x:1900,y:520,w:700,h:20,t:'wall'},{x:1900,y:540,w:20,h:740,t:'wall'},{x:2580,y:540,w:20,h:740,t:'wall'},
+  {x:1900,y:1260,w:300,h:20,t:'wall'},{x:2300,y:1260,w:300,h:20,t:'wall'});
+const temple={x:2160,y:700,w:180,h:300,t:'temple'};solids.push(temple);
+// Herod's palace NW
+const palace={x:600,y:500,w:300,h:220,t:'palace'};solids.push(palace);
+// Pool of Siloam (water is solid)
+const pool={x:1300,y:1780,w:200,h:110,t:'pool'};solids.push(pool);
+// market street (Tyropoeon) stalls
+const awn=['#b8432f','#2f6f8f','#d9a441','#6b8f3a','#8a4c8f'];
+for(let i=0;i<8;i++){const s={x:1500+(i%2)*170,y:760+Math.floor(i/2)*150,w:80,h:46,t:'stall',c:awn[i%5]};stalls.push(s);solids.push(s)}
+// houses fill the rest of the city
+const inside=(x,y,w,h,r)=>x<r.x+r.w&&x+w>r.x&&y<r.y+r.h&&y+h>r.y;
+const keep=[mount,{x:560,y:460,w:380,h:300},{x:1420,y:440,w:440,h:1000},{x:1250,y:1700,w:300,h:260},
+  {x:540,y:980,w:2100,h:110},{x:1180,y:1100,w:120,h:860},{x:1940,y:1300,w:400,h:140}];
+for(let n=0;n<600&&houses.length<95;n++){
+  const w=60+rnd()*70|0,h=50+rnd()*60|0,x=560+rnd()*(2060-w)|0,y=470+rnd()*(1450-h)|0;
+  const b={x,y,w,h,t:'house',sh:rnd()};
+  if(keep.some(k=>inside(x-30,y-30,w+60,h+60,k))||solids.some(s=>inside(x-34,y-34,w+68,h+68,s)))continue;
+  houses.push(b);solids.push(b)}
+// olive trees outside the walls
+for(let n=0;n<220;n++){const x=rnd()*W,y=rnd()*H;if(x>440&&x<2760&&y>340&&y<2060)continue;trees.push({x,y,r:14+rnd()*12})}
+trees.forEach(t=>solids.push({x:t.x-6,y:t.y-6,w:12,h:12,t:'trunk'}));
+
+// Landmarks for the journal
+const places=[
+ {n:'The western gate',d:'Where the road from Jaffa and the coast enters the city.',x:420,y:980,w:200,h:120},
+ {n:"Herod's palace",d:'Towers and gardens of the Upper City.',x:560,y:460,w:400,h:320},
+ {n:'The market street',d:'Stalls along the valley between the hills.',x:1440,y:720,w:380,h:640},
+ {n:'The Temple Mount',d:'The great platform and its sanctuary.',x:1900,y:520,w:700,h:760},
+ {n:'Pool of Siloam',d:'Stepped pool at the foot of the city.',x:1250,y:1700,w:300,h:260},
+ {n:'The northern gate',d:'Road north toward Samaria and Damascus.',x:1420,y:300,w:240,h:200},
+ {n:'Mount of Olives',d:'Olive groves facing the Temple across the valley.',x:2760,y:300,w:440,h:1400}];
+const found=new Set();
+
+// NPCs
+const npcs=[
+ {x:1600,y:850,c:'#c9773a',nm:'Spice seller',l:['Cumin, coriander, and saffron from far away. Smell that!','The festival crowds arrive next week. Prices go up.']},
+ {x:1700,y:1150,c:'#6a7fa8',nm:'Potter',l:['These jars come from the workshops by the southern gate.','Mind the step, friend. Clay breaks, so do toes.']},
+ {x:2250,y:1320,c:'#efe7d4',nm:'Pilgrim',l:['I walked three days from the Galilee to stand here.','Go up the southern steps to see the Temple courts.']},
+ {x:600,y:1040,c:'#7a5a3a',nm:'Gate guard',l:['State your business in the city.','Traders, keep left. The road to the market is straight ahead.']},
+ {x:1380,y:1680,c:'#4f8f8a',nm:'Water carrier',l:["Siloam's water comes through a tunnel cut in the rock, long ago.",'Heavy jars, light pay.']},
+ {x:900,y:1500,c:'#a34b4b',nm:'Old woman',l:['They say there is one house in this city no one has opened in years...','Some call it the last house. I would not go knocking.'],q:1},
+ {x:1050,y:800,c:'#5c7c3a',nm:'Scribe',l:['Every street here is older than my grandfather.','Have you seen the palace towers? Built to impress Rome.']}];
+npcs.forEach(p=>{p.hx=p.x;p.hy=p.y;p.i=0;p.t=rnd()*6});
+
+// Player and state
+let S={x:540+30,y:1040,f:0};
+const hot=window.claude?.hot;
+function start(d){if(d&&d.x){S={x:d.x,y:d.y,f:0};(d.found||[]).forEach(n=>found.add(n))}journal();requestAnimationFrame(loop)}
+
+// Input
+const keys={};
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=1;if(e.key==='e'||e.key==='E')talk();if(e.key==='j'||e.key==='J')toggleJ();if(e.key.startsWith('Arrow'))e.preventDefault()});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);
+let drag=null;
+cv.addEventListener('pointerdown',e=>{drag={sx:e.clientX,sy:e.clientY,x:e.clientX,y:e.clientY}});
+addEventListener('pointermove',e=>{if(drag){drag.x=e.clientX;drag.y=e.clientY}});
+addEventListener('pointerup',()=>drag=null);
+const $=i=>document.getElementById(i);
+$('talk').onclick=talk;$('jbtn').onclick=toggleJ;
+function toggleJ(){const o=$('journal').classList.toggle('open');$('jbtn').setAttribute('aria-expanded',o)}
+
+function hit(x,y){for(const s of solids)if(x+R>s.x&&x-R<s.x+s.w&&y+R>s.y&&y-R<s.y+s.h)return 1;return x<R||y<R||x>W-R||y>H-R}
+let near=null,sayT=0;
+function talk(){if(!near)return;const p=near,l=p.l[p.i%p.l.length];p.i++;
+  const s=$('say');s.innerHTML='';const b=document.createElement('b');b.textContent=p.nm+': ';s.append(b,l);s.style.display='block';sayT=5}
+function journal(){$('jbtn').textContent=`Journal ${found.size}/${places.length}`;
+  $('jlist').innerHTML=places.map(p=>`<li class="${found.has(p.n)?'':'no'}">${found.has(p.n)?p.n:'???'}</li>`).join('')}
+let banT=0;function banner(p){const b=$('banner');b.innerHTML='';b.append(p.n);const s=document.createElement('small');s.textContent=p.d;b.append(s);b.style.opacity=1;banT=3}
+
+// Update
+let last=performance.now(),tt=0;
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;tt+=dt;
+  let dx=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dy=(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
+  if(drag){const ax=drag.x-drag.sx,ay=drag.y-drag.sy,m=Math.hypot(ax,ay);if(m>12){dx=ax/m;dy=ay/m}}
+  const m=Math.hypot(dx,dy);
+  if(m){dx/=m;dy/=m;const sp=(keys.shift?260:170)*dt;
+    if(!hit(S.x+dx*sp,S.y))S.x+=dx*sp;if(!hit(S.x,S.y+dy*sp))S.y+=dy*sp;S.f+=dt*10;S.dir=Math.atan2(dy,dx)}
+  npcs.forEach(p=>{p.t+=dt;const tx=p.hx+Math.cos(p.t*.4)*30,ty=p.hy+Math.sin(p.t*.3)*20;
+    if(Math.hypot(S.x-p.x,S.y-p.y)>40){p.x+=(tx-p.x)*dt;p.y+=(ty-p.y)*dt}});
+  near=npcs.find(p=>Math.hypot(S.x-p.x,S.y-p.y)<46)||null;
+  $('talk').style.display=near?'block':'none';
+  if(!near&&sayT>0)sayT=Math.min(sayT,.6);
+  if(sayT>0&&(sayT-=dt)<=0)$('say').style.display='none';
+  for(const p of places)if(!found.has(p.n)&&S.x>p.x&&S.x<p.x+p.w&&S.y>p.y&&S.y<p.y+p.h){found.add(p.n);journal();banner(p)}
+  if(banT>0&&(banT-=dt)<=0)$('banner').style.opacity=0;
+  draw();requestAnimationFrame(loop)}
+
+// Draw
+function rect(c,x,y,w,h){cx.fillStyle=c;cx.fillRect(x,y,w,h)}
+function draw(){
+  const cam={x:Math.max(0,Math.min(W-vw,S.x-vw/2)),y:Math.max(0,Math.min(H-vh,S.y-vh/2))};
+  if(vw>W)cam.x=(vw-W)/-2;if(vh>H)cam.y=(vh-H)/-2;
+  cx.save();cx.translate(-cam.x|0,-cam.y|0);
+  rect('#b99a62',0,0,W,H);                                 // dry hills
+  rect('#9c8a4e',2760,0,440,H);                            // Mount of Olives slope
+  rect('#8a7448',0,2060,W,340);                            // Hinnom valley
+  rect('#d8c49a',540,440,2120,1520);                       // city ground
+  rect('#c9b083',1440,440,380,1520);                       // Tyropoeon valley street
+  rect('#cbb489',540,1000,2120,80);                        // east-west street
+  rect('#cbb489',1180,1080,100,880);
+  // roads outside
+  rect('#c4a874',0,1000,540,80);rect('#c4a874',1480,0,100,440);rect('#c4a874',1200,2000,80,400);
+  // Temple Mount
+  rect('#e7dcc2',mount.x,mount.y,mount.w,mount.h);
+  cx.strokeStyle='#cdbf9e';cx.lineWidth=1;for(let x=mount.x;x<mount.x+mount.w;x+=40){cx.beginPath();cx.moveTo(x,mount.y);cx.lineTo(x,mount.y+mount.h);cx.stroke()}
+  rect('#d4c6a4',2200,1280,100,30);                        // southern steps
+  for(let i=0;i<5;i++)rect('#bfae88',2200,1282+i*6,100,2);
+  // pool
+  rect('#e0d2b0',pool.x-14,pool.y-14,pool.w+28,pool.h+28);
+  for(let i=0;i<3;i++)rect('#d0c098',pool.x-14+i*5,pool.y-14+i*5,pool.w+28-i*10,pool.h+28-i*10);
+  rect('#3f8fa8',pool.x,pool.y,pool.w,pool.h);
+  cx.fillStyle='rgba(255,255,255,.25)';for(let i=0;i<4;i++){const o=(tt*20+i*50)%pool.w;cx.fillRect(pool.x+o,pool.y+20+i*22,30,2)}
+  // shadows then buildings
+  cx.fillStyle='rgba(60,35,10,.28)';
+  for(const s of solids)if(s.t!=='trunk'&&s.t!=='pool')cx.fillRect(s.x+8,s.y+10,s.w,s.h);
+  for(const h of houses){rect(h.sh>.5?'#e9dcbc':'#ddcba3',h.x,h.y,h.w,h.h);rect('rgba(0,0,0,.08)',h.x,h.y+h.h-8,h.w,8);
+    if(h.sh>.7)rect('#7a5a3a',h.x+h.w/2-6,h.y+h.h-4,12,4)}
+  for(const s of stalls){rect('#7a5a3a',s.x+4,s.y+20,s.w-8,s.h-20);cx.fillStyle=s.c;cx.fillRect(s.x,s.y,s.w,24);
+    cx.fillStyle='rgba(255,255,255,.35)';for(let i=0;i<s.w;i+=16)cx.fillRect(s.x+i,s.y,8,24)}
+  for(const s of solids){
+    if(s.t==='wall')rect('#a98f63',s.x,s.y,s.w,s.h),crenel(s);
+    if(s.t==='tower')rect('#9a8058',s.x,s.y,s.w,s.h),rect('#b49a6c',s.x+6,s.y+6,s.w-12,s.h-12)}
+  // palace
+  rect('#efe4c8',palace.x,palace.y,palace.w,palace.h);rect('#6b8f3a',palace.x+40,palace.y+50,palace.w-80,palace.h-100);
+  [[0,0],[palace.w-60,0],[0,palace.h-60]].forEach(([a,b])=>{rect('#cbb385',palace.x+a,palace.y+b,60,60);rect('#e2d3ae',palace.x+a+8,palace.y+b+8,44,44)});
+  // temple
+  rect('#f6f1e4',temple.x,temple.y,temple.w,temple.h);rect('#d9a441',temple.x+50,temple.y+20,80,90);
+  rect('#c38a2e',temple.x+60,temple.y+30,60,70);rect('#efe6cf',temple.x+20,temple.y+140,140,140);
+  rect('#8a7448',temple.x+70,temple.y+270,40,30);
+  // people
+  npcs.forEach(p=>person(p.x,p.y,p.c,tt*6,p===near));
+  person(S.x,S.y,'#3b5d8a',S.f,0,1);
+  // trees on top
+  for(const t of trees){cx.fillStyle='rgba(60,35,10,.25)';circ(t.x+6,t.y+8,t.r);cx.fillStyle='#6e7d45';circ(t.x,t.y,t.r);cx.fillStyle='#8d9a5c';circ(t.x-t.r/3,t.y-t.r/3,t.r/2)}
+  // labels
+  cx.font='600 18px Cinzel,serif';cx.textAlign='center';
+  [['Temple Mount',2250,505],["Herod's palace",750,488],['Market',1630,740],['Pool of Siloam',1400,1765],['Mount of Olives',2980,900]].forEach(([t,x,y])=>{cx.fillStyle='rgba(30,20,10,.55)';cx.fillText(t,x+1,y+1);cx.fillStyle='#fff6e0';cx.fillText(t,x,y)});
+  cx.restore();
+  // warm light
+  cx.fillStyle='rgba(255,170,60,.06)';cx.fillRect(0,0,vw,vh);
+  mini(cam)}
+function crenel(s){cx.fillStyle='#c7ad7c';if(s.w>s.h)for(let x=s.x;x<s.x+s.w;x+=20)cx.fillRect(x,s.y,10,8);else for(let y=s.y;y<s.y+s.h;y+=20)cx.fillRect(s.x,y,8,10)}
+function circ(x,y,r){cx.beginPath();cx.arc(x,y,r,0,7);cx.fill()}
+function person(x,y,c,f,hl,me){
+  cx.fillStyle='rgba(40,25,10,.3)';cx.beginPath();cx.ellipse(x+3,y+8,10,5,0,0,7);cx.fill();
+  const b=Math.sin(f)*1.5;
+  cx.fillStyle=c;circ(x,y+b,9);
+  cx.fillStyle='#c79a6a';circ(x,y-8+b,6);
+  cx.fillStyle=me?'#e8d9b0':'#f0e6cf';cx.beginPath();cx.arc(x,y-9+b,6.5,Math.PI,0);cx.fill();
+  if(hl){cx.fillStyle='#d9a441';cx.font='700 16px sans-serif';cx.textAlign='center';cx.fillText('!',x,y-22)}
+  if(me){cx.strokeStyle='#fff6e0';cx.lineWidth=2;cx.beginPath();cx.arc(x,y+2,13,0,7);cx.stroke()}}
+function mini(cam){const s=Math.min(160,vw*.28)/W,mw=W*s,mh=H*s,x=12,y=vh-mh-40;
+  cx.fillStyle='rgba(30,20,12,.8)';cx.fillRect(x-4,y-4,mw+8,mh+8);
+  cx.fillStyle='#b99a62';cx.fillRect(x,y,mw,mh);cx.fillStyle='#d8c49a';cx.fillRect(x+540*s,y+440*s,2120*s,1520*s);
+  cx.fillStyle='#e7dcc2';cx.fillRect(x+mount.x*s,y+mount.y*s,mount.w*s,mount.h*s);
+  cx.fillStyle='#3f8fa8';cx.fillRect(x+pool.x*s,y+pool.y*s,pool.w*s,pool.h*s);
+  cx.strokeStyle='#fff6e0';cx.lineWidth=1;cx.strokeRect(x+cam.x*s,y+cam.y*s,vw*s,vh*s);
+  cx.fillStyle='#ff5a3a';cx.beginPath();cx.arc(x+S.x*s,y+S.y*s,3,0,7);cx.fill()}
+hot?.snapshot(()=>({x:S.x,y:S.y,found:[...found]}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+// a new material appears in play: it must be compiled between frames, not in the draw
+const R=__threeEng.renderer,gl=R.getContext(),log=[];let inD=0;const s=n=>new Promise(r=>{const f=framesShown,t=setInterval(()=>{if(framesShown>=f+n){clearInterval(t);r()}},3)});
+const lp=gl.linkProgram;gl.linkProgram=function(q){log.push(inD?'IN DRAW':'ahead');return lp.call(gl,q)};const rb=R.renderBufferDirect;R.renderBufferDirect=function(){inD++;try{return rb.apply(this,arguments)}finally{inD--}};
+let hits=0;const m=new THREE.MeshStandardMaterial({color:0xff0000});m.onBeforeCompile=q=>{q.fragmentShader+='\n// new '+Math.random()};m.customProgramCacheKey=()=>'gatetest';const o=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),m);o.name='gatebox';o.frustumCulled=false;o.castShadow=true;o.position.set(p.x+2,(p.visualY??p.y)+1,p.z);__scene.add(o);
+await s(4);const mid=[__shaderGate.wait.size,log.length];await new Promise(r=>setTimeout(r,3500));await s(4);const w=[__shaderGate.wait.size,JSON.stringify(__shaderGate.stats)];__scene.remove(o);gl.linkProgram=lp;R.renderBufferDirect=rb;return {log,mid,w,asked:__cost.asked};

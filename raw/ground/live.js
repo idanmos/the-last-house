@@ -1,0 +1,3 @@
+// keeps one page open: node live.js port httpPort [at]; POST js -> evaluated in the page; GET /shot -> picture
+const L=require('./lib');(async()=>{const [,,port,hp,at,extra='']=process.argv;const{b,pg}=await L.open(at,{port:+port,extra});
+require('http').createServer((q,s)=>{let d='';q.on('data',c=>d+=c);q.on('end',async()=>{try{if(q.url==='/quit'){s.end();await b.close();process.exit()}if(q.url.startsWith('/shot')){await pg.setViewportSize({width:960,height:600});await pg.waitForTimeout(4000);await pg.screenshot({path:q.url.slice(6)});await pg.setViewportSize({width:320,height:200});s.end('ok');return}const r=await pg.evaluate(d);s.end(typeof r==='string'?r:JSON.stringify(r)??'')}catch(e){s.end('EX '+e.message)}})}).listen(+hp);console.log('ready')})()

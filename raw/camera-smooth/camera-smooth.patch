@@ -1,0 +1,578 @@
+diff -ruN a/src/animals/gait.js b/src/animals/gait.js
+--- a/src/animals/gait.js	2026-12-24 11:07:21.125135492 +0000
++++ b/src/animals/gait.js	2026-12-24 11:07:22.203969139 +0000
+@@ -104,7 +104,12 @@
+ 
+ G.prepare = () => { const K = kinds.get('horse'); if (K && K.ready) { meshOf(K, livery); window.__threeEng.renderer.initTexture(K.tex); } };
+ G.ready = (k) => { const K = kinds.get(k); return !!K && !!K.ready; };
+-G.start = () => { G.drawn = 0; for (const M of meshes.values()) M.n = 0; if (!$('load').hidden || framesShown < 60) return; if (!kinds.has('horse')) want({}); for (let i = 0; i < G.rate; i++) bakeOne(); }; // one pose per frame
++// The pack animals within R metres of a place, made ready before anyone sees them. The old way of drawing one costs 10 ms and 5 MB in
++// every frame, and it used to begin when the camera first turned to the animal. ms = time to spend now; true while some are missing.
++G.near = (x, z, R, ms = 0) => { if (!G.on || typeof beasts === 'undefined') return false; const t = performance.now(), L = new Set(); for (const b of beasts) if (b.beast !== 'camel' && Math.hypot(b.x - x, b.z - z) < R) L.add(want(b));
++  const left = () => [...L].some((K) => !K.ready); while (left() && performance.now() - t < ms) bakeOne(); return left(); };
++(window.__areaBusy ||= []).push((x, z) => window.__threeEng && window.THREE && framesShown > 3 && G.near(x, z, 90, window.__arriving ? 150 : 0) && 'animals');
++G.start = () => { G.drawn = 0; for (const M of meshes.values()) M.n = 0; if (!$('load').hidden || framesShown < 60) return; if (!kinds.has('horse')) want({}); if (framesShown % 60 === 0) G.near(p.x, p.z, 200); if (G.rate > 1 || framesShown % 3 === 0) for (let i = 0; i < G.rate; i++) bakeOne(); }; // one pose in three frames, long before the animal is reached
+ G.warm = (ms) => { if (!kinds.has('horse')) want({}); const t = performance.now(); while (performance.now() - t < ms && !G.ready('horse')) bakeOne(); }; // behind the loading screen, as fast as it goes
+ G.end = () => { for (const M of meshes.values()) { M.m.count = M.n; M.m.visible = M.n > 0; G.drawn += M.n; if (M.n) for (const [a, s] of [[M.a0, 4], [M.a1, 4], [M.m.instanceMatrix, 16]]) { a.clearUpdateRanges(); a.addUpdateRange(0, M.n * s); a.needsUpdate = true; } } };
+ })();
+diff -ruN a/src/city/avenue.js b/src/city/avenue.js
+--- a/src/city/avenue.js	2026-12-24 11:07:21.180792765 +0000
++++ b/src/city/avenue.js	2026-12-24 11:07:22.204472173 +0000
+@@ -312,14 +312,14 @@
+   let tick = 0; const AZ = [90, 95, 100, 106, 113, 121, 131, 143, 157, 173, 187, 203, 217, 229, 239, 247, 254, 260, 265, 270];
+   (window.__frameFX || (window.__frameFX = [])).push((t, camera, player, dayness, light) => {
+     if (!A.on && !guests) { taken.length = 0; if (!started && (tick++ & 63) === 0 && !window.__linkWait && player.x < 60 && player.x > -1300 && Math.abs(player.z + ZB) < 420) A.start(); return; }
+-    A.list = list; A.mat = mat; A.stats.tri = Math.round(tri); tri = 0; if (A.on) curtain(camera); if (A.on && (tick++ & 7) === 0) stream(camera.position.x, camera.position.z);
++    A.list = list; A.mat = mat; A.stats.tri = Math.round(tri); tri = 0; if (A.on) curtain(camera); if (A.on && (tick++ & 7) === 0) stream((window.__lodAt || camera.position).x, (window.__lodAt || camera.position).z);
+     { const s = light.sun, z = (Math.atan2(s[2], s[0]) * 57.2958 + 360) % 360; let k = 0; while (k < 18 && AZ[k + 1] < z) k++; U.uDayT.value = clamp((k + (z - AZ[k]) / (AZ[k + 1] - AZ[k])) / 19, 0, 1); U.uLite.value = window.__lowFx && s[1] > 0.03 ? 1 : 0; }
+     { const far = Math.hypot(Math.max(-1000 - player.x, 0, player.x - 350), Math.max(-900 - player.z, 0, player.z - 700)); if (far > 500 && root) root.visible = false; else if (far < 250 && root && A.on) root.visible = true; if (far > 500 && !guests && A.people && !folkBusy && !window.__arriving) folkGone(); else if ((far < 250 && A.on || guests) && !A.people) folk(); }
+     if (!(Math.hypot(player.x - A.px, player.z - A.pz) < 25)) A.jump = t + 0.5; A.px = player.x; A.pz = player.z; // after a jump everyone may change dress at once
+     if (!A.people) { taken.length = 0; return; }
+     for (const k in kinds) for (const l of kinds[k].lod) l.see.n = l.cast.n = 0;
+     const d = window.__detail ?? (phone ? 0.6 : 1), dt = 0.016, day = dayness > 0.12, open = typeof marketOpen === 'function' ? marketOpen() : day, e = camera.matrixWorldInverse.elements, L0 = phone ? 1.5 + 3 * d : 5 + 5 * d, L1 = phone ? 5 + 9 * d : 18 + 16 * d, far = phone ? 65 + 25 * d : 90;
+-    const show = (q, r, see) => { const h = Math.hypot(q.x - player.x, q.z - player.z), cast = h < (phone ? 9 : 22); if (see || cast) put(q, r < L0 ? 0 : r < L1 ? 1 : 2, see, cast); };
++    const show = (q, r, see) => { const h = Math.hypot(q.x - player.x, q.z - player.z), cast = h < (phone ? 9 : 22); q.lod = h < L0 * (q.lod === 0 ? 1.2 : 1) ? 0 : h < L1 * (q.lod < 2 ? 1.12 : 1) ? 1 : 2; if (see || cast) put(q, q.lod, see, cast); }; // by the distance from the player, with a margin
+     for (const q of taken) show(q, Math.hypot(q.x - camera.position.x, q.z - camera.position.z), true); taken.length = 0;
+     const T = A.lt === undefined ? dt : clamp(t - A.lt, 0, 0.1); A.lt = t;
+     for (const q of guests || extras) { if (q.tour) { q.sp = q.pace / (kinds[q.kind].m.stride * q.scale); stroll(q, T); } const dx = q.x - camera.position.x, dz = q.z - camera.position.z, r = Math.hypot(dx, dz); q.near = false; if (r > far || q.r > 0.35 + 0.65 * d || !(q.job ? open : day)) continue; q.near = r < 12; q.f = (q.f + T * q.sp) % 1; const vz = e[2] * q.x + e[6] * (q.y + 0.9) + e[10] * q.z + e[14], vx = e[0] * q.x + e[4] * (q.y + 0.9) + e[8] * q.z + e[12]; show(q, r, r > 0.7 && vz < 1 && Math.abs(vx) < -vz * camera.aspect * Math.tan(camera.fov * 0.00873) + 1.5); }
+diff -ruN a/src/engine/frame.js b/src/engine/frame.js
+--- a/src/engine/frame.js	2026-12-24 11:07:21.417373841 +0000
++++ b/src/engine/frame.js	2026-12-24 11:07:22.207002150 +0000
+@@ -1,4 +1,5 @@
+-  function renderFrame(cam, parts, actorsBuf, t, frameState) {
++  const shBase = new THREE.Vector3(1e9, 0, 0), _sx = new THREE.Vector3(), _sy = new THREE.Vector3(), _sz = new THREE.Vector3(), _sv = new THREE.Vector3(); let lastPost = null;
++  function renderFrame(cam, parts, actorsBuf, t, frameState) { if (window.__making) return; // behind the curtain the shaders are made first, no frame is drawn between them
+     // 1. Resize renderer cleanly to canvas dimensions
+     // street.js sets canvas.width/height from its pixel budget; render at exactly that size
+     const w = canvas.width || window.innerWidth;
+@@ -37,8 +38,11 @@
+     { const wl = matLib.get(16); if (wl) { const night = 1 - dayness; wl.emissiveIntensity = 0.9 * night * night; if (window.__dayW) window.__dayW.value = 1 - night * night; } } // lit windows only after dusk; by day a dark opening
+     skyDome.material.uniforms.uZenith.value.setRGB(0.08 + 0.16 * dayness - 0.08 * high, 0.14 + 0.30 * dayness - 0.05 * high, 0.26 + 0.44 * dayness + 0.05 * high);
+ 
+-    sunLight.position.set(player.x + sx * 90, player.y + sy * 90, player.z + sz * 90);
+-    sunLight.target.position.set(player.x, player.y, player.z);
++    { // the shadow map moves in whole texels, or the edges of shadows crawl while the player walks
++      const c = sunLight.shadow.camera, step = (c.right - c.left) / sunLight.shadow.mapSize.x, o = shBase; if (Math.hypot(player.x - o.x, player.z - o.z) > 60) o.set(Math.round(player.x), Math.round(player.y), Math.round(player.z));
++      _sz.set(sx, sy, sz).normalize(); _sx.set(0, 1, 0).cross(_sz).normalize(); _sy.copy(_sz).cross(_sx); _sv.set(player.x, player.y, player.z).sub(o);
++      const a = _sv.dot(_sx), b = _sv.dot(_sy); _sv.add(o).addScaledVector(_sx, Math.round(a / step) * step - a).addScaledVector(_sy, Math.round(b / step) * step - b);
++      sunLight.target.position.copy(_sv); sunLight.position.set(_sv.x + sx * 90, _sv.y + sy * 90, _sv.z + sz * 90); }
+     sunLight.color.setRGB(
+       Math.min(1, 0.65 + light.direct[0] * 0.45),
+       Math.min(1, 0.58 + light.direct[1] * 0.45),
+@@ -99,16 +103,16 @@
+     }
+ 
+     window.__people.frustum(camera);
+-    let mIdx = 0, fIdx = 0, prIdx = 0, sIdx = 0; usedMale.fill(false);
+     const far = window.__throng && window.__throng.ready ? window.__throng : null, rigR2 = far ? far.rigR2 * (window.__lowFx ? 0.5 : 0.4 + (window.__detail ?? 0.6)) : 1e9;
+     for (let i = 0; i < visibleCrowd.length; i++) {
+       const n = visibleCrowd[i];
+       if (window.__avenue && window.__avenue.take(n, camera.position, t)) continue; // drawn by avenue.js
+-      if (far && n._r2 > rigR2 && n.kind !== 'soldier' && !n.talk && !n.combat && !n.hasBeast && !n.courier) { far.list.push(n); continue; } // throng.js draws the distant people
++      const p2 = (n.x - player.x) ** 2 + (n.z - player.z) ** 2, distant = far && p2 > rigR2 * (n._full ? 1.25 : 1); n._full = !distant;
++      if (distant && n.kind !== 'soldier' && !n.talk && !n.combat && !n.hasBeast && !n.courier) { far.list.push(n); continue; } // throng.js draws the distant people
+       if ((n.x - camera.position.x) ** 2 + (n.z - camera.position.z) ** 2 < 1 && Math.abs(camera.position.y - (n.visualY ?? n.y) - 1) < 1.6) continue; // never look through the inside of a passer-by
+       const app = n.appearance ?? n.id;
+       if (n.kind === 'soldier') {
+-        const r = npcPoolSoldier[sIdx++]; if (!r) continue;
++        const r = rigFor(n, npcPoolSoldier); if (!r) continue;
+         r.configure(skins[(app + 3) % 6], npcDress(n).tunic, app % 3 === 1 ? 0x211914 : 0x35231c, 0, app % 4 === 0, false, null, app);
+         r.animate(n.x, n.visualY ?? n.y, n.z, n.angle, n.phase, n.gait, n.s || 1.0, t, app, n);
+         continue;
+@@ -116,15 +120,11 @@
+       const isPriest = n.color === ivory, G = n.group || '';
+       const isFemale = !isPriest && (!G || G === 'villager') && app % 3 === 1; // children (G 'kid') wear the boys' figure without a beard
+       let rig = null;
+-      if (isPriest && prIdx < npcPoolPriest.length) rig = npcPoolPriest[prIdx++];
+-      else if (isFemale && fIdx < npcPoolFemale.length) rig = npcPoolFemale[fIdx++];
+-      else if (!isFemale) { // groups that wear a mantle take a rig that has one
++      if (isPriest) rig = rigFor(n, npcPoolPriest);
++      else if (isFemale) rig = rigFor(n, npcPoolFemale);
++      else { // groups that wear a mantle take a rig that has one
+         const wantMantle = G === 'pharisee' || G === 'essene' || G === 'greek' || G === 'nabatean' || ((!G || G === 'villager') && app % 3 === 0); // the same men as in throng.js
+-        while (mIdx < npcPoolMale.length && usedMale[mIdx]) mIdx++;
+-        let k = -1;
+-        for (let j = mIdx; j < npcPoolMale.length; j++) if (!usedMale[j] && !!npcPoolMale[j].mantleMesh === wantMantle) { k = j; break; }
+-        if (k < 0) for (let j = mIdx; j < npcPoolMale.length; j++) if (!usedMale[j]) { k = j; break; }
+-        if (k >= 0) { usedMale[k] = true; rig = npcPoolMale[k]; }
++        rig = rigFor(n, npcPoolMale, (r) => !!r.mantleMesh === wantMantle);
+       }
+       if (!rig) { if (far) far.list.push(n); continue; }
+       let skinHex = skins[app % 6];
+@@ -143,10 +143,7 @@
+       rig.configure(skinHex, clothHex, hairHex, mantleHex, hasBeardOrVeil, barefoot, look, app);
+       rig.animate(n.x, n.visualY ?? n.y, n.z, n.angle, n.phase, n.gait, n.s || 1.0, t, app, n);
+     }
+-    for (let i = 0; i < npcPoolMale.length; i++) if (!usedMale[i]) npcPoolMale[i].root.visible = false;
+-    for (let i = fIdx; i < npcPoolFemale.length; i++) npcPoolFemale[i].root.visible = false;
+-    for (let i = prIdx; i < npcPoolPriest.length; i++) npcPoolPriest[i].root.visible = false;
+-    for (let i = sIdx; i < npcPoolSoldier.length; i++) npcPoolSoldier[i].root.visible = false;
++    for (const r of rigs) if (r !== heroRig && r.used !== frameNo) r.root.visible = false;
+ 
+     // 6. Update Dynamic Non-Human World Geometry (horse, fires, grass, splashes)
+     updateDynamicMesh(actorsBuf);
+@@ -156,15 +153,16 @@
+     if (window.__waterT) window.__waterT.value = t;
+     shadowFrame++;
+     // redraw the shadow map when the player has moved or every few frames for the walkers; less often in the lite tier
+-    const lite = !!window.__lowFx, moved = Math.hypot(player.x - lastShadowX, player.z - lastShadowZ) > (lite ? 0.6 : 0.3);
++    const lite = !!window.__lowFx, moved = Math.hypot(player.x - lastShadowX, player.z - lastShadowZ) > 0.6;
+     if (moved || shadowFrame % (lite ? 8 : 5) === 0) {
+       renderer.shadowMap.needsUpdate = true;
+       lastShadowX = player.x; lastShadowZ = player.z;
+     }
+-    if (probe && cityMeshes.size && outX + outZ < 200 && probeFrame++ % 15 === 4) {   // in or near the city, where the pools are; not on the first frames, which are still empty and gave NaNs
++    // a new look round only after a walk of some metres (or now and then): it draws the city once more, and that was felt as a stutter
++    if (probe && cityMeshes.size && outX + outZ < 200 && probeFrame++ % 15 === 4 && ((probe.side ?? 5) < 5 || Math.hypot(player.x - probe.x, player.z - probe.z) > 12 || t - probe.t > 60 || !(probe.t <= t))) {   // in or near the city, where the pools are; not on the first frames, which are still empty and gave NaNs
+       // one side of the cube at a time: all six in one frame made the picture stop for a moment
+       const wm2 = matLib.get(7), C = probe.cam, f = probe.side = ((probe.side ?? -1) + 1) % 6, hide = [wm2, ...(window.__noProbe || [])].filter((o) => o.visible);
+-      if (!f) { C.position.set(player.x, player.y + 1.7, player.z); probe.k ^= 1; if (C.coordinateSystem !== renderer.coordinateSystem) { C.coordinateSystem = renderer.coordinateSystem; C.updateCoordinateSystem(); } C.updateMatrixWorld(); }
++      if (!f) { probe.x = player.x; probe.z = player.z; probe.t = t; C.position.set(player.x, player.y + 1.7, player.z); probe.k ^= 1; if (C.coordinateSystem !== renderer.coordinateSystem) { C.coordinateSystem = renderer.coordinateSystem; C.updateCoordinateSystem(); } C.updateMatrixWorld(); }
+       const rt = probe.rts[probe.k]; skyDome.position.copy(C.position); for (const o of hide) o.visible = false;
+       rt.texture.generateMipmaps = f === 5; const back = renderer.getRenderTarget(); renderer.setRenderTarget(rt, f); renderer.render(scene, C.children[f]); renderer.setRenderTarget(back);
+       for (const o of hide) o.visible = true; skyDome.position.copy(camera.position);
+@@ -173,6 +171,9 @@
+     updateLamps(player, light.flame || 0, t);
+     if (!doorMesh && window.__doorways && window.__doorways.length && cityMeshes.size) window.__doorMesh = doorMesh = buildDoorways(window.__doorways);
+     if (doorMesh) { doorU.uDay.value = 0.25 + 0.75 * dayness; doorU.uFlame.value = (1 - dayness) * (0.6 + 0.4 * (light.flame || 0)); }
++    // Detail is chosen by the distance from the player. The camera swings metres round him, and choosing by its place made houses,
++    // stones and people change with every turn of the view. Only a camera that has left the player (a story) counts for itself.
++    { const away = Math.hypot(camera.position.x - player.x, camera.position.z - player.z) > 16, q = away ? camera.position : player; (window.__lodAt ||= new THREE.Vector3()).set(q.x, away ? q.y : q.y + 1.6, q.z); }
+     if (window.__frameFX) for (const f of window.__frameFX) { try { f(t, camera, player, dayness, light); } catch (e) { console.warn('frameFX', e); } } // life.js, sky.js and other add-ons
+     if (window.__occU) { window.__occU.uOccCam.value.copy(camera.position); window.__occU.uOccHead.value.set(player.x, player.y + 1.45, player.z); }
+     if (window.__foliageFX) { camera.updateMatrixWorld(); window.__foliageFX.update(t, camera, _sunDir.set(sx, light.sun[1], sz).normalize(), sunLight.color, dayness); }
+@@ -181,10 +182,11 @@
+     for (const r of rigs) if (r.root.visible) { const k = r.skeleton; THREE.Skeleton.prototype.update.call(k); if (!k.boneTexture) k.computeBoneTexture(); renderer.initTexture(k.boneTexture); }
+     if (window.__gear) window.__gear.sync(renderer); // what the player wears and holds (gear.js)
+     const inRoom = window.__room && window.__room.on, unshade = inRoom ? window.__room.shade(camera, humanRoot) : null; // inside a house only the house is drawn
++    shaderGate.step();
+     if (post && post.enabled) {
+       try {
+         _sunDir.set(sx, light.sun[1], sz).normalize();
+-        post.render({ fog, sunDir: _sunDir, sunColor: sunLight.color, dayness: inRoom ? 0.04 : dayness, player, nearSpan: shSpan, sky: skyDome, people: humanRoot, t });
++        post.render(lastPost = { fog, sunDir: _sunDir, sunColor: sunLight.color, dayness: inRoom ? 0.04 : dayness, player, nearSpan: shSpan, sky: skyDome, people: humanRoot, t });
+         if (unshade) unshade(); return;
+       } catch (e) { post.fail(e); renderer.setRenderTarget(null); }
+     }
+diff -ruN a/src/engine/main.js b/src/engine/main.js
+--- a/src/engine/main.js	2026-12-24 11:07:21.419099286 +0000
++++ b/src/engine/main.js	2026-12-24 11:07:22.204761281 +0000
+@@ -114,6 +114,7 @@
+   window.__light = { sun: sunLight }; // rooms.js lights its rooms with the same lamps
+   // Post chain (three_post.js): HDR + MSAA, AO, far sun shadow, haze, bloom, neutral tone map
+   const post = window.createPostFX ? window.createPostFX(THREE, renderer, scene, camera, { portable }) : null;
++//@include engine/shader-gate.js
+   if (post) scene.fog = null; // haze is drawn in the post pass from the same fog values
+   const _sunDir = new THREE.Vector3(), _mistCol = new THREE.Color(), _warm = new THREE.Color(1, 0.8, 0.56);
+   // Oil lamps, torches and braziers light their surroundings after dusk: a fixed pool of point lights
+@@ -258,6 +259,15 @@
+ 
+ //@include engine/frame.js
+ 
++  // One picture, behind the curtain, with one of every kind of thing in the place, also what now stands out of sight: each shader is used
++  // once in the view and in both shadows. The chip finishes a shader only when something is drawn with it.
++  function drawOnce(list) {
++    if (!post || !post.enabled || !lastPost) return; const pick = new Set(list), was = []; for (const o of list) for (let q = o.parent; q; q = q.parent) pick.add(q);
++    scene.traverse((o) => { if (o.isLight || o === scene) return; const thing = o.isMesh || o.isPoints || o.isLine || o.isSprite; was.push([o, o.visible, o.frustumCulled]); o.visible = thing ? pick.has(o) : true; if (thing) o.frustumCulled = false; });
++    try { post.again(); renderer.shadowMap.needsUpdate = true; post.render(lastPost); } catch (e) { console.warn('draw once', e); }
++    for (const [o, v, f] of was) { o.visible = v; o.frustumCulled = f; } post.again(); renderer.shadowMap.needsUpdate = true;
++  }
++
+   return {
+     gl: renderer.getContext(),
+     scene,
+@@ -272,7 +282,7 @@
+     async warm(step) {
+       const list = [], seen = new Set(), wait = () => new Promise((r) => setTimeout(r, 0));
+       for (let i = 0; i < 60 && !scene.environment; i++) await new Promise((r) => setTimeout(r, 50));
+-      scene.traverse((o) => { if (!o.material || !(o.isMesh || o.isPoints || o.isLine || o.isSprite)) return; const k = [].concat(o.material).map((m) => m.uuid).join() + o.type + o.receiveShadow + !!o.instanceColor; if (!seen.has(k)) { seen.add(k); list.push(o); } });
++      scene.traverse((o) => { if (!o.material || !(o.isMesh || o.isPoints || o.isLine || o.isSprite)) return; const k = [].concat(o.material).map((m) => shaderGate.sig(o, m, o.geometry)).join() + !!o.castShadow + (o.customDepthMaterial ? o.customDepthMaterial.uuid : ''); if (!seen.has(k)) { seen.add(k); list.push(o); } });
+       const all = new Set();
+       for (let i = 0; i < list.length; i += 3) {
+         const old = renderer.getRenderTarget(); if (post && post.enabled) renderer.setRenderTarget(post.main);
+@@ -280,6 +290,12 @@
+         renderer.setRenderTarget(old); step(0.8 * i / list.length); await wait();
+       }
+       for (let i = 0; i < 100; i++) { let left = 0; for (const p of renderer.info.programs) if (!p.isReady()) left++; if (!left) break; step(0.8 + 0.2 * (1 - left / renderer.info.programs.length)); await new Promise((r) => setTimeout(r, 60)); }
++      drawOnce(list); await this.settled(30000);
++    },
++    // Resolves when the graphics chip has really finished all it was given. Script runs ahead of it: a curtain that opens on the script's word opens on a frozen picture.
++    async settled(limit = 15000) {
++      const gl = renderer.getContext(), s = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0), t = performance.now(); gl.flush(); if (!s) return 0;
++      while (performance.now() - t < limit && gl.clientWaitSync(s, 0, 0) === gl.TIMEOUT_EXPIRED) await new Promise((r) => setTimeout(r, 12)); gl.deleteSync(s); return performance.now() - t;
+     },
+     uploadMaterials(ids) { matLib.refresh(ids); },
+     dispose() { renderer.dispose(); },
+diff -ruN a/src/engine/people-pools.js b/src/engine/people-pools.js
+--- a/src/engine/people-pools.js	2026-12-24 11:07:21.420651149 +0000
++++ b/src/engine/people-pools.js	2026-12-24 11:07:22.203837524 +0000
+@@ -19,7 +19,13 @@
+   }
+ 
+   window.__peopleRigs = { male: npcPoolMale, female: npcPoolFemale };
+-  const usedMale = new Array(npcPoolMale.length).fill(false);
++  // A person keeps the same figure for as long as they are in sight. Handing the figures out anew in every frame, by order, made
++  // people swap bodies, poses and clothes whenever the view turned. Someone new takes the figure that has been idle longest.
++  function rigFor(n, pool, fits) {
++    let r = n._rig; if (r && r.who === n && r.used !== frameNo && pool.includes(r) && r.used >= frameNo - 2) { r.used = frameNo; return r; }
++    r = null; for (const q of pool) if (q.used !== frameNo && !(q.used === frameNo - 1 && q.who !== n && q.who._vis === frameNo) && (!r || (fits ? fits(q) - fits(r) : 0) > 0 || (!fits || fits(q) === fits(r)) && (q.used || 0) < (r.used || 0))) r = q;
++    if (r) { r.who = n; n._rig = r; r.used = frameNo; } return r;
++  }
+   const npcPoolSoldier = [];
+   for (let i = 0; i < (portable ? 6 : 10); i++) { const r = new ThreeHuman(shared, false, false, false, false, true); humanRoot.add(r.root); npcPoolSoldier.push(r); }
+   const rigs = [heroRig, ...npcPoolMale, ...npcPoolFemale, ...npcPoolPriest, ...npcPoolSoldier]; for (const r of rigs) r.skeleton.update = () => {}; // done once a frame in renderFrame
+diff -ruN a/src/engine/post.js b/src/engine/post.js
+--- a/src/engine/post.js	2026-12-24 11:07:21.421848198 +0000
++++ b/src/engine/post.js	2026-12-24 11:07:22.204595836 +0000
+@@ -268,7 +268,7 @@
+     const TOP = 90, topRT = new THREE.WebGLRenderTarget(portable ? 256 : 384, portable ? 256 : 384, { depthBuffer: true, depthTexture: new THREE.DepthTexture(4, 4) });
+     topRT.depthTexture.type = THREE.UnsignedIntType;
+     const topCam = new THREE.OrthographicCamera(-TOP, TOP, TOP, -TOP, 0, 200); topCam.up.set(0, 0, -1); let topX = 1e9, topZ = 1e9, topN = 0;
+-    let farFrame = 0, farX = 1e9, farZ = 1e9, farSun = new THREE.Vector3();
++    let farFrame = 0, farWait = 0, farX = 1e9, farZ = 1e9, farSun = new THREE.Vector3();
+ 
+     const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2));
+     const qScene = new THREE.Scene(); qScene.add(quad);
+@@ -308,7 +308,8 @@
+     function updateFarShadow(st) {
+       const s = st.sunDir, moved = Math.hypot(st.player.x - farX, st.player.z - farZ) > FAR * 0.08;
+       const turned = farSun.distanceToSquared(s) > 0.0004;
+-      if (!(moved || turned || farFrame++ % (portable ? 45 : 24) === 0)) return;
++      // it draws the whole place once more, so only when something changed, or rarely; and not in the frame that also redraws the near shadow
++      if (!(moved || turned || ++farFrame >= (window.__arriving ? 24 : 300))) return; if (renderer.shadowMap.needsUpdate && farWait++ < 5 && farX < 1e8) return; farWait = farFrame = 0;
+       farX = st.player.x; farZ = st.player.z; farSun.copy(s);
+       // snap the centre to whole texels so far shadows do not crawl as the player walks
+       const texel = 2 * FAR / FSZ;
+@@ -323,7 +324,7 @@
+       const sky = st.sky, skyVis = sky && sky.visible; if (sky) sky.visible = false; const nd = (window.__noDepth || []).filter((o) => o.visible); for (const o of nd) o.visible = false; // these move in their own shader, which the depth material does not know
+       const om = scene.overrideMaterial, fg = scene.fog, bg = scene.background;
+       scene.overrideMaterial = depthMat; scene.background = null;
+-      renderer.setRenderTarget(farRT); renderer.clear(); renderer.render(scene, farCam);
++      const su = renderer.shadowMap.needsUpdate; renderer.shadowMap.needsUpdate = false; renderer.setRenderTarget(farRT); renderer.clear(); renderer.render(scene, farCam); renderer.shadowMap.needsUpdate = su;
+       scene.overrideMaterial = om; scene.fog = fg; scene.background = bg; if (sky) sky.visible = skyVis; for (const o of nd) o.visible = true;
+     }
+ 
+@@ -340,7 +341,7 @@
+ 
+     let fails = 0; const sv = new THREE.Vector3(), sv2 = new THREE.Vector3();
+     return {
+-      enabled: true, main,
++      enabled: true, main, again() { farX = topX = 1e9; }, // the next frame draws every pass
+       render(st) {
+         resize();
+         const sunUp = st.sunDir.y > 0.03 && st.dayness > 0.05;
+diff -ruN a/src/engine/shader-gate.js b/src/engine/shader-gate.js
+--- a/src/engine/shader-gate.js	1970-01-01 00:00:00.000000000 +0000
++++ b/src/engine/shader-gate.js	2026-12-24 11:07:22.204646288 +0000
+@@ -0,0 +1,23 @@
++  // No shader is built in the middle of a frame while the player looks. A thing that needs a new one stays out of the picture for the few
++  // moments until the graphics chip has it ready; without this the whole game stands still for as long as the building takes.
++  const shaderGate = (() => {
++    const known = new WeakMap(), sigs = new Set(), wait = new Map(), stats = { late: [], drawn: 0 }, draw = renderer.renderBufferDirect, canAsk = !!renderer.getContext().getExtension('KHR_parallel_shader_compile');
++    const sig = (o, m, g) => { const a = g.attributes; let s = m.uuid + m.side + (o.isInstancedMesh ? 'i' : '') + (o.isSkinnedMesh ? 's' : '') + (o.instanceColor ? 'c' : '') + (o.receiveShadow ? 'r' : '') + (o.isPoints ? 'p' : ''); if (a.tangent) s += 't'; if (a.color) s += 'v' + a.color.itemSize; if (a.uv1) s += '1'; if (a.normal) s += 'n'; if (g.morphAttributes.position) s += 'm'; return s; };
++    const open = () => !window.__arriving && document.getElementById('load')?.hidden;
++    renderer.renderBufferDirect = function (cam, sc, g, m, o, grp) {
++      let k = known.get(o); if (k && k.has(m)) return draw.apply(this, arguments);
++      if (!canAsk || sc && sc !== scene || !open()) { if (!sc || sc === scene) { sigs.add(sig(o, m, g)); if (!k) known.set(o, k = new WeakSet()); k.add(m); } return draw.apply(this, arguments); }
++      const s = sig(o, m, g); if (sigs.has(s)) { if (!k) known.set(o, k = new WeakSet()); k.add(m); return draw.apply(this, arguments); }
++      if (!wait.has(s)) wait.set(s, { o, m, t: 0 });
++    };
++    function step() { // between frames: ask for what is missing, and let in what is ready
++      if (!wait.size) return; const now = performance.now(), made = renderer.info.programs; let asked = 0;
++      for (const [s, w] of wait) {
++        if (!w.t) { if (asked || performance.now() - now > 4) continue; w.t = now; const had = made.length; const { o, m } = w, c = o.children, om = o.material, old = renderer.getRenderTarget(); o.children = []; o.material = m;
++          try { renderer.setRenderTarget(post && post.enabled ? post.main : null); renderer.compile(o, camera, scene); } catch (e) { console.warn('shader', e); } finally { o.children = c; o.material = om; renderer.setRenderTarget(old); }
++          if (made.length === had) { sigs.add(s); wait.delete(s); continue; } // the same shader is already there, only this thing is new
++          asked++; stats.late.push((o.name || o.parent && o.parent.name || o.type) + ' ' + m.type); if (stats.late.length > 40) stats.late.shift(); continue; }
++        const p = renderer.properties.get(w.m).currentProgram; if (!p || p.isReady() || now - w.t > 30000) { sigs.add(s); wait.delete(s); } }
++    }
++    return { sig, step, stats, wait };
++  })(); window.__shaderGate = shaderGate;
+diff -ruN a/src/engine/sites/baked.js b/src/engine/sites/baked.js
+--- a/src/engine/sites/baked.js	2026-12-24 11:07:21.508039610 +0000
++++ b/src/engine/sites/baked.js	2026-12-24 11:07:22.204130291 +0000
+@@ -203,7 +203,7 @@
+     s.mat = material(s.art || null); s.fadeIn = material(s.art || null, false, fade.in); s.fadeOut = material(s.art || null, false, fade.out); s.root = new THREE.Group(); s.root.rotation.y = -Math.PI / 2; s.root.position.set(s.gx, s.yOff, s.gz); s.root.matrixAutoUpdate = false; s.root.updateMatrix(); s.root.updateMatrixWorld(true); s.root.visible = false; s.root.name = 'site ' + s.id; window.__scene.add(s.root);
+     const far = s.list.map((c) => want(s, c, 2, L[c.l[2].line])), to = landing() || [p.x, p.z]; await tiles(s, to[0], to[1]); if (window.__arriving) stream(s, eng().camera.position); await Promise.all([pictures, ...far]); for (const c of s.list) if (c.l[2].i) L[c.l[2].line] = '';
+     { const q = new THREE.Mesh(s.list.find((c) => c.m[2]).m[2].geometry, s.fadeIn); q.visible = false; q.receiveShadow = true; s.root.add(q); } // never drawn: it lets the loading screen build the shader of the change of detail
+-    const t0 = performance.now(); while (!window.__arriving && Math.hypot(p.x - s.gx, p.z - s.gz) < 1200 && !stream(s, eng().camera.position) && performance.now() - t0 < 9000) await new Promise((r) => setTimeout(r, 40));
++    const t0 = performance.now(); while (!window.__arriving && Math.hypot(p.x - s.gx, p.z - s.gz) < 1200 && !stream(s, window.__lodAt || eng().camera.position) && performance.now() - t0 < 9000) await new Promise((r) => setTimeout(r, 40));
+     const k = col(s), w = s.walk, R = Math.hypot(w.tiles.length, w.tiles[0].length) * w.n * w.z; window.__siteCols.set('baked ' + s.id, { x: s.gx, z: s.gz, R, cols: [k], floors: [k] });
+     s.on = true; s.busy = false; s.root.visible = true; if (s.extra.people && window.__avenue && __avenue.guests) __avenue.guests(s.id, s.extra.people.map(([x, y, z, yaw, a, job]) => ({ x: s.gx - z, y: y + s.yOff, z: s.gz + x, yaw: yaw + Math.PI / 2, a: a ? 'talk' : 'idle', job: ['', 'seller', 'sailor', 'soldier'][job], group: s.group && s.group(x, z, job) }))); if (s.ready) s.ready(s);
+     if (cell(s, p.x, p.z) !== undefined) { p.y = height(p.x, p.z, p.y); if (!valid(p.x, p.z, p.y) && typeof freeSpot === 'function') freeSpot(); }
+@@ -218,7 +218,7 @@
+     if (window.__lv) { const u = window.__lv.U, o = B.openAt(player.x, player.z), k = o < 0 ? 1 : Math.min(1, o + 0.022); u[16] = player.x; u[17] = player.y + 1; u[18] = player.z; u[19] += (k - u[19]) * 0.4; }
+     for (const s of B.sites.values()) { const d = Math.hypot(player.x - s.gx, player.z - s.gz);
+       if (!s.on) { if (d < s.reach && !s.busy && !s.failed) start(s).catch((e) => { console.warn('baked site', s.id, e); s.busy = false; s.failed = true; if (window.__avenue && __avenue.guests) __avenue.guests(s.id, null); if (window.__builtSites) window.__builtSites.delete('x' + s.id); }); continue; }
+-      if (d > s.reach + 1500) stop(s); else { stream(s, camera.position); tiles(s, player.x, player.z); } }
++      if (d > s.reach + 1500) stop(s); else { stream(s, window.__lodAt || camera.position); tiles(s, player.x, player.z); } }
+   });
+ })();
+ 
+diff -ruN a/src/engine/sites/stone-town-page.js b/src/engine/sites/stone-town-page.js
+--- a/src/engine/sites/stone-town-page.js	2026-12-24 11:07:21.522652679 +0000
++++ b/src/engine/sites/stone-town-page.js	2026-12-24 11:07:22.204223273 +0000
+@@ -170,7 +170,7 @@
+     const x = pl.z - Z0, z = X0 - pl.x, far = Math.hypot(x, z); root.visible = far < 6000; if (far > 1000 && stood) { stood = false; window.__avenue.guests(TOWN.id, null); } if (G.slopes) G.slopes.visible = root.visible; if (!root.visible) { if (LIVE.wall) for (const c of cells) for (const w in c.m) drop(c, w); return; }
+     { const s = light.sun, a = (Math.atan2(s[2], s[0]) * 57.2958 + 360) % 360; let k = 0; while (k < 18 && AZ[k + 1] < a) k++; U.uDayT.value = clamp((k + (a - AZ[k]) / (AZ[k + 1] - AZ[k])) / 19, 0, 1); U.uLite.value = window.__lowFx && s[1] > .03 ? 1 : 0; }
+     const st = TOWN.states[(window.__siteState || {})[TOWN.id]] || 1; if (st !== state) { state = st; G.kit.folk.n = TOWN.empty & st ? 0 : TOWN.folk[3]; index(); for (const c of cells) { for (const w in c.m) drop(c, w); c.none = {}; } lx = 1e9; }
+-    people(x, z); { const now = performance.now(); if (now - tick > 100) { stream(camera.position.z - Z0, X0 - camera.position.x); tick = now; } } if (Math.hypot(x - lx, z - lz) > 3) { lx = x; lz = z; place(x, z); }
++    people(x, z); { const now = performance.now(); if (now - tick > 100) { { const q = window.__lodAt || camera.position; stream(q.z - Z0, X0 - q.x); } tick = now; } } if (Math.hypot(x - lx, z - lz) > 3) { lx = x; lz = z; place(x, z); }
+   });
+   // the game's list of sites asks for a group; the town itself hangs on the scene
+   (window.__siteBuild ||= {})[TOWN.id] = ({ THREE, grp, C, cx, cz, H }) => { const m = new THREE.Mesh(new THREE.BoxGeometry(.1, .1, .1)); m.position.set(cx, (H(cx, cz) ?? 0) - 3, cz); m.userData.c = C.earth; grp.add(m); return grp; };
+diff -ruN a/src/engine/sites/town-kit.js b/src/engine/sites/town-kit.js
+--- a/src/engine/sites/town-kit.js	2026-12-24 11:07:21.525072087 +0000
++++ b/src/engine/sites/town-kit.js	2026-12-24 11:07:22.204315016 +0000
+@@ -29,21 +29,22 @@
+       for (const q of list) { const [set, nm] = q.k.split('_'), d = sets.get(set).parts[nm]; if (!d) { console.warn('no part', q.k); continue; } const a = q.a || 1, b = q.b || 1, h = q.h || 1, c = Math.cos(q.r), s = Math.sin(q.r), sc = d.sc, o = d.org, t = q.tilt || 0; // mesh axes: x goes back from the street, z against its run
+         M.set(b * s, 0, -a * c, q.x - ox, 0, h, -t * a, q.y, b * c, 0, a * s, q.z - oz, 0, 0, 0, 1); q.box = new Float32Array(16); const w = d.box[1].map((v, i) => v - d.box[0][i]), y0 = -0.5, m = d.box[1].map((v, i) => (v + d.box[0][i]) / 2), top = d.h || d.box[1][1]; M.clone().multiply(new THREE.Matrix4().makeTranslation(d.deep / 2, (top + y0) / 2, m[2])).scale(new THREE.Vector3(d.deep || w[0], top - y0, Math.min(w[2], 10))).toArray(q.box);
+         q.m = new Float32Array(16); M.multiply(new THREE.Matrix4().makeTranslation(o[0], o[1], o[2])).scale(new THREE.Vector3(sc, sc, sc)).toArray(q.m); q.turn = ((Math.round(q.r / (Math.PI / 2)) % 4) + 4) % 4; q.R = Math.hypot(w[0], w[2]) / 2; q.X = q.x + (d.box[0][0] + w[0] / 2) * s * b; q.Z = q.z + (d.box[0][0] + w[0] / 2) * c * b; q.back = 'bwy'.includes(nm[0]) || nm[0] === 'u'; q.big = set === 'm' && 'tkq'.includes(nm[0]); q.far = d.c; q.lod = 3; q.plain = d.deep > 0; P.x += q.X; P.z += q.Z; }
+-      P.list = list.filter((q) => q.m); P.x /= P.list.length; P.z /= P.list.length; P.R = Math.max(...P.list.map((q) => Math.hypot(q.X - P.x, q.Z - P.z) + q.R));
++      P.list = list.filter((q) => q.m); P.most = new Map([['box', P.list.length]]); for (const q of P.list) for (let l = 0; l < 3; l++) { const k = q.k + l + q.turn; P.most.set(k, (P.most.get(k) || 0) + 1); } // room for all of a kind from the start: a list that outgrew its mesh was made anew in mid-turn
++      P.x /= P.list.length; P.z /= P.list.length; P.R = Math.max(...P.list.map((q) => Math.hypot(q.X - P.x, q.Z - P.z) + q.R));
+       await Promise.all([...new Set(P.list.map((q) => q.k))].map((k) => geometry(k, 2).wait)); if (places.get(id) !== P) return; window.__scene.add(P.root); P.on = true; if (stand && stand.length && window.__avenue && __avenue.guests) __avenue.guests('town ' + id, stand); step(P, window.__threeEng.camera, true); },
+     drop(id) { const P = places.get(id); if (!P) return; places.delete(id); if (window.__avenue && __avenue.guests) __avenue.guests('town ' + id, null); window.__scene && window.__scene.remove(P.root); for (const m of P.meshes.values()) m.dispose(); if (P.on) for (const s of P.sets) sets.get(s).users--; for (const [k, G] of geos) if (!sets.get(G.set)?.users) { for (const g of G.turns) g.dispose(); geos.delete(k); } for (const [k, s] of sets) if (s.parts && !s.users) sets.delete(k); } };
+   function mesh(P, key, geo, n) { let m = P.meshes.get(key); if (m && m.instanceMatrix.count >= n) return m; if (m) { P.root.remove(m); m.dispose(); }
+-    m = new THREE.InstancedMesh(geo, mat, Math.max(4, Math.ceil(n * 1.5))); m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(m.instanceMatrix.count * 3).fill(1), 3); m.frustumCulled = false; m.matrixAutoUpdate = false; m.matrixWorld.copy(P.root.matrixWorld); m.receiveShadow = true; m.count = 0; const u = m.userData; u.main = u.all = 0; m.onBeforeRender = (R, S, cam) => { m.count = cam === window.__threeEng.camera ? u.main : u.all; }; m.onBeforeShadow = () => { m.count = u.all; }; P.root.add(m); P.meshes.set(key, m); return m; }
++    m = new THREE.InstancedMesh(geo, mat, Math.max(4, n)); m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(m.instanceMatrix.count * 3).fill(1), 3); m.frustumCulled = false; m.matrixAutoUpdate = false; m.matrixWorld.copy(P.root.matrixWorld); m.receiveShadow = true; m.count = 0; const u = m.userData; u.main = u.all = 0; m.onBeforeRender = (R, S, cam) => { m.count = cam === window.__threeEng.camera ? u.main : u.all; }; m.onBeforeShadow = () => { m.count = u.all; }; P.root.add(m); P.meshes.set(key, m); return m; }
+   function step(P, cam, whole) { // who is drawn how: near to far, and nothing for what lies behind the camera
+-    const d = window.__detail ?? (B.phone ? 0.6 : 1), R0 = B.phone ? 3 + 9 * d : 8 + 12 * d, R1 = B.phone ? 20 + 34 * d : 50 + 55 * d, R2 = B.phone ? 170 + 130 * d : 420, e = cam.matrixWorld.elements, cx = e[12], cy = e[13], cz = e[14], fx = -e[8], fz = -e[10], fl = Math.hypot(fx, fz) || 1, half = Math.atan(Math.tan(cam.fov * Math.PI / 360) * Math.max(cam.aspect, 1)) + 0.42, cut = Math.cos(Math.min(half, 3)), flat = fl > 0.75, heap = new Map(); P.wait = false; let near = 0;
+-    for (const q of P.list) { const dx = q.X - cx, dz = q.Z - cz, D = Math.hypot(dx, dz), r0 = Math.max(0, Math.hypot(Math.max(0, D - q.R), Math.max(0, Math.abs(cy - q.y - 2) - 4))), r = q.back ? r0 * 1.7 + 3 : r0; // rooms round a court stand behind those of the street
++    const d = window.__detail ?? (B.phone ? 0.6 : 1), R0 = B.phone ? 3 + 9 * d : 8 + 12 * d, R1 = B.phone ? 20 + 34 * d : 50 + 55 * d, R2 = B.phone ? 170 + 130 * d : 420, e = cam.matrixWorld.elements, cx = e[12], cz = e[14], me = window.__lodAt || cam.position, fx = -e[8], fz = -e[10], fl = Math.hypot(fx, fz) || 1, half = Math.atan(Math.tan(cam.fov * Math.PI / 360) * Math.max(cam.aspect, 1)) + 0.42, cut = Math.cos(Math.min(half, 3)), flat = fl > 0.75, heap = new Map(); P.wait = false; let near = 0;
++    for (const q of P.list) { const dx = q.X - cx, dz = q.Z - cz, D = Math.hypot(dx, dz), r0 = Math.max(0, Math.hypot(Math.max(0, Math.hypot(q.X - me.x, q.Z - me.z) - q.R), Math.max(0, Math.abs(me.y - q.y - 2) - 4))), r = q.back ? r0 * 1.7 + 3 : r0; // rooms round a court stand behind those of the street
+       let w = r < R0 + (q.lod === 0 ? 2.5 : 0) ? 0 : r < R1 + (q.lod <= 1 ? 5 : 0) ? 1 : r < R2 + (q.lod <= 2 ? 12 : 0) ? 2 : 3; if (w === 3 && q.big) w = 2; q.lod = w; if (w === 3 && !q.plain) continue;
+       if (r < 420 && !geometry(q.k, 1).turns.length) P.wait = true; if (r < R0 + 45 && !geometry(q.k, 0).turns.length) P.wait = true; let l = w; if (l < 3) { while (l < 2 && !geos.get(q.k + l)?.turns.length) l++; }
+       const seen = D < q.R + 6 || !flat || (dx * fx + dz * fz) / (D * fl) > cut - (q.R + 2) / D, put = (key, geo, main) => { let h = heap.get(key); if (!h) heap.set(key, h = { geo, a: [], b: [] }); h[main ? 'a' : 'b'].push(q); };
+       if (l === 3) { if (seen) put('box', box(), true); continue; } if (l === 0) { if (seen) put(q.k + 0 + q.turn, geos.get(q.k + 0).turns[q.turn], true); near++; const g = geos.get(q.k + 1); if (g?.turns.length) put(q.k + 1 + q.turn, g.turns[q.turn], false); continue; }
+       const g = geos.get(q.k + l); if (g?.turns.length && (seen || r < 60)) put(q.k + l + q.turn, g.turns[q.turn], seen); }
+     let tri = 0; for (const [key, m] of P.meshes) if (!heap.has(key)) { m.visible = false; m.userData.main = m.userData.all = 0; }
+-    for (const [key, h] of heap) { const L = h.a.concat(h.b), m = mesh(P, key, h.geo, L.length), bx = key === 'box', u = m.userData; m.visible = true; u.main = h.a.length; u.all = L.length; m.castShadow = !bx && key[key.length - 2] !== '0'; tri += h.a.length * h.geo.index.count / 3; let same = u.was && u.was.length === L.length && L.every((q, i) => u.was[i] === q); if (same) continue; u.was = L; const A = m.instanceMatrix.array, C = m.instanceColor.array; L.forEach((q, i) => { A.set(bx ? q.box : q.m, i * 16); const c = q.c || [1, 1, 1], f = bx && q.far ? q.far : [1, 1, 1]; for (let j = 0; j < 3; j++) C[i * 3 + j] = c[j] * f[j]; }); m.instanceMatrix.needsUpdate = m.instanceColor.needsUpdate = true; }
++    for (const [key, h] of heap) { const L = h.a.concat(h.b), m = mesh(P, key, h.geo, P.most.get(key) || L.length), bx = key === 'box', u = m.userData; m.visible = true; u.main = h.a.length; u.all = L.length; m.castShadow = !bx && key[key.length - 2] !== '0'; tri += h.a.length * h.geo.index.count / 3; let same = u.was && u.was.length === L.length && L.every((q, i) => u.was[i] === q); if (same) continue; u.was = L; const A = m.instanceMatrix.array, C = m.instanceColor.array; L.forEach((q, i) => { A.set(bx ? q.box : q.m, i * 16); const c = q.c || [1, 1, 1], f = bx && q.far ? q.far : [1, 1, 1]; for (let j = 0; j < 3; j++) C[i * 3 + j] = c[j] * f[j]; }); m.instanceMatrix.needsUpdate = m.instanceColor.needsUpdate = true; }
+     if (near !== P.near) { P.near = near; window.__threeEng.renderer.shadowMap.needsUpdate = true; } K.stats = { tri: Math.round(tri), near, meshes: heap.size }; }
+   (window.__areaBusy ||= []).push((X, Z) => { for (const [id, P] of places) if (!P.on) return 'houses of ' + id; else if (Math.hypot(X - P.x, Z - P.z) < P.R + 400) { step(P, window.__threeEng.camera); if (P.wait) return 'stones of ' + id; } });
+   (window.__frameFX || (window.__frameFX = [])).push((t, camera) => { for (const [id, P] of places) if (P.on) { if (window.__builtSites && __builtSites.has(id)) P.built = true; else if (P.built) { K.drop(id); continue; } const far = Math.hypot(camera.position.x - P.x, camera.position.z - P.z) - P.R; if (far > 500 && (P.tick++ & 15)) continue; step(P, camera); } });
+diff -ruN a/src/game/arrival.js b/src/game/arrival.js
+--- a/src/game/arrival.js	2026-12-24 11:07:21.583837258 +0000
++++ b/src/game/arrival.js	2026-12-24 11:07:22.207356872 +0000
+@@ -24,17 +24,17 @@
+   if (!p.riding) { freeSpot(); faceOpen(); }
+ }
+ // one look in every direction sends all that is seen from here to the graphics chip
+-async function lookRound() { const y = yaw; for (let i = 1; i <= 6; i++) { yaw = y + i * Math.PI / 3; await frames(2); } yaw = y; await frames(2); }
++async function lookRound() { const y = yaw; for (let i = 1; i <= 6; i++) { yaw = y + i * Math.PI / 3; await frames(2); if (window.__threeEng) await window.__threeEng.settled(); } yaw = y; await frames(2); }
+ 
+ window.__areaReady = (show = () => {}, move = true) => job || (job = (async () => {
+-  const rec = { name: '', ms: 0, parts: {}, t: performance.now() }; window.__arriving = true; log.push(rec); if (log.length > 12) log.shift();
++  const rec = { name: '', ms: 0, parts: {}, t: performance.now(), away: window.__away ? window.__away() : 0 }; window.__arriving = true; log.push(rec); if (log.length > 12) log.shift();
+   try {
+     await settle(rec, (k) => show(0.6 * k)); if (move) stand(window.__arriveAt); window.__arriveAt = null;
+     await settle(rec, (k) => show(0.6 + 0.15 * k)); let t = performance.now();
+-    if (window.__threeEng) await Promise.race([window.__threeEng.warm((k) => show(0.75 + 0.15 * k)), sleep(20000)]); rec.parts.shaders = performance.now() - t; t = performance.now();
++    if (window.__threeEng) { window.__making = true; try { await Promise.race([window.__threeEng.warm((k) => show(0.75 + 0.15 * k)), sleep(45000)]); } finally { window.__making = false; } } rec.parts.shaders = performance.now() - t; t = performance.now();
+     await lookRound(); rec.parts.pictures = performance.now() - t; show(1);
+   } catch (e) { console.warn('arrival', e); rec.late = String(e); }
+-  rec.name = window.__src ? window.__src($a('here')) : ''; rec.ms = Math.round(performance.now() - rec.t); at = [p.x, p.z]; job = null; window.__arriving = false; if (typeof resPace !== 'undefined') resPace.ring.length = 0;
++  rec.name = window.__src ? window.__src($a('here')) : ''; rec.ms = Math.round(performance.now() - rec.t); if (window.__away) { const h = window.__away() - rec.away; if (h > 500) rec.parts['page in the background'] = h; } at = [p.x, p.z]; job = null; window.__arriving = false; if (typeof resPace !== 'undefined') resPace.ring.length = 0;
+ })());
+ 
+ // the curtain is the parchment map, drawn to the place where the player will stand
+diff -ruN a/src/game/camera.js b/src/game/camera.js
+--- a/src/game/camera.js	2026-12-24 11:07:21.584689099 +0000
++++ b/src/game/camera.js	2026-12-24 11:07:22.202017714 +0000
+@@ -1,6 +1,9 @@
+ // Alley camera (after Vesper's camera): when a wall cuts the boom short, the camera first rises over the shoulder and
+-// looks down, and close to a wall the pivot lifts toward 1.9 m. It moves in at once when blocked and eases out slowly.
+-const camAuto={tilt:0,free:1,t:-1};
++// looks down, and close to a wall the pivot lifts toward 1.9 m.
++// It must never jump. Feelers to both sides see a wall before the turn brings the camera to it, so it draws in early and evenly;
++// the need to rise is judged on the camera's own plain height, not on the raised one, or the two would chase each other;
++// and the passage between the shoulder and the eyes (eye: 0..1) is a short glide with a margin, not a switch.
++const camAuto={tilt:0,free:1,t:-1,up:0,eye:0,hid:false,yaw:0,spin:0};
+ function camera(aspect){
+  const [reach,lift,dip,scale]=first?lenses.first.shape:cameraShape();
+  const cdt=camAuto.t<0?0:clamp(time-camAuto.t,0,.1);camAuto.t=time;
+@@ -36,30 +39,43 @@
+  // Lift the camera and tip it back toward the street. The collision ray
+  // follows the entire diagonal from the player's shoulders, including its vertical span.
+  let targetH=p.y+offH+d*lift+camBob;
+- // how far along the boom the camera stays clear (0..1)
+- const freeOf=(ux,uz,uh)=>{let n=ceil(hypot(ux,uz,uh-p.y-pivot)/.15),f=0;
+-  for(let i=1;i<=n;i++){const t=i/n,x=p.x+t*ux,z=p.z+t*uz,y=mix(p.y+pivot,uh,t);if(!valid(x,z,y-.37,.14)||y<height(x,z,p.y)+.16)break;f=t}return f};
++ // how far along the boom the camera stays clear (0..1), to the centimetre
++ const clear=(ux,uz,uh,t)=>{const x=p.x+t*ux,z=p.z+t*uz,y=mix(p.y+pivot,uh,t);return valid(x,z,y-.37,.14)&&y>=height(x,z,p.y)+.16};
++ const freeOf=(ux,uz,uh)=>{const n=ceil(hypot(ux,uz,uh-p.y-pivot)/.15);
++  for(let i=1;i<=n;i++)if(!clear(ux,uz,uh,i/n)){let a=(i-1)/n,b=i/n;for(let k=0;k<4;k++){const m=(a+b)/2;if(clear(ux,uz,uh,m))a=m;else b=m}return a}return 1};
+  if(!first){
+-  let f=freeOf(vx,vz,targetH),want=0;
+-  if(f<.95&&!p.riding&&lens==='follow'){ // blocked: try the boom higher and steeper before pulling it in
+-   let best=f;
+-   for(const up of [.3,.6,.9,1.2]){
+-    const tl=clamp(pitch-up,-1.36,.385),dd=d*cos(tl*.66),hx=-sin(yaw)*dd+cos(yaw)*shoulder,hz=cos(yaw)*dd+sin(yaw)*shoulder,g=freeOf(hx,hz,p.y+offFor(tl)+d*lift+camBob);
+-    if(g>best+.04){best=g;want=up}if(g>=.95)break}
++  const boom=tl=>{const dd=d*cos(tl*.66);return [-sin(yaw)*dd+cos(yaw)*shoulder,cos(yaw)*dd+sin(yaw)*shoulder,p.y+offFor(tl)+d*lift+camBob]};
++  let want=0;
++  if(!p.riding&&lens==='follow'){ // blocked: try the boom higher and steeper before pulling it in
++   const plain=freeOf(...boom(clamp(pitch,-1.36,.385)));
++   if(plain<(camAuto.up?.97:.88)){
++    let best=plain;
++    if(camAuto.up){best=freeOf(...boom(clamp(pitch-camAuto.up,-1.36,.385)))+.1;if(best>plain+.04)want=camAuto.up} // stays with its choice unless another is clearly better
++    if(best<.95)for(const up of [.3,.6,.9,1.2]){const g=freeOf(...boom(clamp(pitch-up,-1.36,.385)));if(g>best+.04){best=g;want=up}if(g>=.95)break}
++   }
+   }
+-  // in fast, out slow
+-  camAuto.tilt+=(want-camAuto.tilt)*(want>camAuto.tilt?1-Math.exp(-12*cdt):1-Math.exp(-1.6*cdt));
+-  camAuto.free=f<camAuto.free?f:camAuto.free+(f-camAuto.free)*(1-Math.exp(-6.8*cdt));
+-  const t=min(f,camAuto.free);X=p.x+t*vx;Z=p.z+t*vz;Y=mix(p.y+pivot,targetH,t)
++  camAuto.up=want;camAuto.tilt+=(want-camAuto.tilt)*(1-Math.exp(-(want>camAuto.tilt?5:1.4)*cdt));
++  // feelers: a little to both sides, and to where the turn will have brought the camera in a moment. [angle, how much of a wall there is forgiven]
++  camAuto.spin+=((cdt?clamp(deltaTurn(camAuto.yaw,yaw)/cdt,-4,4):0)-camAuto.spin)*(1-Math.exp(-10*cdt));camAuto.yaw=yaw;
++  const f=freeOf(vx,vz,targetH),w=camAuto.spin,side=w<0?-1:1;let aim=f;
++  for(const [a,ease] of [[-side*.12,.4],[side*(.08+abs(w)*.06),.04],[side*(.16+abs(w)*.13),.16],[side*(.26+abs(w)*.2),.4],[side*(.4+abs(w)*.27),.7]]){const c=cos(a),s=sin(a),g=freeOf(vx*c-vz*s,vx*s+vz*c,targetH);aim=min(aim,g+(1-g)*ease)}
++  camAuto.free=cdt?camAuto.free+(aim-camAuto.free)*(1-Math.exp(-(aim<camAuto.free?f<camAuto.free?13:7:2)*cdt)):aim;
++  // a post or a corner that passes between the eyes and the player is no reason to leap; only a camera that stands inside a wall moves at once
++  if(f<camAuto.free&&!clear(vx,vz,targetH,camAuto.free)){let t=camAuto.free;const step=.06/max(.5,d);while(t>f&&!clear(vx,vz,targetH,t))t-=step;camAuto.free=max(f,t)}
++  const t=camAuto.free;X=p.x+t*vx;Z=p.z+t*vz;Y=mix(p.y+pivot,targetH,t)
+  }
+- let show=!first&&hypot(X-p.x,Z-p.z)>(p.riding?2.07:window.__room?.on?1.05:1.56)&&pitch<(p.riding?.39:.55);
+- if(!show){X=p.x;Y=p.y+(p.riding?2.39:1.62)+.02*p.gait*sin(2*p.phase);Z=p.z}
+- else {Y=max(p.y+.22,Y)+p.gait*.009*sin(p.phase*2-.62)}
+- if(p.riding&&!show){
+-   X+=sin(p.heading)*.185; Z-=cos(p.heading)*.185; Y+=.035*cos(p.phase*2)*p.gait+.038*p.grade
++ const reachNow=hypot(X-p.x,Z-p.z),least=p.riding?2.07:window.__room?.on?1.05:1.56,steep=p.riding?.39:.55;
++ camAuto.hid=first||(camAuto.hid?reachNow<least*1.12||pitch>=steep-.05:reachNow<least*.86||pitch>=steep);
++ camAuto.eye=first||!cdt?+camAuto.hid:clamp(camAuto.eye+(camAuto.hid?1:-1)*cdt*4.5,0,1);
++ let show=!camAuto.hid;const eye=smooth(0,1,camAuto.eye);
++ Y=max(p.y+.22,Y)+p.gait*.009*sin(p.phase*2-.62);
++ X=mix(X,p.x,eye);Z=mix(Z,p.z,eye);Y=mix(Y,p.y+(p.riding?2.39:1.62)+.02*p.gait*sin(2*p.phase),eye);
++ if(p.riding&&eye){
++   X+=sin(p.heading)*.185*eye;Z-=cos(p.heading)*.185*eye;Y+=(.035*cos(p.phase*2)*p.gait+.038*p.grade)*eye
+  }
+- let viewPitch=show?clamp(pitch-camAuto.tilt*.8-dip,-1.36,1.14):pitch;
+- if(show&&p.riding&&lens==='follow')viewPitch-=.068*abs(sin(yaw-p.heading));
+- if(show&&aspect<.84)viewPitch-=.075; // phone portrait: feet near 65% of the screen, clear of the thumbs
++ let over=clamp(pitch-camAuto.tilt*.8-dip,-1.36,1.14);
++ if(p.riding&&lens==='follow')over-=.068*abs(sin(yaw-p.heading));
++ if(aspect<.84)over-=.075; // phone portrait: feet near 65% of the screen, clear of the thumbs
++ const viewPitch=mix(over,pitch,eye);
+  return [camAt(X,Y,Z,yaw,viewPitch,fh,aspect),show]
+ }
+diff -ruN a/src/game/input.js b/src/game/input.js
+--- a/src/game/input.js	2026-12-24 11:07:21.588953747 +0000
++++ b/src/game/input.js	2026-12-24 11:07:22.201745919 +0000
+@@ -1,3 +1,10 @@
++// Moves of the finger or mouse come at their own rhythm, not once a frame. They are gathered here and handed out evenly by turnLook.
++const look={x:0,y:0,vx:0,vy:0,at:0,touch:false};
++function turnLook(dt){
++ if(!look.x&&!look.y)return;
++ const k=abs(look.x)+abs(look.y)<1e-4?1:1-Math.exp(-dt*(drag||!look.touch?38:7));
++ yaw+=look.x*k;pitch=clamp(pitch+look.y*k,-1.12,1.14);look.x*=1-k;look.y*=1-k
++}
+ let pinch=null,drag=null,joy=null,dx=0,dz=0;
+ function clearInput(){keyboardSide=keyHeld=0;stickBasis=null;followTail=0;keys.clear();pinch=drag=joy=null;dx=dz=0;$('knob').style.transform=''}
+ addEventListener('blur',clearInput);
+@@ -39,10 +46,11 @@
+  if(drag.id!==e.pointerId)return;
+  let speed=Number($('sensitivity').value)*(e.pointerType==='touch'?.006:.0043);
+  const dYaw=(drag.x-e.clientX)*speed,dPitch=(e.clientY-drag.y)*speed;
+- yaw+=dYaw;pitch=clamp(pitch+dPitch,-1.12,1.14);drag.x=e.clientX;drag.y=e.clientY;
+- if(e.pointerType==='touch'){aaaState.velYaw=dYaw*22;aaaState.velPitch=dPitch*22;}
++ look.x+=dYaw;look.y+=dPitch;drag.x=e.clientX;drag.y=e.clientY;
++ look.touch=e.pointerType==='touch';look.vx=dYaw;look.vy=dPitch;look.at=e.timeStamp
+ };
+ canvas.onlostpointercapture=e=>{
++ if(drag?.id===e.pointerId&&!pinch&&look.touch&&e.timeStamp-look.at<60){look.x+=look.vx*2.4;look.y+=look.vy*2.4} // a flick glides on a little
+  if(drag?.id===e.pointerId){drag=pinch;pinch=null}
+  else if(pinch?.id===e.pointerId)pinch=null
+ };
+diff -ruN a/src/game/loop.js b/src/game/loop.js
+--- a/src/game/loop.js	2026-12-24 11:07:21.590627562 +0000
++++ b/src/game/loop.js	2026-12-24 11:07:22.201958125 +0000
+@@ -123,7 +123,7 @@
+ function frame(now){
+  let dt=clamp((now-last)*.001,.001,.23);last=now;
+  if(stable.open&&framesShown){studioFrame(now);requestAnimationFrame(loop);return}
+- if(!document.hidden)readPad();
++ if(!document.hidden){readPad();if(!window.__arriving)turnLook(dt)}
+  if(!document.hidden&&(!panel.open||!framesShown)){
+   illuminate(flow?liveTime():hour);clockFace();
+   advanceSimulation();
+diff -ruN a/src/people/draw.js b/src/people/draw.js
+--- a/src/people/draw.js	2026-12-24 11:07:21.765518379 +0000
++++ b/src/people/draw.js	2026-12-24 11:07:22.203885617 +0000
+@@ -6,7 +6,7 @@
+  if(restingHorse){const rx=restingHorse.x-p.x,rz=restingHorse.z-p.z;if(rx*rx+rz*rz<2209&&!(gait&&gait.put(restingHorse,t)))horse(restingHorse,t)}
+  {let drawn=0;const cap=economy()?1:portable?2:4,near=[];
+   for(const b of beasts){const dx=b.x-cam.x,dz=b.z-cam.z,r2=dx*dx+dz*dz;if(r2<1600&&(r2>1.7||cam.y>b.y+2.6)&&dx*cam.si-dz*cam.co>-3&&(b.leader.kind==='camel'||activeWalker(b.leader))&&(b.beast==='camel'||!sabbathNow())&&!(b.x>-310&&b.x<134&&b.z>-58&&b.z<124))near.push([r2,b])}
+-  near.sort((a,b)=>a[0]-b[0]);for(const [,b] of near){if(gait&&gait.put(b,t)){halter(b,t);continue}if(b.beast==='camel'){camel(b,t);continue}if(drawn++>=cap)continue;horse(b,t)}}
++  near.sort((a,b)=>a[0]-b[0]);for(const [,b] of near){if(gait&&gait.on){if(gait.put(b,t))halter(b,t);continue}if(b.beast==='camel'){camel(b,t);continue}if(drawn++>=cap)continue;horse(b,t)}}
+  if(gait)gait.end();
+  {const fk=feastKind();if(fk){let drawn=0;const cap=economy()?12:portable?24:50;
+   for(const q of feastSpots){if(q.tent!==(fk==='pesach')&&!(q.tent&&fk==='sukkot'))continue;const dx=q.x-cam.x,dz=q.z-cam.z;if(dx*dx+dz*dz>9000||dx*cam.si-dz*cam.co<-4)continue;if(drawn++>=cap)break;q.tent?tent(q):booth(q)}}}
+@@ -28,9 +28,9 @@
+   const dep=dx*cam.si-dz*cam.co,side=abs(dx*cam.co+dz*cam.si);
+   if(dep<-.4||side>cam.fw*(dep+4)+2||!activeWalker(n))continue;
+   if(side<.59&&r2<camPlayerDist2)continue;
+-  n._r2=r2;visibleCrowd.push(n)
++  n._r2=r2;n._p2=(n.x-p.x)**2+(n.z-p.z)**2;visibleCrowd.push(n)
+  }
+- visibleCrowd.sort((a,b)=>(b.talk?1:0)-(a.talk?1:0)||(b.combat||b.hasBeast?1:0)-(a.combat||a.hasBeast?1:0)||a._r2-b._r2);
++ visibleCrowd.sort((a,b)=>(b.talk?1:0)-(a.talk?1:0)||(b.combat||b.hasBeast?1:0)-(a.combat||a.hasBeast?1:0)||a._p2-b._p2);
+  if(!window.__THREE_ACTIVE__){
+   const nCount=min(visibleCrowd.length,maxNpc);
+   for(let i=0;i<nCount;i++){
+diff -ruN a/src/ui/access.js b/src/ui/access.js
+--- a/src/ui/access.js	2026-12-24 11:07:22.162391352 +0000
++++ b/src/ui/access.js	2026-12-24 11:07:22.204933607 +0000
+@@ -65,8 +65,13 @@
+ const did = [], files = { asked: 0, now: new Set(), bad: [] }; window.__did = (what, ms) => { if (ms > 30) { did.push([performance.now(), what, Math.round(ms)]); if (did.length > 200) did.shift(); } };
+ { const f0 = window.fetch, nameOf = (u) => String(u && u.url || u).split('?')[0].split('/').slice(-2).join('/').slice(-40); window.fetch = function (u) { const n = nameOf(u); files.asked++; files.now.add(n); const bad = (e) => { if (files.bad.length < 12 && !(e && e.name === 'AbortError')) files.bad.push(n + ' ' + (e && e.message || e)); };
+   return f0.apply(this, arguments).then((r) => { files.now.delete(n); if (!r.ok) bad(r.status); return r; }, (e) => { files.now.delete(n); bad(e); throw e; }); }; }
++// time in another tab is not a pause of the game
++let awayMs = 0, awayAt = document.hidden ? performance.now() : 0; window.__away = () => awayMs + (awayAt ? performance.now() - awayAt : 0);
++document.addEventListener('visibilitychange', () => { const t = performance.now(); if (document.hidden) awayAt ||= t; else { if (awayAt) awayMs += t - awayAt; awayAt = 0; tl = t; t5 = 0; } });
++// how even the frames are: an average of 60 hides one long frame in every twenty
++const even = { n: 0, long: 0, turn: 0, turnLong: 0, yaw: 0, usual: 16.7 };
+ const pace = [], stops = []; let n5 = 0, t5 = 0, tl = 0; // stops: pauses of over half a second (loading, or the page was in the background)
+-(window.__frameFX || (window.__frameFX = [])).push(() => { const t = performance.now(), gap = t - tl; tl = t; if (gap > 500) { if (t5 && !document.hidden && stops.length < 50) stops.push({ ms: Math.round(gap), at: Math.round((t - gap) / 1000), arriving: !!window.__arriving || !document.getElementById('load')?.hidden, x: Math.round(p.x), z: Math.round(p.z), did: did.filter((q) => q[0] > t - gap - 50).map((q) => q[1] + ' ' + q[2]).slice(-4), files: [...files.now].slice(0, 3) }); t5 = t; n5 = 0; return; } if (!t5 || t - t5 > 9000 || document.hidden || window.__arriving) { t5 = t; n5 = 0; return; } n5++; if (t - t5 >= 5000) { pace.push([Math.round(n5 * 10000 / (t - t5)) / 10, typeof p !== 'undefined' ? Math.round(p.x) + ',' + Math.round(p.z) : '']); if (pace.length > 120) pace.shift(); t5 = t; n5 = 0; } });
++(window.__frameFX || (window.__frameFX = [])).push(() => { const t = performance.now(), gap = t - tl; tl = t; { const turning = Math.abs(yaw - even.yaw) > 0.002; even.yaw = yaw; if (gap < 500 && !document.hidden && !window.__arriving && document.getElementById('load')?.hidden) { even.usual += (Math.min(gap, 50) - even.usual) * 0.01; const l = gap > even.usual * 1.6; even.n++; even.long += l; if (turning) { even.turn++; even.turnLong += l; } } } if (gap > 500) { if (t5 && !document.hidden && stops.length < 50) stops.push({ ms: Math.round(gap), at: Math.round((t - gap) / 1000), arriving: !!window.__arriving || !document.getElementById('load')?.hidden, x: Math.round(p.x), z: Math.round(p.z), did: did.filter((q) => q[0] > t - gap - 50).map((q) => q[1] + ' ' + q[2]).slice(-4), files: [...files.now].slice(0, 3) }); t5 = t; n5 = 0; return; } if (!t5 || t - t5 > 9000 || document.hidden || window.__arriving) { t5 = t; n5 = 0; return; } n5++; if (t - t5 >= 5000) { pace.push([Math.round(n5 * 10000 / (t - t5)) / 10, typeof p !== 'undefined' ? Math.round(p.x) + ',' + Math.round(p.z) : '']); if (pace.length > 120) pace.shift(); t5 = t; n5 = 0; } });
+ // The run is written down every five seconds, so after a restart the report can still tell about the run before it and how it ended
+ const RUN = 'house.run'; let past = null, left = ''; try { past = JSON.parse(localStorage.getItem(RUN)); } catch {}
+ const born = Date.now(), note = () => { if (document.getElementById('load')?.hidden) LS(RUN, JSON.stringify({ t: Date.now(), born, left, text: now().join('\n') })); };
+@@ -78,9 +83,10 @@
+ const now = () => {
+   const E = window.__threeEng, c = E && E.renderer && E.renderer.domElement, S = pace.map((q) => q[0]).sort((a, b) => a - b), slow = [...pace].sort((a, b) => a[0] - b[0]).slice(0, 4), R = window.__perf || {};
+   return ['The Last House, version ' + document.documentElement.dataset.version, navigator.userAgent, 'screen ' + innerWidth + 'x' + innerHeight + ' @' + devicePixelRatio + ', drawn ' + (c ? c.width + 'x' + c.height : '?'),
+-    S.length ? 'frames per second: middle ' + S[S.length >> 1] + ', highest ' + S[S.length - 1] + ' (' + S.length * 5 + ' s of play)\nslowest: ' + slow.map((q) => q[0] + ' at ' + q[1]).join(', ') + '\npauses: ' + pauses() + '\nscript ' + (R.js || 0).toFixed(1) + ' ms a frame, ' + (typeof resPace !== 'undefined' ? 'aim ' + resPace.aim + ', scale ' + resPace.scale.toFixed(2) + ', detail ' + (window.__detail ?? 0).toFixed(2) + ', level ' + level + (window.__lowFx ? ', low effects' : '') : '') + ', animals ' + (window.__gait ? window.__gait.drawn : '?') : 'frames per second: play for a few seconds first',
++    S.length ? 'frames per second: middle ' + S[S.length >> 1] + ', highest ' + S[S.length - 1] + ' (' + S.length * 5 + ' s of play)\nslowest: ' + slow.map((q) => q[0] + ' at ' + q[1]).join(', ') + '\nuneven frames: ' + (100 * even.long / Math.max(1, even.n)).toFixed(1) + '% of all, ' + (100 * even.turnLong / Math.max(1, even.turn)).toFixed(1) + '% while the view turns' + (window.__shaderGate ? '; shaders made in play: ' + (window.__shaderGate.stats.late.length ? window.__shaderGate.stats.late.length + ' (' + window.__shaderGate.stats.late.slice(-6).join(', ') + ')' : 'none') : '') + '; graphics ' + chip() + '\npauses: ' + pauses() + '\nscript ' + (R.js || 0).toFixed(1) + ' ms a frame, ' + (typeof resPace !== 'undefined' ? 'aim ' + resPace.aim + ', scale ' + resPace.scale.toFixed(2) + ', detail ' + (window.__detail ?? 0).toFixed(2) + ', level ' + level + (window.__lowFx ? ', low effects' : '') : '') + ', animals ' + (window.__gait ? window.__gait.drawn : '?') : 'frames per second: play for a few seconds first',
+     'place ' + (typeof p !== 'undefined' ? [p.x, p.y, p.z].map(Math.round).join(',') : '?') + ', hour ' + (typeof hour !== 'undefined' ? hour.toFixed(1) : '?'), ...where(), 'faults: ' + (window.__faults.list.map((f) => f.at + ' ' + f.m + (f.n > 1 ? ' x' + f.n : '')).join('\n  ') || 'none'), 'saved ' + (window.__saving ? window.__saving() : '?') + ', graphics ' + (R0() || '?')];
+ };
++let chipName = ''; const chip = () => { if (!chipName) try { const g = window.__threeEng.renderer.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'); chipName = String(g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER)); } catch { return '?'; } return chipName; };
+ let mine = false; window.__frameFX.push(() => { const E = window.__threeEng, i = E && E.renderer && E.renderer.info; if (!i || !i.autoReset && !mine || /[?&]debug/.test(location.search)) return; if (mine) window.__drawn = i.render.calls + ' draws, ' + Math.round(i.render.triangles / 1000) + ' thousand triangles a frame'; mine = true; i.autoReset = false; i.reset(); });
+ const pauses = () => { const A = stops.filter((q) => !q.arriving), B = stops.length - A.length, top = [...A].sort((a, b) => b.ms - a.ms).slice(0, 5).sort((a, b) => a.at - b.at);
+   return (A.length ? A.length + ' in play' : 'none in play') + (B ? ', ' + B + ' behind the curtain' : '') + top.map((q) => '\n  ' + q.ms + ' ms at second ' + q.at + ', ' + q.x + ',' + q.z + (q.did.length ? ', ' + q.did.join(', ') : '') + (q.files.length ? ', files on the way: ' + q.files.join(' ') : '')).join(''); };
+diff -ruN a/src/ui/extras.js b/src/ui/extras.js
+--- a/src/ui/extras.js	2026-12-24 11:07:22.167604392 +0000
++++ b/src/ui/extras.js	2026-12-24 11:07:22.201893138 +0000
+@@ -3,8 +3,6 @@
+   titleOrbit:false,
+   titleDismissed:false,
+   cineMode:false,
+-  velYaw:0,
+-  velPitch:0,
+   joySprint:false,
+   lastGreet:0,
+   lastSave:0
+@@ -56,12 +54,6 @@
+ // Lightweight AAA ticker (Touch Inertia, Artifact Discovery, Living Crowd Greetings)
+ setInterval(()=>{
+   if(document.hidden||!$('load')?.hidden)return;
+-  if(!drag&&(abs(aaaState.velYaw)>.001||abs(aaaState.velPitch)>.001)){
+-    yaw+=aaaState.velYaw*.035;
+-    pitch=clamp(pitch+aaaState.velPitch*.035,-1.12,1.14);
+-    aaaState.velYaw*=.68;aaaState.velPitch*=.68;
+-    prev='';
+-  }else{aaaState.velYaw=0;aaaState.velPitch=0;}
+   if(aaaState.cineMode){prev='';return;}
+   const nowMs=performance.now();
+   if(nowMs-aaaState.lastGreet>22000&&!speaking&&typeof conversationalist!=='undefined'&&conversationalist){
