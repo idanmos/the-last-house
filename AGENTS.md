@@ -37,6 +37,7 @@ The owner writes in Hebrew. Answer in Hebrew, short and without jargon.
 |---|---|
 | Live | **version 147**, 28 December 2026 |
 | Where | https://claude.ai/artifact/WgfgJgLeETfBJxJiCDE2SP (public page, published by Claude) |
+| Second copy | https://idanmos.github.io/the-last-house/ : `game/` from `main`, served by GitHub Pages. `.github/workflows/pages.yml` deploys it by itself whenever `game/` changes on `main` |
 | `main` | version 147, file for file what is live (checked by hash), except what section 12 lists |
 | In work | nothing half done. Next: item 1 of section 4 |
 
@@ -237,7 +238,7 @@ One file owns the land right outside the walls: the city wall itself with its to
 
 The code uses **no** Claude or claude.ai programming interface: no `window.claude`, no database, no accounts. Progress is saved in the browser's `localStorage`. Two things tie the live copy to its host:
 
-1. **Publishing to the link in section 3.** Only Claude, working for the owner, can change that page. Another agent cannot. Elsewhere: publish `game/` on any static host. GitHub Pages works in principle (public repository, folder under 1 GB): copy `game/` to a branch such as `gh-pages`, and the owner switches it on in the repository's settings. It was never tried.
+1. **Publishing to the link in section 3.** Only Claude, working for the owner, can change that page. Another agent cannot. Elsewhere: publish `game/` on any static host. GitHub Pages does so since 28 December 2026 (section 3); a push to `main` is enough, so any agent can update that copy. A site there may weigh 1 GB (`game/` is about 640 MB) and one file 100 MB.
 2. **The asset store.** 60 big files live beside the page and are asked for as `/_blob/<id>`. `store.json` lists path, id and sha256; the page holds the list in `window.__store`, and `abs()` in `src/engine/sites/baked.js` uses it. The normal build writes an empty list, so every file is asked for at its plain path under `game/`. Elsewhere: put the files at those paths and nothing else is needed.
 
 For Claude only: `node make.mjs --artifact` also writes `dist-artifact/index.html`, the page with the store's list. Publish that page as `index.html`, and of the other files only those whose hash differs from the live ones.
@@ -339,6 +340,7 @@ Checked on the bench only: everything since 122. Never checked: a real browser r
 | 2026-12-28 | Claude | version 145: packed textures on phones, the far houses drawn again | see `git log` |
 | 2026-12-28 | Claude | version 146: the camera button, 60 frames before 30 | see `git log` |
 | 2026-12-28 | Claude | version 147: audience and pantomime at Caesarea, the camera under roofs | see `git log` |
+| 2026-12-28 | Claude | the game as a site on GitHub Pages | see `git log` |
 | 2026-12-28 | Claude | originals of the first version; the generators run from a clone | 75f1634 to 969b587 |
 | 2026-12-27 | Claude | this file | see `git log AGENTS.md` |
 | 2026-12-28 | Claude | raw materials, research and notes in `raw/`; old versions on the branch `archive` | 9338241 to a7dd657 |
