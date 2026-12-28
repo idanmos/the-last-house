@@ -1,0 +1,3 @@
+# Puts the finished town parts (game-source/town-kit/out) into the game: data to assets/town, doors and stalls to town-parts.json
+set -e; cd "$(dirname "$0")/.."; O=${1:-../game-source/town-kit/out}; mkdir -p assets/town; cp $O/*.txt assets/town/
+node -e 'const fs=require("fs"),R={};for(const s of fs.readdirSync(process.argv[1]).filter(f=>f.endsWith(".txt"))){const P=JSON.parse(fs.readFileSync(process.argv[1]+"/"+s,"utf8").split("\n")[0]);for(const k in P)if(P[k].stalls)R[s.slice(0,-4)+"_"+k]={door:P[k].door,stalls:P[k].stalls,top:P[k].top}}fs.writeFileSync("src/engine/sites/town-parts.json",JSON.stringify(R))' $O

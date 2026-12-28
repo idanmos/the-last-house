@@ -1,0 +1,334 @@
+{
+ "street": {
+  "engine": "core/engine.js",
+  "marketday": "life/market-day.js",
+  "nature": "land/nature.js",
+  "render": "render/shared.js",
+  "light": "render/light.js",
+  "carving": "temple/carving.js",
+  "nicanor": "temple/nicanor-gate.js",
+  "temple": "temple/temple.js",
+  "quarter": "city/quarter.js",
+  "wares": "city/wares.js",
+  "garden": "land/garden.js",
+  "valley": "land/valley.js",
+  "quarterNorth": "city/quarter-north.js",
+  "artisan": "city/artisan-lane.js",
+  "joinery": "city/joinery.js",
+  "relief": "land/relief.js",
+  "ridge": "land/ridge.js",
+  "city": "city/city.js",
+  "districts": "city/districts.js",
+  "fountain": "city/fountain.js",
+  "porch": "temple/porch.js",
+  "westshops": "city/west-shops.js",
+  "trail": "land/trail.js",
+  "sculpt": "people/sculpt.js",
+  "saddle": "animals/saddle.js",
+  "neighbours": "people/neighbours.js",
+  "people": "people/crowd.js",
+  "horse": "animals/horse.js",
+  "motion": "core/motion.js",
+  "routes": "core/routes.js",
+  "stream": "render/stream.js",
+  "game": "game/pace.js",
+  "sound": "sound/ambience.js",
+  "journey": "story/journey.js",
+  "stable": "game/stable.js",
+  "caravan": "life/caravan.js",
+  "journeyStory": "story/journey-story.js",
+  "seal": "story/seal.js",
+  "courier": "story/courier.js",
+  "passages": "story/passages.js",
+  "sources": "content/sources.js"
+ },
+ "streetCuts": {
+  "software": "render/software.js",
+  "siteStride": "render/site-pack.js",
+  "hardware": "render/webgl.js",
+  "person": "people/person.js",
+  "beasts": "animals/herds.js",
+  "horn": "life/town-life.js",
+  "blobber": "animals/shapes.js",
+  "feastSpots": "life/feast.js",
+  "visibleCrowd": "people/draw.js",
+  "canvas": "game/places.js",
+  "mapGround": "ui/map.js",
+  "radarCtx": "ui/compass.js",
+  "openPanel": "ui/panel.js",
+  "pinch": "game/input.js",
+  "camAuto": "game/camera.js",
+  "clockMenu": "ui/clock.js",
+  "chooseModel": "ui/closeups.js",
+  "meterCount": "game/loop.js",
+  "start": "game/start.js",
+  "AAA_GREETINGS": "content/codex-texts.js",
+  "aaaState": "ui/extras.js",
+  "aaaCodexTab": "ui/codex.js"
+ },
+ "engine": [
+  [
+   "engine/light-volume.js",
+   "lightVolume",
+   "b64ToBytes"
+  ],
+  [
+   "engine/textures.js",
+   "b64ToBytes",
+   "ThreeHuman"
+  ],
+  [
+   "engine/city-cells.js",
+   "dropArray",
+   "createWorldMaterialLibrary"
+  ],
+  [
+   "engine/materials.js",
+   "createWorldMaterialLibrary",
+   "createSkyDome"
+  ],
+  [
+   "engine/sky-dome.js",
+   "createSkyDome",
+   "window.createThreeRenderer = "
+  ],
+  [
+   "engine/lamps.js",
+   "buildDoorways",
+   "probe",
+   1
+  ],
+  [
+   "engine/sites/herodium.js",
+   "buildHerodium",
+   "siteNoFound",
+   1
+  ],
+  [
+   "engine/sites/camp.js",
+   "siteNoFound",
+   "buildSite",
+   1
+  ],
+  [
+   "engine/sites/site.js",
+   "buildSite",
+   "buildMasada",
+   1
+  ],
+  [
+   "engine/sites/masada.js",
+   "buildMasada",
+   "buildJericho",
+   1
+  ],
+  [
+   "engine/sites/jericho.js",
+   "buildJericho",
+   "buildQumran",
+   1
+  ],
+  [
+   "engine/sites/qumran.js",
+   "buildQumran",
+   "buildHillFort",
+   1
+  ],
+  [
+   "engine/sites/hill-fort.js",
+   "buildHillFort",
+   "buildHippodrome",
+   1
+  ],
+  [
+   "engine/sites/hippodrome.js",
+   "buildHippodrome",
+   "buildBalsam",
+   1
+  ],
+  [
+   "engine/sites/balsam.js",
+   "buildBalsam",
+   "BED",
+   1
+  ],
+  [
+   "engine/sites/rock-cut.js",
+   "BED",
+   "CITY",
+   1
+  ],
+  [
+   "engine/sites/cities.js",
+   "CITY",
+   "TOMBS",
+   1
+  ],
+  [
+   "engine/sites/tombs.js",
+   "TOMBS",
+   "buildVillage",
+   1
+  ],
+  [
+   "engine/sites/village.js",
+   "buildVillage",
+   "mergeGroup",
+   1
+  ],
+  [
+   "engine/sites/stream.js",
+   "mergeGroup",
+   "cityRoot",
+   1
+  ],
+  [
+   "engine/city-mesh.js",
+   "cityRoot",
+   "eyeTex",
+   1
+  ],
+  [
+   "engine/moving.js",
+   "eyeTex",
+   "humanRoot",
+   1
+  ],
+  [
+   "engine/people-pools.js",
+   "humanRoot",
+   "lastW",
+   1
+  ],
+  [
+   "engine/draw-moving.js",
+   "updateDynamicMesh",
+   "renderFrame",
+   1
+  ],
+  [
+   "engine/frame.js",
+   "renderFrame",
+   "return {",
+   1
+  ]
+ ],
+ "files": {
+  "index.html": "index.html",
+  "style.css": "css/style.css",
+  "judean.css": "css/judean.css",
+  "ui2.css": "css/ui2.css",
+  "access.css": "css/access.css",
+  "boot.js": "core/boot.js",
+  "lang.js": "core/lang.js",
+  "play.js": "game/save-and-settings.js",
+  "access.js": "ui/access.js",
+  "judean.js": "ui/judean.js",
+  "ui2.js": "ui/ui2.js",
+  "three_people.js": "people/human.js",
+  "throng.js": "people/throng.js",
+  "gait.js": "animals/gait.js",
+  "three_post.js": "engine/post.js",
+  "sky.js": "engine/sky.js",
+  "terrain_regions.js": "land/terrain.js",
+  "country.js": "land/country.js",
+  "wild.js": "land/wild.js",
+  "life.js": "life/life.js",
+  "facades.js": "city/facades.js",
+  "rooms.js": "city/rooms.js",
+  "gear.js": "game/gear.js",
+  "combat.js": "game/combat.js",
+  "progress.js": "game/progress.js",
+  "missions.js": "story/missions.js",
+  "stories.js": "story/stories.js",
+  "sound.js": "sound/synth.js",
+  "score.js": "sound/score.js",
+  "voice.js": "sound/voice.js",
+  "avenue.js": "city/avenue.js"
+ },
+ "data": [
+  "layout.js",
+  "scans.js",
+  "ewer.js",
+  "stars.js",
+  "caravan.js",
+  "three_humans_data.js",
+  "three.min.js",
+  "vendor/three.js",
+  "vendor/astronomy.min.js"
+ ],
+ "steps": [
+  [
+   "people/person.js",
+   "person",
+   [
+    "people/person/shapes.js",
+    "form"
+   ],
+   [
+    "people/person/legs.js",
+    "feet"
+   ],
+   [
+    "people/person/tunic.js",
+    "prev"
+   ],
+   [
+    "people/person/arms.js",
+    "for(let s of [-1,1]){#2"
+   ],
+   [
+    "people/person/face.js",
+    "portrait"
+   ],
+   [
+    "people/person/hair.js",
+    "curl"
+   ],
+   [
+    "people/person/outfit.js",
+    "if(guard){#2"
+   ],
+   [
+    "people/person/place.js",
+    "facing"
+   ]
+  ],
+  [
+   "render/webgl.js",
+   "hardware",
+   [
+    "render/webgl/world-shader.js",
+    "main"
+   ],
+   [
+    "render/webgl/sky-shader.js",
+    "depthProg"
+   ],
+   [
+    "render/webgl/post.js",
+    "postProg"
+   ],
+   [
+    "render/webgl/textures.js",
+    "tex"
+   ],
+   [
+    "render/webgl/shadow-maps.js",
+    "depthSize"
+   ],
+   [
+    "render/webgl/draw-lists.js",
+    "buf"
+   ],
+   [
+    "render/webgl/city-buffers.js",
+    "base"
+   ],
+   [
+    "render/webgl/frame.js",
+    "gl.useProgram(main);"
+   ]
+  ]
+ ]
+}
