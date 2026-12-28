@@ -1,0 +1,18 @@
+{
+ "file": "relief_judea_samaria.jpg",
+ "width": 1303,
+ "height": 2048,
+ "bounds": {
+  "north": 32.6,
+  "south": 31.2,
+  "west": 34.6,
+  "east": 35.65
+ },
+ "projection": "equirectangular, width scaled by cos(31.9 deg) so 1 px is about the same distance both ways",
+ "metres_per_px": [
+  76.2,
+  75.8
+ ],
+ "source": "Copernicus DEM GLO-30, hillshade sun NW 40 deg, x2 relief exaggeration for shading only",
+ "notes": "Dead Sea drawn at its modern level; the 66 CE shoreline was higher and the southern basin was full."
+}

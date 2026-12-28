@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>יהודה ושומרון, 66 לספירה</title>
+<meta name="claude:search" content="A 3D terrain explorer of Judea and Samaria around ancient Jerusalem, built from real elevation data. The viewer flies between nine regions, from Samaria and Sebaste to Hebron and Masada, and taps labelled historical sites to read what stood there in 66 CE. Looks like a sunlit relief landscape with roads and villages, in Hebrew.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Assistant:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#f6efe2;--panel:rgba(28,22,16,.82);--acc:#e0a44a;--line:rgba(246,239,226,.18)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#cfd9de;color:var(--ink);font:16px/1.5 Assistant,system-ui,sans-serif}
+canvas{display:block;touch-action:none}
+#top{position:fixed;inset:0 0 auto 0;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;background:linear-gradient(var(--panel),rgba(28,22,16,0));pointer-events:none}
+h1{margin:0;font:700 clamp(18px,3.4vw,26px)/1.1 "Frank Ruhl Libre",serif;flex:1 1 260px}
+h1 small{display:block;font:400 13px Assistant,sans-serif;opacity:.8;margin-top:3px}
+#regs{display:flex;gap:6px;flex-wrap:wrap;pointer-events:auto}
+@media (max-width:700px){#regs{flex-wrap:nowrap;overflow-x:auto;width:100%;padding-bottom:2px}#regs button{flex:none;font-size:14px}}
+button{font:600 15px Assistant,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:0 14px;min-height:44px;cursor:pointer}
+button.on{background:var(--acc);color:#221a10;border-color:var(--acc)}
+button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#sites{position:fixed;inset:auto 0 0 0;padding:8px 12px calc(env(safe-area-inset-bottom) + 10px);display:flex;gap:6px;overflow-x:auto;background:linear-gradient(rgba(28,22,16,0),var(--panel))}
+#sites button{flex:none;font-size:14px}
+#info{position:fixed;inset-inline-start:12px;bottom:calc(env(safe-area-inset-bottom) + 74px);max-width:min(380px,calc(100vw - 24px));background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:none;backdrop-filter:blur(6px)}
+#info h2{margin:0 0 4px;font:700 20px/1.2 "Frank Ruhl Libre",serif}
+#info p{margin:0;font-size:15px}
+#info .src{opacity:.75;font-size:13px;margin-top:6px}
+#info .el{color:var(--acc);font-size:13px}
+#lbl div{position:fixed;left:0;top:0;transform:translate(-50%,-100%);font:600 13px Assistant,sans-serif;color:#fff;text-shadow:0 1px 3px #000,0 0 8px rgba(0,0,0,.6);white-space:nowrap;pointer-events:auto;cursor:pointer;padding:2px 4px}
+#lbl div::after{content:"";display:block;width:2px;height:14px;background:#fff;margin:2px auto 0;box-shadow:0 0 3px #000}
+#lbl div.big{font-size:15px;color:#ffe2b0}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:#2a2118;font:600 18px Assistant,sans-serif;z-index:9}
+#note{position:fixed;inset-inline-end:12px;bottom:calc(env(safe-area-inset-bottom) + 74px);font-size:12px;opacity:.85;max-width:240px;text-align:end;text-shadow:0 1px 2px #000}
+@media (max-width:600px){#note{display:none}}
+</style>
+</head>
+<body>
+<div id="load">טוען את פני השטח… <span id="pct"></span></div>
+<div id="top"><h1>יהודה ושומרון, 66 לספירה<small>כל האזור על פני שטח אמיתיים, עם יהודים, שומרונים, אדומים, ערים נוכריות ומבצרי הורדוס</small></h1><div id="regs"></div></div>
+<div id="lbl"></div>
+<div id="info"><h2></h2><div class="el"></div><p></p><div class="src"></div></div>
+<div id="note">גובה: Copernicus GLO-30. מיקומי אתרים ודרכים משוערים. המבנים הם סימון זמני.</div>
+<div id="sites"></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const dec=b=>{const s=atob(b.trim()),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new Int16Array(u.buffer)};
+let done=0;const get=async(u,t)=>{const r=await fetch(u);const v=t?await r.text():await r.json();$('#pct').textContent=(++done)+'';return v};
+
+const [meta,data,ovTxt]=await Promise.all([get('data/meta.json'),get('data/sites.json'),get('data/overview.txt',1)]);
+const OV=meta.overview,ov=dec(ovTxt),T=meta.tile.size_m,S=meta.tile.samples,ST=meta.tile.spacing_m;
+const tiles=new Map(); // key -> {h, mesh}
+
+function hOv(x,z){let c=(x-OV.x0)/OV.spacing_m,r=(z-OV.z0)/OV.spacing_m;c=Math.max(0,Math.min(OV.cols-1.001,c));r=Math.max(0,Math.min(OV.rows-1.001,r));
+ const c0=c|0,r0=r|0,fc=c-c0,fr=r-r0,i=r0*OV.cols+c0;return((ov[i]*(1-fc)+ov[i+1]*fc)*(1-fr)+(ov[i+OV.cols]*(1-fc)+ov[i+OV.cols+1]*fc)*fr)/10}
+function hAt(x,z){const ix=Math.floor(x/T),iz=Math.floor(z/T),t=tiles.get(ix+'_'+iz);if(!t||!t.h)return hOv(x,z);
+ const c=(x-ix*T)/ST,r=(z-iz*T)/ST,c0=Math.min(S-2,c|0),r0=Math.min(S-2,r|0),fc=c-c0,fr=r-r0,h=t.h,i=r0*S+c0;
+ return((h[i]*(1-fc)+h[i+1]*fc)*(1-fr)+(h[i+S]*(1-fc)+h[i+S+1]*fc)*fr)/10}
+
+// colour: Mediterranean hills in the west, desert to the east, oasis at Jericho
+const jer=data.sites.filter(s=>['jericho_pal','jericho_tel','jericho_town','engedi','phasaelis','archelais','feshkha'].includes(s.id));
+const K=h=>new THREE.Color(h),RED=K('#a4825f'),SCRUB=K('#7d8257'),CHALK=K('#e2cda2'),MARL=K('#c3a57f'),ROCK=K('#d9d1bf'),OASIS=K('#3c5a26');
+const cA=new THREE.Color(),cC=new THREE.Color();
+function tint(x,y,z,slope,out){
+ const dry=THREE.MathUtils.smoothstep(x,3500,11000);           // rain shadow east of the watershed
+ cA.copy(RED).lerp(SCRUB,.55*(1-Math.min(1,slope*3)));        // terra rossa + scrub on gentle ground
+ cC.copy(CHALK).lerp(MARL,Math.min(1,slope*2.5));              // chalk and marl desert
+ out.copy(cA).lerp(cC,dry);
+ out.lerp(ROCK,THREE.MathUtils.smoothstep(slope,.25,.6)*.55);   // bare limestone on steep ground
+ for(const s of jer){const d=Math.hypot(x-s.x,z-s.z);if(d<2600)out.lerp(OASIS,(1-d/2600)*.85)}
+ return out}
+
+const IDX={};
+function gridGeo(cols,rows,x0,z0,sp,hf){
+ const g=new THREE.BufferGeometry(),p=new Float32Array(cols*rows*3),col=new Float32Array(cols*rows*3),key=cols+'x'+rows;
+ for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const i=r*cols+c;p[i*3]=x0+c*sp;p[i*3+1]=hf(i);p[i*3+2]=z0+r*sp}
+ if(!IDX[key]){const n=cols*rows,idx=new(n>65535?Uint32Array:Uint16Array)((cols-1)*(rows-1)*6);let j=0;
+  for(let r=0;r<rows-1;r++)for(let c=0;c<cols-1;c++){const a=r*cols+c,b=a+1,d=a+cols,e=d+1;idx[j++]=a;idx[j++]=d;idx[j++]=b;idx[j++]=b;idx[j++]=d;idx[j++]=e}
+  IDX[key]=new THREE.BufferAttribute(idx,1)}
+ g.setIndex(IDX[key]);g.setAttribute('position',new THREE.BufferAttribute(p,3));g.computeVertexNormals();
+ const n=g.attributes.normal.array,o=new THREE.Color();
+ for(let i=0;i<cols*rows;i++){tint(p[i*3],p[i*3+1],p[i*3+2],1-n[i*3+1],o);col[i*3]=o.r;col[i*3+1]=o.g;col[i*3+2]=o.b}
+ g.setAttribute('color',new THREE.BufferAttribute(col,3));return g}
+
+// scene
+const R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,1.5));R.setSize(innerWidth,innerHeight);
+R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=0.95;document.body.prepend(R.domElement);
+const sc=new THREE.Scene(),sky=new THREE.Color('#b9cbd6');sc.background=sky;sc.fog=new THREE.Fog(sky,12000,60000);
+const cam=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,3,80000);
+sc.add(new THREE.HemisphereLight('#cfe0ee','#5a4a36',1.15));
+const sun=new THREE.DirectionalLight('#fff1d6',2.6);sun.position.set(-0.75,0.42,0.3).multiplyScalar(1000);sc.add(sun);
+const mat=new THREE.MeshLambertMaterial({vertexColors:true});
+const ovMesh=new THREE.Mesh(gridGeo(OV.cols,OV.rows,OV.x0,OV.z0,OV.spacing_m,i=>ov[i]/10),new THREE.MeshLambertMaterial({vertexColors:true,polygonOffset:true,polygonOffsetFactor:2,polygonOffsetUnits:8}));
+sc.add(ovMesh);
+
+const chunks=new Map(),CH=meta.chunk.tiles_per_side;
+const chunk=(cx,cz)=>{const k=cx+'_'+cz;if(!chunks.has(k))chunks.set(k,fetch('data/chunks/'+k+'.json').then(r=>r.json()).catch(()=>{chunks.delete(k);return{}}));return chunks.get(k)};
+async function loadTile(ix,iz){const k=ix+'_'+iz;if(tiles.has(k)||ix<meta.ix[0]||ix>meta.ix[1]||iz<meta.iz[0]||iz>meta.iz[1])return tiles.get(k)?.p;
+ const t={};tiles.set(k,t);t.p=chunk(Math.floor(ix/CH),Math.floor(iz/CH)).then(c=>{if(!c[k]){tiles.delete(k);return}t.h=dec(c[k]);
+  if(tiles.get(k)!==t)return;t.mesh=new THREE.Mesh(gridGeo(S,S,ix*T,iz*T,ST,i=>t.h[i]/10),mat);sc.add(t.mesh)});return t.p}
+function stream(){const ix=Math.floor(controls.target.x/T),iz=Math.floor(controls.target.z/T),d=cam.position.distanceTo(controls.target),rad=2;
+ for(let a=-rad;a<=rad;a++)for(let b=-rad;b<=rad;b++)loadTile(ix+a,iz+b);
+ for(const[k,t]of tiles){const[x,z]=k.split('_').map(Number);if(Math.max(Math.abs(x-ix),Math.abs(z-iz))>rad+1&&t.mesh){sc.remove(t.mesh);t.mesh.geometry.dispose();tiles.delete(k)}}
+ for(const[k]of chunks){const[cx,cz]=k.split('_').map(Number);if(Math.max(Math.abs(cx-Math.floor(ix/CH)),Math.abs(cz-Math.floor(iz/CH)))>1)chunks.delete(k)}}
+
+// roads: draped ribbons
+const roadMat=new THREE.MeshLambertMaterial({color:'#d9c49a',polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4});
+const lineMat=new THREE.LineBasicMaterial({color:'#f3e2b8',transparent:true,opacity:.8});
+for(const rd of data.roads){const P=rd.xyz,pos=[],idx=[];const w=4;
+ for(let i=0;i<P.length;i++){const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)];let dx=b[0]-a[0],dz=b[2]-a[2];const l=Math.hypot(dx,dz)||1;dx/=l;dz/=l;
+  const x=P[i][0],z=P[i][2];for(const s of[-1,1]){const px=x-dz*w*s,pz=z+dx*w*s;pos.push(px,hAt(px,pz)+2.5,pz)}if(i)idx.push(2*i-2,2*i-1,2*i,2*i-1,2*i+1,2*i)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();sc.add(new THREE.Mesh(g,roadMat));
+ sc.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(P.map(p=>new THREE.Vector3(p[0],hAt(p[0],p[2])+3,p[2]))),lineMat))}
+
+// villages: built per site once the ground under it has streamed in (no big download at start)
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const m4=new THREE.Matrix4(),q=new THREE.Quaternion(),v=new THREE.Vector3(),one=new THREE.Vector3();
+const houseGeo=new THREE.BoxGeometry(9,4.5,7).translate(0,1.5,0),houseMat=new THREE.MeshLambertMaterial({color:'#e3d7bd'});
+const treeGeo=new THREE.IcosahedronGeometry(3.2,0).translate(0,3,0),treeMat=new THREE.MeshLambertMaterial({color:'#5d6a3e'}),palm=new THREE.Color('#3f6a2c');
+const oasis=['jericho_pal','jericho_tel','jericho_town','engedi','phasaelis','archelais'];
+function buildSite(s){seed=Math.abs((s.x*13+s.z)|0)%2147483646+1;const houses=[],trees=[];
+ const n=s.id==='temple'?0:Math.min(400,s.houses||0),R=40+Math.sqrt(n)*14;
+ for(let i=0;i<n;i++){const a=rnd()*6.283,r=10+Math.sqrt(rnd())*R,x=s.x+Math.cos(a)*r,z=s.z+Math.sin(a)*r;houses.push([x,hAt(x,z),z,rnd()*1.6])}
+ if(s.x<4000&&n>0)for(let i=0;i<180;i++){const a=rnd()*6.283,r=R+80+rnd()*800,x=s.x+Math.cos(a)*r,z=s.z+Math.sin(a)*r;trees.push([x,hAt(x,z),z])}
+ if(oasis.includes(s.id))for(let i=0;i<400;i++){const a=rnd()*6.283,r=rnd()*1300,x=s.x+Math.cos(a)*r,z=s.z+Math.sin(a)*r;trees.push([x,hAt(x,z),z,1])}
+ if(houses.length){const hm=new THREE.InstancedMesh(houseGeo,houseMat,houses.length);
+  houses.forEach((h,i)=>{q.setFromAxisAngle(v.set(0,1,0),h[3]);hm.setMatrixAt(i,m4.compose(v.set(h[0],h[1],h[2]),q,one.set(1,1,1)))});sc.add(hm)}
+ if(trees.length){const tm=new THREE.InstancedMesh(treeGeo,treeMat,trees.length);
+  trees.forEach((t,i)=>{const k=t[3]?1.3:.8+rnd()*.5;tm.setMatrixAt(i,m4.compose(v.set(t[0],t[1],t[2]),q.identity(),one.set(k,t[3]?1.6:k,k)));if(t[3])tm.setColorAt(i,palm)});sc.add(tm)}}
+const pendingSites=data.sites.filter(s=>!s.outside_terrain);
+function buildReady(){for(let i=pendingSites.length-1;i>=0;i--){const s=pendingSites[i],t=tiles.get(Math.floor(s.x/T)+'_'+Math.floor(s.z/T));if(t&&t.h){buildSite(s);pendingSites.splice(i,1)}}}
+
+// landmark placeholders: Herodium's round fortress, Jericho palaces, Cypros
+const stone=new THREE.MeshLambertMaterial({color:'#d8c9a8'});
+const site=id=>data.sites.find(s=>s.id===id);
+{const h=site('herodium'),g=new THREE.Group();g.position.set(h.x,h.y-4,h.z);
+ const wall=new THREE.Mesh(new THREE.CylinderGeometry(31,32,16,40,1,true),new THREE.MeshLambertMaterial({color:'#d8c9a8',side:THREE.DoubleSide}));wall.position.y=8;g.add(wall);
+ [[0,1,9,22],[Math.PI/2,1,5.5,18],[Math.PI,1,5.5,18],[-Math.PI/2,1,5.5,18]].forEach(([a,_,r,ht])=>{const t=new THREE.Mesh(new THREE.CylinderGeometry(r,r,ht,20),stone);t.position.set(Math.cos(a)*32,ht/2,Math.sin(a)*32);g.add(t)});sc.add(g)}
+for(const id of['jericho_pal','cypros']){const s=site(id);const b=new THREE.Mesh(new THREE.BoxGeometry(id==='cypros'?40:90,9,id==='cypros'?30:60),stone);b.position.set(s.x,hAt(s.x,s.z)+3,s.z);sc.add(b)}
+
+// labels
+const L=$('#lbl');
+const lbl=data.sites.slice().sort((a,b)=>(['city','fortress','palace'].includes(b.type))-(['city','fortress','palace'].includes(a.type))).map(s=>{const d=document.createElement('div');d.textContent=s.he;if(['city','fortress','palace'].includes(s.type))d.className='big';d.onclick=()=>pick(s);L.append(d);return{s,d,p:new THREE.Vector3(s.x,s.y+30,s.z)}});
+
+// controls + camera moves
+const controls=new OrbitControls(cam,R.domElement);controls.enableDamping=true;controls.maxPolarAngle=1.45;controls.minDistance=40;controls.maxDistance=90000;controls.screenSpacePanning=false;
+let fly=null;
+function flyTo(x,z,dist,pitch=.9,yaw=.6){const y=hAt(x,z);const to=new THREE.Vector3(x,y,z);
+ const off=new THREE.Vector3(Math.sin(yaw)*Math.sin(pitch),Math.cos(pitch),Math.cos(yaw)*Math.sin(pitch)).multiplyScalar(dist);
+ fly={t0:performance.now(),f0:controls.target.clone(),p0:cam.position.clone(),f1:to,p1:to.clone().add(off)}}
+const YAW={bethhoron:1.2,jericho:-1.35,herodium:-2.7,hebron:-2.9,benjamin:.3,samaria:.2,desert:-1.4,jordan:-1.4,shephelah:1.3},REG={};
+for(const r of data.regions){const ss=data.sites.filter(s=>s.region===r.id&&!s.outside_terrain);if(!ss.length)continue;const xs=ss.map(s=>s.x),zs=ss.map(s=>s.z);
+ const x=(Math.min(...xs)+Math.max(...xs))/2,z=(Math.min(...zs)+Math.max(...zs))/2;REG[r.id]={x,z,d:Math.min(32000,Math.max(9000,1.1*Math.max(Math.max(...xs)-Math.min(...xs),Math.max(...zs)-Math.min(...zs)))),yaw:YAW[r.id]??0}}
+function region(id){const r=REG[id];flyTo(r.x,r.z,r.d,.85,r.yaw);document.querySelectorAll('#regs button').forEach(b=>b.classList.toggle('on',b.dataset.r===id));
+ $('#sites').innerHTML='';data.sites.filter(s=>s.region===id).forEach(s=>{const b=document.createElement('button');b.textContent=s.he;b.onclick=()=>pick(s);$('#sites').append(b)});$('#info').style.display='none';try{localStorage.setItem('jud-reg',id)}catch(e){}}
+function pick(s){flyTo(s.x,s.z,s.type==='fortress'||s.type==='palace'?650:1400,1.05,REG[s.region]?.yaw??.6);
+ const i=$('#info');i.style.display='block';i.querySelector('h2').textContent=s.he;i.querySelector('.el').textContent=`${s.en} · ${s.people_he||''} · גובה ${Math.round(s.y)} מ'`;
+ i.querySelector('p').textContent=s.note66||'';i.querySelector('.src').textContent=s.src?'מקור: '+s.src:''}
+$('#regs').innerHTML=data.regions.filter(r=>REG[r.id]).map(r=>`<button data-r="${esc(r.id)}">${esc(r.he)}</button>`).join('');
+document.querySelectorAll('#regs button').forEach(b=>b.onclick=()=>region(b.dataset.r));
+cam.position.set(4000,9000,9000);controls.target.set(0,740,0);
+let start='bethhoron';try{start=localStorage.getItem('jud-reg')||start}catch(e){}
+region(REG[start]?start:'bethhoron');$('#load').remove();
+
+addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();R.setSize(innerWidth,innerHeight)});
+let last=0;const ease=t=>t<.5?2*t*t:1-(-2*t+2)**2/2;
+R.setAnimationLoop(now=>{
+ if(fly){fly.t=Math.min(1,(now-fly.t0)/1800);const k=ease(fly.t);controls.target.lerpVectors(fly.f0,fly.f1,k);cam.position.lerpVectors(fly.p0,fly.p1,k);if(fly.t>=1)fly=null}
+ controls.update();
+ {const d=cam.position.distanceTo(controls.target);sc.fog.near=Math.max(6000,d*.9);sc.fog.far=Math.max(40000,d*3.2)}
+ const g=hAt(cam.position.x,cam.position.z)+12;if(cam.position.y<g)cam.position.y=g;
+ if(now-last>400){last=now;stream();buildReady()}
+ const W=innerWidth,H=innerHeight,used=[];for(const o of lbl){v.copy(o.p).project(cam);const x=(v.x+1)/2*W,y=(1-v.y)/2*H;
+  const vis=v.z<1&&Math.abs(v.x)<1.1&&Math.abs(v.y)<1.1&&cam.position.distanceTo(o.p)<45000&&!used.some(u=>Math.abs(u[0]-x)<90&&Math.abs(u[1]-y)<22);
+  if(vis)used.push([x,y]);const d=vis?'block':'none';if(o.d.style.display!==d)o.d.style.display=d;if(vis)o.d.style.transform=`translate(${x}px,${y}px) translate(-50%,-100%)`}
+ R.render(sc,cam)});
+}
+</script>
+</body>
+</html>

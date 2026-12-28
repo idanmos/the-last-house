@@ -1,0 +1,1625 @@
+{
+ "note": "Coordinates are approximate (to ~100 m) and should be checked against Pleiades / PEF 1880 before final placement. Roads are hand-traced approximations of the ancient routes.",
+ "regions": [
+  {
+   "id": "bethhoron",
+   "he": "מעלה בית חורון וגבעון",
+   "en": "Beth Horon ascent and Gibeon"
+  },
+  {
+   "id": "jericho",
+   "he": "הר הזיתים ודרך יריחו",
+   "en": "Mount of Olives and the Jericho road"
+  },
+  {
+   "id": "herodium",
+   "he": "בית לחם והרודיון",
+   "en": "Bethlehem and Herodium"
+  },
+  {
+   "id": "hebron",
+   "he": "הר חברון",
+   "en": "Hebron hills"
+  },
+  {
+   "id": "benjamin",
+   "he": "הרי בנימין וגופנה",
+   "en": "Benjamin hills and Gophna"
+  },
+  {
+   "id": "samaria",
+   "he": "שומרון",
+   "en": "Samaria"
+  },
+  {
+   "id": "desert",
+   "he": "מדבר יהודה וים המלח",
+   "en": "Judean desert and Dead Sea"
+  },
+  {
+   "id": "jordan",
+   "he": "בקעת הירדן",
+   "en": "Jordan valley"
+  },
+  {
+   "id": "shephelah",
+   "he": "השפלה ולוד",
+   "en": "Shephelah and Lydda"
+  }
+ ],
+ "sites": [
+  {
+   "id": "temple",
+   "region": "jerusalem",
+   "type": "city",
+   "he": "ירושלים, הר הבית",
+   "en": "Jerusalem, Temple Mount",
+   "lat": 31.7781,
+   "lon": 35.2354,
+   "note66": "העיר והמקדש בשיאם, ערב המרד",
+   "houses": 0,
+   "people": "judean",
+   "people_he": "יהודים",
+   "pos_src": "estimate"
+  },
+  {
+   "id": "scopus",
+   "region": "bethhoron",
+   "type": "camp",
+   "he": "הר הצופים",
+   "en": "Mount Scopus",
+   "lat": 31.793,
+   "lon": 35.244,
+   "note66": "כאן חנה צבא קסטיוס גאלוס מול העיר",
+   "src": "Josephus, War 2.528",
+   "houses": 0,
+   "people": "roman",
+   "people_he": "רומאים",
+   "pos_src": "estimate"
+  },
+  {
+   "id": "gibeah",
+   "region": "bethhoron",
+   "type": "ruin",
+   "he": "גבעת שאול (תל אל־פול)",
+   "en": "Gibeah of Saul (Tell el-Ful)",
+   "lat": 31.8236,
+   "lon": 35.2312,
+   "note66": "גבעה על דרך ההר; טיטוס חנה לידה ב־70",
+   "src": "Josephus, War 5.51",
+   "houses": 0,
+   "people": "judean",
+   "people_he": "יהודים",
+   "pos_src": "estimate"
+  },
+  {
+   "id": "gibeon",
+   "region": "bethhoron",
+   "type": "village",
+   "he": "גבעון",
+   "en": "Gibeon (Gabao)",
+   "lat": 31.8475,
+   "lon": 35.1847,
+   "note66": "גאלוס חנה כאן בדרכו לעיר ובנסיגתו",
+   "src": "Josephus, War 2.516, 2.544",
+   "houses": 50,
+   "people": "judean",
+   "people_he": "יהודים",
+   "pos_src": "estimate"
+  },
+  {
+   "id": "bh_upper",
+   "region": "bethhoron",
+   "type": "village",
+   "he": "בית חורון העליונה",
+   "en": "Upper Beth Horon",
+   "lat": 31.8856,
+   "lon": 35.1133,
+   "note66": "ראש המעלה הצר; כאן החל המארב",
+   "src": "Josephus, War 2.546-547",
+   "houses": 30,
+   "people": "judean",
+   "people_he": "יהודים",
+   "pos_src": "estimate"
+  },
+  {
+   "id": "bh_lower",
+   "region": "bethhoron",
+   "type": "village",
+   "he": "בית חורון התחתונה",
+   "en": "Lower Beth Horon",
+   "lat": 31.8932,
+   "lon": 35.0838,
+   "note66": "תחתית המעלה, בדרך ללוד ולאנטיפטריס",
+   "src": "Josephus, War 2.554-555",
+   "houses": 30,
+   "people": "judean",
+   "people_he": "יהודים",
+   "pos_src": "estimate"
+  },
+  {
+   "id": "olives",
+   "region": "jericho",
+   "type": "hill",
+   "he": "הר הזיתים",
+   "en": "Mount of Olives",
+   "lat": 31.7783,
+   "lon": 35.2439,
+   "note66": "בית קברות, מטעי זיתים ומבט על המקדש",
+   "houses": 0,
+   "people": "judean",
+   "people_he": "יהודים",
+   "pos_src": "estimate"
+  },
+  {
+   "id": "bethphage",
+   "region": "jericho",
+   "type": "village",
+   "he": "בית פגי",
+   "en": "Bethphage",
+   "lat": 31.786,
+   "lon": 35.253,
+   "note66": "כפר על הר הזיתים",
+   "src": "Mark 11:1",
+   "houses": 25,
+   "people": "judean",
+   "people_he": "יהודים",
+   "pos_src": "estimate"
+  },
+  {
+   "id": "bethany",
+   "region": "jericho",
+   "type": "village",
+   "he": "בית עניה",
+   "en": "Bethany",
+   "lat": 31.771,
+   "lon": 35.2615,
+   "note66": "כפר על המדרון המזרחי, תחנה ראשונה בדרך ליריחו",
+   "src": "John 11:18",
+   "houses": 40,
+   "people": "judean",
+   "people_he": "יהודים",
+   "pos_src": "estimate"
+  },
+  {
+   "id": "adummim",
+   "region": "jericho",
+   "type": "pass",
+   "he": "מעלה אדומים",
+   "en": "Ascent of Adummim",
+   "lat": 31.82,
+   "lon": 35.343,
+   "note66": "הדרך המדברית; זירת משל השומרוני הטוב",
+   "src": "Joshua 15:7; Luke 10:30",
+   "houses": 0,
+   "people": "judean",
+   "people_he": "יהודים",
+   "pos_src": "estimate"
+  },
+  {
+   "id": "cypros",
+   "region": "jericho",
+   "type": "fortress",
+   "he": "מבצר קיפרוס",
+   "en": "Cypros fortress",
+   "lat": 31.845,
+   "lon": 35.4267,
+   "note66": "מבצר הורדוס מעל יריחו; המורדים כבשו אותו ב־66",
+   "src": "Josephus, War 1.417; 2.484",
+   "houses": 0,
+   "people": "herodian",
+   "people_he": "בית הורדוס",
+   "pos_src": "estimate"
+  },
+  {
+   "id": "jericho_pal",
+   "region": "jericho",
+   "type": "palace",
+   "he": "ארמונות החורף ביריחו",
+   "en": "Winter palaces of Jericho",
+   "lat": 31.849,
+   "lon": 35.433,
+   "note66": "ארמונות החשמונאים והורדוס משני צידי ואדי קלט",
+   "src": "Josephus, War 1.407",
+   "houses": 0,
+   "people": "herodian",
+   "people_he": "בית הורדוס",
+   "pos_src": "estimate"
+  },
+  {
+   "id": "jericho_tel",
+   "region": "jericho",
+   "type": "ruin",
+   "he": "תל יריחו העתיקה",
+   "en": "Ancient Jericho (Tell es-Sultan)",
+   "lat": 31.8712,
+   "lon": 35.444,
+   "note66": "תל חרב מימי יהושע; מעיין אלישע לרגליו",
+   "src": "Joshua 6; 2 Kings 2:19-22",
+   "houses": 0,
+   "people": "judean",
+   "people_he": "יהודים",
+   "pos_src": "estimate"
+  },
+  {
+   "id": "bethlehem",
+   "region": "herodium",
+   "type": "village",
+   "he": "בית לחם",
+   "en": "Bethlehem",
+   "lat": 31.7044,
+   "lon": 35.2077,
+   "note66": "עיר דוד; כפר על רכס",
+   "src": "1 Samuel 16; Micah 5:1",
+   "houses": 60,
+   "people": "judean",
+   "people_he": "יהודים",
+   "pos_src": "estimate"
+  },
+  {
+   "id": "pools",
+   "region": "herodium",
+   "type": "water",
+   "he": "בריכות שלמה",
+   "en": "Solomon's Pools",
+   "lat": 31.6895,
+   "lon": 35.169,
+   "note66": "בריכות ואמת המים התחתונה לירושלים",
+   "houses": 0,
+   "people": "judean",
+   "people_he": "יהודים",
+   "pos_src": "estimate"
+  },
+  {
+   "id": "herodium",
+   "region": "herodium",
+   "type": "fortress",
+   "he": "הרודיון",
+   "en": "Herodium",
+   "lat": 31.6656,
+   "lon": 35.2419,
+   "note66": "ארמון־מבצר וקבר הורדוס; בירת נפה",
+   "src": "Josephus, War 1.419-421, 1.673; 3.55",
+   "houses": 40,
+   "people": "herodian",
+   "people_he": "בית הורדוס",
+   "pos_src": "estimate"
+  },
+  {
+   "id": "tekoa",
+   "region": "herodium",
+   "type": "village",
+   "houses": 40,
+   "he": "תקוע",
+   "en": "Tekoa",
+   "lat": 31.6353,
+   "lon": 35.2189,
+   "note66": "כפר רועים בשולי המדבר, עירו של עמוס",
+   "src": "Amos 1:1; Josephus, War 4.518",
+   "people": "judean",
+   "people_he": "יהודים",
+   "pos_src": "estimate"
+  },
+  {
+   "id": "hebron",
+   "region": "hebron",
+   "type": "town",
+   "houses": 250,
+   "he": "חברון",
+   "en": "Hebron",
+   "lat": 31.5245,
+   "lon": 35.11,
+   "note66": "עיר עתיקה סביב המכפלה, באזור אדום; האדומים התייהדו בימי הורקנוס",
+   "src": "Genesis 23; Josephus, War 4.529-533; Antiquities 13.257-258",
+   "people": "idumean",
+   "people_he": "אדומים (מתייהדים)",
+   "pos_src": "estimate"
+  },
+  {
+   "id": "machpelah",
+   "region": "hebron",
+   "type": "monument",
+   "houses": 0,
+   "he": "מערת המכפלה",
+   "en": "Cave of Machpelah",
+   "lat": 31.5247,
+   "lon": 35.1107,
+   "note66": "המתחם ההרודיאני הבנוי מעל המערה",
+   "src": "Genesis 23",
+   "people": "herodian",
+   "people_he": "בית הורדוס",
+   "pos_src": "estimate"
+  },
+  {
+   "id": "mamre",
+   "region": "hebron",
+   "type": "monument",
+   "houses": 0,
+   "he": "אלוני ממרא",
+   "en": "Mamre",
+   "lat": 31.564,
+   "lon": 35.106,
+   "note66": "מתחם הרודיאני סביב האלה; יריד ומקום פולחן",
+   "src": "Genesis 18; Josephus, War 4.533",
+   "people": "herodian",
+   "people_he": "בית הורדוס",
+   "pos_src": "estimate"
+  },
+  {
+   "id": "halhul",
+   "region": "hebron",
+   "type": "village",
+   "houses": 50,
+   "he": "חלחול",
+   "en": "Halhul",
+   "lat": 31.57889,
+   "lon": 35.09917,
+   "note66": "כפר על דרך ההר",
+   "src": "Joshua 15:58",
+   "people": "idumean",
+   "people_he": "אדומים (מתייהדים)",
+   "pos_src": "Wikipedia"
+  },
+  {
+   "id": "bethzur",
+   "region": "hebron",
+   "type": "village",
+   "houses": 20,
+   "he": "בית צור",
+   "en": "Beth Zur",
+   "lat": 31.58333,
+   "lon": 35.1,
+   "note66": "מבצר חשמונאי לשעבר, כפר קטן",
+   "src": "1 Maccabees 4:29",
+   "people": "idumean",
+   "people_he": "אדומים (מתייהדים)",
+   "pos_src": "Wikipedia"
+  },
+  {
+   "id": "juttah",
+   "region": "hebron",
+   "type": "village",
+   "houses": 50,
+   "he": "יוטה",
+   "en": "Juttah",
+   "lat": 31.44778,
+   "lon": 35.09,
+   "note66": "כפר כוהנים מסורתי בדרום ההר",
+   "src": "Joshua 21:16",
+   "people": "idumean",
+   "people_he": "אדומים (מתייהדים)",
+   "pos_src": "Wikipedia"
+  },
+  {
+   "id": "ziph",
+   "region": "hebron",
+   "type": "village",
+   "houses": 30,
+   "he": "זיף",
+   "en": "Ziph",
+   "lat": 31.484,
+   "lon": 35.129,
+   "note66": "כפר על גבעה בשולי המדבר",
+   "src": "1 Samuel 23:14",
+   "people": "idumean",
+   "people_he": "אדומים (מתייהדים)",
+   "pos_src": "estimate"
+  },
+  {
+   "id": "carmel",
+   "region": "hebron",
+   "type": "village",
+   "houses": 40,
+   "he": "כרמל",
+   "en": "Carmel",
+   "lat": 31.424,
+   "lon": 35.135,
+   "note66": "כפר בדרום ההר, מקום נבל ואביגיל",
+   "src": "1 Samuel 25",
+   "people": "idumean",
+   "people_he": "אדומים (מתייהדים)",
+   "pos_src": "estimate"
+  },
+  {
+   "id": "eshtemoa",
+   "region": "hebron",
+   "type": "village",
+   "houses": 50,
+   "he": "אשתמוע",
+   "en": "Eshtemoa",
+   "lat": 31.4008,
+   "lon": 35.0671,
+   "note66": "כפר יהודי גדול בדרום הר חברון",
+   "src": "Joshua 21:14",
+   "people": "idumean",
+   "people_he": "אדומים (מתייהדים)",
+   "pos_src": "Wikipedia"
+  },
+  {
+   "id": "emmaus",
+   "region": "shephelah",
+   "type": "town",
+   "houses": 150,
+   "he": "אמאוס",
+   "en": "Emmaus",
+   "lat": 31.83917,
+   "lon": 34.98944,
+   "note66": "בירת נפה למרגלות ההר",
+   "src": "Luke 24:13; Josephus, War 3.55",
+   "people": "judean",
+   "people_he": "יהודים",
+   "pos_src": "Wikipedia"
+  },
+  {
+   "id": "lydda",
+   "region": "shephelah",
+   "type": "town",
+   "houses": 300,
+   "he": "לוד",
+   "en": "Lydda",
+   "lat": 31.951,
+   "lon": 34.895,
+   "note66": "בירת נפה; גאלוס שרף אותה בסתיו 66",
+   "src": "Acts 9:32; Josephus, War 2.516",
+   "people": "judean",
+   "people_he": "יהודים",
+   "pos_src": "estimate"
+  },
+  {
+   "id": "modiin",
+   "region": "shephelah",
+   "type": "village",
+   "houses": 40,
+   "he": "מודיעין",
+   "en": "Modi'in",
+   "lat": 31.93,
+   "lon": 35.015,
+   "note66": "כפר החשמונאים וקבריהם",
+   "src": "1 Maccabees 2:1; 13:27-30",
+   "people": "judean",
+   "people_he": "יהודים",
+   "pos_src": "estimate"
+  },
+  {
+   "id": "hadid",
+   "region": "shephelah",
+   "type": "village",
+   "houses": 40,
+   "he": "חדיד",
+   "en": "Adida",
+   "lat": 31.96778,
+   "lon": 34.93361,
+   "note66": "כפר מבוצר בשפלה",
+   "src": "1 Maccabees 12:38",
+   "people": "judean",
+   "people_he": "יהודים",
+   "pos_src": "Wikipedia"
+  },
+  {
+   "id": "antipatris",
+   "region": "shephelah",
+   "type": "town",
+   "houses": 150,
+   "he": "אנטיפטריס",
+   "en": "Antipatris",
+   "lat": 32.105,
+   "lon": 34.930417,
+   "note66": "עיר שבנה הורדוס; עד כאן נרדף צבא גאלוס",
+   "src": "Acts 23:31; Josephus, War 1.417; 2.554",
+   "people": "greek",
+   "people_he": "עיר יוונית/נוכרית",
+   "pos_src": "Wikipedia"
+  },
+  {
+   "id": "rantis",
+   "region": "shephelah",
+   "type": "village",
+   "houses": 40,
+   "he": "רמתיים (רנתיס)",
+   "en": "Arimathea (Rantis)",
+   "lat": 32.02806,
+   "lon": 35.01944,
+   "note66": "כנראה רמתיים־צופים, עירו של יוסף מרמתיים",
+   "src": "Luke 23:51",
+   "people": "judean",
+   "people_he": "יהודים",
+   "pos_src": "Wikipedia"
+  },
+  {
+   "id": "betogabris",
+   "region": "shephelah",
+   "type": "village",
+   "houses": 60,
+   "he": "בית גוברין",
+   "en": "Beth Govrin",
+   "lat": 31.61,
+   "lon": 34.897,
+   "note66": "כפר ליד מרשה החרבה",
+   "people": "idumean",
+   "people_he": "אדומים (מתייהדים)",
+   "pos_src": "estimate"
+  },
+  {
+   "id": "kiriathjearim",
+   "region": "bethhoron",
+   "type": "village",
+   "houses": 40,
+   "he": "קריית יערים",
+   "en": "Kiriath Jearim",
+   "lat": 31.807,
+   "lon": 35.108,
+   "note66": "כפר על הדרך לאמאוס, מקום ארון הברית",
+   "src": "1 Samuel 7:1",
+   "people": "judean",
+   "people_he": "יהודים",
+   "pos_src": "estimate"
+  },
+  {
+   "id": "motza",
+   "region": "bethhoron",
+   "type": "village",
+   "houses": 25,
+   "he": "מוצא",
+   "en": "Motza",
+   "lat": 31.795,
+   "lon": 35.163,
+   "note66": "כפר בעמק; ערבות לסוכות נלקחו משם",
+   "src": "Mishnah Sukkah 4:5",
+   "people": "judean",
+   "people_he": "יהודים",
+   "pos_src": "estimate"
+  },
+  {
+   "id": "einkerem",
+   "region": "bethhoron",
+   "type": "village",
+   "houses": 30,
+   "he": "עין כרם",
+   "en": "Ein Kerem",
+   "lat": 31.768,
+   "lon": 35.159,
+   "note66": "כפר במעיין ממערב לעיר",
+   "src": "Jeremiah 6:1",
+   "people": "judean",
+   "people_he": "יהודים",
+   "pos_src": "estimate"
+  },
+  {
+   "id": "ramah",
+   "region": "benjamin",
+   "type": "village",
+   "houses": 30,
+   "he": "הרמה",
+   "en": "Ramah",
+   "lat": 31.85,
+   "lon": 35.231,
+   "note66": "כפר על דרך ההר",
+   "src": "Jeremiah 31:15",
+   "people": "judean",
+   "people_he": "יהודים",
+   "pos_src": "estimate"
+  },
+  {
+   "id": "anathoth",
+   "region": "benjamin",
+   "type": "village",
+   "houses": 30,
+   "he": "ענתות",
+   "en": "Anathoth",
+   "lat": 31.811,
+   "lon": 35.261,
+   "note66": "כפר כוהנים, עירו של ירמיהו",
+   "src": "Jeremiah 1:1",
+   "people": "judean",
+   "people_he": "יהודים",
+   "pos_src": "estimate"
+  },
+  {
+   "id": "geba",
+   "region": "benjamin",
+   "type": "village",
+   "houses": 30,
+   "he": "גבע",
+   "en": "Geba",
+   "lat": 31.8575,
+   "lon": 35.26111,
+   "note66": "כפר מעל ואדי סוויניט",
+   "src": "1 Samuel 14",
+   "people": "judean",
+   "people_he": "יהודים",
+   "pos_src": "Wikipedia"
+  },
+  {
+   "id": "michmash",
+   "region": "benjamin",
+   "type": "village",
+   "houses": 30,
+   "he": "מכמש",
+   "en": "Michmash",
+   "lat": 31.87278,
+   "lon": 35.27694,
+   "note66": "כפר מעבר למעבר מכמש",
+   "src": "1 Samuel 14:4-5",
+   "people": "judean",
+   "people_he": "יהודים",
+   "pos_src": "Wikipedia"
+  },
+  {
+   "id": "mizpah",
+   "region": "benjamin",
+   "type": "ruin",
+   "houses": 0,
+   "he": "המצפה (תל א־נצבה)",
+   "en": "Mizpah (Tell en-Nasbeh)",
+   "lat": 31.885136,
+   "lon": 35.216417,
+   "note66": "תל נטוש ליד דרך ההר",
+   "src": "1 Samuel 7",
+   "people": "judean",
+   "people_he": "יהודים",
+   "pos_src": "Wikipedia"
+  },
+  {
+   "id": "bethel",
+   "region": "benjamin",
+   "type": "village",
+   "houses": 60,
+   "he": "בית אל",
+   "en": "Bethel",
+   "lat": 31.92833,
+   "lon": 35.23833,
+   "note66": "כפר על דרך ההר, מקום חלום יעקב",
+   "src": "Genesis 28; Josephus, War 4.551",
+   "people": "judean",
+   "people_he": "יהודים",
+   "pos_src": "Wikipedia"
+  },
+  {
+   "id": "ephraim",
+   "region": "benjamin",
+   "type": "village",
+   "houses": 40,
+   "he": "אפרים (עפרה)",
+   "en": "Ephraim (Ophrah)",
+   "lat": 31.95444,
+   "lon": 35.30028,
+   "note66": "כפר בשולי המדבר",
+   "src": "John 11:54; Josephus, War 4.551",
+   "people": "judean",
+   "people_he": "יהודים",
+   "pos_src": "Wikipedia"
+  },
+  {
+   "id": "gophna",
+   "region": "benjamin",
+   "type": "town",
+   "houses": 120,
+   "he": "גופנה",
+   "en": "Gophna",
+   "lat": 31.96194,
+   "lon": 35.21556,
+   "note66": "בירת נפה",
+   "src": "Josephus, War 3.55",
+   "people": "judean",
+   "people_he": "יהודים",
+   "pos_src": "Wikipedia"
+  },
+  {
+   "id": "thamna",
+   "region": "benjamin",
+   "type": "town",
+   "houses": 100,
+   "he": "תמנה",
+   "en": "Thamna",
+   "lat": 32.00833,
+   "lon": 35.11111,
+   "note66": "בירת נפה",
+   "src": "Josephus, War 3.55",
+   "people": "judean",
+   "people_he": "יהודים",
+   "pos_src": "Wikipedia"
+  },
+  {
+   "id": "shiloh",
+   "region": "benjamin",
+   "type": "village",
+   "houses": 30,
+   "he": "שילה",
+   "en": "Shiloh",
+   "lat": 32.0556,
+   "lon": 35.2895,
+   "note66": "כפר על התל של משכן שילה",
+   "src": "Joshua 18:1",
+   "people": "judean",
+   "people_he": "יהודים",
+   "pos_src": "Wikipedia"
+  },
+  {
+   "id": "lebonah",
+   "region": "samaria",
+   "type": "village",
+   "houses": 30,
+   "he": "לבונה",
+   "en": "Lebonah",
+   "lat": 32.07,
+   "lon": 35.238,
+   "note66": "כפר על דרך ההר צפונה",
+   "src": "Judges 21:19",
+   "people": "samaritan",
+   "people_he": "שומרונים",
+   "pos_src": "estimate"
+  },
+  {
+   "id": "acraba",
+   "region": "samaria",
+   "type": "town",
+   "houses": 100,
+   "he": "עקרבה",
+   "en": "Acraba",
+   "lat": 32.12639,
+   "lon": 35.34361,
+   "note66": "בירת נפה בגבול יהודה ושומרון",
+   "src": "Josephus, War 3.55",
+   "people": "judean",
+   "people_he": "יהודים",
+   "pos_src": "Wikipedia"
+  },
+  {
+   "id": "sebaste",
+   "region": "samaria",
+   "type": "city",
+   "houses": 400,
+   "he": "סבסטי",
+   "en": "Sebaste",
+   "lat": 32.276,
+   "lon": 35.195,
+   "note66": "עיר נוכרית שבנה הורדוס; מקדש לאוגוסטוס; מכאן גויסו חיילי עזר לרומאים",
+   "src": "Josephus, War 1.403; 2.52, 2.236",
+   "people": "greek",
+   "people_he": "עיר יוונית/נוכרית",
+   "pos_src": "estimate"
+  },
+  {
+   "id": "augusteum",
+   "region": "samaria",
+   "type": "monument",
+   "houses": 0,
+   "he": "מקדש אוגוסטוס",
+   "en": "Temple of Augustus",
+   "lat": 32.277,
+   "lon": 35.191,
+   "note66": "מקדש על הפודיום בפסגת סבסטי",
+   "src": "Josephus, War 1.403",
+   "people": "greek",
+   "people_he": "עיר יוונית/נוכרית",
+   "pos_src": "estimate"
+  },
+  {
+   "id": "gerizim",
+   "region": "samaria",
+   "type": "ruin",
+   "houses": 0,
+   "he": "הר גריזים",
+   "en": "Mount Gerizim",
+   "lat": 32.200861,
+   "lon": 35.2732583,
+   "note66": "חורבות המקדש השומרוני; מקום תפילה",
+   "src": "John 4:20; Josephus, War 3.307-315",
+   "people": "samaritan",
+   "people_he": "שומרונים",
+   "pos_src": "Wikipedia"
+  },
+  {
+   "id": "ebal",
+   "region": "samaria",
+   "type": "hill",
+   "houses": 0,
+   "he": "הר עיבל",
+   "en": "Mount Ebal",
+   "lat": 32.234,
+   "lon": 35.2733,
+   "note66": "מול הר גריזים",
+   "src": "Deuteronomy 27",
+   "people": "samaritan",
+   "people_he": "שומרונים",
+   "pos_src": "Wikipedia"
+  },
+  {
+   "id": "sychar",
+   "region": "samaria",
+   "type": "village",
+   "houses": 60,
+   "he": "סוכר",
+   "en": "Sychar",
+   "lat": 32.22,
+   "lon": 35.293,
+   "note66": "כפר שומרוני ליד באר יעקב",
+   "src": "John 4:5",
+   "people": "samaritan",
+   "people_he": "שומרונים",
+   "pos_src": "estimate"
+  },
+  {
+   "id": "jacobswell",
+   "region": "samaria",
+   "type": "monument",
+   "houses": 0,
+   "he": "באר יעקב",
+   "en": "Jacob's Well",
+   "lat": 32.209461,
+   "lon": 35.285331,
+   "note66": "באר בעמק שכם",
+   "src": "John 4:6",
+   "people": "samaritan",
+   "people_he": "שומרונים",
+   "pos_src": "Wikipedia"
+  },
+  {
+   "id": "balata",
+   "region": "samaria",
+   "type": "ruin",
+   "houses": 0,
+   "he": "שכם העתיקה (תל בלאטה)",
+   "en": "Old Shechem (Tell Balata)",
+   "lat": 32.213618,
+   "lon": 35.281993,
+   "note66": "תל חרב מאז הורקנוס",
+   "src": "Genesis 12:6",
+   "people": "samaritan",
+   "people_he": "שומרונים",
+   "pos_src": "Wikipedia"
+  },
+  {
+   "id": "mabartha",
+   "region": "samaria",
+   "type": "village",
+   "houses": 60,
+   "he": "מברתא",
+   "en": "Mabartha",
+   "lat": 32.219,
+   "lon": 35.26,
+   "note66": "הכפר בעמק שכם; יוסף מכנה אותו מברתא, ויש שקראו לו ניאפוליס",
+   "src": "Josephus, War 4.449",
+   "people": "samaritan",
+   "people_he": "שומרונים",
+   "pos_src": "estimate"
+  },
+  {
+   "id": "tirzah",
+   "region": "samaria",
+   "type": "ruin",
+   "houses": 0,
+   "he": "תרצה (תל אל־פרעה)",
+   "en": "Tirzah",
+   "lat": 32.287,
+   "lon": 35.337,
+   "note66": "תל נטוש מעל ואדי פרעה",
+   "src": "1 Kings 16",
+   "people": "samaritan",
+   "people_he": "שומרונים",
+   "pos_src": "estimate"
+  },
+  {
+   "id": "thebez",
+   "region": "samaria",
+   "type": "village",
+   "houses": 40,
+   "he": "תבץ",
+   "en": "Thebez",
+   "lat": 32.32222,
+   "lon": 35.36861,
+   "note66": "כפר בצפון־מזרח השומרון",
+   "src": "Judges 9:50",
+   "people": "samaritan",
+   "people_he": "שומרונים",
+   "pos_src": "Wikipedia"
+  },
+  {
+   "id": "koreae",
+   "region": "jordan",
+   "type": "village",
+   "houses": 30,
+   "he": "קוריאי",
+   "en": "Koreae",
+   "lat": 32.139,
+   "lon": 35.439,
+   "note66": "כפר בכניסה ליהודה מבקעת הירדן",
+   "src": "Josephus, War 1.134; 4.449",
+   "people": "judean",
+   "people_he": "יהודים",
+   "pos_src": "estimate"
+  },
+  {
+   "id": "alexandrium",
+   "region": "jordan",
+   "type": "fortress",
+   "houses": 0,
+   "he": "אלכסנדריון (סרטבה)",
+   "en": "Alexandrium",
+   "lat": 32.09583,
+   "lon": 35.46139,
+   "note66": "מבצר חשמונאי והרודיאני על פסגה",
+   "src": "Josephus, War 1.134; 1.308",
+   "people": "herodian",
+   "people_he": "בית הורדוס",
+   "pos_src": "Wikipedia"
+  },
+  {
+   "id": "phasaelis",
+   "region": "jordan",
+   "type": "village",
+   "houses": 60,
+   "he": "פצאליס",
+   "en": "Phasaelis",
+   "lat": 32.04,
+   "lon": 35.44,
+   "note66": "עיירה ומטעי תמרים שייסד הורדוס",
+   "src": "Josephus, War 1.418",
+   "people": "herodian",
+   "people_he": "בית הורדוס",
+   "pos_src": "estimate"
+  },
+  {
+   "id": "archelais",
+   "region": "jordan",
+   "type": "village",
+   "houses": 50,
+   "he": "ארכלאיס",
+   "en": "Archelais",
+   "lat": 31.96611,
+   "lon": 35.47167,
+   "note66": "כפר תמרים שייסד ארכלאוס",
+   "src": "Josephus, Antiquities 17.340",
+   "people": "herodian",
+   "people_he": "בית הורדוס",
+   "pos_src": "Wikipedia"
+  },
+  {
+   "id": "doq",
+   "region": "jericho",
+   "type": "fortress",
+   "houses": 0,
+   "he": "מבצר דוק",
+   "en": "Doq fortress",
+   "lat": 31.87472,
+   "lon": 35.43056,
+   "note66": "מבצר חשמונאי מעל יריחו",
+   "src": "1 Maccabees 16:15",
+   "people": "judean",
+   "people_he": "יהודים",
+   "pos_src": "Wikipedia"
+  },
+  {
+   "id": "jericho_town",
+   "region": "jericho",
+   "type": "town",
+   "houses": 150,
+   "he": "יריחו",
+   "en": "Jericho",
+   "lat": 31.855,
+   "lon": 35.442,
+   "note66": "עיר תמרים ואפרסמון, בירת נפה",
+   "src": "Josephus, War 4.459-475",
+   "people": "judean",
+   "people_he": "יהודים",
+   "pos_src": "estimate"
+  },
+  {
+   "id": "hyrcania",
+   "region": "desert",
+   "type": "fortress",
+   "houses": 0,
+   "he": "הורקניה",
+   "en": "Hyrcania",
+   "lat": 31.71972,
+   "lon": 35.36556,
+   "note66": "מבצר במדבר",
+   "src": "Josephus, War 1.161; 1.364",
+   "people": "herodian",
+   "people_he": "בית הורדוס",
+   "pos_src": "Wikipedia"
+  },
+  {
+   "id": "qumran",
+   "region": "desert",
+   "type": "settlement",
+   "houses": 12,
+   "he": "קומראן",
+   "en": "Qumran",
+   "lat": 31.74083,
+   "lon": 35.45861,
+   "note66": "יישוב מבודד ליד ים המלח, פעיל עד 68",
+   "people": "judean",
+   "people_he": "יהודים",
+   "pos_src": "Wikipedia"
+  },
+  {
+   "id": "feshkha",
+   "region": "desert",
+   "type": "village",
+   "houses": 3,
+   "he": "עין פשחה",
+   "en": "Ein Feshkha",
+   "lat": 31.7144,
+   "lon": 35.4533,
+   "note66": "חווה ומעיין ליד קומראן",
+   "people": "judean",
+   "people_he": "יהודים",
+   "pos_src": "Wikipedia"
+  },
+  {
+   "id": "engedi",
+   "region": "desert",
+   "type": "village",
+   "houses": 80,
+   "he": "עין גדי",
+   "en": "En Gedi",
+   "lat": 31.461,
+   "lon": 35.388,
+   "note66": "כפר אפרסמון ותמרים, בירת נפה",
+   "src": "Josephus, War 3.55; 4.402",
+   "people": "judean",
+   "people_he": "יהודים",
+   "pos_src": "estimate"
+  },
+  {
+   "id": "masada",
+   "region": "desert",
+   "type": "fortress",
+   "houses": 0,
+   "he": "מצדה",
+   "en": "Masada",
+   "lat": 31.31556,
+   "lon": 35.35389,
+   "note66": "מבצר הורדוס עם חיל מצב רומי; הסיקריים כבשו אותו ושחטו את הרומאים ב־66",
+   "src": "Josephus, War 2.408; 7.280-303",
+   "people": "roman",
+   "people_he": "רומאים",
+   "pos_src": "Wikipedia"
+  },
+  {
+   "id": "gabao_camp",
+   "region": "bethhoron",
+   "type": "camp",
+   "houses": 0,
+   "he": "מחנה גאלוס בגבעון",
+   "en": "Cestius' camp at Gabao",
+   "lat": 31.844,
+   "lon": 35.19,
+   "note66": "מחנה לגיון זמני, תשרי 66",
+   "src": "Josephus, War 2.516, 2.544",
+   "people": "roman",
+   "people_he": "רומאים",
+   "pos_src": "estimate"
+  },
+  {
+   "id": "machaerus",
+   "region": "desert",
+   "type": "fortress",
+   "houses": 0,
+   "he": "מכוור",
+   "en": "Machaerus",
+   "lat": 31.56722,
+   "lon": 35.62417,
+   "note66": "מבצר הורדוס מעבר לים המלח; מחוץ לגבול השטח",
+   "src": "Josephus, War 7.164-177",
+   "outside_terrain": true,
+   "people": "herodian",
+   "people_he": "בית הורדוס",
+   "pos_src": "Wikipedia"
+  }
+ ],
+ "roads": [
+  {
+   "id": "r_bethhoron",
+   "he": "דרך בית חורון",
+   "en": "Beth Horon road",
+   "path": [
+    [
+     31.7816,
+     35.23
+    ],
+    [
+     31.8,
+     35.222
+    ],
+    [
+     31.815,
+     35.205
+    ],
+    [
+     31.835,
+     35.192
+    ],
+    [
+     31.8475,
+     35.1847
+    ],
+    [
+     31.86,
+     35.16
+    ],
+    [
+     31.872,
+     35.138
+    ],
+    [
+     31.8856,
+     35.1133
+    ],
+    [
+     31.89,
+     35.1
+    ],
+    [
+     31.8932,
+     35.0838
+    ]
+   ]
+  },
+  {
+   "id": "r_ridge",
+   "he": "דרך ההר צפונה",
+   "en": "Ridge road north",
+   "path": [
+    [
+     31.7816,
+     35.23
+    ],
+    [
+     31.8,
+     35.229
+    ],
+    [
+     31.8236,
+     35.2312
+    ],
+    [
+     31.85,
+     35.226
+    ],
+    [
+     31.88,
+     35.222
+    ],
+    [
+     31.905,
+     35.218
+    ]
+   ]
+  },
+  {
+   "id": "r_scopus",
+   "he": "אל הר הצופים",
+   "en": "To Mount Scopus",
+   "path": [
+    [
+     31.7816,
+     35.23
+    ],
+    [
+     31.786,
+     35.238
+    ],
+    [
+     31.793,
+     35.244
+    ]
+   ]
+  },
+  {
+   "id": "r_jericho",
+   "he": "דרך יריחו",
+   "en": "Jericho road",
+   "path": [
+    [
+     31.779,
+     35.237
+    ],
+    [
+     31.776,
+     35.25
+    ],
+    [
+     31.771,
+     35.2615
+    ],
+    [
+     31.776,
+     35.285
+    ],
+    [
+     31.79,
+     35.31
+    ],
+    [
+     31.805,
+     35.33
+    ],
+    [
+     31.82,
+     35.343
+    ],
+    [
+     31.828,
+     35.37
+    ],
+    [
+     31.835,
+     35.395
+    ],
+    [
+     31.842,
+     35.415
+    ],
+    [
+     31.849,
+     35.433
+    ],
+    [
+     31.8712,
+     35.444
+    ]
+   ]
+  },
+  {
+   "id": "r_bethphage",
+   "he": "דרך בית פגי",
+   "en": "Bethphage path",
+   "path": [
+    [
+     31.7783,
+     35.2439
+    ],
+    [
+     31.786,
+     35.253
+    ],
+    [
+     31.776,
+     35.256
+    ],
+    [
+     31.771,
+     35.2615
+    ]
+   ]
+  },
+  {
+   "id": "r_bethlehem",
+   "he": "דרך בית לחם",
+   "en": "Bethlehem road",
+   "path": [
+    [
+     31.7765,
+     35.2275
+    ],
+    [
+     31.76,
+     35.222
+    ],
+    [
+     31.745,
+     35.216
+    ],
+    [
+     31.725,
+     35.205
+    ],
+    [
+     31.7044,
+     35.2077
+    ]
+   ]
+  },
+  {
+   "id": "r_herodium",
+   "he": "דרך הרודיון",
+   "en": "Herodium road",
+   "path": [
+    [
+     31.7044,
+     35.2077
+    ],
+    [
+     31.695,
+     35.22
+    ],
+    [
+     31.68,
+     35.232
+    ],
+    [
+     31.6656,
+     35.2419
+    ]
+   ]
+  },
+  {
+   "id": "r_pools",
+   "he": "אל בריכות שלמה",
+   "en": "To Solomon's Pools",
+   "path": [
+    [
+     31.7044,
+     35.2077
+    ],
+    [
+     31.7,
+     35.195
+    ],
+    [
+     31.6895,
+     35.169
+    ]
+   ]
+  },
+  {
+   "id": "r_ridge_s",
+   "he": "דרך ההר דרומה",
+   "en": "Ridge road south",
+   "path": [
+    [
+     31.7044,
+     35.2077
+    ],
+    [
+     31.672,
+     35.17
+    ],
+    [
+     31.64,
+     35.137
+    ],
+    [
+     31.6,
+     35.105
+    ],
+    [
+     31.57889,
+     35.09917
+    ],
+    [
+     31.5245,
+     35.11
+    ]
+   ]
+  },
+  {
+   "id": "r_ridge_n",
+   "he": "דרך ההר צפונה",
+   "en": "Ridge road north",
+   "path": [
+    [
+     31.905,
+     35.218
+    ],
+    [
+     31.92833,
+     35.23833
+    ],
+    [
+     31.96,
+     35.25
+    ],
+    [
+     32.0,
+     35.262
+    ],
+    [
+     32.07,
+     35.238
+    ],
+    [
+     32.12,
+     35.25
+    ],
+    [
+     32.17,
+     35.265
+    ],
+    [
+     32.219,
+     35.26
+    ],
+    [
+     32.245,
+     35.23
+    ],
+    [
+     32.276,
+     35.195
+    ]
+   ]
+  },
+  {
+   "id": "r_gophna",
+   "he": "אל גופנה",
+   "en": "To Gophna",
+   "path": [
+    [
+     31.92833,
+     35.23833
+    ],
+    [
+     31.96194,
+     35.21556
+    ]
+   ]
+  },
+  {
+   "id": "r_emmaus",
+   "he": "דרך אמאוס",
+   "en": "Emmaus road",
+   "path": [
+    [
+     31.7816,
+     35.23
+    ],
+    [
+     31.795,
+     35.163
+    ],
+    [
+     31.807,
+     35.108
+    ],
+    [
+     31.82,
+     35.05
+    ],
+    [
+     31.83917,
+     34.98944
+    ],
+    [
+     31.9,
+     34.94
+    ],
+    [
+     31.951,
+     34.895
+    ]
+   ]
+  },
+  {
+   "id": "r_bethhoron_w",
+   "he": "מבית חורון ללוד",
+   "en": "Beth Horon to Lydda",
+   "path": [
+    [
+     31.8932,
+     35.0838
+    ],
+    [
+     31.915,
+     35.04
+    ],
+    [
+     31.93,
+     35.015
+    ],
+    [
+     31.96778,
+     34.93361
+    ],
+    [
+     31.951,
+     34.895
+    ]
+   ]
+  },
+  {
+   "id": "r_antipatris",
+   "he": "מלוד לאנטיפטריס",
+   "en": "Lydda to Antipatris",
+   "path": [
+    [
+     31.951,
+     34.895
+    ],
+    [
+     32.03,
+     34.91
+    ],
+    [
+     32.105,
+     34.93
+    ]
+   ]
+  },
+  {
+   "id": "r_valley",
+   "he": "דרך הבקעה",
+   "en": "Jordan valley road",
+   "path": [
+    [
+     31.855,
+     35.442
+    ],
+    [
+     31.96611,
+     35.47167
+    ],
+    [
+     32.04,
+     35.44
+    ],
+    [
+     32.139,
+     35.439
+    ]
+   ]
+  },
+  {
+   "id": "r_engedi",
+   "he": "דרך ים המלח",
+   "en": "Dead Sea shore path",
+   "path": [
+    [
+     31.855,
+     35.442
+    ],
+    [
+     31.74083,
+     35.45861
+    ],
+    [
+     31.7144,
+     35.4533
+    ],
+    [
+     31.6,
+     35.44
+    ],
+    [
+     31.461,
+     35.388
+    ],
+    [
+     31.31556,
+     35.35389
+    ]
+   ]
+  },
+  {
+   "id": "r_acraba",
+   "he": "מיריחו לעקרבה ולשכם",
+   "en": "Jericho to Acraba and Shechem",
+   "path": [
+    [
+     31.855,
+     35.442
+    ],
+    [
+     31.95,
+     35.4
+    ],
+    [
+     32.05,
+     35.37
+    ],
+    [
+     32.12639,
+     35.34361
+    ],
+    [
+     32.18,
+     35.3
+    ],
+    [
+     32.219,
+     35.26
+    ]
+   ]
+  }
+ ],
+ "people": {
+  "judean": "יהודים",
+  "samaritan": "שומרונים",
+  "greek": "עיר יוונית/נוכרית",
+  "herodian": "בית הורדוס",
+  "idumean": "אדומים (מתייהדים)",
+  "roman": "רומאים"
+ }
+}

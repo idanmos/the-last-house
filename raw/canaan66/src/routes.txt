@@ -1,0 +1,35 @@
+coast|דרך הים, מסלול החוף|A|sidon,sarepta,tyre,scala,ecdippa,ptolemais,sycaminum,dora,caesarea,apollonia,joppa,jamnia,azotus,ascalon,gaza,raphia,rhinocorura|מסלול הצבאות בין מצרים לסוריה. ממנו צעד טיטוס בשנת 70 (מלחמת היהודים ד׳ 659–663).
+sidonberyt|דרך החוף הפיניקית|A|berytus,heldua,platana,porphyreon,sidon|אבני מיל משנת 56 מעידות על סלילת דרך אנטיוכיה־עכו, שנים ספורות לפני המרד.
+gallus|מסלול קסטיוס גאלוס, סתיו 66|A|ptolemais,caesarea,antipatris,lydda,bh_lower,bh_upper,gibeon,scopus,jerusalem|מלחמת היהודים ב׳ 499–555: ממנו עלה הלגיון ה־12 ובו נחל תבוסה בנסיגה.
+paul|קיסריה־אנטיפטריס־ירושלים|A|caesarea,antipatris,thamna,gophna,gibeah,jerusalem|קטע קיסריה־אנטיפטריס מתועד במעשי השליחים כ״ג. מסלולו בהר דרך תמנה וגופנה הוא שחזור.
+ridge|דרך ההר|A|jerusalem,gibeah,ramah,beeroth,gophna,lebonah,mabartha,sebaste,ginae|"דרך שלושה ימים" של עולי הרגל מהגליל דרך שומרון (חיי יוסף 269).
+ridgesouth|דרך ההר דרומה|A|jerusalem,bethlehem,pools,bethzur,halhul,mamre,hebron,beersheba|הדרך לאדום ולנגב.
+galpilgrim|גינאי־כסלות־ציפורי|B|ginae,jezreel,xaloth,nazareth,sepphoris|המשך דרך עולי הרגל אל הגליל.
+jericho|ירושלים־יריחו|A|jerusalem,bethany,adummim,cypros,jericho|18 מיל בקירוב. דרך הכוהנים ודרך השומרוני הטוב.
+rift|דרך בקעת הירדן|A|jericho,archelais,phasaelis,koreae,salim_d,scythopolis,sennabris,hammath,tiberias,magdala,capernaum,bethsaida|מסלול אספסיאנוס ועולי רגל שעקפו את שומרון.
+pereaway|יריחו־ליוויאס־פילדלפיה|A|jericho,bethabara,julias_l,esbus,philadelphia|המעבר מעל הירדן לפריאה ולדקפוליס.
+emmausroad|יפו־לוד־אמאוס־ירושלים|A|joppa,lydda,emmaus,hmezad,kiriath,motza,jerusalem|העלייה הדרומית מהחוף.
+shephela|ירושלים־בית גוברין־אשקלון|B|jerusalem,bethletepha,socho,bethgovrin,ascalon|הדרך לשפלה ולחוף הדרומי.
+hebronmarisa|חברון־אדוריים־בית גוברין־עזה|B|hebron,adora,bethgovrin,gaza|רוחב אדום.
+engedi|חברון־עין גדי|B|hebron,ziph,engedi,masada|מעלות המדבר אל ים המלח.
+iron|דרך הים, נחל עירון|A|antipatris,capharsaba,gitta,kefarotnai,nain,tabor,hittaya,magdala|הענף הפנימי לעבר דמשק. מסלול כללי.
+ptoltib|עכו־ציפורי־טבריה|B|ptolemais,chabulon,asochis,sepphoris,cana,arbela,tiberias|הדרך הראשית של הגליל התחתון.
+caesscyth|קיסריה־כפר עותנאי־סקיתופוליס|A|caesarea,kefarotnai,jezreel,scythopolis|נסללה כדרך רומית בשנת 69, הדרך הרומית המתוארכת הראשונה ביהודה. ב־66 הייתה מסלול לא סלול.
+sebcaes|קיסריה־נרבתא־סבסטי|B|caesarea,narbata,sebaste|מעלה השומרון.
+farah|שכם־קוריאי|B|mabartha,jacobwell,koreae|ואדי פרעה, עורק מסע אספסיאנוס ב־68 (מלחמת היהודים ד׳ 449).
+tyrecadasa|צור־קדש־פניאס־דמשק|A|tyre,cadasa,dan,paneas,damascus|מהים אל דמשק.
+galnorth|טבריה־גוש חלב־קדש|C|magdala,acchabaron,gischala,cadasa|מסלול הגליל העליון, משוער.
+gaulan|בית צידה־דמשק|B|bethsaida,seleucia,damascus|חציית הגולן, משוערת.
+decapolis1|סקיתופוליס־פחל־גרש־פילדלפיה|A|scythopolis,pella,gerasa,philadelphia|עמוד השדרה של הדקפוליס.
+decapolis2|סקיתופוליס־גדר־אדרעי־בוצרה|A|scythopolis,emmatha,gadara,abila_d,adraa,bostra,salkhad|הדרך לחורן.
+hipposnaveh|סוסיתא־נוה־דמשק|B|hippos,apheka,naveh,damascus|דרך הבבלים והעולים מבשן.
+bashan|אדרעי־הטרכון־קנת|C|adraa,zorava,sakkaia,canatha,seia,bostra|דרכי הר חורן, משוערות.
+hauran|דמשק־פינה־בוצרה|B|damascus,phaena,soada,bostra|לאורך שולי הטרכון.
+kingsroad|דרך המלך|A|damascus,naveh,adraa,gerasa,philadelphia,esbus,madaba,dibon,lehun,rabbathmoba,characmoba,dhatras,dharih,thornia,gaia,udhruh,zadagatta,hawara,aila|ציר הנבטים. טריאנוס יסלול אותו כדרך רומית רק ב־111–114.
+incense|דרך הבשמים פטרה־עזה|A|petra,madkhur,moyat,qazra,neqarot,saharonim,mahmal,oboda,elusa,gaza,gazaport|שיירות הלבונה והמור של הנבטים.
+ailagaza|אילה־קדש־ניצנה־עזה|B|aila,kadesh,nessana,rehovot_n,elusa|"אלף מאתיים ושישים ריס" מאילה לעזה (סטרבון 16.2.30).
+mampsisroad|חברון־ממשית־צוער|B|hebron,malatha,mampsis,zoara,characmoba|מיהודה לדרום ים המלח ולמואב.
+obodamampsis|עבדת־ממשית|B|oboda,mampsis|קישור נגבי.
+damabila|דמשק־אבילה־כלקיס־ביירות|A|damascus,abila_lys,chalcis,berytus|חציית הלבנון.
+machaerusroad|ליוויאס־מכוור|B|julias_l,nebo,machaerus,callirhoe|רכס פריאה הדרומי.
+gileadnorth|אדם־עמתו־פחל|B|jericho,bethennabris,adam,succoth,amathus,pella|הגדה המזרחית של הירדן.

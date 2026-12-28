@@ -1,0 +1,21 @@
+--- a/src/engine/sites/site.js
++++ b/src/engine/sites/site.js
+@@ -61,11 +61,13 @@
+         for (let i = 0; i < 6; i++) add(new THREE.CylinderGeometry(0.7, 0.8, 12, 10), cx - 9, y0 + 10, cz - 7.5 + i * 3, C.lime);
+         const roof = new THREE.CylinderGeometry(13.5, 13.5, 24, 3); roof.rotateX(Math.PI / 2); roof.rotateZ(Math.PI / 2); roof.scale(0.42, 1, 1); add(roof, cx, y0 + 18.5, cz, C.tile);
+       } else if (site.id === 'machpelah' || site.id === 'mamre') { // Herodian enclosure of drafted ashlars
+-        const big = site.id === 'machpelah', W = big ? 59 : 65, D = big ? 34 : 50, Hh = big ? 12 : 4; wallRect(cx, cz, W, D, Hh, C.ashlar, y0 - 0.5);
+-        if (big) { // the upper course with flat pilasters, 16 on each long side and 8 on each short side, as on the standing walls
+-          for (let k = 0; k < 16; k++) for (const sd of [-1, 1]) add(stoneBox(1.1, 4.4, 0.35), cx - W / 2 + 2 + k * (W - 4) / 15, y0 + 9.3, cz + sd * (D / 2 + 1.15), C.ashlar);
+-          for (let k = 0; k < 8; k++) for (const sd of [-1, 1]) add(stoneBox(0.35, 4.4, 1.1), cx + sd * (W / 2 + 1.15), y0 + 9.3, cz - D / 2 + 2 + k * (D - 4) / 7, C.ashlar);
+-          for (const sd of [-1, 1]) { add(stoneBox(W + 2.8, 0.5, 0.6), cx, y0 + 11.8, cz + sd * (D / 2 + 1.1), C.ashlar); add(stoneBox(0.6, 0.5, D + 2.8), cx + sd * (W / 2 + 1.1), y0 + 11.8, cz, C.ashlar); } }
++        const big = site.id === 'machpelah', W = big ? 31 : 65, D = big ? 56.4 : 50, Hh = big ? 18.6 : 4; wallRect(cx, cz, W, D, Hh, C.ashlar, y0 - 0.5); // Machpelah: the core inside the stones of the kit
++        if (big) { // the wall as it stands (mon3.py of the town kit): plain courses below, above them sixteen flat pilasters on a long side and eight on a short one. No gate of that time is known
++          const A = 29.65, B = 16.95, y = y0 + 6, list = [], put = (k, n, e, r, a = 1) => list.push({ k, x: cx + n, y, z: cz + e, r, a }), h = Math.PI / 2;
++          for (let i = 0; i < 16; i++) { const e = -A + 3.65 + 3.25 * (i + 0.5); put('mt7_t1', -B, e, h); put('mt7_t1', B, e, -h); }
++          const L = (2 * B - 7.3) / 8; for (let i = 0; i < 8; i++) { const n = -B + 3.65 + L * (i + 0.5); put('mt7_t1', n, -A, 0, L / 3.25); put('mt7_t1', n, A, Math.PI, L / 3.25); }
++          put('mt7_t2', -B, A, h); put('mt7_t2', B, -A, -h); put('mt7_t2', -B, -A, 0); put('mt7_t2', B, A, Math.PI);
++          if (window.__townKit) __townKit.place(site.id, list); }
+       } else { // Jacob's well below Mount Gerizim: a deep shaft with a stone curb and its cover stone, troughs, a paved apron
+         const g = H(cx, cz) ?? y0, pv = stoneBox(9, 1.2, 9); pv.userData.box = null; add(pv, cx, g - 0.55, cz, [0.7, 0.65, 0.56]);
+         add(new THREE.CylinderGeometry(1.25, 1.3, 0.75, 22, 1, true), cx, g + 0.37, cz, C.field); curCols.push({ t: 'c', x: cx, z: cz, r: 1.25 });

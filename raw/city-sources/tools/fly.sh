@@ -1,0 +1,4 @@
+#!/bin/bash
+# fly.sh port id out n,e,up tn,te,tup : a picture from the air, metres from the town's middle, heights above the ground there
+cd ~/w; bash go.sh $1 "(()=>{const s=window.__landSites.find(v=>v.id==='$2'),X=6+(s.lat-31.7781)*111000,Z=25+(s.lon-35.2354)*94370,R=window.__regions,g=(a,b)=>R.heightAt(a,b)??0,A=[$4],B=[$5],a=[X+A[0],Z+A[1]],b=[X+B[0],Z+B[1]];window.__flyTo=[a[0],g(...a)+A[2],a[1],b[0],g(...b)+B[2],b[1]];if(!window.__flyOn){window.__flyOn=1;(window.__frameFX||=[]).unshift((t,c)=>{const f=window.__flyTo;if(f){window.__lodAt&&window.__lodAt.set(f[0],f[1],f[2]);c.position.set(f[0],f[1],f[2]);c.lookAt(f[3],f[4],f[5]);c.far=6000;c.updateProjectionMatrix();c.updateMatrixWorld(true)}})}return [window.__townKit.stats,window.__flyTo.map(Math.round)]})()"
+sleep ${W:-8}; bash go.sh $1 "[window.__townKit.stats,window.__threeEng.renderer.info.render.triangles]"; bash go.sh $1 @/root/w/s/$3.png

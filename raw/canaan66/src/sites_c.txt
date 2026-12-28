@@ -1,0 +1,94 @@
+# --- Decapolis
+scythopolis|סקיתופוליס (בית שאן)|Skythopolis|P678378|de.scythopolis|G|city|1|A|=B2.466,B3.446,V26;P:Scythopolim;S:Σκυθοπολ;M@Mishnah Avodah Zarah 1:4~בית שאן|העיר הגדולה בדקפוליס והיחידה ממערב לירדן. ב־66 נטבחו בה אלפי יהודים.
+sennabris|צינברי|Sennabris|P678386|de.scythopolis|M|village|4|A|=B3.447,B4.455|תחנה על הדרך מסקיתופוליס לטבריה.
+salim_d|שלם וענון|Salim, Ainon|P678368|de.scythopolis|M|village|4|B|N:Αινων|"מים רבים היו שם", לפי יוחנן ג׳ כ״ג.
+rehob|רחוב|Roob|P678363|de.scythopolis|M|village|4|A|X:אונומסטיקון של אוסביוס|כפר בבקעת בית שאן.
+pella|פחל (פלה)|Pella|P678326|de.pella|G|city|1|A|=B2.458,B3.46;P:Pellam|עיר עשירת מים. לפי אוסביוס, נוצרי ירושלים נמלטו לכאן.
+gerasa|גרש|Gerasa|P678158|de.gerasa|G|city|1|A|=B2.458,B2.480;P:Garasam;N:Γερασην|עיר על נחל הזהב. תושביה ליוו את היהודים בבטחה ב־66. רוב ההדר שנראה היום מאוחר.
+gadara|גדר|Gadara|P678142|de.gadara|G|city|1|A|=B2.459,B2.478,V42;P:Gadara;N:Γαδαρην;S:Γαδαρ;X:משנה, ראש השנה א, ז (שזפר ראש גדר)|עיר פילוסופים מעל הירמוך.
+emmatha|חמת גדר|Amatha|P678131|de.gadara|G|bath|3|A|S:Γαδαρ|מעיינות חמים מתחת לגדר. מתחם המרחצאות המפואר נבנה מאוחר יותר.
+hippos|סוסיתא|Hippos|P678185|de.hippos|G|city|1|A|=B2.459,B2.478,V42;P@71|עיר על הר מעל הכינרת, אויבת טבריה.
+gergesa|כורסי|Gergesa|P678093|de.hippos|M|village|4|B|N:Γαδαρην|כפר חוף, מסורת נס החזירים.
+apheka|אפק|Apheka|P678021|de.hippos|M|village|4|A|=A8.381|כפר על הדרך לדמשק.
+aqabia|כפר עקביה|—|P678229|de.hippos|M|village|4|A|X:תלמוד|כפר חוף מזרח הכינרת.
+abila_d|אבילה של הדקפוליס|Abila|P677992|de.abila|G|city|2|A|X:כתובות ומטבעות, פולמי|עיר כרם מצפון לאירביד.
+dium|דיון|Dion|32.746,36.013|de.dium|G|city|2|C|=A14.75,A13.393;P:Dion|תל אל־אשערי הוא הזיהוי המקובל, לא מוכח.
+raphana|רפנה|Raphana|P678360|de.raphana|G|town|2|B|P:Rhaphan|עיר דקפוליס לפי פליניוס, אולי רפון של המכבים.
+canatha|קנת|Kanatha|P678082|de.canatha|G|city|1|A|=B1.366;P:Canatha|עיר הדקפוליס המזרחית ביותר, מובלעת בהר חורן.
+philadelphia|פילדלפיה (רבת עמון)|Philadelpheia|P697728|de.philadelphia|G|city|1|A|=B1.380,B2.458,B3.47;P:Philadelphi;S:Φιλαδελφ|עמאן. עיר דקפוליס על שפת המדבר.
+arbela_d|ארבלה|Arbela|P678028|de.dium|M|village|3|B|X:אונומסטיקון של אוסביוס|אירביד. יישוב כפרי בתקופה.
+gabe_d|גולן|Gaulane|P678149|ag.gaulanitis|M|village|3|B|J:Γαυλανη|סחם אל־ג׳ולאן. הכפר שנתן לחבל את שמו.
+damascus|דמשק|Damaskos|P678106|de.damascus|G|city|1|A|=B2.559,B2.561;P:Damascum;N:Δαμασκ;S@16.2.20|נמנתה בדקפוליס. ב־66 נטבחו בגימנסיון אלפי יהודים.
+# --- Phoenicia
+ptolemais|עכו (פטולמאיס)|Ptolemais|P678010|ph.ptolemais|G|city|1|A|=B2.477,B2.501,B3.38;P@75;N:Πτολεμαιδ;S@16.2.25;M:עכו|מושבה רומית מימי קלאודיוס. ראש הגשר לכל צבא רומי שבא מסוריה.
+sycaminum|שקמונה|Sykaminon|P678404|ph.ptolemais|G|town|3|A|J:Συκαμιν;P:Sycamin;S:Συκαμιν|עיר חוף קטנה למרגלות הכרמל.
+ecdippa|אכזיב|Ekdippa|P678128|ph.ptolemais|G|town|3|A|=B1.257;P:Ecdipp;M:כזיב|גבול ארץ ישראל לעניין מצוות התלויות בארץ.
+scala|סולמה של צור|Klimax Tyrion|P678255|ph.ptolemais|P|pass|3|A|=B2.188|מצוקי ראש הנקרה, השער לפיניקיה.
+memnon|קבר ממנון וחולות הזכוכית|Memnoneion|32.905,35.085|ph.ptolemais|G|works|4|A|=B2.189;P:vitri|חול נחל הבלוס, חומר הגלם לזכוכית צידון.
+tyre|צור|Tyros|P678437|ph.tyre|P|city|1|A|=B2.459,B2.478;P:Tyros;N:Τυρ;S@16.2.23|עיר חופשית עשירת ארגמן. מטבעה הוא שקל המקדש.
+palaetyrus|צור העתיקה|Palaityros|P678323|ph.tyre|P|village|4|A|P:Palaetyro;S:Παλαιτυρ|מעיינות ראס אל־עין שהזינו את צור.
+cadasa|קדש|Kydissa|P678215|ph.tyre|P|town|2|A|=B2.459,B4.104|כפר צורי מבוצר, "תמיד באיבה עם הגלילים".
+kana_t|קנה של צור|Kana|P678219|ph.tyre|P|village|4|A|X:מקרא, יהושע י״ט כ״ח|כפר בהרי צור.
+sarepta|צרפת|Sarepta|P678374|ph.sidon|P|town|3|A|P:Sarepta;N:Σαρεπτ|עיירת קדרים וארגמן.
+ornithon|עיר הציפורים|Ornithon polis|P678000|ph.sidon|P|town|4|B|P:Ornithon;S:Ορνιθ|עיירה קטנה בין צור לצידון.
+sidon|צידון|Sidon|P678393|ph.sidon|P|city|1|A|=B2.479;P:Sidon;N:Σιδων;S@16.2.22|עיר הזכוכית. לא פגעה ביהודיה ב־66.
+eshmun|מקדש אשמון|Asklepiou alsos|P678014|ph.sidon|P|sanctuary|4|A|S:Ασκληπι|מקדש האל המרפא של צידון.
+porphyreon|פורפיריון|Porphyreon|P678338|ph.sidon|P|town|4|A|X:מסעות ימיים קדומים|כפר חוף מצפון לצידון.
+platana|פלטנה|Platane|P678336|ph.berytus|P|village|4|B|=B1.539|כפר צידוני, כאן הוחבאו בני הורדוס בזמן משפטם.
+heldua|חלדה|Heldua|P678177|ph.berytus|P|village|4|A|X:מסעות רומיים|תחנת חוף.
+berytus|ביירות|Berytos|P678060|ph.berytus|R|city|1|A|=B1.422,B2.504;P:Beryt;S@16.2.19|מושבה רומית של ותיקי לגיונות.
+balmarcod|מקדש בעל מרקד|—|P678047|ph.berytus|P|sanctuary|4|A|X:כתובות|מקדש "אדון המחולות" מעל ביירות.
+hermontemple|מקדש פסגת חרמון|—|33.4162,35.8571|ag.paneas|T|sanctuary|3|A|X:ארכאולוגיה וכתובת|קצר ענתר, מהמקדשים הגבוהים בעולם הרומי.
+chalcis|כלקיס שבלבנון|Chalkis|P678160|ch.chalcis|T|town|2|C|=B1.185,B2.217,B2.247|ממלכת כלקיס לשעבר. המיקום ליד ענג׳ר משוער.
+# --- Coast south
+ascalon|אשקלון|Askalon|P687839|co.ascalon|G|city|1|A|=B2.460,B2.477,B3.9;P:Ascalo;S:Ασκαλων;M:אשקלון|עיר חופשית. נשרפה בידי המורדים ב־66, והדפה את התקפתם אחר כך.
+gaza|עזה|Gaza|P687902|co.gaza|G|city|1|A|=B2.97,B2.460;P@68;N:Γαζαν;S@16.2.30|סוף דרך הבשמים. הותקפה ב־66.
+gazaport|נמל עזה|Gazaion limen|P687903|co.gaza|G|port|3|A|S:Γαζαιων|נמל הבשמים הנבטי.
+anthedon|אנתדון|Anthedon|P687826|co.gaza|G|port|2|A|=B2.460,B1.416;P:Anthedon|עיר חוף, נקראה גם אגריפיאס. נהרסה ב־66.
+raphia|רפיח|Raphia|P688015|co.raphia|G|town|2|A|=B4.662;P:Rhaphea;S:Ραφι|לפי יוספוס, כאן מתחילה סוריה.
+bitylion|ביתיליון|Bitylion|P687865|co.raphia|G|village|4|A|X:Pleiades, תקופה הלניסטית־רומית|תחנה על דרך החוף למצרים.
+rhinocorura|רינוקורורה|Rhinokoroura|31.131,33.798|co.raphia|G|town|2|A|=B4.662;P:Rhinocolura;S:Ρινοκολουρ|אל־עריש. גבול מצרים וסוריה.
+gerar|גרר|Gerara|P687907|co.gaza|M|village|4|B|X:אונומסטיקון של אוסביוס|תל הרור, כפר בגבול הנגב.
+# --- Nabataea
+petra|פטרה (רקם)|Petra|P697725|na.edom|N|city|1|A|=B1.125,B1.159;P:Petra;S:Πετρα;M@Mishnah Gittin 1:1~הרקם|בירת הנבטים בימי מליכו השני.
+gaia|גאיה|Gaia|30.322,35.479|na.edom|N|village|4|A|X:כתובות נבטיות|ואדי מוסא, הכפר בפתח הסיק.
+beidha|בידה|—|P525963321|na.edom|N|village|4|A|X:ארכאולוגיה|"פטרה הקטנה" וארמון יין נבטי.
+tannur|ח׳רבת א־תנור|—|P697687|na.edom|N|sanctuary|3|A|X:ארכאולוגיה, מקדש נבטי|מקדש פסגה לאלי הדגן והברק.
+dharih|ח׳רבת א־ד׳ריח|—|P697683|na.edom|N|sanctuary|4|A|X:ארכאולוגיה|כפר ומקדש דרכים על דרך המלך.
+thornia|תוונה|Thana|P697754|na.edom|N|town|4|A|X:Pleiades|עיירת דרכים נבטית.
+phaino|פונון|Phaino|P697726|na.edom|N|works|3|A|X:ארכאולוגיה|מכרות הנחושת בפינאן.
+udhruh|אדרוח|Adrou|P697625|na.edom|N|town|4|A|X:ארכאולוגיה|יישוב נבטי. המחנה הרומי מאוחר.
+zadagatta|צדקתא|Zadagatta|P697769|na.edom|N|town|4|A|X:Pleiades|תחנה על דרך המלך.
+sabra|סברה|—|P697750|na.edom|N|village|4|A|X:ארכאולוגיה|פרבר של פטרה עם תאטרון ועיבוד מתכת.
+madkhur|ביר מד׳כור|—|P697644|na.edom|N|station|4|A|X:ארכאולוגיה|תחנת שיירות במדבר ממערב לפטרה.
+hawara|חוורה|Auara|P746716|na.hisma|N|town|2|A|X:כתובות, פולמי|חומימה. עיר מדבר עם אמת מים באורך כ־27 ק״מ.
+ramm|מקדש ואדי רם|Iram|P32144466|na.hisma|N|sanctuary|3|A|X:כתובות נבטיות|מקדש אללאת מתחת לצוקים.
+aila|אילה|Aila|P746700|na.hisma|N|port|1|A|=A8.163;P:Aelan;S:Αιλαν|נמל הנבטים בים סוף.
+timna|תמנע|—|P746825|na.hisma|N|works|4|A|X:ארכאולוגיה|מכרות נחושת, פעילות מועטה בתקופה.
+characmoba|כרך מואב|Charakmoba|P697648|na.moab|N|town|2|A|X:פולמי|עיירה על מצוק.
+rabbathmoba|רבת מואב|Rabbathmoba|P697632|na.moab|N|town|2|A|X:פולמי, מסמכי מערת האיגרות|העיר הראשית במואב.
+dibon|דיבון|Dibon|P697654|na.moab|N|village|3|A|X:ארכאולוגיה, מקדש נבטי|כפר ומקדש נבטי.
+aroer_m|ערוער שעל הארנון|Aroer|P697635|na.moab|N|village|4|A|X:מקרא, דברים ב׳ ל״ו|עמדה מעל קניון הארנון.
+lehun|להון|—|P697695|na.moab|N|sanctuary|4|A|X:ארכאולוגיה, מקדש נבטי קטן|על שפת הארנון.
+madaba|מידבא|Medaba|P697701|na.moab|N|town|2|A|=B1.63;=A13.397|עיירה מעורבת בגבול פריאה. מפת הפסיפס תיוצר כאן רק במאה השישית.
+samaga|סמגה|Samaga|31.785,35.880|na.moab|N|village|4|C|=B1.63|מכיבושי הורקנוס, מזוהה עם א־סאמק.
+zoara|צוער|Zoara|P697768|na.moab|N|town|2|A|=B4.482;=A14.18|נווה תמרים בדרום ים המלח.
+dhatras|ד׳את ראס|—|P697653|na.moab|N|sanctuary|4|A|X:ארכאולוגיה|מקדש נבטי על הרמה.
+elusa|חלוצה|Elousa|P687890|na.negev|N|town|2|A|=A14.18;X:פולמי, כתובת נבטית|העיר הראשית בנגב הנבטי.
+oboda|עבדת|Oboda|P687887|na.negev|N|town|2|A|X:כתובות נבטיות, פולמי|מקדש עבדת המלך האל ותחנת שיירות.
+nessana|ניצנה|Nessana|P687988|na.negev|N|town|3|A|X:ארכאולוגיה|תחנה נבטית על הדרך לסיני.
+sobata|שבטה|Sobata|P688030|na.negev|N|village|4|A|X:ארכאולוגיה|כפר נבטי ראשוני. הבתים הנראים היום ביזנטיים.
+mampsis|ממשית|Mampsis|P687963|na.negev|N|town|3|A|X:ארכאולוגיה, פולמי|תחנה נבטית על הדרך לערבה.
+rehovot_n|רחובות בנגב|—|31.020,34.565|na.negev|N|village|4|A|X:ארכאולוגיה|יישוב נבטי שיגדל בתקופה הביזנטית.
+moyat|מואה|Moa|P687936|na.negev|N|station|3|A|X:ארכאולוגיה, תחנה עם ארמון דרכים|תחנת הבשמים שעל הערבה, בין פטרה לעזה.
+qazra|מצד קצרה|—|P687921|na.negev|N|station|4|A|X:ארכאולוגיה|מצודת דרך הבשמים.
+neqarot|מצד נקרות|—|P687973|na.negev|N|station|4|A|X:ארכאולוגיה|מצודת דרך הבשמים.
+mahmal|מצד מעלה מחמל|—|P687972|na.negev|N|station|4|A|X:ארכאולוגיה|מצודה בראש העלייה ממכתש רמון.
+saharonim|מצד סהרונים|—|30.607,34.930|na.negev|N|station|4|A|X:ארכאולוגיה|חאן נבטי בלב מכתש רמון.
+kadesh|קדש ברנע|Kadesh|P687868|na.negev|N|spring|3|A|X:מקרא, במדבר ל״ד ד׳|מעיינות. נקודת הגבול הדרומי של ארץ כנען במקרא.
+lysa|ליסה|Lysa|P687954|na.negev|N|station|4|C|X:Pleiades|תחנה על דרך אילה־עזה.
+bostra|בוצרה|Bostra|P678073|na.hauran|N|city|1|A|X:ארכאולוגיה, כתובות נבטיות|מרכז צפוני גדל והולך של הממלכה הנבטית. בירת פרובינקיה ערביה מ־106.
+salkhad|סלכד|Salcha|P240121542|na.hauran|N|town|3|A|X:כתובות נבטיות, מקדש אללאת|על לוע הר געש כבוי.
+adraa|אדרעי|Adraa|P678002|na.hauran|N|town|2|A|X:אונומסטיקון של אוסביוס, מטבעות מאוחרים|דרעא, צומת דרכים.
+jimal|אום אל־ג׳ימאל|—|P678439|na.hauran|N|village|3|A|X:ארכאולוגיה, כתובות נבטיות|כפר בזלת.
+hebran|חברן|—|P678176|na.hauran|N|sanctuary|4|A|X:כתובת נבטית משנת 47|מקדש אללאת.

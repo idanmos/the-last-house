@@ -1,0 +1,43 @@
+{
+ "origin": {
+  "lat": 31.7781,
+  "lon": 35.2354,
+  "name": "Temple Mount"
+ },
+ "units": "metres; x east, z south, y up (height above sea level)",
+ "tile": {
+  "size_m": 1920.0,
+  "samples": 65,
+  "spacing_m": 30.0,
+  "encoding": "base64 little-endian int16, decimetres, row-major (rows = +z)",
+  "file": "tiles/{ix}_{iz}.txt",
+  "origin_of_tile": "(ix*size_m, iz*size_m) = sample [0,0]"
+ },
+ "ix": [
+  -19,
+  16
+ ],
+ "iz": [
+  -36,
+  30
+ ],
+ "overview": {
+  "file": "overview.txt",
+  "spacing_m": 240.0,
+  "cols": 289,
+  "rows": 537,
+  "x0": -36480.0,
+  "z0": -69120.0
+ },
+ "height_range_m": [
+  -427.3,
+  1018.7
+ ],
+ "tiles": 2412,
+ "source": "Copernicus DEM GLO-30 (DSM, opened 90 m + smoothed to remove modern buildings)",
+ "chunk": {
+  "tiles_per_side": 4,
+  "file": "chunks/{cx}_{cz}.json",
+  "key": "cx=floor(ix/4), cz=floor(iz/4); JSON object \"ix_iz\" -> tile base64"
+ }
+}

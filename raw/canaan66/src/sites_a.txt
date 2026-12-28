@@ -1,0 +1,147 @@
+# id|he|ancient|loc|unit|people|type|tier|cert|ev|note
+jerusalem|ירושלים|Hierosolyma|P687928|ju.orine|J|city|1|A|=B3.52,B3.54;P:Hierosolyma;N:Ιεροσολυμ|בירת היהודים ועיר המקדש. ראש אחת־עשרה הטופרכיות של יהודה, ו"טבור הארץ" בפי יוספוס. בקיץ 66 פרץ בה המרד.
+scopus|הר הצופים|Skopos|G:scopus|ju.orine|J|battle|3|A|=B2.528,B2.542,B5.67|כאן חנה קסטיוס גאלוס מול העיר בסתיו 66.
+bethphage|בית פגי|Bethphage|31.778,35.251|ju.orine|J|village|4|B|N:Βηθφαγη;M:בית פאגי|קצה תחום ירושלים לעניין קדשים, במורד המזרחי של הר הזיתים.
+bethany|בית עניה|Bethania|P156668177|ju.orine|J|village|3|A|N:Βηθανι|כפר על דרך יריחו, כשלושה קילומטרים מהעיר.
+gibeah|גבעת שאול|Gabath Saoul|P749935552|ju.orine|J|village|4|A|=B5.51|תל אל־פול, על דרך ההר צפונה. טיטוס חנה לידה בשנת 70.
+gibeon|גבעון|Gabao|P687900|ju.orine|J|village|3|A|=B2.516,B2.544|מחנה קסטיוס גאלוס, חמישים ריס מירושלים לפי יוספוס.
+ramah|הרמה|Rama|31.853,35.232|ju.orine|J|village|4|A|J:Αρμαθων|כפר על דרך ההר, א־ראם של היום.
+geba|גבע|Gabaa|G:geba|ju.orine|J|village|4|A|X:מקרא, שמואל א י״ד|ג׳בע. כפר בשולי המדבר מצפון לירושלים.
+anathoth|ענתות|Anathoth|31.811,35.263|ju.orine|J|village|4|A|J:Αναθωθ|עיר הכוהנים, עשרים ריס מירושלים לפי יוספוס.
+hizma|מחצבת כלי האבן בחזמה|—|31.835,35.262|ju.orine|J|works|4|A|X:ארכאולוגיה, מחצבה ובית מלאכה מהמאה הראשונה|מערת מחצבה שבה חרטו כלי אבן, שאינם מקבלים טומאה.
+beeroth|בארות|Beroth|31.905,35.218|ju.gophna|J|village|4|C|J:Βηρωθ|הזיהוי באל־בירה מקובל אך שנוי במחלוקת.
+motza|מוצא (אמאוס־קולוניה)|Ammaous|P687979|ju.orine|J|village|3|A|=B7.217;M@Mishnah Sukkah 4:5~מוצא|מכאן הביאו ערבות למקדש. אחרי 70 יושבו כאן 800 חיילים משוחררים.
+kiriath|קריית יערים|Kariathiareim|P687947|ju.orine|J|village|4|A|J:Καριαθιαρ|על הדרך מירושלים לשפלה.
+einkerem|עין כרם|—|P601633374|ju.orine|J|village|4|A|X:ארכאולוגיה, מקוואות וכבשני חרס מהמאה הראשונה|כפר חקלאי. הזיהוי עם בית הכרם אינו ודאי.
+bethhakerem|בית הכרם (רמת רחל)|Beth Hakkerem|P671109966|ju.orine|J|village|4|B|M@Mishnah Middot 3:4~בית כרם;M@Mishnah Niddah 2:7~בית כרם|יישוב עם מקוואות. מבקעת בית הכרם הביאו אבנים למזבח.
+bethar|ביתר|Bethther|P687851|ju.orine|J|village|3|A|X:ארכאולוגיה|כפר מימי הבית. יתפרסם רק במרד בר כוכבא.
+bethlehem|בית לחם|Bethleem|P687856|ju.orine|J|village|2|A|J:Βηθλεεμ;N:Βηθλεεμ|כפר על דרך חברון, סמוך לאמת המים לירושלים.
+pools|מעיינות עיטם ובריכות שלמה|Etam|P212723843|ju.orine|J|water|3|A|J:Ηταμ|מקור האמה התחתונה שהזינה את הר הבית. לפחות אחת הבריכות מימי הבית.
+adasa|אדסה|Adasa|31.845,35.213|ju.orine|J|village|4|C|=A12.408|כאן הביס יהודה המכבי את ניקנור.
+herodium|הרודיון|Herodeion|P687916|ju.herodium|J|palace|1|A|=B1.419,B3.55;P:Herodium|ארמון, מבצר וקבר הורדוס, ובירת טופרכיה. נפל לידי המורדים.
+tekoa|תקוע|Thekoa|P688041|ju.herodium|J|village|3|A|J:Θεκω;M:תקוע|כפר בספר המדבר, שממנו יצא המדבר בואך ים המלח.
+netofa|נטופה|Netopha|31.67,35.23|ju.herodium|J|village|4|C|X:מקרא, עזרא ב׳ כ״ב|ח׳רבת בד פלוח, זיהוי מקובל אך לא מוכח.
+bzechariah|בית זכריה|Bethzacharia|31.662,35.122|ju.herodium|J|village|4|A|=B1.41|שדה הקרב שבו נפל אלעזר המכבי תחת הפיל.
+jericho|יריחו|Hierichous|31.857,35.450|ju.jericho|J|town|1|A|=B3.55,B4.459;P:Hiericunt;M@Mishnah Pesachim 4:8~יריחו;N@לוקס 19:1|עיר גנים, דקלים ואפרסמון. בירת טופרכיה ומושב כוהנים.
+jericho_pal|ארמונות החורף|—|G:jericho_pal|ju.jericho|J|palace|3|A|=B1.407|טולול אבו אל־עלאיק, על שתי גדות ואדי קלט. שלושה ארמונות של הורדוס.
+jericho_hip|היפודרום יריחו|—|P230339672|ju.jericho|J|monument|4|A|=B1.659|תל א־סמראת. מסלול מרוצים, תאטרון ומבנה מוגבה.
+cypros|קיפרוס|Kypros|P687949|ju.jericho|J|fort|3|A|=B1.417,B2.484|המורדים כבשו את המבצר בקיץ 66 והרסו את חומותיו.
+dok|דוק|Dok|P687884|ju.jericho|J|fort|4|A|=B1.56|מצודה מעל יריחו, על הר הקרנטל. כאן נרצח שמעון התרסי.
+naaran|נערן|Neara|P687981|ju.jericho|J|village|4|A|J:Νεαρα|מחצית מי הכפר הוסטו להשקות את דקלי ארכלאוס.
+archelais|ארכלאיס|Archelais|P687831|ju.jericho|J|village|3|A|J:Αρχελαιδ|כפר שייסד ארכלאוס בתוך מטעי תמרים.
+phasaelis|פצאליס|Phasaelis|P688003|ju.jericho|J|village|3|A|J:Φασαηλιδ|נוסד בידי הורדוס. עבר לשלומית, לליוויה ואז לקיסרים כנחלת תמרים.
+adummim|מעלה אדומים|Adummim|P687961|ju.jericho|J|station|4|A|X:מקרא, יהושע ט״ו ז׳|תחנה במעלה המדברי בין יריחו לירושלים, דרך מועדת לשודדים.
+qumran|קומראן|—|P688011|ju.jericho|J|settlement|2|A|P:Esseni|יישוב כת, לרוב מזוהה עם האיסיים של פליניוס. חרב בשנת 68.
+feshkha|עין פשחה|—|G:feshkha|ju.jericho|J|settlement|4|A|X:ארכאולוגיה|מבנה משק ומתקני ייצור ליד המעיינות, קשור לקומראן.
+hyrcania|הורקניה|Hyrkania|G:hyrcania|ju.jericho|J|fort|3|A|=B1.161,B1.364,B1.664|מבצר ובית כלא מדברי של הורדוס.
+rujmbahr|מעגן רוג׳ום אל־בחר|—|31.757,35.489|ju.jericho|J|port|4|B|X:ארכאולוגיה, מגדל ומזח חשמונאיים־הרודיאניים|מעגן בצפון ים המלח.
+mazin|מעגן ח׳רבת מזין|—|31.680,35.447|ju.jericho|J|port|4|B|X:ארכאולוגיה, מגדל ומעלון סירות|ליד שפך הקדרון לים המלח.
+hogla|בית חגלה|Bethagla|31.820,35.502|ju.jericho|J|village|4|B|X:מקרא, יהושע ט״ו ו׳|נווה ליד הירדן.
+acraba|עקרבה|Akrabbata|P687820|ju.acrabetta|J|town|2|A|=B2.235,B3.55;P:Acrabaten;M@Mishnah Maaser Sheni 5:2~עקרבת|בירת הטופרכיה הצפונית של יהודה. ב־66 פעל בה שמעון בר גיורא.
+koreae|קוריאי|Koreai|P678260|ju.acrabetta|J|village|3|A|=B1.134,B4.449|הכניסה ליהודה למי שבא מצפון בבקעת הירדן.
+alexandrium|אלכסנדריון (סרטבה)|Alexandreion|P688023|ju.acrabetta|J|fort|2|A|J:Αλεξανδρειον;M:סרטבא|מבצר חשמונאי והרודיאני. ממנו השיאו משואות לקידוש החודש.
+anuath|אנואת בורקיוס|Anouathou Borkaios|P687825|ju.acrabetta|J|village|3|B|=B3.51|כפר הגבול בין יהודה לשומרון, גבולה הצפוני של יהודה.
+aruma|ארומה|Arouma|32.155,35.327|ju.acrabetta|J|village|4|B|X:מקרא, שופטים ט׳ מ״א|ראש הר מבוצר, שרידי ביצור חשמונאי.
+yanoah|ינוח|Ianoch|32.146,35.360|ju.acrabetta|J|village|4|B|X:מקרא, יהושע ט״ז ו׳|כפר בגבול המדבר.
+edumia|דומא|Edoma|32.058,35.366|ju.acrabetta|J|village|4|B|X:אונומסטיקון של אוסביוס|כפר בעקרבתין, על שפת הבקעה.
+gophna|גופנה|Gophna|P687910|ju.gophna|J|town|1|A|=B3.55,B6.115;P:Gophan|בירת הטופרכיה השנייה בחשיבותה ביהודה, מושב משפחות כוהנים.
+bethel|בית אל|Bethela|P260940008|ju.gophna|J|town|3|A|=B4.551|עיירה שאספסיאנוס יכבוש ב־69.
+ephraim|אפרים|Ephraim|P687896|ju.gophna|J|town|3|A|=B4.551;N:Εφραιμ|עיירה בספר המדבר, א־טייבה של היום.
+isana|ישנה|Isana|P687933|ju.gophna|J|village|4|A|J:Ισανα|כאן ניצח הורדוס את פפוס, מצביאו של אנטיגונוס.
+shiloh|שילה|Silo|P688028|ju.gophna|J|village|3|A|J:Σιλουν|מקום המשכן בימי השופטים, וכפר בימי הבית השני.
+lebonah|לבונה|Lebona|32.070,35.238|ju.gophna|J|village|4|A|X:מקרא, שופטים כ״א י״ט|כפר על דרך ההר, סמוך לגבול שומרון.
+michmash|מכמש|Machmas|P687957|ju.gophna|J|village|3|A|J:Μαχμα;M@Mishnah Menachot 8:1~מכמס|כפר שסולתו נחשבה מהמשובחות למקדש.
+rimmon_b|רימון|Remmon|31.932,35.300|ju.gophna|J|village|4|B|X:מקרא, שופטים כ׳ מ״ה|כפר על סלע בודד מול המדבר.
+bethrima|בית רימה|—|32.036,35.104|ju.gophna|J|village|4|A|M@Mishnah Menachot 8:6~בית רמה|מיינות המשובח שהובא לנסכים במקדש.
+zereda|צרידה|Sareda|32.043,35.092|ju.gophna|J|village|4|B|X:משנה, אבות א, ד (יוסי בן יועזר איש צרידה)|מולדתו של יוסי בן יועזר איש צרידה.
+karutim|קרותים|—|32.050,35.120|ju.gophna|J|village|4|C|M:קרותים|כפר יין לנסכי המקדש, מזוהה בקראות בני זיד.
+thamna|תמנה|Thamna|P688040|ju.thamna|J|town|2|A|=B2.567,B3.55;P:Thamnit|בירת טופרכיה. ב־66 הופקד עליה יוחנן האיסיי.
+arimathea|רמתיים|Arimathaia|P688014|ju.thamna|J|village|3|B|N:Αριμαθαι;J:Ραμαθ|מולדתו של יוסף הרמתי.
+bethlaban|בית לבן|—|32.035,35.036|ju.thamna|J|village|4|B|M:בית לבן|כפר יין לנסכי המקדש.
+modiin|מודיעין|Modeein|P687977|ju.lydda|J|village|2|B|=B1.36;M:מודיעים|מולדת החשמונאים ומקום קברי המשפחה. המשנה מונה אותה כגבול לעניין "דרך רחוקה" בפסח.
+umdan|אום אל־עומדאן|—|31.891,34.995|ju.lydda|J|village|4|A|X:ארכאולוגיה, בית כנסת מימי הבית השני|כפר עם בית כנסת. גם הוא הוצע כמקומה של מודיעין.
+kiryatsefer|ח׳רבת בד עיסא (קריית ספר)|—|31.931,35.043|ju.lydda|J|village|3|A|X:ארכאולוגיה, בית כנסת מהמאה הראשונה|כפר יהודי שנחפר כמעט כולו, עם בית כנסת קטן ובתי בד.
+lydda|לוד|Lydda|P687953|ju.lydda|J|town|1|A|=B2.515,B3.55;P:Lydd;N:Λυδδα;M:לוד|בירת טופרכיה ומרכז אריגה. קסטיוס שרף אותה בסוכות 66, כשתושביה עלו לרגל.
+hadid|חדיד|Adida|P687913|ju.lydda|J|town|3|A|=B4.486,A13.392;M:חדיד|עיירה מבוצרת על דרך ירושלים.
+ono|אונו|Ono|P687991|ju.lydda|J|village|3|A|M:אונו|"אונו גיא החרשים". המשנה מונה אותה בערי חומה קדומות.
+gimzo|גמזו|—|P687901|ju.lydda|J|village|4|A|X:מקרא, דברי הימים ב כ״ח|כפר בשפלת לוד.
+benebarak|בני ברק|Banebarak|P687847|ju.joppa|J|village|4|A|X:מקרא, יהושע י״ט מ״ה|כפר בעמק נחל איילון.
+bethdagon|בית דגון|Bethdagon|P687852|ju.joppa|J|village|4|B|X:מקרא, יהושע ט״ו מ״א|כפר על דרך יפו־לוד.
+nevallat|נבלט|Naballo|31.985,34.955|ju.lydda|J|village|4|A|X:מקרא, נחמיה י״א ל״ד|כפר מצפון־מזרח ללוד.
+gezer|גזר|Gazara|P687904|ju.emmaus|J|village|3|A|J:Γαζαρ|עיר חשמונאית מבוצרת שדעכה לאחוזה. כתובות "תחום גזר" חצובות סביבה.
+emmaus|אמאוס|Ammaous|P687891|ju.emmaus|J|town|1|A|=B3.55,B2.71;P:Emmaum;N:Εμμαου|בירת טופרכיה על פתח דרכי ירושלים. תקרא ניקופוליס רק במאה השלישית.
+bh_upper|בית חורון העליונה|Baithora|P687857|ju.emmaus|J|village|2|A|=B2.516,B2.546,B2.550|המעלה שבו הושמד הלגיון ה־12 בנסיגתו בחשוון 66.
+bh_lower|בית חורון התחתונה|Baithora kato|P687858|ju.emmaus|J|village|3|A|=B2.547,B2.550|כאן הסתתר קסטיוס לילה לפני הבריחה.
+selebi|שעלבים|Selebi|P688024|ju.emmaus|J|village|4|A|X:מקרא, מלכים א ד׳ ט׳|כפר בעמק איילון.
+aialon|איילון|Ailon|P687817|ju.emmaus|J|village|4|A|J:Ηλωμ|כפר מעל העמק.
+capharruta|כפר רות|Caphar Ruta|P687870|ju.emmaus|J|village|4|B|X:Pleiades, אתר מתועד משלהי התקופה הרומית|כפר בגבול תחום אמאוס ולוד.
+hmezad|תחנת הדרכים חורבת מצד|—|P687920|ju.emmaus|J|station|4|A|X:ארכאולוגיה, תחנה מהתקופות החשמונאית וההרודיאנית|על הדרך הדרומית מאמאוס לירושלים.
+aqed|מבצר עקד|—|P790144354|ju.emmaus|J|fort|4|A|X:ארכאולוגיה|מצודה מעל אמאוס, מזוהה עם ביצורי בכחידס.
+gedrus|קדרון|Kedron|P687905|ju.jamnia|M|village|4|A|X:ספר מקבים א ט״ו|כפר מבוצר בנחל שורק.
+bethletepha|בית לתפה|Bethletepha|P687855|ju.pelle|J|town|2|B|=B4.445;P:Betholeptephen|בירת טופרכיה. בכתבי היד של יוספוס היא מופיעה גם כ"פלה".
+bethshemesh|בית שמש|Bethsames|P432223402|ju.pelle|J|village|4|A|X:ארכאולוגיה|כפר ובית כנסת מהמאה הראשונה ליד התל.
+capharzacharia|כפר זכריה|Caphar Zacharia|P687871|ju.pelle|J|village|4|B|X:ארכאולוגיה|ח׳רבת זכריה בשפלה. לפי מסורת מאוחרת, קבר זכריה.
+socho|שוכה|Socho|P688033|ju.pelle|J|village|4|A|J:Σωκ;M@Pirkei Avot 1:3~סוכו|מולדת אנטיגנוס איש סוכו.
+adullam|עדולם|Odollam|P687809|ju.pelle|J|village|4|A|J:Οδολλαμ|כפר בשפלה העליונה.
+ethri|חורבת עתרי|Kaphar Ethra|31.659,34.977|ju.pelle|J|village|3|A|X:ארכאולוגיה|כפר יהודי שנחפר, חרב ב־69 ושוב בימי בר כוכבא.
+joppa|יפו|Ioppe|P687931|ju.joppa|J|port|1|A|=B2.507,B3.51,B3.56;P@69;N:Ιοππ;S:Ιοπη;M:יפו|נמל היהודים. קסטיוס החריב אותה בסתיו 66, והמורדים שבו אליה.
+antipatris|אנטיפטריס|Antipatris|P687996|ju.joppa|M|city|1|A|=B1.417,B2.513,B2.554;N:Αντιπατριδ;M:אנטיפטרס|עיר שהקים הורדוס על מקורות הירקון, על צומת דרך החוף.
+aphek|מגדל אפק|Pyrgos Aphekou|P687828|ju.joppa|J|fort|4|A|=B2.513|כוח יהודי התרכז כאן ב־66 והתפזר לפני קסטיוס.
+capharsaba|כפר סבא|Chabarsaba|P678223|ju.joppa|J|village|3|A|=A16.142|הכפר בפתח השרון שעל אדמתו או סמוך לו נבנתה אנטיפטריס.
+azor|אזור|Azor|P977603752|ju.joppa|J|village|4|A|X:ארכאולוגיה|כפר על דרך יפו.
+jamnia|יבנה|Iamneia|P687925|ju.jamnia|M|town|1|A|=B3.56,B4.130;P@68;S:Ιαμνεια;M:יבנה|עיירה של יהודים ונכרים בנחלת הקיסר. אחרי 70 מושב הסנהדרין.
+jamniaport|יבנה־ים|Iamneia Paralios|P687926|ju.jamnia|M|port|3|A|P@68|נמל יבנה.
+azotus|אשדוד|Azotos|P687838|ju.jamnia|M|town|2|A|=B4.130;P:Azotos;N:Αζωτ;S@16.2.29|עיירה מעורבת בנחלת הקיסר יחד עם יבנה.
+azotusport|אשדוד־ים|Azotos Paralios|P687843|ju.jamnia|M|port|4|A|X:ארכאולוגיה|נמל אשדוד.
+ekron|עקרון|Akkaron|P687888|ju.jamnia|J|village|4|A|J:Ακκαρων|כפר דל במקום העיר הפלשתית הגדולה.
+engedi|עין גדי|Engaddai|P687893|ju.engedi|J|town|1|A|=B3.55,B4.402;P:Engada|בירת טופרכיה, נווה אפרסמון ותמרים. הסיקריים יבזזו אותה בפסח 68.
+masada|מצדה|Masada|P687968|ju.engedi|J|fort|1|A|=B2.408,B2.433,B7.280;P:Masada;S:Μοασαδ|מבצר ההורדוס. המורדים כבשו אותו בקיץ 66 מידי חיל מצב רומי.
+enboqeq|עין בוקק|—|P687892|ju.engedi|J|works|4|A|X:ארכאולוגיה, בית מלאכה מימי הבית השני|בית מלאכה לבשמים ותרופות. המצודה שליד מאוחרת.
+hebron|חברון|Chebron|P687915|id.idumaea|I|town|1|A|=B4.529,B4.530,B4.554|עיר ההר של אדום. במערת המכפלה חומת הענק של הורדוס.
+mamre|אלוני ממרא|Terebinthos|31.5565,35.1055|id.idumaea|I|sanctuary|3|A|=B4.533|מתחם מקודש סביב אלה עתיקה, שישה ריס מחברון. בנייה בסגנון הרודיאני.
+marisa|מרשה|Marisa|P687966|id.idumaea|I|ruin|3|A|=B1.269;J:Μαρισ|בירת אדום ההלניסטית, חרבה בידי הפרתים בשנת 40 לפנה״ס.
+bethgovrin|בית גוברין|Betabris|P687854|id.idumaea|I|town|2|A|=B4.447|כפר גדול ב"אמצע אדום" לפי יוספוס. אלאותרופוליס תיקרא רק מ־200 לספירה.
+adora|אדוריים|Adora|P687810|id.idumaea|I|town|3|A|J:Αδωρ|מערי אדום הראשיות שגייר יוחנן הורקנוס.
+bethzur|בית צור|Bethsoura|P687859|id.idumaea|I|village|4|A|J:Βεθσουρ|מבצר הגבול החשמונאי מול אדום. בתקופתנו ננטש ברובו לטובת הכפר שלידו.
+halhul|חלחול|Alouros|G:halhul|id.idumaea|I|village|3|A|=B4.522|כפר שבו חנו האדומים מול שמעון בר גיורא.
+ziph|זיף|Ziph|P688047|id.idumaea|I|village|4|A|J:Ζιφ|כפר בגבול המדבר.
+carmel_j|כרמל|Karmela|P687875|id.idumaea|I|village|4|A|X:מקרא, שמואל א כ״ה|כפר בדרום הר חברון.
+maon|מעון|Maon|P687965|id.idumaea|I|village|4|A|X:מקרא, שמואל א כ״ה|כפר בדרום הר חברון.
+yatta|יוטה|Ietta|P687930|id.idumaea|I|village|4|A|X:מקרא, יהושע ט״ו נ״ה|כפר גדול בדרום הר חברון.
+eshtemoa|אשתמוע|Eshthemoa|P687897|id.idumaea|I|village|4|A|X:מקרא, יהושע כ״א י״ד|כפר בדרום הר חברון.
+kefaraziz|כפר עזיז|Caphar Aziz|31.424,35.100|id.idumaea|J|village|4|B|M:כפר עזיז|"סמוך לאדום". כאן ישב רבי ישמעאל.
+baricha|כפר בריכה|Caphar Baricha|P687869|id.idumaea|I|village|4|A|X:מסורת נוצרית מהמאה הרביעית|בני נעים, משקיף אל המדבר.
+duma|דומה|Douma|P687885|id.idumaea|I|village|4|A|X:מקרא, יהושע ט״ו נ״ב|כפר בדרום־מערב הר חברון.
+rimmon_i|עין רימון|Eremmon|P687895|id.idumaea|J|village|4|A|X:מקרא, נחמיה י״א כ״ט|כפר בשפלה הדרומית.
+beersheba|באר שבע|Bersabe|P687846|id.idumaea|I|village|2|A|=A1.212|מבצר קטן ויישוב מסביב. גבולה הדרומי של הארץ המיושבת.
+malatha|מולדה|Malatha|P687960|id.idumaea|I|fort|3|A|J:Μαλαθ|מגדל באדום שאליו פרש אגריפס הראשון במצוקתו.
+arad|ערד|Arad|P87764825|id.idumaea|I|fort|4|A|X:ארכאולוגיה, מגדל ותחנה|תל ערד, עמדת שמירה על הדרך.
+ira|תל עירא|—|P222980477|id.idumaea|I|village|4|A|X:ארכאולוגיה|יישוב קטן בבקעת באר שבע.
+aroer_n|ערוער|Aroer|P687834|id.idumaea|I|fort|4|A|X:ארכאולוגיה|מצודה הרודיאנית על הדרך הנבטית.
+# --- Samaria
+sebaste|סבסטי|Sebaste|P678370|sa.sebaste|G|city|1|A|=B1.403,B2.460;P:Sebaste;S:Σεβαστ|עירו ההלניסטית־רומית של הורדוס, עם מקדש אוגוסטוס ובני חיילים משוחררים. הותקפה ונשרפה ב־66.
+mabartha|מברתא|Mabartha|P678301|sa.samaria|S|village|2|A|=B4.449;P:Mamortha|כפר במעבר שבין גריזים לעיבל. ניאפוליס תיווסד כאן רק ב־72.
+shechem|שכם העתיקה|Sikima|P678403|sa.samaria|S|ruin|3|A|J:Σικιμ|תל בלאטה, חרבה מאז יוחנן הורקנוס. לידה כפרים שומרוניים.
+gerizim|הר גריזים|Garizein|P678147|sa.samaria|S|sanctuary|1|A|=B3.307,B1.63;P:Argaris;N@יוחנן 4:20;M@Mishnah Sotah 7:5~גרזים|ההר הקדוש לשומרונים. המקדש חרב מאז 111 לפנה״ס בערך, אך ההר נותר מוקד עלייה לרגל.
+ebal|הר עיבל|Gaibal|P296331453|sa.samaria|S|mount|3|A|=A5.69;M@Mishnah Sotah 7:5~עיבל|ההר שממול לגריזים.
+sychar|סוכר|Sychar|G:sychar|sa.samaria|S|village|3|B|N:Συχαρ;M@Mishnah Menachot 10:2~עין סוכר|כפר שומרוני, מקובל לזהותו בעסכר.
+jacobwell|באר יעקב|—|G:jacobswell|sa.samaria|S|water|3|A|N:πηγη του Ιακωβ|באר עמוקה למרגלות גריזים.
+ginae|גינאי|Ginaia|P678163|sa.samaria|S|town|2|A|=B2.232,B3.48|ג׳נין. גבולה הצפוני של שומרון. כאן נרצחו עולי רגל גליליים בשנת 52.
+arus|ארוס|Arous|P687835|sa.samaria|S|village|4|B|=B2.69|הכפר של תלמי, חברו של הורדוס. נשרף בידי הנבטים שבצבא ורוס.
+thena|תאנת שילה|Thena|P678428|sa.samaria|S|village|4|A|X:מקרא, יהושע ט״ז ו׳|כפר במזרח השומרון.
+gitta|גת|Gitta|P678161|sa.samaria|S|village|4|A|X:יוסטינוס מרטיר, אפולוגיה א 26|מולדתו של שמעון המאגוס.
+kapparetaia|כפרתיה|Kapparetaia|P687938|sa.samaria|S|village|4|A|X:יוסטינוס מרטיר, אפולוגיה א 26|מולדתו של מנדרוס השומרוני.
+thebez|תבץ|Thebes|G:thebez|sa.samaria|S|village|4|A|=A5.251|טובאס, על הדרך לסקיתופוליס.
+dothan|דותן|Dothaein|P857932175|sa.samaria|S|village|4|A|X:ארכאולוגיה|כפר בעמק הפורה על הדרך לשפלה.
+qedumim|קדומים|—|P678351|sa.samaria|S|village|4|A|X:ארכאולוגיה, מקוואות שומרוניים|כפר שומרוני.
+salem_s|שלם|Salem|32.210,35.334|sa.samaria|S|village|4|B|X:מסורת|סאלם, ממזרח לשכם.
+farata|פרעתון|Pharathon|32.190,35.165|sa.samaria|S|village|4|B|J:Φαραθ|כפר במערב השומרון. בכידס ביצר מקום בשם זה.
+narbata|נרבתא|Narbata|P678297|sa.caesarea|J|town|3|A|=B2.291,B2.509|הטופרכיה שאליה נמלטו יהודי קיסריה באביב 66, שישים ריס מהעיר.
+ummrihan|אום ריחן|—|P678443|sa.caesarea|J|village|3|A|X:ארכאולוגיה|כפר בנוי בתכנון סדור, בתחום נרבתא.
+caesarea|קיסריה|Kaisareia|P678401|sa.caesarea|G|city|1|A|=B1.414,B2.266,B2.457;P:Stratonis;N@מעשי השליחים 23:33;S:Στρατων|נמל סבסטוס, מושב הנציב ובירת הפרובינציה. טבח יהודי העיר בקיץ 66 הצית את המרד.
+crocodile|עיר התנינים|Krokodeilon polis|P678261|sa.caesarea|G|ruin|4|A|P:Crocodilon;S:Κροκοδειλ|בימי פליניוס כבר זיכרון. התנינים חיו בנחל עוד במאה ה־20.
+hanadiv|אחוזת רמת הנדיב|—|P693347883|sa.caesarea|J|estate|4|A|X:ארכאולוגיה, וילה הרודיאנית ומשק מבוצר|חורבת עקב ועין צור, משק מפואר מעל השרון.
+burgatha|בורגתא|Burgatha|P678078|sa.caesarea|M|village|4|C|X:Pleiades|כפר בשרון, מיקום משוער.
+apollonia|אפולוניה|Apollonia|P678025|sa.caesarea|G|port|2|A|J:Απολλωνια;P@69|עיר חוף קטנה בין יפו לקיסריה.
+dora|דור|Dora|P678121|ph.dora|G|port|2|A|J:Δωρ;P:Dorum|עיר חוף עצמאית עם קהילה יהודית. ב־41 הוצב בבית הכנסת פסל הקיסר.
+tzrifin|צריפין|Sariphaia|31.957,34.845|ju.lydda|J|village|4|C|M@Mishnah Menachot 10:2~צריפין|מגגות צריפין הובא פעם העומר, כשחרבה הארץ סביב.
