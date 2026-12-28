@@ -2742,7 +2742,7 @@ window.createThreeRenderer = function createThreeRenderer(canvas, hooks) {
       else if (G === 'greek') { hasBeardOrVeil = false; hairHex = 0x2a1d16; }
       else if (G === 'nabatean') { skinHex = skins[(app % 2) ? 4 : 2]; hasBeardOrVeil = true; look = { headCloth: [0xd9c9a8, 0x9c6250, 0xe8e0cc][app % 3] }; }
       else if (G === 'bandit') { hasBeardOrVeil = true; hairHex = 0x1a1410; look = { headCloth: 0x3a3028 }; }
-      else if (G === 'publican') { hasBeardOrVeil = true; }
+      else if (G === 'publican' || G === 'changer') { hasBeardOrVeil = true; }
       if (n._av && !G && !isPriest) { clothHex = _stripe.setRGB(...n._av.t1).getHex(); mantleHex = _stripe.setRGB(...n._av.t2).getHex(); } // the same clothes as avenue.js gave him
       if (n.courier) { clothHex = 0xe09c38; mantleHex = 0xc78037; }
       else if (G === 'beggar') { barefoot = true; hairHex = 0x5a4a3c; }
