@@ -53,7 +53,7 @@ async function start(){
  }
  if(stable.open)stable.close();
  const byLink=(at)=>{
-  const place={huldah:4,pools:6,market:16}[at];
+  const place={huldah:4,pools:6,market:16,glass:59}[at];
   if(place!==undefined){chooseTime(600);visit(place)}
   else if(at==='caravan'){chooseTime(600);visit(12);window.__toCaravan=true;if(window.__caravan?.on)__caravan.go()} // caravan.js takes the player to the camels
   else if(/^sail-/.test(at))window.__sail?.go(at.slice(5));

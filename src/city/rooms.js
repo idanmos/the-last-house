@@ -24,7 +24,7 @@ function material(k) {
     const plain = (rough, metal = 0) => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: rough, metalness: metal, side: THREE.DoubleSide });
     mats = {
       plaster: set('clay_plaster', [114, 90, 60], 0.94, 0.9), earth: set('dirt_floor', [182, 140, 99], 0.97, 0.8), wood: set('raw_plank_wall', [165, 129, 86], 0.82, 1), linen: set('rough_linen', [145, 171, 205], 0.96, 0.7),
-      stone: set('marble_01', [177, 157, 121], 0.72, 0.8), clay: plain(0.82), smooth: plain(0.6), bronze: plain(0.36, 0.85),
+      stone: set('marble_01', [177, 157, 121], 0.72, 0.8), clay: plain(0.82), smooth: plain(0.6), bronze: plain(0.36, 0.85), glass: Object.assign(plain(0.08), { transparent: true, opacity: 0.5 }),
       glow: new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false }), flame: new THREE.MeshBasicMaterial({ vertexColors: true, toneMapped: false, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }),
     };
   }
@@ -66,7 +66,7 @@ function Kit(W, D, Hh) {
     look: (x, z, verb, text, key) => looks.push({ x, z, verb, text, key }),
     done(group) {
       for (const k in B) { const b = B[k], g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(b.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(b.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(b.c, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(b.u, 2)); g.setIndex(b.i);
-        const m = new THREE.Mesh(g, material(k)); m.castShadow = k !== 'glow' && k !== 'flame'; m.receiveShadow = m.castShadow; group.add(m); }
+        const m = new THREE.Mesh(g, material(k)); m.castShadow = k !== 'glow' && k !== 'flame' && k !== 'glass'; m.receiveShadow = m.castShadow; group.add(m); }
     } };
   return K;
 }
@@ -202,6 +202,45 @@ const homes = {
     K.look(0.9, 2.1, 'המאזניים', 'מאזניים עם כפות ברונזה ומשקולות אבן. בירושלים נמצאו מאות משקולות כאלה, ואחת מהן, בבית השרוף, נושאת את השם "בר קתרס", משפחה של כוהנים גדולים.', 'scales');
     return [{ who: 'man', x: 0.9, z: 3.35, face: [0.9, 0], name: 'חנוך החנווני', line: 13, trade: true }, { who: 'woman', x: K.W / 2 - 0.9, z: 1.75, face: [0.9, 2.6], name: 'קונה', line: 14 }];
   },
+  // One workshop in the whole city. Avigad found the refuse of a glass factory in the Upper City (lumps of raw glass, slag, tubes,
+  // moulded bowls, blown bottles, twisted sticks, whorls), of the middle of the first century BCE; the factory itself was never found.
+  // The furnace, its two openings, the slab, the seated blower and his mate follow the clay lamps with a glass furnace on them
+  // (Asseria, the Ferrara area, Spodnje Skofije). Glassmakers had their own kiln, and glass was sold by weight (Kelim 8:9, 29:6). Its size is a guess.
+  glass(K, S) {
+    const X = -0.35, Z = K.D - 0.95, raw = [0.2, 0.42, 0.34], tints = [raw, [0.16, 0.36, 0.42], [0.36, 0.44, 0.24], [0.1, 0.17, 0.4], [0.4, 0.24, 0.08]], tint = (i) => tints[Math.floor(hash(i, 11) * 5)];
+    const chunk = (r, i) => { const g = new THREE.IcosahedronGeometry(r, 1), p = g.attributes.position; for (let k = 0; k < p.count; k++) { const x = p.getX(k) / r, y = p.getY(k) / r, z = p.getZ(k) / r, q = 0.6 + 0.75 * hash(Math.round(x * 5) + i * 3, Math.round(y * 5) * 7 + Math.round(z * 5)); p.setXYZ(k, x * r * q * 1.2, y * r * q * 0.8, z * r * q); } g.computeVertexNormals(); return g; }; // broken from a slab: sharp and uneven
+    const BOTTLE = [[0.012, 0], [0.034, 0.012], [0.042, 0.04], [0.03, 0.075], [0.012, 0.095], [0.011, 0.135], [0.02, 0.145]], MOULDED = [[0, 0], [0.035, 0.006], [0.06, 0.03], [0.072, 0.065], [0.067, 0.065], [0.052, 0.03], [0, 0.012]];
+    const mud = (x, y, z) => mul(C.mud, (y > 1.1 ? 0.55 : 0.95) * (0.85 + 0.3 * hash(Math.round(x * 9), Math.round(y * 9 + z * 5)))), wall = (r, h, y, gap) => { const g = new THREE.CylinderGeometry(r[1], r[0], h, 40, 4, true, Math.PI + gap, Math.PI * 2 - gap * 2); K.add('clay', g, C.mud, X, y + h / 2, Z, null, { paint: mud }); };
+    // the furnace: a stoke hole below, the round working port above it, a dome over the pot of melted glass
+    wall([0.56, 0.55], 0.4, 0, 0.36); wall([0.55, 0.54], 0.3, 0.4, 0); wall([0.54, 0.5], 0.3, 0.7, 0.3); wall([0.5, 0.45], 0.14, 1.0, 0);
+    K.lathe('clay', [[0.45, 0], [0.4, 0.13], [0.26, 0.25], [0.1, 0.3], [0.09, 0.29]], mul(C.mud, 0.62), X, 1.14, Z);
+    for (const [w, y, h] of [[0.21, 0, 0.4], [0.165, 0.7, 0.3]]) { const g = new THREE.TorusGeometry(w, 0.035, 8, 20, Math.PI); g.scale(1, h / w * 0.92, 1); K.add('clay', g, mul(C.mud, 0.75), X, y, Z - 0.53);
+      const f = new THREE.Shape([[-w - 0.03, 0], [-w - 0.03, h + 0.01], [w + 0.03, h + 0.01], [w + 0.03, 0]].map((q) => new THREE.Vector2(...q))), arch = new THREE.Path(); arch.absellipse(0, 0, w, h * 0.92, 0, Math.PI); f.holes.push(arch); const e = new THREE.ExtrudeGeometry(f, { depth: 0.04, bevelEnabled: false, curveSegments: 20 }), q = e.attributes.position; for (let i = 0; i < q.count; i++) q.setZ(i, q.getZ(i) - Math.sqrt(0.3 - q.getX(i) ** 2)); e.computeVertexNormals(); K.add('clay', e, C.mud, X, y, Z, null, { paint: mud }); } // the openings are round above, with a lip of clay
+    const glow = (r, y, k) => { const g = new THREE.CircleGeometry(r, 24); g.rotateX(-Math.PI / 2); K.add('glow', g, null, X, y, Z, null, { flat: true, paint: (a, b, c) => { const q = k * (0.45 + 1.1 * hash(Math.round(a * 34), Math.round(c * 34))); return [1.7 * q, 0.42 * q, 0.06 * q]; } }); }; glow(0.5, 0.05, 0.8); glow(0.49, 0.72, 1.5);
+    { const g = new THREE.CylinderGeometry(0.4, 0.49, 1.08, 24, 6, true); K.add('glow', g, null, X, 0.56, Z, null, { flat: true, paint: (a, b) => mul(b > 0.68 ? [1.5, 0.42, 0.07] : [0.5, 0.09, 0.015], 0.8 + 0.3 * hash(Math.round(a * 20), Math.round(b * 20))) }); }
+    S.fires.push([X, 0.9, Z - 0.75]); K.solid(X, Z, 1.14, 1.14, 1.4);
+    // the slab on its leg, for rolling the hot glass; the low stool of the blower
+    K.slab('stone', 0.62, 0.07, 0.42, mul(C.chalk, 0.8), 1.02, 0.47, 3.12); K.slab('stone', 0.2, 0.47, 0.2, mul(C.chalk, 0.7), 1.02, 0, 3.12); K.solid(1.02, 3.12, 0.62, 0.42, 0.54); F.stool(K, 1.02, 4.2, 0.3); F.bowl(K, 1.22, 0.54, 3.2, 0.8);
+    // finished work on the shelves: small blown bottles, and bowls pressed in a mould
+    for (const [y, n] of [[1.05, 9], [1.5, 9]]) { F.shelf(K, -K.W / 2 + 0.16, y, 2.5, 2.1, Math.PI / 2); for (let i = 0; i < n; i++) K.lathe('glass', y > 1.2 ? BOTTLE : MOULDED, tint(i + y * 7), -K.W / 2 + 0.17 + 0.03 * hash(i, 4), y + 0.046, 1.6 + i * 0.225, 1.1 + 0.4 * hash(i, y)); }
+    // the scales of those who weigh glass, twisted sticks for eye paint and whorls on the bench
+    F.table(K, -K.W / 2 + 0.42, 2.5, 0.6, 1.3, 0.62); for (let i = 0; i < 8; i++) K.rod('glass', 0.004, 0.003, 0.15, tint(i), -K.W / 2 + 0.34 + i * 0.022, 0.626, 2.1 + 0.02 * hash(i), [Math.PI / 2, 0, 0.1 * hash(i, 2)], 6); for (let i = 0; i < 6; i++) K.lathe('glass', [[0.004, 0], [0.015, 0.002], [0.011, 0.012], [0.004, 0.014]], tint(i + 3), -K.W / 2 + 0.36 + (i % 3) * 0.05, 0.62, 2.35 + (i >> 1) * 0.05);
+    { const x = -K.W / 2 + 0.44, z = 2.8; K.lathe('bronze', [[0.05, 0], [0.012, 0.02], [0.01, 0.3], [0, 0.31]], C.bronze, x, 0.62, z); K.rod('bronze', 0.006, 0.006, 0.34, C.bronze, x, 0.92, z, [Math.PI / 2, 0, 0], 6); for (const q of [-0.16, 0.16]) { K.tube('linen', [[x, 0.92, z + q], [x, 0.84, z + q], [x, 0.76, z + q]], 0.003, C.straw, 3); K.lathe('bronze', [[0, 0], [0.05, 0.005], [0.065, 0.02], [0.058, 0.02]], C.bronze, x, 0.742, z + q); } K.add('glass', chunk(0.035, 3), raw, x, 0.775, z - 0.16); }
+    // lumps of raw glass from the coast, a basket of broken vessels to melt again, the waste heap with its tubes and slag
+    for (let i = 0; i < 40; i++) { const r = 0.03 + 0.08 * hash(i, 1) ** 2, a = i * 2.4, q = 0.055 * Math.sqrt(i); K.add('glass', chunk(r, i), mul(raw, 0.35 + 0.55 * hash(i, 2)), K.W / 2 - 0.5 + Math.cos(a) * q, r * 0.6 + (0.3 - q) * 0.5, 1.75 + Math.sin(a) * q * 1.3, [i, i * 2, 0]); } K.solid(K.W / 2 - 0.5, 1.75, 0.7, 0.8, 0.25);
+    F.basket(K, K.W / 2 - 0.42, 0, 2.6, null, 1.3); for (let i = 0; i < 26; i++) { const a = i * 2.4, q = 0.036 * Math.sqrt(i), g = new THREE.SphereGeometry(0.05, 6, 4, 0, 1.4, 0.8, 0.9); K.add('glass', g, tint(i), K.W / 2 - 0.42 + Math.cos(a) * q, 0.2 + 0.05 * hash(i, 3), 2.6 + Math.sin(a) * q, [i, i * 1.7, i * 0.6]); } K.solid(K.W / 2 - 0.42, 2.6, 0.5, 0.5, 0.3);
+    for (let i = 0; i < 34; i++) { const x = K.W / 2 - 0.45 + 0.5 * (hash(i, 6) - 0.5), z = K.D - 0.5 + 0.6 * (hash(i, 7) - 0.5); i % 3 ? K.rod('glass', 0.006, 0.006, 0.07 + 0.09 * hash(i), tint(i), x, 0.03 + 0.05 * hash(i, 8), z, [1.4, i, 0.2], 6) : K.add('clay', new THREE.DodecahedronGeometry(0.03 + 0.04 * hash(i, 9), 0), mul(C.soot, 1.6), x, 0.03, z, [i, i, 0]); }
+    for (let i = 0; i < 18; i++) K.rod('wood', 0.02, 0.026, 0.8, mul(C.wood, 0.6 + 0.4 * hash(i)), -K.W / 2 + 0.55, 0.03 + (i / 6 | 0) * 0.05, K.D - 0.3 - (i % 6) * 0.06, [0, 0.12 * hash(i, 2), Math.PI / 2], 6); K.solid(-K.W / 2 + 0.5, K.D - 0.45, 0.85, 0.5, 0.2);
+    F.jar(K, K.W / 2 - 0.3, 3.4, 0.95); F.niche(K, S, K.W / 2 - 0.12, 1.4, 3.9, Math.PI / 2);
+    { // the pipe at the blower's mouth and the bubble that grows and settles at its end. No pipe on the Sabbath.
+      const L = S.live = new THREE.Group(), a = new THREE.Vector3(1.02, 1.01, 3.98), b = new THREE.Vector3(1.02, 0.7, 3.18), d = b.clone().sub(a), pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.013, d.length(), 8), new THREE.MeshStandardMaterial({ color: 0x4a3a30, roughness: 0.7 })), hot = new THREE.Mesh(new THREE.SphereGeometry(0.05, 18, 12), new THREE.MeshStandardMaterial({ color: 0xd8b070, emissive: 0xff5a14, emissiveIntensity: 1.1, roughness: 0.12, transparent: true, opacity: 0.86 }));
+      pipe.position.copy(a).add(b).multiplyScalar(0.5); pipe.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize()); pipe.castShadow = true; L.add(pipe, hot); S.group.add(L);
+      S.tick = (t) => { const k = 0.5 - 0.5 * Math.cos(t * 0.5), r = 0.7 + 0.75 * k; hot.scale.set(r, r, r * 1.2); hot.position.copy(b).addScaledVector(d, 0.045 * r / d.length()); hot.material.emissiveIntensity = 1.5 - 0.9 * k; pipe.rotateY(0.02); }; }
+    K.look(X - 0.15, Z - 1.05, 'כבשן הזגגים', 'כבשן קטן מטיט: פתח הסקה למטה, ומעליו פתח עגול שממנו שולים זכוכית מותכת. כך הוא מצויר על נרות חרס רומיים, עם זגג שיושב לצדו ונושף, ועם עוזרו. המשנה מזכירה "כבשן של זגגין" (כלים ח, ט). בירושלים לא נמצא כבשן כזה, ומידותיו כאן משוערות.', 'glassfurnace');
+    K.look(K.W / 2 - 1.05, 2.2, 'גושי זכוכית ושברים', 'גושי זכוכית גולמית ושברים להתכה חוזרת. בעיר העליונה נמצאה פסולת של בית מלאכה כזה: גושים, סיגים, צינורות, קערות שעוצבו בתבנית ובקבוקונים מנופחים. היא מאמצע המאה הראשונה לפני הספירה, מן העדויות הקדומות ביותר לניפוח. בית המלאכה עצמו לא נמצא, ומקומו במשחק משוער.', 'glasswaste');
+    K.look(-K.W / 2 + 1.0, 2.5, 'כלי זכוכית', 'בקבוקוני בושם מנופחים, קערות מתבנית, מקלות מפותלים לכחול העיניים ופלכות. לפי המשנה כלי זכוכית שיש להם בית קיבול מקבלים טומאה, וכשנשברו טהרו (כלים ל, א). היא מזכירה גם מאזניים של "שוקלי זכוכית" (כט, ו).', 'glasswares');
+    return [{ who: 'man', x: 1.02, z: 4.2, face: [1.02, 0], sit: 0.3, act: 'blow', name: 'מנחם הזגג', line: 19 }, { who: 'man', x: X - 1.0, z: Z - 0.85, face: [X, Z - 0.5], kneel: 1, act: 'stoke', name: 'שוליית הזגג', young: 1, line: 20 }];
+  },
   priest(K, S) {
     const g = new THREE.PlaneGeometry(K.W - 1.5, K.D - 1.9); g.rotateX(-Math.PI / 2); S.mosaic = new THREE.MeshStandardMaterial({ map: mosaic(K.W - 1.5, K.D - 1.9), roughness: 0.55 }); const m = new THREE.Mesh(g, S.mosaic); m.position.set(0, 0.016, K.D / 2 + 0.1); m.receiveShadow = true; S.group.add(m);
     F.stoneTable(K, -1.3, K.D - 0.6); F.cup(K, -1.5, 0.79, K.D - 0.6); F.cup(K, -1.36, 0.79, K.D - 0.5); F.jug(K, -1.05, 0.79, K.D - 0.6, 1, [0.55, 0.1, 0.05]); F.stoneJar(K, K.W / 2 - 0.4, K.D - 0.45, 1.1); F.stoneJar(K, K.W / 2 - 0.95, K.D - 0.42, 0.95); F.bed(K, -K.W / 2 + 0.62, 2.5, C.red); F.bed(K, K.W / 2 - 0.62, 2.9, C.blue); F.table(K, 0, 3.0, 0.75, 0.75, 0.4); for (const [x, z] of [[-0.18, 2.86], [0.18, 3.12], [0.16, 2.84]]) K.lathe('smooth', BOWL, [0.5, 0.09, 0.05], x, 0.4, z, 0.95); F.jug(K, -0.18, 0.4, 3.14, 0.85, [0.5, 0.09, 0.05]);
@@ -218,8 +257,8 @@ const homes = {
     return [{ who: 'woman', x: 1.4, z: 2.72, face: [1.4, 0], kneel: 1, act: 'grind', name: 'בעלת הבית', line: 17 }, { who: 'man', x: -0.85, z: 3.4, face: [1, 3.3], sit: 0, act: 'eat', name: 'בעל הבית', line: 18 }, { who: 'kid', x: 0, z: 2.6, face: [0, 9], sit: 0, act: 'eat', name: 'הבן הקטן', line: 2 }];
   },
 };
-const TITLE = { weaver: 'בית האורגת', baker: 'בית הלחם', potter: 'בית היוצר', stonecutter: 'סדנת כלי האבן', school: 'בית הספר', store: 'חנות השמן והפירות', priest: 'בית כוהנים בעיר העליונה', farm: 'בית איכרים' };
-const LOOK = { weaver: { wall: WALL.dado, floor: C.floor }, baker: { wall: WALL.mud, floor: mul(C.floor, 0.9) }, potter: { wall: WALL.mud, floor: mul(C.floor, 0.85) }, stonecutter: { wall: WALL.lime, floor: mul(C.lime, 0.75) }, school: { wall: WALL.lime, floor: C.floor }, store: { wall: WALL.dado, floor: C.floor }, priest: { wall: WALL.fresco, fresco: true, floor: mul(C.chalk, 0.75), paved: true }, farm: { wall: WALL.mud, floor: mul(C.floor, 0.9) } };
+const TITLE = { weaver: 'בית האורגת', baker: 'בית הלחם', potter: 'בית היוצר', stonecutter: 'סדנת כלי האבן', glass: 'בית הזגג', school: 'בית הספר', store: 'חנות השמן והפירות', priest: 'בית כוהנים בעיר העליונה', farm: 'בית איכרים' };
+const LOOK = { weaver: { wall: WALL.dado, floor: C.floor }, baker: { wall: WALL.mud, floor: mul(C.floor, 0.9) }, potter: { wall: WALL.mud, floor: mul(C.floor, 0.85) }, stonecutter: { wall: WALL.lime, floor: mul(C.lime, 0.75) }, glass: { wall: WALL.mud, floor: mul(C.floor, 0.7) }, school: { wall: WALL.lime, floor: C.floor }, store: { wall: WALL.dado, floor: C.floor }, priest: { wall: WALL.fresco, fresco: true, floor: mul(C.chalk, 0.75), paved: true }, farm: { wall: WALL.mud, floor: mul(C.floor, 0.9) } };
 
 // ---------- what they say ----------
 // q = the player's question, a = the answer; the first line depends on the hour and on the Sabbath
@@ -243,17 +282,21 @@ const TALK = [
   { hi: 'ברוך הבא לביתנו. שב על המיטה שממול, המזיגה תכף תבוא.', q: [['את טווה גם כשיש משרתות?', 'אפילו הכניסה לו מאה שפחות, אמרו חכמים, כופה אותה לעשות בצמר. הבטלה מביאה לידי שעמום.'], ['מי צייר את הקירות?', 'אומן שלמד באלכסנדריה. ביקשנו צבע ומסגרות, בלי אדם ובלי חיה.']] },
   { hi: 'שלום, עובר דרך. מים יש בכד, ולחם על המחצלת. אצלנו לא שואלים מי אתה לפני שאכלת.', q: [['איך השנה?', 'הגשם בא בזמן. אבל המס נלקח גם כשהגשם לא בא.'], ['מה את מכינה?', 'קמח שעורים. חיטה אנחנו מוכרים, שעורים אנחנו אוכלים.']], help: ['לטחון במקומה מעט', 'יישר כוחך. הלילה הילדים יאכלו מוקדם.', 'craft'] },
   { hi: 'שלום. שב איתנו, טבול פת בחומץ. כאן כל אורח הוא ברכה.', q: [['של מי השדה?', 'של אבי, ושל אביו. חצי ממנו כבר משועבד למלווה מירושלים. השטר שמור בארכיון בעיר. לפעמים אני חולם שהוא נשרף.'], ['הרומאים עברו כאן?', 'עברו. לקחו את החמור ואת הקש, ואמרו שישלמו. אנחנו יודעים מה זה אומר.']], rep: 'people' },
+  { hi: 'שלום. עמוד רגע בצד, הזכוכית לא מחכה לאיש.', q: [['איך זה נעשה?', 'שולים גוש רך על קצה הקנה, מגלגלים על האבן ונושפים. סבי עוד יצק קערות בתבנית. היום בקבוקון אחד לוקח לי כמה נשיפות.'], ['מאיפה הזכוכית?', 'מן החוף. ליד עכו יש חול שנעשה זכוכית. קונים גושים במשקל, ומוסיפים שברים שאנשים מביאים.'], ['כלי זכוכית מקבל טומאה?', 'אם יש לו בית קיבול, כן. נשבר, טהור. ואם עשיתי מן השברים כלי חדש, הכול מתחיל מהתחלה.']], help: ['לסובב את הקנה', 'לאט ובלי לעצור. אם תעצור, הזכוכית תיפול.', 'craft'] },
+  { hi: 'שלום. אל תתקרב, האש חזקה.', q: [['מה אתה שורף?', 'עצי זית וענפים יבשים. אם האש נחלשת, הזכוכית מתקשה ומנחם צועק.'], ['מתי תנפח בעצמך?', 'בקיץ הבא, אולי. בינתיים אני אוסף שברים מן הרצפה.']] },
 ];
 
 // ---------- doors ----------
+const GLASS = [-235.2, -426.3]; // the one glass workshop: the city door nearest to this spot in the Upper City
 let doors = [], doorN = -1, kitN = -1;
 function listDoors() {
   const city = window.__doorways || [], kits = window.__villageKit || {}, kn = Object.keys(kits).length; if (city.length === doorN && kn === kitN) return; doorN = city.length; kitN = kn;
   doors = city.map((d) => ({ x: d[0], y: d[1], z: d[2], nx: d[5], nz: d[6] }));
   for (const id in kits) for (const c of kits[id].comps || []) { const cs = Math.cos(c.r), sn = Math.sin(c.r), v = 4.02, u = c.door || 0; doors.push({ x: c.x + u * cs + v * sn, y: c.y + 0.25, z: c.z - u * sn + v * cs, nx: -sn, nz: -cs, farm: true }); } // the broad room across the back of the yard
   for (const id in kits) for (const q of kits[id].doors || []) doors.push({ ...q, farm: id !== 'jerusalem' }); // houses without a yard
+  let best = null; for (const d of doors) if (!d.farm && (!best || Math.hypot(d.x - GLASS[0], d.z - GLASS[1]) < Math.hypot(best.x - GLASS[0], best.z - GLASS[1]))) best = d; if (best) best.kind = 'glass';
 }
-const kindOf = (d) => { if (d.farm) return 'farm'; const q = hash(Math.round(d.x * 2), Math.round(d.z * 2)); if (d.z < -330) return q < 0.6 ? 'priest' : q < 0.75 ? 'school' : q < 0.88 ? 'store' : 'stonecutter'; return ['weaver', 'baker', 'potter', 'stonecutter', 'school', 'store', 'weaver', 'baker'][Math.floor(q * 8)]; };
+const kindOf = (d) => { if (d.kind) return d.kind; if (d.farm) return 'farm'; const q = hash(Math.round(d.x * 2), Math.round(d.z * 2)); if (d.z < -330) return q < 0.6 ? 'priest' : q < 0.75 ? 'school' : q < 0.88 ? 'store' : 'stonecutter'; return ['weaver', 'baker', 'potter', 'stonecutter', 'school', 'store', 'weaver', 'baker'][Math.floor(q * 8)]; };
 
 // ---------- building one room ----------
 function build(d) {
@@ -261,7 +304,7 @@ function build(d) {
   const W = (rich ? 6.4 : 5.2) + 0.7 * seed, D = (rich ? 6.4 : 5.6) + 0.5 * hash(seed, 2), Hh = rich ? 3.3 : 2.85, a = Math.atan2(-nx, -nz), group = new THREE.Group();
   group.position.set(d.x, DEEP, d.z); group.rotation.y = a;
   const S = { kind, seed, group, lamps: [], fires: [], winSide: kind === 'school' || kind === 'store' || kind === 'priest' ? 1 : [0, 1][Math.floor(hash(seed, 5) * 2)], winU: 0.3, W, D, Hh, d, nx, nz, ca: Math.cos(a), sa: Math.sin(a), people: [] };
-  if (kind === 'weaver') S.winSide = 0, S.winU = -1.4; if (kind === 'potter' || kind === 'stonecutter') S.winSide = 1, S.winU = 0.6; if (kind === 'baker') S.winSide = 1, S.winU = -1.2; if (kind === 'farm') S.winSide = 0, S.winU = 1.2; if (kind === 'school') S.winU = -0.6; if (kind === 'priest') S.winU = 1.5; if (kind === 'store') S.winU = -1.2;
+  if (kind === 'weaver') S.winSide = 0, S.winU = -1.4; if (kind === 'potter' || kind === 'stonecutter' || kind === 'glass') S.winSide = 1, S.winU = 0.6; if (kind === 'baker') S.winSide = 1, S.winU = -1.2; if (kind === 'farm') S.winSide = 0, S.winU = 1.2; if (kind === 'school') S.winU = -0.6; if (kind === 'priest') S.winU = 1.5; if (kind === 'store') S.winU = -1.2;
   const K = Kit(W, D, Hh); shell(K, S, LOOK[kind]); S.folk = homes[kind](K, S); S.solids = K.solids; S.looks = K.looks; K.done(group);
   for (const [x, y, z] of S.lamps) { const g = new THREE.PlaneGeometry(0.03, 0.07), m = new THREE.Mesh(g, flameMat()); m.position.set(x, y + 0.03, z); m.userData.flame = true; group.add(m); }
   S.toWorld = (x, z) => [d.x + x * S.ca + z * S.sa, d.z - x * S.sa + z * S.ca]; S.toLocal = (X, Z) => { const u = X - d.x, v = Z - d.z; return [u * S.ca - v * S.sa, u * S.sa + v * S.ca]; };
@@ -271,10 +314,10 @@ let fm = null; const flameMat = () => fm || (fm = new THREE.ShaderMaterial({ uni
 
 // the family, as members of the crowd that stay at home
 function settle(S) {
-  const day = !(typeof times !== 'undefined' && (hour * 60 < times.rise || hour * 60 > times.set)), rest = typeof sabbathNow === 'function' && sabbathNow();
+  const day = !(typeof times !== 'undefined' && (hour * 60 < times.rise || hour * 60 > times.set)), rest = typeof sabbathNow === 'function' && sabbathNow(); if (S.live) S.live.visible = !rest;
   for (const f of S.folk) {
     const [x, z] = S.toWorld(f.x, f.z), [fx, fz] = S.toWorld(...f.face), app = f.who === 'woman' ? [1, 4, 7, 13][S.seed * 4 | 0] : f.who === 'elder' ? 21 : f.who === 'kid' ? (f.girl ? 1 : 2) : f.young ? 12 : [3, 6, 9, 15][S.seed * 4 | 0];
-    const act = rest && ['weave', 'grind', 'knead', 'turn', 'carve', 'spin', 'write'].includes(f.act) ? (f.sit != null ? 'rest' : null) : f.act; // on the Sabbath no work is done
+    const act = rest && ['weave', 'grind', 'knead', 'turn', 'carve', 'spin', 'write', 'blow', 'stoke'].includes(f.act) ? (f.sit != null ? 'rest' : null) : f.act; // on the Sabbath no work is done
     const n = { x, z, y: DEEP, visualY: DEEP, id: 900 + crowd.length, kind: f.who === 'priest' ? 'priest' : 'local', home: [x, z], path: null, index: 0, phase: 0, angle: Math.atan2(fx - x, z - fz), look: 0, wave: 0, wait: 1e9, vx: 0, vz: 0, gait: 0, grace: 0, s: f.who === 'kid' ? 0.64 : 0.98, pace: 1, cool: 1e9, stuck: 0, color: f.who === 'priest' ? ivory : f.who === 'woman' ? [0x7a3b3a, 0x3d5a78, 0x8a6a3c, 0x5e6b45][S.seed * 4 | 0] : [0xcbb28a, 0x8a5a3a, 0x6f7a52, 0xa88a5c, 0x7c4a3c, 0x5a6478][(S.seed * 11 + S.people.length * 2 | 0) % 6], talk: 0, chat: 0, buddy: null,
       appearance: app, group: f.who === 'kid' ? 'kid' : f.who === 'priest' ? undefined : 'villager', kid: f.who === 'kid' || undefined, combat: 'room', room: true, name: f.name, line: f.line, trade: f.trade };
     Object.defineProperty(n, 'talk', { get: () => (n === speaking ? 36 : 0), set() {} }); n.face0 = n.angle; if (act || f.sit != null || f.kneel) n.house = { act, sit: f.kneel && !act ? 0 : f.sit, kneel: f.kneel && act ? 1 : 0 }; crowd.push(n); S.people.push(n);
@@ -301,7 +344,7 @@ async function enter(d) {
 function drop() { // take the room apart
   const S = H.data; H.on = false; job = null; p.house = null; if (!S) return; if (speaking && speaking.room) endChat();
   for (const n of S.people) { const i = crowd.indexOf(n); if (i >= 0) crowd.splice(i, 1); }
-  window.__scene.remove(S.group); S.group.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); S.skyMat.dispose(); if (S.mosaic) { S.mosaic.map.dispose(); S.mosaic.dispose(); } if (S.view) S.view.material.dispose();
+  window.__scene.remove(S.group); S.group.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); if (S.live) for (const o of S.live.children) o.material.dispose(); S.skyMat.dispose(); if (S.mosaic) { S.mosaic.map.dispose(); S.mosaic.dispose(); } if (S.view) S.view.material.dispose();
   if (S.span) { const c = window.__light.sun.shadow.camera; c.left = c.bottom = -S.span; c.right = c.top = S.span; c.updateProjectionMatrix(); } if (S.keep) distance = S.keep; H.data = H.group = null; say.hidden = true;
 }
 async function leave() {
@@ -384,7 +427,7 @@ let last = performance.now(), scan = 0, close = null;
   if (wantShot) { const d = wantShot; try { shoot(d, dayness); } catch (e) { console.warn('shot', e); } wantShot = null; }
   if (sayT && (now > sayT || speaking || !H.on || Math.hypot(p.x - sayX, p.z - sayZ) > 1.6)) { say.style.opacity = 0; sayT = 0; }
   if (H.on) {
-    const S = H.data; if (S.shotDay == null) S.shotDay = dayness; if (!busy && (p.y > DEEP + 60 || Math.hypot(p.x - S.d.x, p.z - S.d.z) > 30)) { drop(); return; } // travelled away from inside
+    const S = H.data; if (S.shotDay == null) S.shotDay = dayness; if (S.tick) S.tick(t); if (!busy && (p.y > DEEP + 60 || Math.hypot(p.x - S.d.x, p.z - S.d.z) > 30)) { drop(); return; } // travelled away from inside
     for (const n of S.people) { const to = n === speaking && !n.house ? Math.atan2(p.x - n.x, n.z - p.z) : n.face0; n.angle += deltaTurn(n.angle, to) * Math.min(1, dt * 4); n.wave = 0; }
     // the nearest person of the house
     if (!speaking) conversationalist = nearby();

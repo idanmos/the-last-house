@@ -1,7 +1,7 @@
 # Light for a built site under the game's moving sun:  python3 bake.py   (mesh.npz -> light.npz). Per vertex:
 #   K = share of open sky light, then sunlight thrown back by the stones for four places of the sun (parts of the open sunlight)
 #   G = how that soft light leans; W = first and last moment of the day (0..1 by the sun's azimuth, 7 to 17) the sun itself reaches the point
-import numpy as np, sys, time, json
+import numpy as np, os, sys, time, json
 from embreex import rtcore_scene as rs
 from embreex.mesh_construction import TriangleMesh
 from concurrent.futures import ProcessPoolExecutor      # unlike a Pool it stops with an error when the system kills a worker for lack of memory
@@ -17,20 +17,20 @@ GB=.34                                                                          
 def main():
     global m,scene,Fv,Cn,Al,Lt,Rad,NR,Q,MN
     m=np.load('mesh.npz'); m={k:m[k] for k in('P','N','F','T','L','far')}; P,N,F,T,L=m['P'],m['N'],m['F'],m['T'],m['L']; n=len(P); t=time.time()
-    lin=np.where(T<.04045,T/12.92,((T+.055)/1.055)**2.4)*.92; Al=(lin@np.array([.3,.6,.1],lin.dtype)).clip(.03,.72).astype('f4'); del lin,T; m.pop('T')
-    scene=rs.EmbreeScene(); draw=np.zeros(n,bool); draw[F[m['far']!=2]]=True; F=F[m['far']!=4]; TriangleMesh(scene,P[F].astype('f4')); Fv=F; m.pop('F');      # 2 = only casts shade, 4 = only seen from afar, casts none
+    lin=np.where(T<.04045,T/12.92,((T+.055)/1.055)**2.4)*.92; Al=(lin@np.array([.3,.6,.1],lin.dtype)).clip(.03,.72).astype('f4'); del lin,T; m.pop('T'); PO=P+np.load('off.npy') if os.path.exists('off.npy') else P      # off: where to measure, beside the point itself
+    scene=rs.EmbreeScene(); draw=np.zeros(n,bool); draw[F[m['far']!=2]]=True; F=F[~np.isin(m['far'],(4,5,6))]; TriangleMesh(scene,P[F].astype('f4')); Fv=F; m.pop('F');      # 2 = only casts shade, 4, 5, 6 = only seen from farther on, cast none
     Cn=norm(np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]])); Lt=L[F[:,0]]; MN=N; soft=np.isin(L,(CLOTH,LEAF))
     def par(fn,ix,k=60000):
         with ProcessPoolExecutor(4,get_context('fork')) as p: r=list(p.map(fn,np.array_split(ix,max(4,len(ix)//k)),chunksize=1))
         return r
     D=np.zeros((n,5),'f4'); allv=np.arange(n)
     for k,s in enumerate(SUN):
-        nd=N@s; Q=dict(P=P+N*.012*np.where(soft&(nd<0),-1.6,1.)[:,None],d=s); D[:,1+k]=np.concatenate(par(sunv,allv))*np.maximum(nd,0)
+        nd=N@s; Q=dict(P=PO+N*.012*np.where(soft&(nd<0),-1.6,1.)[:,None],d=s); D[:,1+k]=np.concatenate(par(sunv,allv))*np.maximum(nd,0)
     print('suns',time.time()-t,D[draw].mean(0))
     dv=np.where(draw)[0]; V=np.zeros((len(AZ),len(dv)),bool)
-    for k,s in enumerate(DAY): Q=dict(P=P+N*.012,d=s); V[k]=np.concatenate(par(sunv,dv))>.5
+    for k,s in enumerate(DAY): Q=dict(P=PO+N*.012,d=s); V[k]=np.concatenate(par(sunv,dv))>.5
     W=np.zeros((n,2),'f4'); W[:,0]=1; W[dv]=runs(V); del V; print('day',time.time()-t,W[dv].mean(0))
-    Q=dict(P=P+N*.012,N=N); E=np.zeros((n,5),'f4'); G=np.zeros((n,3),'f4')
+    Q=dict(P=PO+N*.012,N=N); E=np.zeros((n,5),'f4'); G=np.zeros((n,3),'f4')
     for b,(rays,ix) in enumerate(((16,allv),(24,allv),(112,dv))):
         Rad=(Al[:,None]/np.pi*(D+E)).astype('f4'); NR=rays; r=par(gather,ix); E2=np.concatenate([x[0] for x in r]).astype('f4'); E[ix]=E2; G[ix]=np.concatenate([x[1] for x in r]); print('bounce',b,time.time()-t,E2.mean(0).round(3))
     np.savez('light_raw.npz',E=E,G=G,W=W,dv=dv); print('traced',time.time()-t)

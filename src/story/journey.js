@@ -128,7 +128,7 @@ function openTalk(){
  if(n.kind==='soldier'){
   $('asks').hidden=$('asks2').hidden=true;$('speaker').textContent='חייל עזר מחיל המצב';
   const night=solar.alt<0,lines=persona==='fighter'||window.__gear?.armed()?['עצור. תראה את הידיים. אנחנו מכירים את הפנים שלכם מהשוק. לך מכאן.','שמעת מה שאמרתי? אין התקהלות ליד המצודה. זוז.']:['Χαῖρε. אני מבין קצת ארמית. המשך בדרכך ואל תעמוד ליד השער.','אנחנו מקיסריה. כאן אנחנו רק שומרים על הסדר. עבור.','אל תיגע בחנית, חבר. יש לך עניין כאן?'];
-  $('words').textContent=night?'עצור. מי הולך בחושך? ...טוב, עבור, ומהר.':lines[n.id%lines.length];
+  $('words').textContent=night?'עצור. מי הולך בחושך? ...טוב, עבור, ומהר.':lines[n.id%lines.length];tellPlan(n);
   $('chat').hidden=false;$('speak').hidden=true;return
  }
  $('speaker').textContent={priest:'כהן',pilgrim:'עולת רגל',merchant:'סוחר',local:'תושב העיר',traveler:'נוסע'}[n.kind];

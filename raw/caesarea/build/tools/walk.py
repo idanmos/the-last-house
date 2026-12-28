@@ -7,7 +7,7 @@ from kit import CLOTH,LEAF
 HEAD,STEP,LAYERS=1.85,.42,14
 def main():
     site=json.load(open('site.json')); z=site['grid']; m=np.load('mesh0.npz'); P,N,F,L=m['P'],m['N'],m['F'],m['L']; t=time.time()
-    F=F[~np.isin(L[F[:,0]],(LEAF,))&(m['far']<4)]; up=N[F].mean(1)[:,1]; scene=rs.EmbreeScene(); TriangleMesh(scene,P[F].astype('f4'))
+    F=F[~np.isin(L[F[:,0]],(LEAF,))&np.isin(m['far'],(0,1,2,3,7))]; up=N[F].mean(1)[:,1]; scene=rs.EmbreeScene(); TriangleMesh(scene,P[F].astype('f4'))
     x0,z0,x1,z1=site.get('area') or [P[:,0].min(),P[:,2].min(),P[:,0].max(),P[:,2].max()]; w,h=int((x1-x0)/z),int((z1-z0)/z); X,Z=np.meshgrid(x0+(np.arange(w)+.5)*z,z0+(np.arange(h)+.5)*z); n=w*h
     o=np.stack([X.ravel()+.0013,np.full(n,P[:,1].max()+5),Z.ravel()+.0017],1).astype('f4'); d=np.repeat(np.array([[0,-1,0]],'f4'),n,0)
     # surfaces under each cell from the top down, as (height, 1 = seen from above / 0 = an underside)

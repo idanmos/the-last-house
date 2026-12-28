@@ -437,7 +437,7 @@ class ThreeHuman {
   // At home (rooms.js): home.sit = height of the seat in metres (0 = on the ground), home.kneel, home.act = what the hands do
   homely(h, t, id, aimDir) {
     const b = this.bones, w = t * 1.0 + id, V = (x, y, z) => _v3.set(x, y, z); let base = 0;
-    const lean = { grind: 0.42, knead: 0.36, study: 0.24, spin: 0.08, weave: 0.02, write: 0.3, turn: 0.26, carve: 0.3, eat: 0.12, rest: 0.05, reap: 0.78, sow: 0.12, draw: 0.3, winnow: 0.15, give: 0.14 }[h.act] || h.lean || 0, sway = h.act === 'grind' ? Math.sin(w * 2.6) * 0.09 : h.act === 'study' ? Math.sin(w * 1.5) * 0.07 : 0;
+    const lean = { grind: 0.42, knead: 0.36, study: 0.24, spin: 0.08, weave: 0.02, write: 0.3, turn: 0.26, carve: 0.3, blow: 0.06, stoke: 0.34, eat: 0.12, rest: 0.05, reap: 0.78, sow: 0.12, draw: 0.3, winnow: 0.15, give: 0.14 }[h.act] || h.lean || 0, sway = h.act === 'grind' ? Math.sin(w * 2.6) * 0.09 : h.act === 'study' ? Math.sin(w * 1.5) * 0.07 : 0;
     if (h.sit != null || h.kneel) { base = (h.kneel ? 0.42 : h.sit + 0.13); b[0].position.y = base; b[0].rotation.set(0, 0, 0); }
     b[1].rotation.x -= (lean + sway) * 0.6; b[2].rotation.x -= (lean + sway) * 0.4; b[4].rotation.x -= lean * 0.45; this.updateBodyQuats();
     if (h.kneel) { this.aim(11, aimDir(0.16, -0.62, -0.78)); this.aim(12, aimDir(0.02, -0.16, 1)); this.aim(13, aimDir(0, -0.9, 0.5)); this.aim(14, aimDir(-0.16, -0.62, -0.78)); this.aim(15, aimDir(-0.02, -0.16, 1)); this.aim(16, aimDir(0, -0.9, 0.5)); }
@@ -452,6 +452,8 @@ class ThreeHuman {
     else if (h.act === 'study') hands(0.2, 0.18, -0.38, -0.2, 0.18, -0.38, 0.8);
     else if (h.act === 'turn') hands(0.1, 0.2 + 0.05 * s(w * 0.9), -0.42, -0.1, 0.2 + 0.05 * s(w * 0.9), -0.42, 0.6);
     else if (h.act === 'carve') hands(0.14, 0.16, -0.4, -0.12, 0.24 + 0.08 * Math.max(0, s(w * 5)), -0.38, 1);
+    else if (h.act === 'blow') hands(0.03, 0.51, -0.28, -0.03, 0.44, -0.45, 1.2); // both hands on the pipe, one near the mouth
+    else if (h.act === 'stoke') { const q = Math.max(0, s(w * 1.1)) * 0.14; hands(0.12, 0.12, -0.32 - q, -0.1, 0.1, -0.38 - q, 1); }
     else if (h.act === 'eat') { const q = Math.max(0, s(w * 0.7)); hands(0.2, 0.08, -0.34, -0.1, 0.1 + 0.4 * q, -0.4 + 0.18 * q, 0.6); }
     else if (h.act === 'row') hands(0.2, h.up - y, -h.far, -0.2, h.up - y, -h.far, 1.1); // sail.js moves the oars and says where the handles are
     else if (h.act === 'helm') hands(0.17, 0.1, -0.32, -0.62, 0.24, 0.24, 0.9); // one hand on the knee, one on the steering oar

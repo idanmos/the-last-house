@@ -23,7 +23,7 @@ def go(ix):
     return out
 if __name__=='__main__':
     t=time.time(); m=np.load('mesh0.npz'); P,F,far=m['P'],m['F'],m['far']; w=np.load('walk.npz'); A,x0,z0,z,base=w['a'],float(w['x0']),float(w['z0']),float(w['z']),float(w['base'])
-    Nn=np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]]).astype('f8'); ar=np.linalg.norm(Nn,axis=1); Nn/=ar[:,None]+1e-12; C=P[F].mean(1).astype('f8'); scene=rs.EmbreeScene(); TriangleMesh(scene,P[F[far!=4]].astype('f4'))
+    Nn=np.cross(P[F[:,1]]-P[F[:,0]],P[F[:,2]]-P[F[:,0]]).astype('f8'); ar=np.linalg.norm(Nn,axis=1); Nn/=ar[:,None]+1e-12; C=P[F].mean(1).astype('f8'); scene=rs.EmbreeScene(); TriangleMesh(scene,P[F[~np.isin(far,(4,5,6))]].astype('f4'))
     ix=np.arange(len(F))
     with Pool(4) as p: S=np.concatenate(p.map(go,np.array_split(ix,120),chunksize=1))
     print('seen',round(time.time()-t),(S<999).mean())
@@ -32,6 +32,6 @@ if __name__=='__main__':
     lo=np.full(len(B),999.,'f4'); np.minimum.at(lo,co,S); S=np.where(small,np.minimum(S,lo[co]),S)
     ax=np.abs(Nn).argmax(1); sg=np.take_along_axis(Nn,ax[:,None],1)[:,0]>0
     for off in(0,): g=np.floor(C+off).astype(np.int64); g-=g.min(0); k=((g[:,0]*8192+g[:,1])*8192+g[:,2])*6+ax*2+sg; _,i=np.unique(k,return_inverse=True); lo=np.full(i.max()+1,999.,'f4'); np.minimum.at(lo,i,S); S=np.minimum(S,lo[i])
-    np.save('see.npy',S); f2=far.copy(); f2[(S>=999)&(far!=2)]=2; g=(S>=999)&np.isin(m['L'][F[:,0]],(PAVE,EARTH,GRAVEL,ROCK))&(Nn[:,1]>.7); f2[g]=far[g]; S[g]=100      # floors stay whole
+    np.save('see.npy',S); f2=far.copy(); f2[(S>=999)&(far!=2)&(far<5)]=2; g=(S>=999)&(far<5)&np.isin(m['L'][F[:,0]],(PAVE,EARTH,GRAVEL,ROCK))&(Nn[:,1]>.7); f2[g]=far[g]; S[g]=100      # floors stay whole
     f2[(S>=999)&np.isin(far,(1,4))&(Nn[:,1]>.3)]=4      # what nobody can see only casts its shade from now on; roofs stay for views from far away
     m=dict(m); m['far']=f2; np.savez('mesh.npz',**m); print('faces by kind',np.bincount(far),'->',np.bincount(f2)); print('done',round(time.time()-t),[(b,round(float((S[far!=4]<b).mean()),3)) for b in(6,14,30,60,110,250,999)])

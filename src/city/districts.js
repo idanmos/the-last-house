@@ -52,27 +52,27 @@ function setDate(m,d){
  garrison()
 }
 // Garrisons: auxiliaries at the posts that Rome holds on the current date.
-const garrisonPosts=[{id:'antonia',x:136,z:-78,n:6,r:18},{id:'towers',x:-120,z:-830,n:6,r:18},{id:'masada',n:6},{id:'cypros',n:4},{id:'machaerus',n:5},{id:'gabao_camp',n:10,r:60},{id:'scopus',n:10,r:60}];
+const garrisonPosts=[{id:'antonia',x:136,z:-78,n:6,r:18},{id:'towers',x:-120,z:-830,n:6,r:18},{id:'masada',n:6},{id:'caesarea',always:true},{id:'cypros',n:4},{id:'machaerus',n:5},{id:'gabao_camp',n:10,r:60},{id:'scopus',n:10,r:60}];
 let soldierId=5000;
 const landSite=id=>(window.__landSites||[]).find(s=>s.id===id);
 let _landV=null;const landVillages=()=>_landV||(window.__hamlets&&window.__landSites?_landV=window.__landSites.concat(window.__hamlets):window.__landSites||[]);
-function postActive(q){if(campDates[q.id]){const s=landSite(q.id);return !!s&&window.__siteActive(s)}const h=siteHolder(q.id);return !!h&&h.people==='roman'}
+function postActive(q){if(q.always)return !!window.__posts?.[q.id];if(campDates[q.id]){const s=landSite(q.id);return !!s&&window.__siteActive(s)}const h=siteHolder(q.id);return !!h&&h.people==='roman'}
 function postXZ(q){if(q.x!=null)return [q.x,q.z];const s=landSite(q.id);return s?landGame(s.lat,s.lon):null}
-function dropPost(q){for(let i=crowd.length-1;i>=0;i--)if(crowd[i].post===q)crowd.splice(i,1);q.done=false}
+function dropPost(q){for(let i=crowd.length-1;i>=0;i--)if(crowd[i].post===q)crowd.splice(i,1);q.done=false;q.tries=0}
 function garrison(){for(const q of garrisonPosts)if(q.done&&!postActive(q))dropPost(q)}
 function garrisonTick(){
  for(const q of garrisonPosts){
   const c=postXZ(q);if(!c)continue;const d=hypot(c[0]-p.x,c[1]-p.z);
-  if(q.done){if(d>1800)dropPost(q);continue}
+  if((q.done||q.tries)&&(d>1800||q.always&&!postActive(q))){dropPost(q);continue}if(q.done)continue;
   if(d>600||!postActive(q))continue;
   const posts=window.__posts&&window.__posts[q.id];                          // a site that says where its guard stands
   if(q.x==null&&!posts&&!(window.__builtSites&&window.__builtSites.has(q.id)))continue;
   let k=0;
-  if(posts){for(const [x,z] of posts){const b=rand()*TAU,n=addWalker(x,z,'soldier',[[x+cos(b)*4,z+sin(b)*4],[x-cos(b)*4,z-sin(b)*4]],b);if(n){n.post=q;n.id=soldierId++;n.color=0x9c5038;n.s=range(.97,1.04);n.pace=range(.85,1.05);k++}}q.done=k>0;continue}
+  if(posts){for(const at of posts){if(crowd.some(n=>n.post===q&&n.at===at))continue;let [x,z,y,f]=at;const r=y!=null&&__way.room(x,z,y,.45,3);if(r)[x,z]=r;const n=addWalker(x,z,'soldier',null,f??rand()*TAU,y);if(n){n.post=q;n.at=at;n.spot={x,z,face:f};n.id=soldierId++;n.color=0x9c5038;n.s=range(.97,1.04);n.pace=range(.85,1.05);k++}}q.tries=(q.tries||0)+1;q.done=posts.every(at=>crowd.some(n=>n.post===q&&n.at===at));continue} // the floor under some of them may still be loading
   for(let t=0;t<90&&k<q.n;t++){
-   const a=rand()*TAU,r=4+rand()*(q.r||28),x=c[0]+cos(a)*r,z=c[1]+sin(a)*r,b=a+PI/2;
-   const n=addWalker(x,z,'soldier',[[x+cos(b)*5,z+sin(b)*5],[x-cos(b)*5,z-sin(b)*5]],rand()*TAU);
-   if(n){n.post=q;n.id=soldierId++;n.color=0x9c5038;n.s=range(.97,1.04);n.pace=range(.85,1.05);k++}
+   const a=rand()*TAU,r=4+rand()*(q.r||28),x=c[0]+cos(a)*r,z=c[1]+sin(a)*r;
+   const n=addWalker(x,z,'soldier',null,a+PI/2);
+   if(n){n.post=q;n.spot={x,z};n.id=soldierId++;n.color=0x9c5038;n.s=range(.97,1.04);n.pace=range(.85,1.05);k++}
   }
   q.done=k>0
  }
