@@ -1,0 +1,8 @@
+// node snap.js id name "x,z" dirx,dirz [phone] : arrive at a site and look from the arrival spot in four directions
+const {chromium,devices}=require('playwright');(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const [,,id,ph]=process.argv;
+const cx=await b.newContext(ph?{...devices['iPhone 14 Pro Max'],deviceScaleFactor:2}:{viewport:{width:1280,height:720}}),pg=await cx.newPage();pg.on('pageerror',e=>console.log('ERR',e.message));
+await pg.goto('http://localhost:8767/index.html?notitle&at='+id+(ph?'':'&packs=0'),{waitUntil:'commit'});await pg.waitForFunction(()=>document.getElementById('load')?.hidden,null,{timeout:400000});await pg.waitForFunction(()=>!window.__arriving,null,{timeout:300000});console.log(id,JSON.stringify(await pg.evaluate(()=>window.__arrivals?.at(-1))).slice(0,300));
+await pg.addStyleTag({content:'body>*:not(canvas):not(:has(canvas)){opacity:0!important}'});
+await pg.evaluate(()=>{const cam=__threeEng.camera,f=cam.updateMatrixWorld;cam.updateMatrixWorld=function(q){if(window.FLY){this.position.set(...FLY[0]);this.lookAt(...FLY[1])}return f.call(this,q)}});
+for(let i=0;i<4;i++){await pg.evaluate((i)=>{const a=i*Math.PI/2,y=p.y+1.75;FLY=[[p.x+Math.cos(a)*1.2,y,p.z+Math.sin(a)*1.2],[p.x+Math.cos(a)*20,y+1,p.z+Math.sin(a)*20]];N0=__threeEng.renderer.info.render.frame},i);await pg.waitForFunction(()=>__threeEng.renderer.info.render.frame>N0+10,null,{timeout:150000}).catch(()=>console.log('slow'));await pg.waitForTimeout(3000);await pg.screenshot({path:`town/s_${id}_${i}${ph?'p':''}.png`})}
+console.log(await pg.evaluate(()=>JSON.stringify(window.__drawn)));await b.close()})()

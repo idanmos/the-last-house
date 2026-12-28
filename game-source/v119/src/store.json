@@ -1,0 +1,230 @@
+{
+ "baked/caesarea.txt": {
+  "id": "a150bbbee9fde2d554eaeb0979f7c516",
+  "sha256": "e43c9a8776a50ec12b15334d29b27097632b39aefa9ee3515bb61f1df94712dc"
+ },
+ "baked/caesarea_m0.txt": {
+  "id": "eee3d233fdd960d583b67a49e27c0a3b",
+  "sha256": "06238e78b34122db75343871734e5c237f0ee1f88759d6efdb2a8b354b1072cf"
+ },
+ "baked/caesarea_m1.txt": {
+  "id": "55297162bcb8c3d37a419d8d172cbcad",
+  "sha256": "719af21fffa57ce73202e0ac745b054322610d1740cee07f3a5c4d4af0f55093"
+ },
+ "baked/caesarea_m2.txt": {
+  "id": "83635eb2aeb35d1737331c0195ad3288",
+  "sha256": "d58ef164cc8a36c07765040d0a5ef98d6b97467955678ab20b056fcd7c0041c4"
+ },
+ "baked/caesarea_n0.txt": {
+  "id": "a0a4517f2b8e6d7305cd3f5cccf22b04",
+  "sha256": "75c612fec7c6ab374eaad399a82c7e81b6e1ed96e80bb9384f4707c37b7ad07c"
+ },
+ "baked/caesarea_n1.txt": {
+  "id": "8d7753e14e8452621ea16e818ed2a76f",
+  "sha256": "97ad2359bbc4cfeded5e779c9822dccdcd6586b7c760c02a82fe2a02379d8684"
+ },
+ "baked/caesarea_n2.txt": {
+  "id": "c895b13897f5cc6a6f53d2481b8dbd28",
+  "sha256": "fa561e3b0b08a1d93df9653ee258a0b982f90e1bfc4ed2e3120a13f91a8ffc86"
+ },
+ "baked/caesarea_n3.txt": {
+  "id": "cb6ed633055f686dc80cad2d875ddf21",
+  "sha256": "8c7d3306f1e9e1ab0e92ba458044d8e85f0f82277cd4bde50fb2952d5096e1ff"
+ },
+ "baked/caesarea_n4.txt": {
+  "id": "a50292a2678721f6e0f65df668fd8e47",
+  "sha256": "5062c0623e54125b4b7f440ded153880f82da9b229357e5d01463183a5ac3608"
+ },
+ "baked/caesarea_n5.txt": {
+  "id": "722d2e1aa60ded8d2c72a17df7b69c47",
+  "sha256": "56467afb2ba809a64191c44251fba8d4f77fc205cafd30a163fdfa9667d0361e"
+ },
+ "baked/masada.txt": {
+  "id": "c4ca9dc0cd0692ac77fb881af9da6533",
+  "sha256": "b40992bd0451fa893cd9782fc646c86b184e9a86c2c94f40d205e983732536c0"
+ },
+ "baked/masada_m0.txt": {
+  "id": "88be8732fbc93974be1a05cbf5f81323",
+  "sha256": "3acc62a1c9a6ecb1fe998ac39c09470a460a69707ee5c824fa156b032bdb523a"
+ },
+ "baked/masada_n0.txt": {
+  "id": "e1dbcccc44e1d01485d3b3b08d08c795",
+  "sha256": "2b7cb0cf2932e6667e0856994f679750247e2afba70345a2c4140ac73ca98042"
+ },
+ "baked/masada_n1.txt": {
+  "id": "6ce659c5c638240b83798b8fb0de7483",
+  "sha256": "038d06a2020ae57969457e8749ed5d87c74882fe078f6a5ad73df34bfa2ab0a6"
+ },
+ "baked/masada_n2.txt": {
+  "id": "52aaf62cbb06d70a78fed41c2827acd9",
+  "sha256": "1bee04c3964ff1d899303219a92dc672812d60dae6e451add2116212763cac85"
+ },
+ "baked/rock.txt": {
+  "id": "5a4a1dbdbacac19ddb4e88d57019ad07",
+  "sha256": "3dabcc7deddef26cccb70b753fdb1563f4bc798b9c4c95682be95a3bc6632451"
+ },
+ "town/lime.txt": {
+  "id": "3e5020fc867a88a58856c453a25ba4dd",
+  "sha256": "767510393b0453afc841d05aec3de1ba54471044d02b5dd5fd075ebb222f5617"
+ },
+ "town/bas.txt": {
+  "id": "15cbc2fbe366ebc1369e0d7bf587f922",
+  "sha256": "1bdd992390bded9aef710d80f9d6f87b3d15334ccf5dfd8951bbead150bc7ed4"
+ },
+ "town/mud.txt": {
+  "id": "5c0940b80e27824be0f04dcbb7e04946",
+  "sha256": "a0d2f898c0b4c6f6a6086cb4d13d04f3d1ec7137349ce1dade23ee6d1bf15555"
+ },
+ "town/city.txt": {
+  "id": "0c449ebe3f87b3ebbfc02fec0ae0063f",
+  "sha256": "04f4ac907e0ba523750ed2900da55f09d0b46d0a9ba9432f3237b9b02f37e792"
+ },
+ "town/p.txt": {
+  "id": "52e28b4bd090c0994b2a95d548bc6b97",
+  "sha256": "596ed89581d8924c91c0106e164de099a1021934a26e51dcf26c62d7b102ce6c"
+ },
+ "town/m.txt": {
+  "id": "ac1c655c96c3004e8934978ded286e9d",
+  "sha256": "b296f57cbb28b26908e46c1bdbec3ef8b1a6c88ec604541c9507f4bccefd9399"
+ },
+ "gamla.txt": {
+  "id": "9a45f3b843c878d6e1c60422325fd165",
+  "sha256": "c4581f11208d80ca9f05822fff4d224136fa63d0ae07eaddf94cfc33534a9c58"
+ },
+ "yodfat.txt": {
+  "id": "4747dcf7ed73a03b5bffa077da5a8797",
+  "sha256": "8be089c563d6bf793d8f531ae3ebd70d0ed02d76724918ae352fd94ef5b04f56"
+ },
+ "magdala.txt": {
+  "id": "3119e84174ab71add42478a18f305cd6",
+  "sha256": "5a0064e278962903058f8112a34d1d28c31f65d025ae84f96cc63f16c01e63c5"
+ },
+ "baked/caesarea_m3.txt": {
+  "id": "1bbb3f5a17c94d939ce2d8f8c2b06773",
+  "sha256": "52be6e3d265f9c4e3cc3f30ee39fd81c40297298a6617f77359fbd0ef8ccab31"
+ },
+ "baked/caesarea_m4.txt": {
+  "id": "470d5c31165e13d917c497b7d94d055e",
+  "sha256": "719b3509545819170766771b39d57df0f54989353047715c508e15fb1eb8a813"
+ },
+ "baked/caesarea_m5.txt": {
+  "id": "e45a55397669144429c19b5f4bbebafb",
+  "sha256": "4f463256e3fefe29c427e6fecd76dbff2583797a886b80e073f7259c58c962ad"
+ },
+ "baked/caesarea_m6.txt": {
+  "id": "3c5a31fdda1a85caf25c5d1620c1c442",
+  "sha256": "c14fe60c645c058aa511f34ff166fc0974cba6b4ebab1e0e8282dbd93fbbd287"
+ },
+ "baked/caesarea_m7.txt": {
+  "id": "13dad363054d612bb6ea3c46a63f2b75",
+  "sha256": "d7b1eeba04913807353078d408f92f8b8ffee7fe5fc80786a44b6f56971e3c3a"
+ },
+ "baked/caesarea_m8.txt": {
+  "id": "b52f3265277efce531a55a5a4f5049f7",
+  "sha256": "8e9837e479a0943c57bde13a0d3052572630dc2c4f27505b6b7b71672f963efd"
+ },
+ "baked/caesarea_n10.txt": {
+  "id": "be0602b72d1059054115c26074987722",
+  "sha256": "2f7113b95375e5844db44c8dadc6b5c3f0744423a82d845ac18e63a437bd5787"
+ },
+ "baked/caesarea_n11.txt": {
+  "id": "e188cd861038ec1969932a5be0d4c3c4",
+  "sha256": "97d912f3d82a908db2aaa91123180a50eae9dc994d3f5a980e6906798fd2fc07"
+ },
+ "baked/caesarea_n12.txt": {
+  "id": "7493c6cc2f3d99acb500cf3d336b4458",
+  "sha256": "f4738b0a527346ad66a5cf7cac9bc7dc08b909a07e33f07f1cc303125490205e"
+ },
+ "baked/caesarea_n13.txt": {
+  "id": "176963ef020de9671554479ca646fef1",
+  "sha256": "1ae8c0f16fcc257f433955e35c20fd1babb43ba674eedd6c7f43aa129ba39c4b"
+ },
+ "baked/caesarea_n14.txt": {
+  "id": "0bf0736e4063c275cbb64791d1c14fb7",
+  "sha256": "9ce602d44162a4fdeb9d71b98a6e104aa23b45f43c765f07b5c3756683f1d20c"
+ },
+ "baked/caesarea_n15.txt": {
+  "id": "c5537c52017085f1c169c4aa4b660f04",
+  "sha256": "987f8bbf39b4f095b3c25bc2cc4519df93b91f5749ad672378587a7c600127c9"
+ },
+ "baked/caesarea_n16.txt": {
+  "id": "6070849e8e7854fb0d9fd5ee1daa3cbf",
+  "sha256": "c7847e62e4d54a42539aac8cb6e4d6a475c3c87ed58c19e19ef94fa49979dfb2"
+ },
+ "baked/caesarea_n17.txt": {
+  "id": "1a36d32f6aff54c1b172338b6dd52820",
+  "sha256": "2a996ada983dc665a72e483b8a3d28af84804369e180839ae1c09d26eb88e6fa"
+ },
+ "baked/caesarea_n18.txt": {
+  "id": "e618d8256729e5ca984d66f44b524d4c",
+  "sha256": "7af88da0a9df62233c862878edd32df0cd9ab6d000ff7895fc5e73521e4366b6"
+ },
+ "baked/caesarea_n19.txt": {
+  "id": "dd4c62d7acd79cd0c8cb056f051ac017",
+  "sha256": "c465855373556caf1fd1403ca115341b1abc77ab988461cd8443847c17ba3247"
+ },
+ "baked/caesarea_n20.txt": {
+  "id": "8071caf6d7c5de61fc4ad7e6f4317c80",
+  "sha256": "731d9cc68271862dab50e87b4435f56993beaa3f8dfff63970c485996b242cf6"
+ },
+ "baked/caesarea_n21.txt": {
+  "id": "29ee66cec41be7a2300b408c953e37dc",
+  "sha256": "7c4486915d9cf034c0def65d397f56e9ae7281b8e6182bdf9335594bce4753a6"
+ },
+ "baked/caesarea_n22.txt": {
+  "id": "11905b4c919bde078d582decf468915b",
+  "sha256": "7594e1aa611131414e0c2343e13cbacfc45066f3e5295202c7d07cf3c55d2871"
+ },
+ "baked/caesarea_n23.txt": {
+  "id": "00cfda94164e248f4e6b9d968ff7cb0a",
+  "sha256": "614be7eda199d9fe49fca6f251d29a095d2a810df1367e8263a0ef4f5ed5821e"
+ },
+ "baked/caesarea_n6.txt": {
+  "id": "9dbeaae347a678a11bf7c2879bd55ed5",
+  "sha256": "e7b212c49c68540207a376247aed1b8f8f7835f012862338c7c8885f894362c9"
+ },
+ "baked/caesarea_n7.txt": {
+  "id": "3f740a583bb61fcccb7802c441e7edef",
+  "sha256": "6f541e56834f6423507c4a36f53fafd818169d746a182680e710cc5db93ece0e"
+ },
+ "baked/caesarea_n8.txt": {
+  "id": "dd68a9491057dac18503825f80bac4e3",
+  "sha256": "9ff36bbe19522a9bee3a85e04a0f64836c2b49529080bcd1fdd36c204227c202"
+ },
+ "baked/caesarea_n9.txt": {
+  "id": "91d2994e47902838612f51e2119556ea",
+  "sha256": "a5af1ccb57830729be15dbc63f0a5cef96e2759e2df3282ecf3be8fe8feb5342"
+ },
+ "town/mt1.txt": {
+  "id": "162785e8a909e18de78a324c81277b64",
+  "sha256": "3bdf187d985a255ecfb5703a4b6fef70b52e8dba4e69d416202db787ba6d0de8"
+ },
+ "town/mt2.txt": {
+  "id": "ced3d0d5053252fa9d30af4693619dfc",
+  "sha256": "9407ebca794b63f8b8491d434896d1ebec292f1fbf6ff5e68a26eff8c5838070"
+ },
+ "town/mt3.txt": {
+  "id": "3443843e9c9556282b7d4eeaeedd11f6",
+  "sha256": "a6c0774fdfb89a599b4a2f0fe6621c949d5dbdabc54875d81d19db27496f72b4"
+ },
+ "town/mt4.txt": {
+  "id": "38b4a22d379612f33d20ca832c7e3efe",
+  "sha256": "e0566a3f884379ef18f96b8f6c515575074c18290aa8947b93febd2ec31c6d1b"
+ },
+ "town/mt5.txt": {
+  "id": "714262a9dc6e2456a1e60d3db3e214d0",
+  "sha256": "6861c1a06121e94aac5ab9a5639530eee7e6ad9c031fcdc29736c408bea2e5e7"
+ },
+ "town/mt6.txt": {
+  "id": "71722e8ac80dd19faeffdd3afea9dda6",
+  "sha256": "e20855b57a79579834e91da2c4890a5dc51fbbcec644dc7a497a7116e48884ad"
+ },
+ "town/mt7.txt": {
+  "id": "e9a78095f3ad3df99fb3b62d12b4856f",
+  "sha256": "0afd0c811b205f0206c373b2ace3d168cbf8440bf9351711027d3b9a8b067c1c"
+ },
+ "town/mt8.txt": {
+  "id": "bb1555bf29130024958a82899a2a864f",
+  "sha256": "03a9b7fb1b2d458982167da64c087a7eea9dcd38825dc6259dd907c7173481cf"
+ }
+}
