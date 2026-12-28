@@ -95,6 +95,9 @@
   }
   const pause = $id('jPause');
   let hookTitle = () => {};
+  // the phone or the site can restart the page in mid-play: then the game goes on by itself from where it stopped, without the title screen
+  let restarted = false; try { const last = JSON.parse(localStorage.getItem('house.run')); const again = +localStorage.getItem('house.again') || 0;
+    restarted = !!last && Date.now() - last.t < 20000 && Date.now() - again > 180000; if (restarted) localStorage.setItem('house.again', Date.now()); } catch {} // twice in three minutes: the title screen, so a bad spot is never a loop
   // without a title screen (a ?at= link) play starts when loading ends
   if (__at() || /[?#&](battle=|story[=-]|notitle)/.test(location.search + location.hash)) { const go = () => { if ($id('load')?.hidden) playing = true; else setTimeout(go, 1000); }; go(); }
   if (pause && !__at() && !/[?#&](battle|story)=/.test(location.search + location.hash)) {
@@ -104,7 +107,7 @@
       const first = pause.querySelector('.panel button'); if (!first) return;
       once = true; snap = saved;
       const prog = $id('jProg'); if (prog) prog.textContent = 'מהמקום שבו עצרתם' + (saved.pos.here ? ' · ' + saved.pos.here : '');
-      first.addEventListener('click', () => { resume(); }, { once: true });
+      first.addEventListener('click', () => { resume(); }, { once: true }); if (restarted) first.click();
     };
     new MutationObserver(() => { hookTitle(); if (pause.hidden && $id('load')?.hidden) playing = true; }).observe(pause, { attributes: true, attributeFilter: ['class', 'hidden'] });
   }

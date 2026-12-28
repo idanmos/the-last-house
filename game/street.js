@@ -9326,7 +9326,6 @@ const districtStream=(()=>{
  }
  function cooling(ms){
    held=true;delay=now()+ms;cool=0;hot=0;
-   if(quality==='auto'&&gpu)level=min(level,.49);
    display()
  }
  function recover(){
