@@ -11,7 +11,7 @@
     put(nm, 0, 0, 0, yc + 0.02, w / 10, rise);
     if (info.top && rnd(8) < 0.36) { const a = (rnd(9) < 0.5 ? -1 : 1) * (W - 2.7); put('u0', a, 1.9, 0, yc + 0.02 + info.top + rise * a, 1, rise); }
     if (cl > 1.5) { const m = F + cl / 2, yw = (yc + y(0, F + cl)) / 2; put('w' + (rnd(10) < 0.5 ? 0 : 1), side * (W - 3.4), m, side > 0 ? 1 : 3, yw, cl / 5.4); put('y0', -side * (W - 0.45), m, side > 0 ? 3 : 1, yw, cl / 5.4);
-      const q = rnd(11), a = -side * W * 0.38; if (q < 0.6) put(q < 0.3 ? 'oven' : q < 0.45 ? 'mill' : 'trough', a, m, Math.floor(rnd(12) * 4), y(a, m), 1, 0, 'p', null); }
+      const q = rnd(11), a = -side * W * 0.38; if (q < 0.6) put(q < 0.3 ? 'oven' : q < 0.45 ? (fam === 'city' && shop && /f[0-3]/.test(nm) ? 'donkey' : 'mill') : 'trough', a, m, Math.floor(rnd(12) * 4), y(a, m), 1, 0, 'p', null); }
     if (back) put('b' + (rnd(13) < 0.3 ? 2 : rnd(14) < 0.5 ? 0 : 1), 0, dp - B, 0, y(0, dp - B), w / 10);
     let door = null; if (info.door != null) { const [x, z] = at(info.door * w / 10, -0.05); door = { x, y: yc + rise * info.door * w / 10, z, nx: -Math.sin(r), nz: -Math.cos(r) }; }
     return { parts, door };
