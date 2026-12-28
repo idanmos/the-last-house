@@ -4,7 +4,7 @@ Old versions of the game and old output of its tools. Nothing here is live. The 
 
 | folder | what it is |
 |---|---|
-| `game-source/v88-before` … `v121` | what changed in each version, or the whole game of that version (`game.tgz` and `src.tgz` are unpacked here as folders `game` and `src`) |
+| `game-source/v88-before` … `v121` | what changed in each version, or the whole game of that version (its packed copies are unpacked straight into the folder) |
 | `game-live` | exact copies of the live versions 109 and 111 |
 | `game` | version 122, never published; all of it went into later versions |
 | `graphics-trial` | data of the stepped street trial |
