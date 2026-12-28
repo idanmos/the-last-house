@@ -132,6 +132,9 @@ node eagle.js upper pics x         # a whole flight in pictures (bench/out/), th
 node caes.js map|link|hash         # every way to Caesarea
 node walk.js 0 1 herodium          # a visitor that covers all the ground of a place and reports where one is shut in
 node walkcity.js 0 4               # the same for every place in Jerusalem (parts 0 to 3 of 4)
+node plsites.js bethany,200:400 UNDER # what every plant stands on, by place: through a stone, a floor or a wall it shows as UNDER; paving is `pic 1`
+node flick.js 200:400 -300:260     # stones and plants are laid out again on the spot: nothing may come or go
+PHONE=1 node laycost.js 200:400    # what laying them out costs, in ms
 node still.js                      # the bird alone, close up
 ./up.sh 7001 '#market'             # keeps the game up; ./run.sh 7001 'return p.x' runs code in it; B.pic('name') takes a picture
 ```
@@ -199,6 +202,7 @@ node still.js                      # the bird alone, close up
 - A material built during play freezes the picture for a moment. Build it behind the curtain, through `__areaBusy`.
 - A camel or donkey that is called needs a ground height before its first frame, or its feet become NaN and it vanishes.
 - `freeSpot()` moves the player to open ground. It must not run for a spot that has a view of its own (`k.look`), or one is led out of the theatre.
+- What grows asks what it stands on (`onStone`, `onBoulder`, `onWall` in `land/wild.js`). A layer must never ask `valid()` for its own place: a boulder that is already registered in `__way` blocks itself, and came and went at every step of the walk. `__way.wall()` leaves such things out.
 - Measure distances for detail from `__lodAt`. From the camera, houses flicker when the view turns.
 - Faces without a direction in the city packs turn black; `engine/city-cells.js` gives them one.
 - A name in one add-on (`people/human.js` is a closed function) is not seen in another. An error while the 3D engine starts does not stop the game: it goes on, without a word, with its old renderer. `bench/bench.js` now counts that as an error.

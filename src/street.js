@@ -28,6 +28,7 @@
 //@include temple/porch.js
 //@include city/west-shops.js
 //@include land/trail.js
+//@include land/outskirts.js
 //@include people/sculpt.js
 //@include animals/saddle.js
 //@include shared/mind.js

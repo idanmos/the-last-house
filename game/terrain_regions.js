@@ -250,7 +250,7 @@ window.createRegions = async function createRegions(THREE, scene, o = {}) {
     const lists = Array.from({ length: kinds.length * VAR }, () => []), m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0);
     for (let r = 1; r < S - 1; r++) for (let c = 1; c < S - 1; c++) {
       const i = r * S + c, x = ix * T + c * ST, z = iz * T + r * ST, [gx, gz] = toGame(x, z);
-      if (outside(gx, gz) < 30) continue;                       // the city has its own planting
+      const O = window.__outskirts, city = outside(gx, gz) === 0; if (city ? !(O && O.open(gx, gz) && O.edge(gx, gz) > 14) : outside(gx, gz) < 30) continue; if (O && (!O.free(gx, gz) || city && (O.houseNear(gx, gz, 9) || Math.abs(gz - 333) < 14))) continue; // the city has its own planting; none by the walls (War 5.6.2; Bava Batra 2:7), in the gardens, over the tombs
       if (vegBlocked(gx, gz)) continue;                         // no trees inside walls, houses or courts
       if (blend(gx, gz, h[i] / 10) < seaAt(gx, gz) + 3) continue;
       const slope = 1 - nm[i * 3 + 1], dem = h[i] / 10, k = hash(ix * 4096 + c, iz * 4096 + r);
@@ -275,7 +275,7 @@ window.createRegions = async function createRegions(THREE, scene, o = {}) {
       if (kind < 0) continue;
       const [s0, s1] = kinds[kind], s = s0 + (s1 - s0) * hash(c * 7 + 3, r * 13 + ix);
       const ox = (hash(c, r * 3 + iz) - 0.5) * ST * 0.8, oz = (hash(r, c * 5 + ix) - 0.5) * ST * 0.8;
-      const [px, pz] = toGame(x + ox, z + oz); if (onRoad(px, pz, 8) || dem + yOff < seaAt(px, pz) + 0.5) continue; // not on the road, not in the water
+      const [px, pz] = toGame(x + ox, z + oz); if (onRoad(px, pz, 8) || O && (city && O.edge(px, pz) < 8 || O.blocked(px, pz, 2) || !O.free(px, pz) || O.houseNear(px, pz, 5)) || dem + yOff < seaAt(px, pz) + 0.5) continue; // not on the road, not in the water
       q.setFromAxisAngle(up, hash(c * 11, r * 17) * Math.PI * 2);
       const fc = c + ox / ST, fr = r + oz / ST, c0 = fc | 0, r0 = fr | 0, a1 = fc - c0, b1 = fr - r0, j = r0 * S + c0;
       const hh = ((h[j] * (1 - a1) + h[j + 1] * a1) * (1 - b1) + (h[j + S] * (1 - a1) + h[j + S + 1] * a1) * b1) / 10;
@@ -413,7 +413,7 @@ window.createRegions = async function createRegions(THREE, scene, o = {}) {
     for (let i = 0; i < L.length; i += 4) { const ux = L[i + 2] - L[i], uz = L[i + 3] - L[i + 1], t = Math.max(0, Math.min(1, ((x - L[i]) * ux + (z - L[i + 1]) * uz) / (ux * ux + uz * uz || 1))); if ((x - L[i] - t * ux) ** 2 + (z - L[i + 1] - t * uz) ** 2 < m * m) return true; }
     return false; }
   if (window.createWild) { vegBlocked(0, 0); const eg = toGame(14441, 35154);
-    wild = window.createWild(THREE, grp, { T, S, ST, tiles, blend, outside, toData, toGame, tint, sites, SEA, yOff, anchor, tileY, tri, vegCircles: () => vegEx, seaAt, east, patched, covered, time: window.__wildT = { value: 0 },
+    wild = window.createWild(THREE, grp, { box, T, S, ST, tiles, blend, outside, toData, toGame, tint, sites, SEA, yOff, anchor, tileY, tri, vegCircles: () => vegEx, seaAt, east, patched, covered, time: window.__wildT = { value: 0 },
       oasis: (x, z) => 1 - sm(Math.hypot(x - eg[0], (z - eg[1]) * 1.4), 140, 420), // the springs of En Gedi
       cutTiles(h) { hole = h; for (const [k, t] of tiles) if (t.mesh) { const [ix, iz] = k.split('_').map(Number); cutTile(ix, iz, t.mesh); } } });
     mat = wild.groundMat; }

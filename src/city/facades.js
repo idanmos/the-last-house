@@ -299,19 +299,23 @@ window.__stoneSets = () => sets;
 // The same modelled olives, carobs and terebinths as in the open land, on the spots of the old faceted ones (list in three_engine.js).
 (function () {
 'use strict';
-const L = window.__cityTrees, phone = matchMedia('(pointer: coarse)').matches; let grp = null, sets = null, at = [1e9, 0], was = -1;
+const L = window.__cityTrees, phone = matchMedia('(pointer: coarse)').matches; let grp = null, sets = null, at = [1e9, 0], was = -1, planned = '';
 function plan(THREE) {
-  const G = window.__trees, size = G.vegGeo.map((v) => v.map((g) => { g.computeBoundingBox(); return g.boundingBox.max.y; })), up = new THREE.Vector3(0, 1, 0), by = new Map();
+  const G = window.__trees, size = G.vegGeo.map((v) => v.map((g) => { g.computeBoundingBox(); return g.boundingBox.max.y; })), up = new THREE.Vector3(0, 1, 0), by = new Map(), O = window.__outskirts, trunks = [];
+  const put = (x, y, z, kind, v, k, turn) => { const m = new THREE.Matrix4().compose(new THREE.Vector3(x, y - 0.05, z), new THREE.Quaternion().setFromAxisAngle(up, turn), new THREE.Vector3(k, k, k)), key = kind * 3 + v; if (!by.has(key)) by.set(key, []); by.get(key).push({ x, z, m }); };
   for (let i = 0; i < L.length; i += 3) {
     const x = L[i] / 10, z = L[i + 1] / 10, h = L[i + 2] / 10, n = (L[i] * 7 + L[i + 1] * 13 >>> 0), kind = h > 0 ? 0 : n % 2 ? 4 : 5, v = n % 3, k = Math.max(0.7, Math.min(1.5, Math.abs(h) * 1.05 / size[kind][v]));
-    const m = new THREE.Matrix4().compose(new THREE.Vector3(x, height(x, z) - 0.05, z), new THREE.Quaternion().setFromAxisAngle(up, n % 628 / 100), new THREE.Vector3(k, k, k)), key = kind * 3 + v;
-    if (!by.has(key)) by.set(key, []); by.get(key).push({ x, z, m }); }
+    if (O && O.open(x, z)) { if (!O.free(x, z) || O.blocked(x, z, 2)) continue; trunks.push([x, z, k]); } // outside the walls: not in a tomb's court, a garden or a road
+    put(x, height(x, z), z, kind, v, k, n % 628 / 100); }
+  for (const t of O ? O.orchard : []) put(t.x, t.y, t.z, t.kind, t.v, t.s, t.x * 7 % 6.28); // the gardens round the city (land/outskirts.js)
+  if (window.__way) __way.things('city trees', trunks.map(([x, z, k]) => ({ shape: __way.disc(0.3 * k), x, y: height(x, z), z })));
   grp = new THREE.Group(); grp.name = 'city trees'; sets = [];
   for (const [key, list] of by) [G.vegGeo, G.vegLow, G.vegFar].forEach((S, lod) => { const im = new THREE.InstancedMesh(S[key / 3 | 0][key % 3], G.vegMats, list.length); im.castShadow = lod < 2; im.receiveShadow = true; im.frustumCulled = false; im.count = 0; grp.add(im); sets.push({ im, list, lod }); });
   window.__scene.add(grp);
 }
 (window.__frameFX ||= []).push(() => {
   const THREE = window.THREE; if (!THREE || !window.__scene || !window.__trees || typeof p === 'undefined') return;
+  const O = window.__outskirts, now = O ? O.started + ' ' + O.orchard.length : ''; if (now !== planned) { if (grp) { grp.removeFromParent(); for (const s of sets) s.im.dispose(); grp = null; at = [1e9, 0]; } planned = now; }
   if (!grp) plan(THREE); else if (grp.parent !== window.__scene) window.__scene.add(grp);
   const d = window.__detail ?? 1; if (Math.hypot(p.x - at[0], p.z - at[1]) < 8 && Math.abs(d - was) < 0.15) return; at = [p.x, p.z]; was = d;
   const near = phone ? 25 + 40 * d : 150, mid = phone ? 130 + 150 * d : 700, band = [[0, near], [near, mid], [mid, phone ? 1500 : 2600]];

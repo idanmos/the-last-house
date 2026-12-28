@@ -1,0 +1,6 @@
+// Do the stones and plants of the open land stay where they are when the player walks? node flick.js 200:400 ... Every layer is laid out again on the spot; what comes or goes is counted.
+(async () => { const B = await require('./bench.js')({ phone: !!process.env.PHONE });
+  for (const a of process.argv.slice(2)) { const [x, z] = a.split(':').map(Number); p.x = x; p.z = z; p.y = height(x, z, 1e4); await B.go(400); await B.go(45000, () => !window.__arriving); await B.go(1500);
+    Object.defineProperty(window, '__detail', { get: () => 1, set() {}, configurable: true }); __wild.redo(); await B.go(2500); const K = __wild.kit, set = (k) => { const s = new Set(); [K[k]].flat(3).forEach((q, n) => { const A = q.im.instanceMatrix.array; for (let i = 0; i < q.im.count; i++) s.add([A[i * 16 + 12] + q.im.position.x, A[i * 16 + 14] + q.im.position.z].map((v) => v.toFixed(1)).join()); }); return s; }, all = () => Object.fromEntries(['walls', 'big', 'mid', 'litter', 'verge', 'shrub', 'grass'].map((k) => [k, set(k)]));
+    let was = all(); for (let i = 0; i < 3; i++) { __wild.redo(); await B.go(2500); const now = all(); console.log(a, 'pass', i, Object.keys(now).map((k) => k + ' ' + now[k].size + ' -' + [...was[k]].filter((q) => !now[k].has(q)).length + ' +' + [...now[k]].filter((q) => !was[k].has(q)).length).join('  ')); was = now; } }
+  process.exit(); })();

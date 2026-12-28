@@ -33,7 +33,7 @@ function buildGrass(THREE) {
     fragmentShader: 'varying vec3 vC; void main(){ gl_FragColor = vec4(vC, 1.0); }' });
   grass = new THREE.Mesh(g, m); grass.frustumCulled = false; window.__scene.add(grass); (window.__noDepth ||= []).push(grass);
 }
-let paths = []; // {x, z, R, segs: [x0, z0, x1, z1]} of the villages near the player
+let floors = 0, paths = []; // {x, z, R, segs: [x0, z0, x1, z1]} of the villages near the player
 const onPath = (x, z) => { for (const v of paths) { if (Math.hypot(x - v.x, z - v.z) > v.R) continue; for (const [a, b, c, d] of v.segs) { const L = (c - a) ** 2 + (d - b) ** 2 || 1, t = Math.max(0, Math.min(1, ((x - a) * (c - a) + (z - b) * (d - b)) / L)); if (Math.hypot(x - a - t * (c - a), z - b - t * (d - b)) < 1.1) return true; } } return false; };
 function placeGrass(cx, cz) {
   const h = window.__regions.heightAt, I = grass.geometry.attributes.inst, A = I.array, field = window.__life && window.__life.inField; let n = 0;
@@ -41,7 +41,7 @@ function placeGrass(cx, cz) {
   for (let i = x0; i <= x1 && n < CAP; i++) for (let k = z0; k <= z1 && n < CAP; k++) {
     const s = hash(i, k), x = (i + hash(k, i + 9)) * STEP, z = (k + hash(i + 5, k)) * STEP; if ((x - cx) ** 2 + (z - cz) ** 2 > R * R || inCityBox(x, z)) continue;
     const clump = 0.5 + 0.5 * Math.sin(x * 0.31 + 2 * Math.sin(z * 0.17)) * Math.sin(z * 0.27 + 1.7 * Math.sin(x * 0.13)), arid = Math.max(0.1, 1 - Math.max(0, z - 3000) / 8000); // thinner toward the desert
-    if (s > (0.16 + 0.6 * clump) * arid * (window.__lowFx ? 0.5 : 1) || (field && field(x, z) >= 0) || onPath(x, z) || (window.__regions.onRoad && window.__regions.onRoad(x, z, 2.4)) || (window.__siteHit && window.__siteHit(x, z, 0.12)) || (window.__landPatches || []).some((p) => Math.abs(x - p.x) < p.hw && Math.abs(z - p.z) < p.hd && (p.bare && p.bare(x, z) < 0.25 || p.under && p.under(x, z)))) continue; const y = h(x, z); if (y == null || y < window.__seaAt(x, z) + 1.5) continue;
+    if (s > (0.16 + 0.6 * clump) * arid * (window.__lowFx ? 0.5 : 1) || (field && field(x, z) >= 0) || onPath(x, z) || (window.__regions.onRoad && window.__regions.onRoad(x, z, 2.4)) || (window.__siteHit && window.__siteHit(x, z, 0.12)) || (window.__landPatches || []).some((p) => Math.abs(x - p.x) < p.hw && Math.abs(z - p.z) < p.hd && (p.bare && p.bare(x, z) < 0.25 || p.under && p.under(x, z)))) continue; const y = h(x, z); if (y == null || y < window.__seaAt(x, z) + 1.5 || __ground.at(x, z, y + 0.5, y) > y + 0.05) continue; // not through a floor or a stone
     const q = hash(i + 31, k + 17), kind = q < 0.07 ? 1 : q < 0.07 + 0.22 * clump ? 2 : 0; A[n * 4] = x; A[n * 4 + 1] = y - 0.02; A[n * 4 + 2] = z; A[n * 4 + 3] = kind + hash(i + 3, k + 71) * 0.999; n++;
   }
   grass.geometry.instanceCount = n; I.needsUpdate = true; at = [cx, cz];
@@ -212,7 +212,7 @@ fx.push((t, camera, player, dayness, light) => {
   if (!grass) buildGrass(THREE); if (!kits) buildKits(THREE);
   const n = Object.keys(window.__villageKit || {}).length; if (Math.hypot(px - kx, pz - kz) > 14 || n !== kn) { kx = px; kz = pz; kn = n; at = null; placeYards(THREE, px, pz); }
   if (Math.hypot(px - rx, pz - rz) > (phone ? 22 : 40) && roadWait-- <= 0) buildRoads(THREE, px, pz); if (roadMesh) { kerbs.visible = true; roadMesh.visible = !(window.__wild && window.__wild.fine.on); } if (window.__wildT) window.__wildT.value = t % 3600;
-  if (!at || Math.hypot(px - at[0], pz - at[1]) > 3) placeGrass(px, pz);
+  if (!at || Math.hypot(px - at[0], pz - at[1]) > 3 || floors !== __ground.built && !__ground.busy) { floors = __ground.built; placeGrass(px, pz); }
   const w = window.__wind || { x: 0, z: 1, speed: 2 }, d = light.direct, a = light.ambient; U.uT.value = t; U.uMe.value.set(px, player.y, pz); U.uWind.value.set(w.x, Math.min(1.5, w.speed / 3), w.z); U.uDry.value = dry;
   const hi = Math.max(0.15, Math.min(1, (light.sun[1] + 0.1) * 1.3)) * dayness; U.uSun.value.setRGB(d[0] * 1.5 * hi, d[1] * 1.5 * hi, d[2] * 1.5 * hi); U.uSky.value.setRGB(a[0] * (0.1 + 0.4 * dayness), a[1] * (0.1 + 0.4 * dayness), a[2] * (0.1 + 0.4 * dayness));
 });
