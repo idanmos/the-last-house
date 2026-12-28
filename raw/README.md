@@ -14,7 +14,7 @@ Everything the game was made from. The game itself does not need this folder: `n
 | `game-source/hens`, `game-source/v106-caravan`, `sailing` | hens, camels, boats |
 | `game-source/mind`, `npc-far`, `way-tests`, `ground`, `camera-smooth` | behaviour, paths, ground, camera: notes, measurements and tests |
 | `hud`, `ui-overhaul`, `ui-makeover` | screen designs and the pictures they are cut from |
-| `previews66`, `rendering`, `explore`, `reports` | concept pictures and before-after pictures |
+| `previews66`, `rendering`, `explore`, `caravan`, `gear`, `way` | concept pictures and before-after pictures |
 | `research`, `arabia66`, `docs` | research and plans |
 
 **Paths.** Scripts and notes were written for a folder called `/mnt/project-files`. Read it as this folder, or link it: `ln -s "$PWD/raw" /mnt/project-files`. Some tools also name a temporary folder at the top of the script; set it to a folder of yours.

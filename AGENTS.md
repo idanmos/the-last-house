@@ -46,7 +46,7 @@ The version number is `data-version` in `src/index.html`.
 
 **1. Measure the first arrival in Jerusalem again.** It took 22.3 s on the owner's iPhone with version 127 (city 20.2, animals 9.4, houses 6.9). In 139 the 49 packs of the city travel six at a time and no longer wait for each other; on the bench, with a line of 8 MB a second, the wait fell from 63 to 29 s. Done when a report from the iPhone shows it. Next to look at if it is still long: the animals and the caravan. Tool: `NET=8 node firstload.js`.
 
-**2. Left to the models** (need the raw materials, section 12):
+**2. Left to the models** (with the generators in `raw/`):
    1. The theatre of Caesarea in the model itself: the middle and far versions of thin curved walls are torn when they are made lighter. Until then `bowl()` and `cut` stand in for it. If the model is mended, take both out together.
    2. The old flat stairs to a roof: at Tekoa one runs across the door of a side room (`part()` in town.py, `village.js`).
    3. Standing soldiers of the towns are still posts and do not wake.
@@ -219,16 +219,27 @@ For Claude only: `node make.mjs --artifact` also writes `dist-artifact/index.htm
 
 Saved games do not move from one address to another.
 
-## 12. What is not in the repository
+## 12. Raw materials, the archive, and what is not here
 
-| missing | effect | where it is |
-|---|---|---|
-| **Raw materials and generators**: `caesarea/build` (`gen.py`, `kit.py`, `parts.py`, `rich.py`, `tools/`), `game-source/town-kit` (`town.py`, `gen.py`, `bake4.py`, `mon*.py`), Masada, Gamla, `canaan66` (map data), `city-sources` (heights and plans of 30 towns), the land and city packs before packing | models of towns, houses and land cannot be made again, only used | the owner's game project at Claude |
-| five background recordings `amb_birds`, `amb_cicadas`, `amb_night`, `amb_water`, `amb_wind` (`.mp3`) | the game runs, with less ambience | the live game. **Left out on purpose**: their source is not recorded, and this repository is public. Replace them with recordings of a known licence |
+**Here since 28 December 2026, by the owner's decision ("everything, without exception, must be on GitHub"):**
 
-All 59 big data files are here since 28 December 2026 (`game/baked`, `game/town`, `game/*.txt`; about 390 MB), so a clone holds every town. The raw materials are also in the owner's private backup; the game project can upload them here when the owner decides.
+| where | what |
+|---|---|
+| `raw/` | the generators, map data, plans, free models, screen designs, trials, research and working notes. Start with `raw/README.md`. The build never reads this folder |
+| branch `archive` | old versions of the game (88 to 122), live copies of 109 and 111, older baked data. Fetch it only when needed |
+| `game/baked`, `game/town`, `game/*.txt` | all 59 big data files, about 390 MB, so a clone holds every town |
 
-Credits and licences of others' work: `game/credits.txt`, `licenses/`.
+The generators were copied as they lay. They were not run again from a clone: some name a temporary folder at the top, and expect `raw/` at `/mnt/project-files`.
+
+**Not here:**
+
+| missing | why |
+|---|---|
+| five background recordings `amb_birds`, `amb_cicadas`, `amb_night`, `amb_water`, `amb_wind` (`.mp3`) | their source is not recorded, and this repository is public. They are in the live game; a clone runs with less ambience. Replace them with recordings of a known licence |
+| the owner's phone screenshots and screen recordings | personal |
+| the first version of the game (before 30) and the full-size original pictures the interface was cut from | in the owner's private Drive, not copied yet |
+
+Credits and licences of others' work: `game/credits.txt`, `licenses/`, `raw/models/manifest.json`, `raw/canaan66/README.md`.
 
 ## 13. What the owner said after playing (iPhone)
 
@@ -290,3 +301,4 @@ Checked on the bench only: everything since 122. Never checked: a real browser r
 | 2026-12-28 | Claude | version 140: the money changers | 3651c10 |
 | 2026-12-28 | Claude | version 141: people and animals with errands, mills, mezuzot, baskets | see `git log` |
 | 2026-12-27 | Claude | this file | see `git log AGENTS.md` |
+| 2026-12-28 | Claude | raw materials, research and notes in `raw/`; old versions on the branch `archive` | 9338241 to a7dd657 |
