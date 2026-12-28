@@ -35,9 +35,9 @@ The owner writes in Hebrew. Answer in Hebrew, short and without jargon.
 
 | | |
 |---|---|
-| Live | **version 144**, 28 December 2026 |
+| Live | **version 145**, 28 December 2026 |
 | Where | https://claude.ai/artifact/WgfgJgLeETfBJxJiCDE2SP (public page, published by Claude) |
-| `main` | version 144, file for file what is live (checked by hash), except what section 12 lists |
+| `main` | version 145, file for file what is live (checked by hash), except what section 12 lists |
 | In work | nothing half done. Next: item 1 of section 4 |
 
 The version number is `data-version` in `src/index.html`.
@@ -327,6 +327,7 @@ Checked on the bench only: everything since 122. Never checked: a real browser r
 | 2026-12-28 | Claude | version 142: soldiers on guard, the theatre in the model, the glass workshop | see `git log` |
 | 2026-12-28 | Claude | version 143: surroundings of Jerusalem, a steady camera, plants off the stone, going on after a cut-off | see `git log` |
 | 2026-12-28 | Claude | version 144: natural riding and doors, whole roofs, Magdala, Yodfat, Gamla and Masada's garden by the sources | see `git log` |
+| 2026-12-28 | Claude | version 145: packed textures on phones, the far houses drawn again | see `git log` |
 | 2026-12-28 | Claude | originals of the first version; the generators run from a clone | 75f1634 to 969b587 |
 | 2026-12-27 | Claude | this file | see `git log AGENTS.md` |
 | 2026-12-28 | Claude | raw materials, research and notes in `raw/`; old versions on the branch `archive` | 9338241 to a7dd657 |
