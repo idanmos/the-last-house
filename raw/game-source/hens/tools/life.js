@@ -1,0 +1,46 @@
+// ---------- behaviour ----------
+// What a bird does all day: it walks with a held head, forages, scratches with one foot and then the other, preens, dusts itself, and runs from people.
+// One cock keeps a flock and crows; chicks stay by their mother.
+const flocks = new Map(); let last = 0, on = false; H.flocks = flocks;
+const ground = (x, z) => window.__regions.heightAt(x, z), clear = (x, z, r = 0.24) => { const y = ground(x, z), f = window.__siteFloor && window.__siteFloor(x, z); return y != null && !(f != null && f > y + 0.04) && !(window.__siteHit && window.__siteHit(x, z, r)); }; // off the walls and the steps
+const ang = a => { a %= TAU; return a > Math.PI ? a - TAU : a < -Math.PI ? a + TAU : a; }, ease = (a, b, k) => a + (b - a) * Math.min(1, k), rnd = (x, z) => { const h = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return h - Math.floor(h); };
+function makeFlock(c, key) { // before the gate of a courtyard
+  const a = rnd(c.x, c.z), b = rnd(c.z, c.x), F = { key, x: c.x - 7.2 * Math.sin(c.r), z: c.z - 7.2 * Math.cos(c.r), birds: [], crow: R(4, 30) };
+  const add = o => { for (let i = 0; i < 12; i++) { const s = o.mum ? 0.5 : 2.6, x = (o.mum || F).x + R(-s, s), z = (o.mum || F).z + R(-s, s); if (!clear(x, z)) continue; const n = H.bird({ x, z, y: ground(x, z), heading: R(0, TAU), tone: R(), size: R(0.93, 1.06), st: 'stand', tm: R(0, 2), F, ...o }); n.gx = x; n.gz = z; n.lk = n.ly = n.pk = 0; F.birds.push(n); return n; } };
+  const mix = b < 0.45 ? [0, 0, 2, 0] : b < 0.7 ? [0, 1, 2, 3] : b < 0.85 ? [4, 4, 0, 1] : [2, 3, 0, 2], hens = 3 + Math.floor(a * 3); for (let i = 0; i < hens; i++) add({ suit: mix[i % 4] });
+  if (b > 0.25) add({ kind: 'cock', suit: b < 0.7 ? 5 : b < 0.85 ? 7 : 6 });
+  if (a > 0.45 && F.birds[0]) for (let i = 0; i < 4 + Math.floor(b * 3); i++) add({ kind: 'chick', suit: i % 3 === 2 ? 9 : 8, mum: F.birds[0], size: R(0.92, 1.12) });
+  return F; }
+H.yards = near => { const keep = new Set(); for (const [e, c] of near) { if (e > (phone ? 45 : 65) || c.i % 3 === 1) continue; const k = Math.round(c.x) + ',' + Math.round(c.z); keep.add(k); if (!flocks.has(k)) flocks.set(k, makeFlock(c, k)); } for (const k of flocks.keys()) if (!keep.has(k)) flocks.delete(k); };
+const stand = (x, z) => { const y = ground(x, z), f = window.__siteFloor && window.__siteFloor(x, z); return f != null && f > y ? f : y; };
+const goTo = (n, r, x = n.F.x, z = n.F.z) => { for (let i = 0; i < 8; i++) { const a = R(0, TAU), d = r * Math.sqrt(R(0.05, 1)), X = x + Math.cos(a) * d, Z = z + Math.sin(a) * d; if (clear(X, Z)) { n.gx = X; n.gz = Z; return; } } };
+function choose(n) { const k = R(), chick = n.kind === 'chick', cock = n.kind === 'cock'; n.side = R() < 0.5 ? 1 : -1;
+  if (n.st === 'scratch') { n.st = 'forage'; n.tm = R(1.5, 3.5); return; }                       // after scratching it looks at what turned up
+  if (chick) { const m = n.mum, d = Math.hypot(m.x - n.x, m.z - n.z); if (d > 0.55 || k < 0.3) { n.st = 'walk'; n.tm = 4; goTo(n, 0.42, m.x, m.z); } else { n.st = k < 0.85 ? 'forage' : 'stand'; n.tm = R(0.8, 2.5); } return; }
+  if (cock && k < 0.45) { n.st = 'stand'; n.tm = R(2, 5); return; }
+  if (k < 0.34) { n.st = 'walk'; n.tm = 9; goTo(n, 3.6); } else if (k < 0.70) { n.st = 'forage'; n.tm = R(3, 8); } else if (k < 0.82) { n.st = 'scratch'; n.tm = R(1.6, 3); n.leg = R() < 0.5 ? 1 : 0; n.sp = 0; } else if (k < 0.90) { n.st = 'stand'; n.tm = R(1.2, 3); } else if (k < 0.95) { n.st = 'preen'; n.tm = R(3, 6); } else if (k < 0.98) { n.st = 'dust'; n.tm = R(8, 18); } else { n.st = 'flap'; n.tm = 1.1; } }
+function live(n, dt, me, fast) { const dx = n.x - me.x, dz = n.z - me.z, d = Math.hypot(dx, dz), chick = n.kind === 'chick', q = n.M ? n.M.size : 1; n.t += dt; n.tm -= dt;
+  if (d < (fast ? 2.6 : 1.15) && n.st !== 'flee') { n.st = 'flee'; n.tm = R(1, 1.9); const a = Math.atan2(dz, dx) + R(-0.6, 0.6); for (const s of [0, 0.7, -0.7, 1.4, -1.4]) { n.gx = n.x + Math.cos(a + s) * 3; n.gz = n.z + Math.sin(a + s) * 3; if (clear(n.gx, n.gz)) break; } if (R() < 0.5) say('cluck', n, 0.5); }
+  if (n.tm <= 0) choose(n); const st = n.st; let v = 0, low = 0;
+  if (st === 'walk' || st === 'flee') { const ex = n.gx - n.x, ez = n.gz - n.z, r = Math.hypot(ex, ez), far = chick && Math.hypot(n.mum.x - n.x, n.mum.z - n.z) > 0.8; if (r < 0.12) n.tm = 0; else { const to = ang(Math.atan2(ex, -ez) - n.heading); n.heading += cl(to, -1, 1) * Math.min(1, dt * (st === 'flee' ? 9 : 4)); v = (st === 'flee' ? (chick ? 1.0 : 1.7) : chick ? (far ? 0.75 : 0.22) : 0.38) * cl(1.25 - Math.abs(to) * 0.7, 0.15); } }
+  else if (st === 'forage') { low = 1; n.pk -= dt; if (n.pk < -0.24) n.pk = R() < 0.6 ? R(0.12, 0.3) : R(0.5, 1.5); if (n.pk > 0.35 && !chick) { v = 0.10; n.heading += Math.sin(n.t * 0.9 + n.id) * dt * 0.5; } if (R() < dt * 0.10) { n.st = 'stand'; n.tm = R(0.6, 1.4); } }
+  else if (st === 'scratch') { low = 0.35; n.sp += dt * 2.7; if (n.sp > 2) { n.sp = 0; n.leg ^= 1; } }
+  n.peck = st === 'forage' && n.pk < 0 && n.low > 0.8 ? Math.sin(Math.PI * cl(-n.pk / 0.24)) : ease(n.peck, 0, dt * 14);
+  if (v) { const nx = n.x + Math.sin(n.heading) * v * dt, nz = n.z - Math.cos(n.heading) * v * dt; if (clear(nx, nz, 0.14 * q) || !clear(n.x, n.z, 0.14 * q)) { n.x = nx; n.z = nz; } else { v = 0; n.tm = Math.min(n.tm, 0.1); n.heading += dt * 3; } }
+  for (const o of n.F.birds) if (o !== n) { const ax = n.x - o.x, az = n.z - o.z, l = Math.hypot(ax, az), w = 0.13 * ((n.M ? n.M.size : 1) + (o.M ? o.M.size : 1)); if (l < w && l > 1e-4) { const f = (w - l) * Math.min(1, dt * 5) * (q < 0.6 ? 1 : 0.4); const X = n.x + ax / l * f, Z = n.z + az / l * f; if (clear(X, Z, 0.14 * q)) { n.x = X; n.z = Z; } } }
+  n.v = ease(n.v, v, dt * 7); n.gait = ease(n.gait, v > 0.02 ? 1 : 0, dt * 9); if (n.M) n.phase += n.v * dt / H.stride(n, n.v);
+  const y = stand(n.x, n.z); if (y != null) n.y = Math.abs(y - n.y) > 0.5 ? y : ease(n.y, y, dt * 16); if (low && n.M) { const g = ground(n.x + Math.sin(n.heading) * 0.22 * q, n.z - Math.cos(n.heading) * 0.22 * q); n.gy = cl((g ?? n.y) - n.y, -0.05 * q, 0.08 * q); } else n.gy = ease(n.gy || 0, 0, dt * 5);
+  // the head turns in quick jerks and rests between them
+  if ((n.lk -= dt) < 0) { n.lk = R(0.35, 1.7); n.ly = low ? 0 : st === 'walk' ? R(-0.35, 0.35) : R(-1.15, 1.15); n.lt = R(-0.12, 0.16); n.lr = R() < 0.25 ? R(-0.5, 0.5) : 0; if (d < 3.5 && !low) n.ly = cl(ang(n.heading - Math.atan2(-dx, dz)) + 0.6 * n.side, -1.4, 1.4); } n.yaw = ease(n.yaw, n.ly, dt * 20); n.tip = ease(n.tip, n.lt, dt * 20); n.roll = ease(n.roll, n.lr, dt * 16);
+  n.low = ease(n.low, low, dt * 6); n.preen = ease(n.preen, st === 'preen' ? 1 : 0, dt * 5); if (st === 'preen') n.tip = 0.12 * Math.sin(n.t * 11); n.sc = ease(n.sc, st === 'scratch' ? 1 : 0, dt * 8); n.sit = ease(n.sit, st === 'dust' ? 1 : 0, dt * 3); n.shake = st === 'dust' && Math.sin(n.t * 1.3) > 0.6 ? 1 : ease(n.shake, 0, dt * 6);
+  n.flap = ease(n.flap, st === 'flap' || (st === 'crow' && n.tm > 2.3) ? 1 : st === 'flee' && fast ? 0.55 : 0, dt * 9); n.crow = ease(n.crow, st === 'crow' && n.tm < 2.3 && n.tm > 0.35 ? 1 : 0, dt * 7); if (st === 'crow' && !n.rang && n.tm < 2.1) { n.rang = true; say('cock', n, 0.9); }
+  n.call = Math.max(0, n.call - dt * 4); }
+// voices: short recordings kept in this file
+const say = (name, n, vol) => { if (typeof animalCall !== 'function' || typeof audio === 'undefined' || !audio || !audio._sfx) return; if (!audio._hens) { audio._hens = true; for (const k in H.voices || {}) audio.decodeAudioData(bin(H.voices[k]).buffer).then(b => { audio._sfx[k] = b; }).catch(() => {}); } n.call = 1; animalCall(name, n.x, n.z, vol); };
+H.frame = (t, camera, me, day) => { if (!on) return; const dt = Math.min(0.1, Math.max(0, t - last)); last = t; const awake = day > 0.08, e = camera.position, m = camera.matrixWorld.elements, list = []; let fast = (me.gait || 0) > 0.4 && (me.pace || 0) > 2.2 || !!me.riding;
+  if (awake) for (const F of flocks.values()) { F.crow -= dt; if (F.crow < 0) { F.crow = R(25, 70); const c = F.birds.find(b => b.kind === 'cock'); if (c && c.st !== 'flee') { c.st = 'crow'; c.tm = 3.1; c.rang = false; } } if (R() < dt * 0.10 && F.birds.length) say('cluck', F.birds[Math.floor(R(0, F.birds.length))], 0.28);
+    for (const n of F.birds) { live(n, dt, me, fast); const x = n.x - e.x, y = n.y - e.y, z = n.z - e.z; n.d = Math.hypot(x, y, z); if (n.d < (n.kind === 'chick' ? 22 : 55) && (n.d < 3 || -(x * m[8] + y * m[9] + z * m[10]) > 0)) list.push(n); } }
+  list.sort((a, b) => a.d - b.d); H.draw(list, [Math.round(me.x), Math.round(me.y), Math.round(me.z)]); };
+(async () => { const nap = s => new Promise(r => setTimeout(r, s * 1000)); while (!window.__HENS_DATA) await nap(0.2); while (!window.__scene || !window.__regions || !window.THREE || !document.getElementById('load')?.hidden) await nap(0.5);
+  const s = window.__HENS_DATA; delete window.__HENS_DATA; const d = await new Response(new Blob([bin(s)]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).json(); H.voices = d.voices; delete d.voices; await nap(0.05);
+  H.build(window.THREE, d, window.__scene); (window.__noDepth ||= []).push(...H.all.map(a => a.o), H.foot); if (window.__threeEng && __threeEng.warm) await Promise.race([__threeEng.warm(() => {}), nap(4)]); on = true; })();

@@ -1,0 +1,3 @@
+// node st.js W H 'out|js;;out|js'
+const {chromium}=require('playwright');const [,,W,H,l]=process.argv;(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage({viewport:{width:+W,height:+H}});p.on('pageerror',e=>console.log('ERR',e.message));p.on('console',m=>/error|warn/.test(m.type())&&!/404|GPU stall/.test(m.text())&&console.log(m.text().slice(0,900)));
+await p.goto('http://localhost:8123/hen/studio.html');await p.waitForFunction(()=>window.ok,null,{timeout:30000});for(const it of l.split(';;')){const i=it.indexOf('|');console.log(it.slice(0,i),await p.evaluate(it.slice(i+1)));await p.screenshot({path:it.slice(0,i)+'.png'})}await b.close()})()

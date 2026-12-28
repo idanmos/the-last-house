@@ -1,0 +1,1 @@
+const q=window.requestAnimationFrame;window.requestAnimationFrame=()=>0;const t0=performance.now();let u;try{loop(performance.now());loop(performance.now()+16);u=canvas.toDataURL('image/jpeg',.9)}finally{window.requestAnimationFrame=q}return [performance.now()-t0,u]

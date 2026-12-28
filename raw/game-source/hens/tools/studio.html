@@ -1,0 +1,7 @@
+<body style="margin:0;background:#000"><script src="hens.js"></script><script type="module">
+import * as T from '/node_modules/three/build/three.module.js';const W=innerWidth,H=innerHeight,r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(W,H);document.body.append(r.domElement);r.shadowMap.enabled=true;r.toneMapping=T.NeutralToneMapping;
+const s=new T.Scene();s.background=new T.Color(0x9db4c4);s.add(new T.HemisphereLight(0xbdd4ee,0x8a7048,1.7));const L=new T.DirectionalLight(0xfff0d8,3.6);L.position.set(-2,3.2,-1.6);L.castShadow=true;L.shadow.mapSize.set(2048,2048);Object.assign(L.shadow.camera,{left:-1.5,right:1.5,top:1.5,bottom:-1.5,near:.1,far:10});L.shadow.bias=-.0006;L.shadow.normalBias=.004;s.add(L);
+const G=new T.Mesh(new T.PlaneGeometry(50,50).rotateX(-Math.PI/2),new T.MeshStandardMaterial({color:0xa08a64}));G.receiveShadow=true;s.add(G);const cam=new T.PerspectiveCamera(30,W/H,.02,100);
+const D={};await Promise.all(['hen','cock','chick'].map(async k=>D[k]=await(await fetch(k+'.json')).json()));__hens.build(T,D,s);
+window.show=(list,eye,at,fov=30)=>{cam.fov=fov;cam.updateProjectionMatrix();cam.position.set(...eye);cam.lookAt(...at);__hens.draw(list.map(c=>__hens.bird({id:1,t:1,phase:0,...c})),[0,0,0]);r.render(s,cam);return __hens.tris};window.ok=1;
+</script>

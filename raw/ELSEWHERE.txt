@@ -1,0 +1,990 @@
+# Files of the working folders that are not repeated in raw/.
+# Left: the path under raw/. Right: where the same bytes are.
+caesarea/build/m1.txt	game/street/m1.txt
+caesarea/build/m2.txt	game/street/m2.txt
+caesarea/build/m3.txt	game/street/m3.txt
+caesarea/street-level/baked/caesarea.txt	game/baked/caesarea.txt
+caesarea/street-level/baked/caesarea_m0.txt	game/baked/caesarea_m0.txt
+caesarea/street-level/baked/caesarea_m1.txt	game/baked/caesarea_m1.txt
+caesarea/street-level/baked/caesarea_m2.txt	game/baked/caesarea_m2.txt
+caesarea/street-level/baked/caesarea_m3.txt	game/baked/caesarea_m3.txt
+caesarea/street-level/baked/caesarea_m4.txt	game/baked/caesarea_m4.txt
+caesarea/street-level/baked/caesarea_m5.txt	game/baked/caesarea_m5.txt
+caesarea/street-level/baked/caesarea_m6.txt	game/baked/caesarea_m6.txt
+caesarea/street-level/baked/caesarea_m7.txt	game/baked/caesarea_m7.txt
+caesarea/street-level/baked/caesarea_m8.txt	game/baked/caesarea_m8.txt
+city-sources/batch2/stream.js	src/engine/sites/stream.js
+city-sources/batch3/files/baked/caesarea_n0.txt	game/baked/caesarea_n0.txt
+city-sources/batch3/files/baked/caesarea_n1.txt	game/baked/caesarea_n1.txt
+city-sources/batch3/files/baked/caesarea_n10.txt	game/baked/caesarea_n10.txt
+city-sources/batch3/files/baked/caesarea_n11.txt	game/baked/caesarea_n11.txt
+city-sources/batch3/files/baked/caesarea_n12.txt	game/baked/caesarea_n12.txt
+city-sources/batch3/files/baked/caesarea_n13.txt	game/baked/caesarea_n13.txt
+city-sources/batch3/files/baked/caesarea_n14.txt	game/baked/caesarea_n14.txt
+city-sources/batch3/files/baked/caesarea_n15.txt	game/baked/caesarea_n15.txt
+city-sources/batch3/files/baked/caesarea_n16.txt	game/baked/caesarea_n16.txt
+city-sources/batch3/files/baked/caesarea_n17.txt	game/baked/caesarea_n17.txt
+city-sources/batch3/files/baked/caesarea_n18.txt	game/baked/caesarea_n18.txt
+city-sources/batch3/files/baked/caesarea_n19.txt	game/baked/caesarea_n19.txt
+city-sources/batch3/files/baked/caesarea_n2.txt	game/baked/caesarea_n2.txt
+city-sources/batch3/files/baked/caesarea_n20.txt	game/baked/caesarea_n20.txt
+city-sources/batch3/files/baked/caesarea_n21.txt	game/baked/caesarea_n21.txt
+city-sources/batch3/files/baked/caesarea_n22.txt	game/baked/caesarea_n22.txt
+city-sources/batch3/files/baked/caesarea_n23.txt	game/baked/caesarea_n23.txt
+city-sources/batch3/files/baked/caesarea_n3.txt	game/baked/caesarea_n3.txt
+city-sources/batch3/files/baked/caesarea_n4.txt	game/baked/caesarea_n4.txt
+city-sources/batch3/files/baked/caesarea_n5.txt	game/baked/caesarea_n5.txt
+city-sources/batch3/files/baked/caesarea_n6.txt	game/baked/caesarea_n6.txt
+city-sources/batch3/files/baked/caesarea_n7.txt	game/baked/caesarea_n7.txt
+city-sources/batch3/files/baked/caesarea_n8.txt	game/baked/caesarea_n8.txt
+city-sources/batch3/files/baked/caesarea_n9.txt	game/baked/caesarea_n9.txt
+city-sources/batch3/files/baked/masada_n0.txt	game/baked/masada_n0.txt
+city-sources/batch3/files/baked/masada_n1.txt	game/baked/masada_n1.txt
+city-sources/batch3/files/baked/masada_n2.txt	game/baked/masada_n2.txt
+city-sources/batch3/files/street/c1.txt	game/street/c1.txt
+city-sources/batch3/files/street/c10.txt	game/street/c10.txt
+city-sources/batch3/files/street/c11.txt	game/street/c11.txt
+city-sources/batch3/files/street/c12.txt	game/street/c12.txt
+city-sources/batch3/files/street/c13.txt	game/street/c13.txt
+city-sources/batch3/files/street/c14.txt	game/street/c14.txt
+city-sources/batch3/files/street/c15.txt	game/street/c15.txt
+city-sources/batch3/files/street/c16.txt	game/street/c16.txt
+city-sources/batch3/files/street/c17.txt	game/street/c17.txt
+city-sources/batch3/files/street/c18.txt	game/street/c18.txt
+city-sources/batch3/files/street/c19.txt	game/street/c19.txt
+city-sources/batch3/files/street/c2.txt	game/street/c2.txt
+city-sources/batch3/files/street/c20.txt	game/street/c20.txt
+city-sources/batch3/files/street/c21.txt	game/street/c21.txt
+city-sources/batch3/files/street/c22.txt	game/street/c22.txt
+city-sources/batch3/files/street/c23.txt	game/street/c23.txt
+city-sources/batch3/files/street/c24.txt	game/street/c24.txt
+city-sources/batch3/files/street/c25.txt	game/street/c25.txt
+city-sources/batch3/files/street/c26.txt	game/street/c26.txt
+city-sources/batch3/files/street/c27.txt	game/street/c27.txt
+city-sources/batch3/files/street/c28.txt	game/street/c28.txt
+city-sources/batch3/files/street/c29.txt	game/street/c29.txt
+city-sources/batch3/files/street/c3.txt	game/street/c3.txt
+city-sources/batch3/files/street/c30.txt	game/street/c30.txt
+city-sources/batch3/files/street/c31.txt	game/street/c31.txt
+city-sources/batch3/files/street/c33.txt	game/street/c33.txt
+city-sources/batch3/files/street/c34.txt	game/street/c34.txt
+city-sources/batch3/files/street/c35.txt	game/street/c35.txt
+city-sources/batch3/files/street/c36.txt	game/street/c36.txt
+city-sources/batch3/files/street/c37.txt	game/street/c37.txt
+city-sources/batch3/files/street/c38.txt	game/street/c38.txt
+city-sources/batch3/files/street/c39.txt	game/street/c39.txt
+city-sources/batch3/files/street/c4.txt	game/street/c4.txt
+city-sources/batch3/files/street/c40.txt	game/street/c40.txt
+city-sources/batch3/files/street/c41.txt	game/street/c41.txt
+city-sources/batch3/files/street/c42.txt	game/street/c42.txt
+city-sources/batch3/files/street/c43.txt	game/street/c43.txt
+city-sources/batch3/files/street/c44.txt	game/street/c44.txt
+city-sources/batch3/files/street/c5.txt	game/street/c5.txt
+city-sources/batch3/files/street/c6.txt	game/street/c6.txt
+city-sources/batch3/files/street/c7.txt	game/street/c7.txt
+city-sources/batch3/files/street/c8.txt	game/street/c8.txt
+city-sources/batch3/files/street/c9.txt	game/street/c9.txt
+city-sources/batch3/files/town/bas.txt	game/town/bas.txt
+city-sources/batch3/files/town/city.txt	game/town/city.txt
+city-sources/batch3/files/town/lime.txt	game/town/lime.txt
+city-sources/batch3/files/town/m.txt	game/town/m.txt
+city-sources/batch3/files/town/mt1.txt	game/town/mt1.txt
+city-sources/batch3/files/town/mt10.txt	game/town/mt10.txt
+city-sources/batch3/files/town/mt2.txt	game/town/mt2.txt
+city-sources/batch3/files/town/mt3.txt	game/town/mt3.txt
+city-sources/batch3/files/town/mt4.txt	game/town/mt4.txt
+city-sources/batch3/files/town/mt5.txt	game/town/mt5.txt
+city-sources/batch3/files/town/mt6.txt	game/town/mt6.txt
+city-sources/batch3/files/town/mt9.txt	game/town/mt9.txt
+city-sources/batch3/files/town/mud.txt	game/town/mud.txt
+city-sources/batch3/files/town/p.txt	game/town/p.txt
+game-source/mind/before/animals/saddle.js	src/animals/saddle.js
+game-source/mind/before/city/city.js	src/city/city.js
+game-source/mind/before/city/districts.js	src/city/districts.js
+game-source/mind/before/city/fountain.js	src/city/fountain.js
+game-source/mind/before/city/joinery.js	src/city/joinery.js
+game-source/mind/before/city/quarter-north.js	src/city/quarter-north.js
+game-source/mind/before/city/wares.js	src/city/wares.js
+game-source/mind/before/city/west-shops.js	src/city/west-shops.js
+game-source/mind/before/content/sources.js	src/content/sources.js
+game-source/mind/before/engine/draw-moving.js	src/engine/draw-moving.js
+game-source/mind/before/engine/lamps.js	src/engine/lamps.js
+game-source/mind/before/engine/light-volume.js	src/engine/light-volume.js
+game-source/mind/before/engine/materials.js	src/engine/materials.js
+game-source/mind/before/engine/moving.js	src/engine/moving.js
+game-source/mind/before/engine/porticoes.js	src/engine/porticoes.js
+game-source/mind/before/engine/shader-gate.js	src/engine/shader-gate.js
+game-source/mind/before/engine/sites/camp.js	src/engine/sites/camp.js
+game-source/mind/before/engine/sites/cities.js	src/engine/sites/cities.js
+game-source/mind/before/engine/sites/herodium.js	src/engine/sites/herodium.js
+game-source/mind/before/engine/sites/jericho.js	src/engine/sites/jericho.js
+game-source/mind/before/engine/sites/qumran.js	src/engine/sites/qumran.js
+game-source/mind/before/engine/sites/rock-cut.js	src/engine/sites/rock-cut.js
+game-source/mind/before/engine/sites/site-kit.js	src/engine/sites/site-kit.js
+game-source/mind/before/engine/sites/stone-town-worker.js	src/engine/sites/stone-town-worker.js
+game-source/mind/before/engine/sites/tombs.js	src/engine/sites/tombs.js
+game-source/mind/before/engine/sites/town-parts.json	src/engine/sites/town-parts.json
+game-source/mind/before/engine/sites/village.js	src/engine/sites/village.js
+game-source/mind/before/engine/textures.js	src/engine/textures.js
+game-source/mind/before/land/garden.js	src/land/garden.js
+game-source/mind/before/land/nature.js	src/land/nature.js
+game-source/mind/before/land/relief.js	src/land/relief.js
+game-source/mind/before/land/ridge.js	src/land/ridge.js
+game-source/mind/before/land/roadways.js	src/land/roadways.js
+game-source/mind/before/land/trail.js	src/land/trail.js
+game-source/mind/before/land/valley.js	src/land/valley.js
+game-source/mind/before/land/wild.js	game/wild.js
+game-source/mind/before/life/caravan.js	src/life/caravan.js
+game-source/mind/before/life/market-day.js	src/life/market-day.js
+game-source/mind/before/people/person.js	src/people/person.js
+game-source/mind/before/people/person/arms.js	src/people/person/arms.js
+game-source/mind/before/people/person/face.js	src/people/person/face.js
+game-source/mind/before/people/person/hair.js	src/people/person/hair.js
+game-source/mind/before/people/person/legs.js	src/people/person/legs.js
+game-source/mind/before/people/person/outfit.js	src/people/person/outfit.js
+game-source/mind/before/people/person/tunic.js	src/people/person/tunic.js
+game-source/mind/before/people/sculpt.js	src/people/sculpt.js
+game-source/mind/before/story/courier.js	src/story/courier.js
+game-source/mind/before/story/north.js	game/north.js
+game-source/shared-join/shared/traced-light.js	src/shared/traced-light.js
+gamla/files/assets/gamla.txt	game/gamla.txt
+graphics-trial/land/src/wild.pack.txt	game/wild.pack.txt
+graphics-trial/siloam-street/build/three_humans_data.js	game/three_humans_data.js
+graphics-trial/siloam-street/hum/three_humans_data.js	game/three_humans_data.js
+masada/street-level/masada.txt	game/baked/masada.txt
+masada/street-level/masada_m0.txt	game/baked/masada_m0.txt
+masada/street-level/rock.txt	game/baked/rock.txt
+models/textures/dry_ground_rocks/arm.webp	game/pbr/dry_ground_rocks/arm.webp
+models/textures/dry_ground_rocks/diff.webp	game/pbr/dry_ground_rocks/diff.webp
+models/textures/dry_ground_rocks/nor.webp	game/pbr/dry_ground_rocks/nor.webp
+models/textures/marble_01/diff.webp	game/pbr/marble_01/diff.webp
+models/textures/marble_01/nor.webp	game/pbr/marble_01/nor.webp
+models/textures/old_stone_wall/arm.webp	game/pbr/old_stone_wall/arm.webp
+models/textures/old_stone_wall/diff.webp	game/pbr/old_stone_wall/diff.webp
+models/textures/old_stone_wall/nor.webp	game/pbr/old_stone_wall/nor.webp
+models/textures/raw_plank_wall/arm.webp	game/pbr/raw_plank_wall/arm.webp
+models/textures/raw_plank_wall/diff.webp	game/pbr/raw_plank_wall/diff.webp
+models/textures/raw_plank_wall/nor.webp	game/pbr/raw_plank_wall/nor.webp
+models/textures/sandstone_blocks_05/arm.webp	game/pbr/sandstone_blocks_05/arm.webp
+models/textures/sandstone_blocks_05/diff.webp	game/pbr/sandstone_blocks_05/diff.webp
+models/textures/sandstone_blocks_05/nor.webp	game/pbr/sandstone_blocks_05/nor.webp
+models/textures/sandstone_blocks_08/arm.webp	game/pbr/sandstone_blocks_08/arm.webp
+models/textures/sandstone_blocks_08/diff.webp	game/pbr/sandstone_blocks_08/diff.webp
+models/textures/sandstone_blocks_08/nor.webp	game/pbr/sandstone_blocks_08/nor.webp
+north/files/src/engine/materials.js	src/engine/materials.js
+north/land/hamlets.json	game/land/hamlets.json
+north/land/waters.json	game/land/waters.json
+north/src/engine/materials.js	src/engine/materials.js
+north/towns/files/magdala.txt	game/magdala.txt
+north/towns/files/yodfat.txt	game/yodfat.txt
+regions/relief_judea_samaria.jpg	game/relief.jpg
+rendering/v72-phone/doorways.json	game/doorways.json
+ui-overhaul/hotfix/ui/bg_title.webp	game/ui/bg_title.webp
+ui-overhaul/hotfix/ui/ornament_a.webp	game/ui/ornament_a.webp
+ui-overhaul/mockups/map66.json	game/land66/map66.json
+ui-overhaul/v108/ui/map_city.webp	game/ui/map_city.webp
+ui-overhaul/v108/ui/map_land.webp	game/ui/map_land.webp
+caesarea/game/assets/baked/caesarea.js	branch archive: caesarea/game/assets/baked/caesarea.js
+caesarea/game/assets/baked/caesarea.txt	branch archive: caesarea/game/assets/baked/caesarea.txt
+caesarea/game/assets/baked/caesarea_m0.txt	branch archive: caesarea/game/assets/baked/caesarea_m0.txt
+caesarea/game/assets/baked/caesarea_m1.txt	branch archive: caesarea/game/assets/baked/caesarea_m1.txt
+caesarea/game/assets/baked/caesarea_m2.txt	branch archive: caesarea/game/assets/baked/caesarea_m2.txt
+caesarea/game/assets/baked/caesarea_n0.txt	branch archive: caesarea/game/assets/baked/caesarea_n0.txt
+caesarea/game/assets/baked/caesarea_n1.txt	branch archive: caesarea/game/assets/baked/caesarea_n1.txt
+caesarea/game/assets/baked/caesarea_n2.txt	branch archive: caesarea/game/assets/baked/caesarea_n2.txt
+caesarea/game/assets/baked/caesarea_n3.txt	branch archive: caesarea/game/assets/baked/caesarea_n3.txt
+caesarea/game/assets/baked/caesarea_n4.txt	branch archive: caesarea/game/assets/baked/caesarea_n4.txt
+caesarea/game/assets/baked/caesarea_n5.txt	branch archive: caesarea/game/assets/baked/caesarea_n5.txt
+caesarea/game/assets/baked/rock.txt	branch archive: caesarea/game/assets/baked/rock.txt
+caesarea/street-level/baked/caesarea_n0.txt	branch archive: caesarea/street-level/baked/caesarea_n0.txt
+caesarea/street-level/baked/caesarea_n1.txt	branch archive: caesarea/street-level/baked/caesarea_n1.txt
+caesarea/street-level/baked/caesarea_n10.txt	branch archive: caesarea/street-level/baked/caesarea_n10.txt
+caesarea/street-level/baked/caesarea_n11.txt	branch archive: caesarea/street-level/baked/caesarea_n11.txt
+caesarea/street-level/baked/caesarea_n12.txt	branch archive: caesarea/street-level/baked/caesarea_n12.txt
+caesarea/street-level/baked/caesarea_n13.txt	branch archive: caesarea/street-level/baked/caesarea_n13.txt
+caesarea/street-level/baked/caesarea_n14.txt	branch archive: caesarea/street-level/baked/caesarea_n14.txt
+caesarea/street-level/baked/caesarea_n15.txt	branch archive: caesarea/street-level/baked/caesarea_n15.txt
+caesarea/street-level/baked/caesarea_n16.txt	branch archive: caesarea/street-level/baked/caesarea_n16.txt
+caesarea/street-level/baked/caesarea_n17.txt	branch archive: caesarea/street-level/baked/caesarea_n17.txt
+caesarea/street-level/baked/caesarea_n18.txt	branch archive: caesarea/street-level/baked/caesarea_n18.txt
+caesarea/street-level/baked/caesarea_n19.txt	branch archive: caesarea/street-level/baked/caesarea_n19.txt
+caesarea/street-level/baked/caesarea_n2.txt	branch archive: caesarea/street-level/baked/caesarea_n2.txt
+caesarea/street-level/baked/caesarea_n20.txt	branch archive: caesarea/street-level/baked/caesarea_n20.txt
+caesarea/street-level/baked/caesarea_n21.txt	branch archive: caesarea/street-level/baked/caesarea_n21.txt
+caesarea/street-level/baked/caesarea_n22.txt	branch archive: caesarea/street-level/baked/caesarea_n22.txt
+caesarea/street-level/baked/caesarea_n23.txt	branch archive: caesarea/street-level/baked/caesarea_n23.txt
+caesarea/street-level/baked/caesarea_n3.txt	branch archive: caesarea/street-level/baked/caesarea_n3.txt
+caesarea/street-level/baked/caesarea_n4.txt	branch archive: caesarea/street-level/baked/caesarea_n4.txt
+caesarea/street-level/baked/caesarea_n5.txt	branch archive: caesarea/street-level/baked/caesarea_n5.txt
+caesarea/street-level/baked/caesarea_n6.txt	branch archive: caesarea/street-level/baked/caesarea_n6.txt
+caesarea/street-level/baked/caesarea_n7.txt	branch archive: caesarea/street-level/baked/caesarea_n7.txt
+caesarea/street-level/baked/caesarea_n8.txt	branch archive: caesarea/street-level/baked/caesarea_n8.txt
+caesarea/street-level/baked/caesarea_n9.txt	branch archive: caesarea/street-level/baked/caesarea_n9.txt
+city-sources/batch2/town/mt2.txt	branch archive: city-sources/batch2/town/mt2.txt
+city-sources/before-install/baked.js	branch archive: city-sources/before-install/baked.js
+city-sources/before-install/city-grades.json	branch archive: city-sources/before-install/city-grades.json
+city-sources/before-install/city-grades.mjs	branch archive: city-sources/before-install/city-grades.mjs
+city-sources/before-install/city-plan.js	branch archive: city-sources/before-install/city-plan.js
+city-sources/before-install/city-plans.json	branch archive: city-sources/before-install/city-plans.json
+city-sources/before-install/site.js	branch archive: city-sources/before-install/site.js
+city-sources/before-install/sites.json	branch archive: city-sources/before-install/sites.json
+city-sources/before-install/town-kit.js	branch archive: city-sources/before-install/town-kit.js
+city-sources/game/sites/city-grades.json	branch archive: city-sources/game/sites/city-grades.json
+city-sources/game/sites/city-plan.js	branch archive: city-sources/game/sites/city-plan.js
+city-sources/game/sites/city-plans.json	branch archive: city-sources/game/sites/city-plans.json
+city-sources/game/sites/site.js	branch archive: city-sources/game/sites/site.js
+city-sources/game/sites/sites.json	branch archive: city-sources/game/sites/sites.json
+city-sources/game/sites/town-kit.js	branch archive: city-sources/game/sites/town-kit.js
+city-sources/game/tools/city-grades.mjs	branch archive: city-sources/game/tools/city-grades.mjs
+city-sources/game/tools/city-heights.mjs	branch archive: city-sources/game/tools/city-heights.mjs
+city-sources/game/town/mt1.txt	branch archive: city-sources/game/town/mt1.txt
+city-sources/game/town/mt2.txt	branch archive: city-sources/game/town/mt2.txt
+city-sources/game/town/mt3.txt	branch archive: city-sources/game/town/mt3.txt
+city-sources/game/town/mt4.txt	branch archive: city-sources/game/town/mt4.txt
+city-sources/game/town/mt5.txt	branch archive: city-sources/game/town/mt5.txt
+city-sources/game/town/mt6.txt	branch archive: city-sources/game/town/mt6.txt
+city-sources/game/town/mt7.txt	branch archive: city-sources/game/town/mt7.txt
+city-sources/game/town/mt8.txt	branch archive: city-sources/game/town/mt8.txt
+game-source/baked-sites/out/baked/rock.txt	branch archive: game-source/baked-sites/out/baked/rock.txt
+game-source/removed-v98/heebo-hebrew-400-normal.woff2	branch archive: game-source/removed-v98/heebo-hebrew-400-normal.woff2
+game-source/town-kit/out/bas.txt	branch archive: game-source/town-kit/out/bas.txt
+game-source/town-kit/out/city.txt	branch archive: game-source/town-kit/out/city.txt
+game-source/town-kit/out/lime.txt	branch archive: game-source/town-kit/out/lime.txt
+game-source/town-kit/out/m.txt	branch archive: game-source/town-kit/out/m.txt
+game-source/town-kit/out/mud.txt	branch archive: game-source/town-kit/out/mud.txt
+game-source/town-kit/out/p.txt	branch archive: game-source/town-kit/out/p.txt
+game-source/way-before/caravan.js	branch archive: game-source/way-before/caravan.js
+game-source/way-before/src-before/src/animals/gait.js	branch archive: game-source/way-before/src-before/src/animals/gait.js
+game-source/way-before/src-before/src/animals/herds.js	branch archive: game-source/way-before/src-before/src/animals/herds.js
+game-source/way-before/src-before/src/animals/horse.js	branch archive: game-source/way-before/src-before/src/animals/horse.js
+game-source/way-before/src-before/src/animals/saddle.js	branch archive: game-source/way-before/src-before/src/animals/saddle.js
+game-source/way-before/src-before/src/animals/shapes.js	branch archive: game-source/way-before/src-before/src/animals/shapes.js
+game-source/way-before/src-before/src/city/artisan-lane.js	branch archive: game-source/way-before/src-before/src/city/artisan-lane.js
+game-source/way-before/src-before/src/city/avenue.js	branch archive: game-source/way-before/src-before/src/city/avenue.js
+game-source/way-before/src-before/src/city/city.js	branch archive: game-source/way-before/src-before/src/city/city.js
+game-source/way-before/src-before/src/city/districts.js	branch archive: game-source/way-before/src-before/src/city/districts.js
+game-source/way-before/src-before/src/city/facades.js	branch archive: game-source/way-before/src-before/src/city/facades.js
+game-source/way-before/src-before/src/city/fountain.js	branch archive: game-source/way-before/src-before/src/city/fountain.js
+game-source/way-before/src-before/src/city/houses.js	branch archive: game-source/way-before/src-before/src/city/houses.js
+game-source/way-before/src-before/src/city/joinery.js	branch archive: game-source/way-before/src-before/src/city/joinery.js
+game-source/way-before/src-before/src/city/quarter-north.js	branch archive: game-source/way-before/src-before/src/city/quarter-north.js
+game-source/way-before/src-before/src/city/quarter.js	branch archive: game-source/way-before/src-before/src/city/quarter.js
+game-source/way-before/src-before/src/city/rooms.js	branch archive: game-source/way-before/src-before/src/city/rooms.js
+game-source/way-before/src-before/src/city/wares.js	branch archive: game-source/way-before/src-before/src/city/wares.js
+game-source/way-before/src-before/src/city/west-shops.js	branch archive: game-source/way-before/src-before/src/city/west-shops.js
+game-source/way-before/src-before/src/content/codex-texts.js	branch archive: game-source/way-before/src-before/src/content/codex-texts.js
+game-source/way-before/src-before/src/content/english.json	branch archive: game-source/way-before/src-before/src/content/english.json
+game-source/way-before/src-before/src/content/sources.js	branch archive: game-source/way-before/src-before/src/content/sources.js
+game-source/way-before/src-before/src/core/boot.js	branch archive: game-source/way-before/src-before/src/core/boot.js
+game-source/way-before/src-before/src/core/engine.js	branch archive: game-source/way-before/src-before/src/core/engine.js
+game-source/way-before/src-before/src/core/lang.js	branch archive: game-source/way-before/src-before/src/core/lang.js
+game-source/way-before/src-before/src/core/motion.js	branch archive: game-source/way-before/src-before/src/core/motion.js
+game-source/way-before/src-before/src/core/routes.js	branch archive: game-source/way-before/src-before/src/core/routes.js
+game-source/way-before/src-before/src/css/access.css	branch archive: game-source/way-before/src-before/src/css/access.css
+game-source/way-before/src-before/src/css/judean.css	branch archive: game-source/way-before/src-before/src/css/judean.css
+game-source/way-before/src-before/src/css/style.css	branch archive: game-source/way-before/src-before/src/css/style.css
+game-source/way-before/src-before/src/css/ui2.css	branch archive: game-source/way-before/src-before/src/css/ui2.css
+game-source/way-before/src-before/src/engine/city-cells.js	branch archive: game-source/way-before/src-before/src/engine/city-cells.js
+game-source/way-before/src-before/src/engine/city-mesh.js	branch archive: game-source/way-before/src-before/src/engine/city-mesh.js
+game-source/way-before/src-before/src/engine/draw-moving.js	branch archive: game-source/way-before/src-before/src/engine/draw-moving.js
+game-source/way-before/src-before/src/engine/frame.js	branch archive: game-source/way-before/src-before/src/engine/frame.js
+game-source/way-before/src-before/src/engine/lamps.js	branch archive: game-source/way-before/src-before/src/engine/lamps.js
+game-source/way-before/src-before/src/engine/light-volume.js	branch archive: game-source/way-before/src-before/src/engine/light-volume.js
+game-source/way-before/src-before/src/engine/main.js	branch archive: game-source/way-before/src-before/src/engine/main.js
+game-source/way-before/src-before/src/engine/materials.js	branch archive: game-source/way-before/src-before/src/engine/materials.js
+game-source/way-before/src-before/src/engine/moving.js	branch archive: game-source/way-before/src-before/src/engine/moving.js
+game-source/way-before/src-before/src/engine/people-pools.js	branch archive: game-source/way-before/src-before/src/engine/people-pools.js
+game-source/way-before/src-before/src/engine/porticoes.js	branch archive: game-source/way-before/src-before/src/engine/porticoes.js
+game-source/way-before/src-before/src/engine/post.js	branch archive: game-source/way-before/src-before/src/engine/post.js
+game-source/way-before/src-before/src/engine/shader-gate.js	branch archive: game-source/way-before/src-before/src/engine/shader-gate.js
+game-source/way-before/src-before/src/engine/sites/baked.js	branch archive: game-source/way-before/src-before/src/engine/sites/baked.js
+game-source/way-before/src-before/src/engine/sites/balsam.js	branch archive: game-source/way-before/src-before/src/engine/sites/balsam.js
+game-source/way-before/src-before/src/engine/sites/camp.js	branch archive: game-source/way-before/src-before/src/engine/sites/camp.js
+game-source/way-before/src-before/src/engine/sites/cities.js	branch archive: game-source/way-before/src-before/src/engine/sites/cities.js
+game-source/way-before/src-before/src/engine/sites/city-grades.json	branch archive: game-source/way-before/src-before/src/engine/sites/city-grades.json
+game-source/way-before/src-before/src/engine/sites/city-plan.js	branch archive: game-source/way-before/src-before/src/engine/sites/city-plan.js
+game-source/way-before/src-before/src/engine/sites/city-plans.json	branch archive: game-source/way-before/src-before/src/engine/sites/city-plans.json
+game-source/way-before/src-before/src/engine/sites/gamla.js	branch archive: game-source/way-before/src-before/src/engine/sites/gamla.js
+game-source/way-before/src-before/src/engine/sites/herodium.js	branch archive: game-source/way-before/src-before/src/engine/sites/herodium.js
+game-source/way-before/src-before/src/engine/sites/hill-fort.js	branch archive: game-source/way-before/src-before/src/engine/sites/hill-fort.js
+game-source/way-before/src-before/src/engine/sites/hippodrome.js	branch archive: game-source/way-before/src-before/src/engine/sites/hippodrome.js
+game-source/way-before/src-before/src/engine/sites/jericho.js	branch archive: game-source/way-before/src-before/src/engine/sites/jericho.js
+game-source/way-before/src-before/src/engine/sites/magdala.js	branch archive: game-source/way-before/src-before/src/engine/sites/magdala.js
+game-source/way-before/src-before/src/engine/sites/masada.js	branch archive: game-source/way-before/src-before/src/engine/sites/masada.js
+game-source/way-before/src-before/src/engine/sites/qumran.js	branch archive: game-source/way-before/src-before/src/engine/sites/qumran.js
+game-source/way-before/src-before/src/engine/sites/rock-cut.js	branch archive: game-source/way-before/src-before/src/engine/sites/rock-cut.js
+game-source/way-before/src-before/src/engine/sites/site-kit.js	branch archive: game-source/way-before/src-before/src/engine/sites/site-kit.js
+game-source/way-before/src-before/src/engine/sites/site.js	branch archive: game-source/way-before/src-before/src/engine/sites/site.js
+game-source/way-before/src-before/src/engine/sites/stone-town-page.js	branch archive: game-source/way-before/src-before/src/engine/sites/stone-town-page.js
+game-source/way-before/src-before/src/engine/sites/stone-town-worker.js	branch archive: game-source/way-before/src-before/src/engine/sites/stone-town-worker.js
+game-source/way-before/src-before/src/engine/sites/stream.js	branch archive: game-source/way-before/src-before/src/engine/sites/stream.js
+game-source/way-before/src-before/src/engine/sites/tombs.js	branch archive: game-source/way-before/src-before/src/engine/sites/tombs.js
+game-source/way-before/src-before/src/engine/sites/town-kit.js	branch archive: game-source/way-before/src-before/src/engine/sites/town-kit.js
+game-source/way-before/src-before/src/engine/sites/town-lot.js	branch archive: game-source/way-before/src-before/src/engine/sites/town-lot.js
+game-source/way-before/src-before/src/engine/sites/town-parts.json	branch archive: game-source/way-before/src-before/src/engine/sites/town-parts.json
+game-source/way-before/src-before/src/engine/sites/village.js	branch archive: game-source/way-before/src-before/src/engine/sites/village.js
+game-source/way-before/src-before/src/engine/sites/yodfat.js	branch archive: game-source/way-before/src-before/src/engine/sites/yodfat.js
+game-source/way-before/src-before/src/engine/sky-dome.js	branch archive: game-source/way-before/src-before/src/engine/sky-dome.js
+game-source/way-before/src-before/src/engine/sky.js	branch archive: game-source/way-before/src-before/src/engine/sky.js
+game-source/way-before/src-before/src/engine/textures.js	branch archive: game-source/way-before/src-before/src/engine/textures.js
+game-source/way-before/src-before/src/game/arrival.js	branch archive: game-source/way-before/src-before/src/game/arrival.js
+game-source/way-before/src-before/src/game/camera.js	branch archive: game-source/way-before/src-before/src/game/camera.js
+game-source/way-before/src-before/src/game/combat.js	branch archive: game-source/way-before/src-before/src/game/combat.js
+game-source/way-before/src-before/src/game/gear.js	branch archive: game-source/way-before/src-before/src/game/gear.js
+game-source/way-before/src-before/src/game/input.js	branch archive: game-source/way-before/src-before/src/game/input.js
+game-source/way-before/src-before/src/game/loop.js	branch archive: game-source/way-before/src-before/src/game/loop.js
+game-source/way-before/src-before/src/game/pace.js	branch archive: game-source/way-before/src-before/src/game/pace.js
+game-source/way-before/src-before/src/game/places.js	branch archive: game-source/way-before/src-before/src/game/places.js
+game-source/way-before/src-before/src/game/progress.js	branch archive: game-source/way-before/src-before/src/game/progress.js
+game-source/way-before/src-before/src/game/save-and-settings.js	branch archive: game-source/way-before/src-before/src/game/save-and-settings.js
+game-source/way-before/src-before/src/game/stable.js	branch archive: game-source/way-before/src-before/src/game/stable.js
+game-source/way-before/src-before/src/game/start.js	branch archive: game-source/way-before/src-before/src/game/start.js
+game-source/way-before/src-before/src/index.html	branch archive: game-source/way-before/src-before/src/index.html
+game-source/way-before/src-before/src/land/country.js	branch archive: game-source/way-before/src-before/src/land/country.js
+game-source/way-before/src-before/src/land/garden.js	branch archive: game-source/way-before/src-before/src/land/garden.js
+game-source/way-before/src-before/src/land/nature.js	branch archive: game-source/way-before/src-before/src/land/nature.js
+game-source/way-before/src-before/src/land/relief.js	branch archive: game-source/way-before/src-before/src/land/relief.js
+game-source/way-before/src-before/src/land/ridge.js	branch archive: game-source/way-before/src-before/src/land/ridge.js
+game-source/way-before/src-before/src/land/terrain.js	branch archive: game-source/way-before/src-before/src/land/terrain.js
+game-source/way-before/src-before/src/land/trail.js	branch archive: game-source/way-before/src-before/src/land/trail.js
+game-source/way-before/src-before/src/land/valley.js	branch archive: game-source/way-before/src-before/src/land/valley.js
+game-source/way-before/src-before/src/land/wild.js	branch archive: game-source/way-before/src-before/src/land/wild.js
+game-source/way-before/src-before/src/life/caravan.js	branch archive: game-source/way-before/src-before/src/life/caravan.js
+game-source/way-before/src-before/src/life/feast.js	branch archive: game-source/way-before/src-before/src/life/feast.js
+game-source/way-before/src-before/src/life/life.js	branch archive: game-source/way-before/src-before/src/life/life.js
+game-source/way-before/src-before/src/life/market-day.js	branch archive: game-source/way-before/src-before/src/life/market-day.js
+game-source/way-before/src-before/src/life/town-life.js	branch archive: game-source/way-before/src-before/src/life/town-life.js
+game-source/way-before/src-before/src/people/crowd.js	branch archive: game-source/way-before/src-before/src/people/crowd.js
+game-source/way-before/src-before/src/people/draw.js	branch archive: game-source/way-before/src-before/src/people/draw.js
+game-source/way-before/src-before/src/people/human.js	branch archive: game-source/way-before/src-before/src/people/human.js
+game-source/way-before/src-before/src/people/neighbours.js	branch archive: game-source/way-before/src-before/src/people/neighbours.js
+game-source/way-before/src-before/src/people/person.js	branch archive: game-source/way-before/src-before/src/people/person.js
+game-source/way-before/src-before/src/people/person/arms.js	branch archive: game-source/way-before/src-before/src/people/person/arms.js
+game-source/way-before/src-before/src/people/person/face.js	branch archive: game-source/way-before/src-before/src/people/person/face.js
+game-source/way-before/src-before/src/people/person/hair.js	branch archive: game-source/way-before/src-before/src/people/person/hair.js
+game-source/way-before/src-before/src/people/person/legs.js	branch archive: game-source/way-before/src-before/src/people/person/legs.js
+game-source/way-before/src-before/src/people/person/outfit.js	branch archive: game-source/way-before/src-before/src/people/person/outfit.js
+game-source/way-before/src-before/src/people/person/place.js	branch archive: game-source/way-before/src-before/src/people/person/place.js
+game-source/way-before/src-before/src/people/person/shapes.js	branch archive: game-source/way-before/src-before/src/people/person/shapes.js
+game-source/way-before/src-before/src/people/person/tunic.js	branch archive: game-source/way-before/src-before/src/people/person/tunic.js
+game-source/way-before/src-before/src/people/sculpt.js	branch archive: game-source/way-before/src-before/src/people/sculpt.js
+game-source/way-before/src-before/src/people/throng.js	branch archive: game-source/way-before/src-before/src/people/throng.js
+game-source/way-before/src-before/src/render/light.js	branch archive: game-source/way-before/src-before/src/render/light.js
+game-source/way-before/src-before/src/render/shared.js	branch archive: game-source/way-before/src-before/src/render/shared.js
+game-source/way-before/src-before/src/render/site-pack.js	branch archive: game-source/way-before/src-before/src/render/site-pack.js
+game-source/way-before/src-before/src/render/software.js	branch archive: game-source/way-before/src-before/src/render/software.js
+game-source/way-before/src-before/src/render/stream.js	branch archive: game-source/way-before/src-before/src/render/stream.js
+game-source/way-before/src-before/src/render/webgl.js	branch archive: game-source/way-before/src-before/src/render/webgl.js
+game-source/way-before/src-before/src/render/webgl/city-buffers.js	branch archive: game-source/way-before/src-before/src/render/webgl/city-buffers.js
+game-source/way-before/src-before/src/render/webgl/draw-lists.js	branch archive: game-source/way-before/src-before/src/render/webgl/draw-lists.js
+game-source/way-before/src-before/src/render/webgl/frame.js	branch archive: game-source/way-before/src-before/src/render/webgl/frame.js
+game-source/way-before/src-before/src/render/webgl/post.js	branch archive: game-source/way-before/src-before/src/render/webgl/post.js
+game-source/way-before/src-before/src/render/webgl/shadow-maps.js	branch archive: game-source/way-before/src-before/src/render/webgl/shadow-maps.js
+game-source/way-before/src-before/src/render/webgl/sky-shader.js	branch archive: game-source/way-before/src-before/src/render/webgl/sky-shader.js
+game-source/way-before/src-before/src/render/webgl/textures.js	branch archive: game-source/way-before/src-before/src/render/webgl/textures.js
+game-source/way-before/src-before/src/render/webgl/world-shader.js	branch archive: game-source/way-before/src-before/src/render/webgl/world-shader.js
+game-source/way-before/src-before/src/shared/boat.js	branch archive: game-source/way-before/src-before/src/shared/boat.js
+game-source/way-before/src-before/src/shared/ground.js	branch archive: game-source/way-before/src-before/src/shared/ground.js
+game-source/way-before/src-before/src/shared/plant.js	branch archive: game-source/way-before/src-before/src/shared/plant.js
+game-source/way-before/src-before/src/shared/traced-light.js	branch archive: game-source/way-before/src-before/src/shared/traced-light.js
+game-source/way-before/src-before/src/shared/unpack.js	branch archive: game-source/way-before/src-before/src/shared/unpack.js
+game-source/way-before/src-before/src/shared/up.js	branch archive: game-source/way-before/src-before/src/shared/up.js
+game-source/way-before/src-before/src/sound/ambience.js	branch archive: game-source/way-before/src-before/src/sound/ambience.js
+game-source/way-before/src-before/src/sound/score.js	branch archive: game-source/way-before/src-before/src/sound/score.js
+game-source/way-before/src-before/src/sound/synth.js	branch archive: game-source/way-before/src-before/src/sound/synth.js
+game-source/way-before/src-before/src/sound/voice.js	branch archive: game-source/way-before/src-before/src/sound/voice.js
+game-source/way-before/src-before/src/story/courier.js	branch archive: game-source/way-before/src-before/src/story/courier.js
+game-source/way-before/src-before/src/story/journey-story.js	branch archive: game-source/way-before/src-before/src/story/journey-story.js
+game-source/way-before/src-before/src/story/journey.js	branch archive: game-source/way-before/src-before/src/story/journey.js
+game-source/way-before/src-before/src/story/missions.js	branch archive: game-source/way-before/src-before/src/story/missions.js
+game-source/way-before/src-before/src/story/north.js	branch archive: game-source/way-before/src-before/src/story/north.js
+game-source/way-before/src-before/src/story/passages.js	branch archive: game-source/way-before/src-before/src/story/passages.js
+game-source/way-before/src-before/src/story/seal.js	branch archive: game-source/way-before/src-before/src/story/seal.js
+game-source/way-before/src-before/src/story/stories.js	branch archive: game-source/way-before/src-before/src/story/stories.js
+game-source/way-before/src-before/src/street.js	branch archive: game-source/way-before/src-before/src/street.js
+game-source/way-before/src-before/src/temple/carving.js	branch archive: game-source/way-before/src-before/src/temple/carving.js
+game-source/way-before/src-before/src/temple/nicanor-gate.js	branch archive: game-source/way-before/src-before/src/temple/nicanor-gate.js
+game-source/way-before/src-before/src/temple/porch.js	branch archive: game-source/way-before/src-before/src/temple/porch.js
+game-source/way-before/src-before/src/temple/temple.js	branch archive: game-source/way-before/src-before/src/temple/temple.js
+game-source/way-before/src-before/src/ui/access.js	branch archive: game-source/way-before/src-before/src/ui/access.js
+game-source/way-before/src-before/src/ui/clock.js	branch archive: game-source/way-before/src-before/src/ui/clock.js
+game-source/way-before/src-before/src/ui/closeups.js	branch archive: game-source/way-before/src-before/src/ui/closeups.js
+game-source/way-before/src-before/src/ui/codex.js	branch archive: game-source/way-before/src-before/src/ui/codex.js
+game-source/way-before/src-before/src/ui/compass.js	branch archive: game-source/way-before/src-before/src/ui/compass.js
+game-source/way-before/src-before/src/ui/extras.js	branch archive: game-source/way-before/src-before/src/ui/extras.js
+game-source/way-before/src-before/src/ui/judean.js	branch archive: game-source/way-before/src-before/src/ui/judean.js
+game-source/way-before/src-before/src/ui/map.js	branch archive: game-source/way-before/src-before/src/ui/map.js
+game-source/way-before/src-before/src/ui/panel.js	branch archive: game-source/way-before/src-before/src/ui/panel.js
+game-source/way-before/src-before/src/ui/ui2.js	branch archive: game-source/way-before/src-before/src/ui/ui2.js
+graphics-trial/siloam-street/live-package/1-data/street/c0.txt	branch archive: graphics-trial/siloam-street/live-package/1-data/street/c0.txt
+graphics-trial/siloam-street/live-package/1-data/street/c1.txt	branch archive: graphics-trial/siloam-street/live-package/1-data/street/c1.txt
+graphics-trial/siloam-street/live-package/1-data/street/c10.txt	branch archive: graphics-trial/siloam-street/live-package/1-data/street/c10.txt
+graphics-trial/siloam-street/live-package/1-data/street/c11.txt	branch archive: graphics-trial/siloam-street/live-package/1-data/street/c11.txt
+graphics-trial/siloam-street/live-package/1-data/street/c12.txt	branch archive: graphics-trial/siloam-street/live-package/1-data/street/c12.txt
+graphics-trial/siloam-street/live-package/1-data/street/c13.txt	branch archive: graphics-trial/siloam-street/live-package/1-data/street/c13.txt
+graphics-trial/siloam-street/live-package/1-data/street/c14.txt	branch archive: graphics-trial/siloam-street/live-package/1-data/street/c14.txt
+graphics-trial/siloam-street/live-package/1-data/street/c15.txt	branch archive: graphics-trial/siloam-street/live-package/1-data/street/c15.txt
+graphics-trial/siloam-street/live-package/1-data/street/c16.txt	branch archive: graphics-trial/siloam-street/live-package/1-data/street/c16.txt
+graphics-trial/siloam-street/live-package/1-data/street/c17.txt	branch archive: graphics-trial/siloam-street/live-package/1-data/street/c17.txt
+graphics-trial/siloam-street/live-package/1-data/street/c18.txt	branch archive: graphics-trial/siloam-street/live-package/1-data/street/c18.txt
+graphics-trial/siloam-street/live-package/1-data/street/c19.txt	branch archive: graphics-trial/siloam-street/live-package/1-data/street/c19.txt
+graphics-trial/siloam-street/live-package/1-data/street/c2.txt	branch archive: graphics-trial/siloam-street/live-package/1-data/street/c2.txt
+graphics-trial/siloam-street/live-package/1-data/street/c20.txt	branch archive: graphics-trial/siloam-street/live-package/1-data/street/c20.txt
+graphics-trial/siloam-street/live-package/1-data/street/c21.txt	branch archive: graphics-trial/siloam-street/live-package/1-data/street/c21.txt
+graphics-trial/siloam-street/live-package/1-data/street/c22.txt	branch archive: graphics-trial/siloam-street/live-package/1-data/street/c22.txt
+graphics-trial/siloam-street/live-package/1-data/street/c23.txt	branch archive: graphics-trial/siloam-street/live-package/1-data/street/c23.txt
+graphics-trial/siloam-street/live-package/1-data/street/c24.txt	branch archive: graphics-trial/siloam-street/live-package/1-data/street/c24.txt
+graphics-trial/siloam-street/live-package/1-data/street/c25.txt	branch archive: graphics-trial/siloam-street/live-package/1-data/street/c25.txt
+graphics-trial/siloam-street/live-package/1-data/street/c26.txt	branch archive: graphics-trial/siloam-street/live-package/1-data/street/c26.txt
+graphics-trial/siloam-street/live-package/1-data/street/c27.txt	branch archive: graphics-trial/siloam-street/live-package/1-data/street/c27.txt
+graphics-trial/siloam-street/live-package/1-data/street/c28.txt	branch archive: graphics-trial/siloam-street/live-package/1-data/street/c28.txt
+graphics-trial/siloam-street/live-package/1-data/street/c29.txt	branch archive: graphics-trial/siloam-street/live-package/1-data/street/c29.txt
+graphics-trial/siloam-street/live-package/1-data/street/c3.txt	branch archive: graphics-trial/siloam-street/live-package/1-data/street/c3.txt
+graphics-trial/siloam-street/live-package/1-data/street/c4.txt	branch archive: graphics-trial/siloam-street/live-package/1-data/street/c4.txt
+graphics-trial/siloam-street/live-package/1-data/street/c5.txt	branch archive: graphics-trial/siloam-street/live-package/1-data/street/c5.txt
+graphics-trial/siloam-street/live-package/1-data/street/c6.txt	branch archive: graphics-trial/siloam-street/live-package/1-data/street/c6.txt
+graphics-trial/siloam-street/live-package/1-data/street/c7.txt	branch archive: graphics-trial/siloam-street/live-package/1-data/street/c7.txt
+graphics-trial/siloam-street/live-package/1-data/street/c8.txt	branch archive: graphics-trial/siloam-street/live-package/1-data/street/c8.txt
+graphics-trial/siloam-street/live-package/1-data/street/c9.txt	branch archive: graphics-trial/siloam-street/live-package/1-data/street/c9.txt
+graphics-trial/siloam-street/live-package/2-data/street/c30.txt	branch archive: graphics-trial/siloam-street/live-package/2-data/street/c30.txt
+graphics-trial/siloam-street/live-package/2-data/street/c31.txt	branch archive: graphics-trial/siloam-street/live-package/2-data/street/c31.txt
+graphics-trial/siloam-street/live-package/2-data/street/c32.txt	branch archive: graphics-trial/siloam-street/live-package/2-data/street/c32.txt
+graphics-trial/siloam-street/live-package/2-data/street/c33.txt	branch archive: graphics-trial/siloam-street/live-package/2-data/street/c33.txt
+graphics-trial/siloam-street/live-package/2-data/street/c34.txt	branch archive: graphics-trial/siloam-street/live-package/2-data/street/c34.txt
+graphics-trial/siloam-street/live-package/2-data/street/c35.txt	branch archive: graphics-trial/siloam-street/live-package/2-data/street/c35.txt
+graphics-trial/siloam-street/live-package/2-data/street/c36.txt	branch archive: graphics-trial/siloam-street/live-package/2-data/street/c36.txt
+graphics-trial/siloam-street/live-package/2-data/street/c37.txt	branch archive: graphics-trial/siloam-street/live-package/2-data/street/c37.txt
+graphics-trial/siloam-street/live-package/2-data/street/c38.txt	branch archive: graphics-trial/siloam-street/live-package/2-data/street/c38.txt
+graphics-trial/siloam-street/live-package/2-data/street/c39.txt	branch archive: graphics-trial/siloam-street/live-package/2-data/street/c39.txt
+graphics-trial/siloam-street/live-package/2-data/street/c40.txt	branch archive: graphics-trial/siloam-street/live-package/2-data/street/c40.txt
+graphics-trial/siloam-street/live-package/2-data/street/c41.txt	branch archive: graphics-trial/siloam-street/live-package/2-data/street/c41.txt
+graphics-trial/siloam-street/live-package/2-data/street/c42.txt	branch archive: graphics-trial/siloam-street/live-package/2-data/street/c42.txt
+graphics-trial/siloam-street/live-package/2-data/street/c43.txt	branch archive: graphics-trial/siloam-street/live-package/2-data/street/c43.txt
+graphics-trial/siloam-street/live-package/2-data/street/c44.txt	branch archive: graphics-trial/siloam-street/live-package/2-data/street/c44.txt
+graphics-trial/siloam-street/live-package/2-data/street/half0.txt	branch archive: graphics-trial/siloam-street/live-package/2-data/street/half0.txt
+graphics-trial/siloam-street/live-package/2-data/street/half1.txt	branch archive: graphics-trial/siloam-street/live-package/2-data/street/half1.txt
+graphics-trial/siloam-street/live-package/2-data/street/half2.txt	branch archive: graphics-trial/siloam-street/live-package/2-data/street/half2.txt
+graphics-trial/siloam-street/live-package/2-data/street/half3.txt	branch archive: graphics-trial/siloam-street/live-package/2-data/street/half3.txt
+graphics-trial/siloam-street/live-package/2-data/street/half4.txt	branch archive: graphics-trial/siloam-street/live-package/2-data/street/half4.txt
+graphics-trial/siloam-street/live-package/2-data/street/half5.txt	branch archive: graphics-trial/siloam-street/live-package/2-data/street/half5.txt
+graphics-trial/siloam-street/live-package/2-data/street/half6.txt	branch archive: graphics-trial/siloam-street/live-package/2-data/street/half6.txt
+graphics-trial/siloam-street/live-package/2-data/street/half7.txt	branch archive: graphics-trial/siloam-street/live-package/2-data/street/half7.txt
+graphics-trial/siloam-street/live-package/3-data/street/base.txt	branch archive: graphics-trial/siloam-street/live-package/3-data/street/base.txt
+graphics-trial/siloam-street/live-package/3-data/street/f0.txt	branch archive: graphics-trial/siloam-street/live-package/3-data/street/f0.txt
+graphics-trial/siloam-street/live-package/3-data/street/f1.txt	branch archive: graphics-trial/siloam-street/live-package/3-data/street/f1.txt
+graphics-trial/siloam-street/live-package/3-data/street/m1.txt	branch archive: graphics-trial/siloam-street/live-package/3-data/street/m1.txt
+graphics-trial/siloam-street/live-package/3-data/street/m2.txt	branch archive: graphics-trial/siloam-street/live-package/3-data/street/m2.txt
+graphics-trial/siloam-street/live-package/3-data/street/m3.txt	branch archive: graphics-trial/siloam-street/live-package/3-data/street/m3.txt
+graphics-trial/siloam-street/live-package/3-data/street/tex.txt	branch archive: graphics-trial/siloam-street/live-package/3-data/street/tex.txt
+graphics-trial/siloam-street/live-package/3-data/street/tex5.txt	branch archive: graphics-trial/siloam-street/live-package/3-data/street/tex5.txt
+graphics-trial/siloam-street/live-package/4-hooks/avenue.js	branch archive: graphics-trial/siloam-street/live-package/4-hooks/avenue.js
+graphics-trial/siloam-street/live-package/4-hooks/hooks.patch	branch archive: graphics-trial/siloam-street/live-package/4-hooks/hooks.patch
+graphics-trial/siloam-street/live-package/4-hooks/index.html	branch archive: graphics-trial/siloam-street/live-package/4-hooks/index.html
+graphics-trial/siloam-street/live-package/4-hooks/street.js	branch archive: graphics-trial/siloam-street/live-package/4-hooks/street.js
+graphics-trial/siloam-street/live-package/4-hooks/three_engine.js	branch archive: graphics-trial/siloam-street/live-package/4-hooks/three_engine.js
+graphics-trial/siloam-street/live-package/README.md	branch archive: graphics-trial/siloam-street/live-package/README.md
+graphics-trial/siloam-street/live-package/build/bake.py	branch archive: graphics-trial/siloam-street/live-package/build/bake.py
+graphics-trial/siloam-street/live-package/build/gen.py	branch archive: graphics-trial/siloam-street/live-package/build/gen.py
+graphics-trial/siloam-street/live-package/build/gen_api.py	branch archive: graphics-trial/siloam-street/live-package/build/gen_api.py
+graphics-trial/siloam-street/live-package/build/ground.py	branch archive: graphics-trial/siloam-street/live-package/build/ground.py
+graphics-trial/siloam-street/live-package/build/join.mjs	branch archive: graphics-trial/siloam-street/live-package/build/join.mjs
+graphics-trial/siloam-street/live-package/build/kit.py	branch archive: graphics-trial/siloam-street/live-package/build/kit.py
+graphics-trial/siloam-street/live-package/build/leave.cjs	branch archive: graphics-trial/siloam-street/live-package/build/leave.cjs
+graphics-trial/siloam-street/live-package/build/live.py	branch archive: graphics-trial/siloam-street/live-package/build/live.py
+graphics-trial/siloam-street/live-package/build/mem.cjs	branch archive: graphics-trial/siloam-street/live-package/build/mem.cjs
+graphics-trial/siloam-street/live-package/build/mk.py	branch archive: graphics-trial/siloam-street/live-package/build/mk.py
+graphics-trial/siloam-street/live-package/build/pack.mjs	branch archive: graphics-trial/siloam-street/live-package/build/pack.mjs
+graphics-trial/siloam-street/live-package/build/pack.sh	branch archive: graphics-trial/siloam-street/live-package/build/pack.sh
+graphics-trial/siloam-street/live-package/build/perf10.cjs	branch archive: graphics-trial/siloam-street/live-package/build/perf10.cjs
+graphics-trial/siloam-street/live-package/build/raw.py	branch archive: graphics-trial/siloam-street/live-package/build/raw.py
+graphics-trial/siloam-street/live-package/build/shift.json	branch archive: graphics-trial/siloam-street/live-package/build/shift.json
+graphics-trial/siloam-street/live-package/build/site_ends.py	branch archive: graphics-trial/siloam-street/live-package/build/site_ends.py
+graphics-trial/siloam-street/live-package/build/texsmall.py	branch archive: graphics-trial/siloam-street/live-package/build/texsmall.py
+graphics-trial/siloam-street/live-package/build/walk10.cjs	branch archive: graphics-trial/siloam-street/live-package/build/walk10.cjs
+graphics-trial/siloam-street/web-data/p/f0.txt	branch archive: graphics-trial/siloam-street/web-data/p/f0.txt
+graphics-trial/siloam-street/web-data/p/f1.txt	branch archive: graphics-trial/siloam-street/web-data/p/f1.txt
+graphics-trial/siloam-street/web-data/p/list.json	branch archive: graphics-trial/siloam-street/web-data/p/list.json
+graphics-trial/siloam-street/web-data/p/m0.txt	branch archive: graphics-trial/siloam-street/web-data/p/m0.txt
+graphics-trial/siloam-street/web-data/p/m1.txt	branch archive: graphics-trial/siloam-street/web-data/p/m1.txt
+graphics-trial/siloam-street/web-data/p/m2.txt	branch archive: graphics-trial/siloam-street/web-data/p/m2.txt
+graphics-trial/siloam-street/web-data/p/m3.txt	branch archive: graphics-trial/siloam-street/web-data/p/m3.txt
+graphics-trial/siloam-street/web-data/t/d0.webp	branch archive: graphics-trial/siloam-street/web-data/t/d0.webp
+graphics-trial/siloam-street/web-data/t/d1.webp	branch archive: graphics-trial/siloam-street/web-data/t/d1.webp
+graphics-trial/siloam-street/web-data/t/d2.webp	branch archive: graphics-trial/siloam-street/web-data/t/d2.webp
+graphics-trial/siloam-street/web-data/t/d3.webp	branch archive: graphics-trial/siloam-street/web-data/t/d3.webp
+graphics-trial/siloam-street/web-data/t/d4.webp	branch archive: graphics-trial/siloam-street/web-data/t/d4.webp
+graphics-trial/siloam-street/web-data/t/d5.webp	branch archive: graphics-trial/siloam-street/web-data/t/d5.webp
+graphics-trial/siloam-street/web-data/t/d6.webp	branch archive: graphics-trial/siloam-street/web-data/t/d6.webp
+graphics-trial/siloam-street/web-data/t/d7.webp	branch archive: graphics-trial/siloam-street/web-data/t/d7.webp
+graphics-trial/siloam-street/web-data/t/d8.webp	branch archive: graphics-trial/siloam-street/web-data/t/d8.webp
+graphics-trial/siloam-street/web-data/t/d9.webp	branch archive: graphics-trial/siloam-street/web-data/t/d9.webp
+graphics-trial/siloam-street/web-data/t/n0.jpg	branch archive: graphics-trial/siloam-street/web-data/t/n0.jpg
+graphics-trial/siloam-street/web-data/t/n1.jpg	branch archive: graphics-trial/siloam-street/web-data/t/n1.jpg
+graphics-trial/siloam-street/web-data/t/n2.jpg	branch archive: graphics-trial/siloam-street/web-data/t/n2.jpg
+graphics-trial/siloam-street/web-data/t/n3.jpg	branch archive: graphics-trial/siloam-street/web-data/t/n3.jpg
+graphics-trial/siloam-street/web-data/t/n4.jpg	branch archive: graphics-trial/siloam-street/web-data/t/n4.jpg
+graphics-trial/siloam-street/web-data/t/n5.jpg	branch archive: graphics-trial/siloam-street/web-data/t/n5.jpg
+graphics-trial/siloam-street/web-data/t/n6.jpg	branch archive: graphics-trial/siloam-street/web-data/t/n6.jpg
+graphics-trial/siloam-street/web-data/t/n7.jpg	branch archive: graphics-trial/siloam-street/web-data/t/n7.jpg
+graphics-trial/siloam-street/web-data/t/n8.jpg	branch archive: graphics-trial/siloam-street/web-data/t/n8.jpg
+graphics-trial/siloam-street/web-data/t/n9.jpg	branch archive: graphics-trial/siloam-street/web-data/t/n9.jpg
+graphics-trial/siloam-street/web-data/t/skin.webp	branch archive: graphics-trial/siloam-street/web-data/t/skin.webp
+graphics-trial/siloam-street/web-data/t/skina.png	branch archive: graphics-trial/siloam-street/web-data/t/skina.png
+graphics-trial/siloam-street/web-data/t/sky.webp	branch archive: graphics-trial/siloam-street/web-data/t/sky.webp
+graphics-trial/siloam-street/web-data/w/-1_0.txt	branch archive: graphics-trial/siloam-street/web-data/w/-1_0.txt
+graphics-trial/siloam-street/web-data/w/-1_1.txt	branch archive: graphics-trial/siloam-street/web-data/w/-1_1.txt
+graphics-trial/siloam-street/web-data/w/-2_0.txt	branch archive: graphics-trial/siloam-street/web-data/w/-2_0.txt
+graphics-trial/siloam-street/web-data/w/-2_1.txt	branch archive: graphics-trial/siloam-street/web-data/w/-2_1.txt
+graphics-trial/siloam-street/web-data/w/-3_0.txt	branch archive: graphics-trial/siloam-street/web-data/w/-3_0.txt
+graphics-trial/siloam-street/web-data/w/-3_1.txt	branch archive: graphics-trial/siloam-street/web-data/w/-3_1.txt
+graphics-trial/siloam-street/web-data/w/-4_0.txt	branch archive: graphics-trial/siloam-street/web-data/w/-4_0.txt
+graphics-trial/siloam-street/web-data/w/-4_1.txt	branch archive: graphics-trial/siloam-street/web-data/w/-4_1.txt
+graphics-trial/siloam-street/web-data/w/-5_0.txt	branch archive: graphics-trial/siloam-street/web-data/w/-5_0.txt
+graphics-trial/siloam-street/web-data/w/-5_1.txt	branch archive: graphics-trial/siloam-street/web-data/w/-5_1.txt
+graphics-trial/siloam-street/web-data/w/-6_0.txt	branch archive: graphics-trial/siloam-street/web-data/w/-6_0.txt
+graphics-trial/siloam-street/web-data/w/-6_1.txt	branch archive: graphics-trial/siloam-street/web-data/w/-6_1.txt
+graphics-trial/siloam-street/web-data/w/-7_0.txt	branch archive: graphics-trial/siloam-street/web-data/w/-7_0.txt
+graphics-trial/siloam-street/web-data/w/-7_1.txt	branch archive: graphics-trial/siloam-street/web-data/w/-7_1.txt
+graphics-trial/siloam-street/web-data/w/0_0.txt	branch archive: graphics-trial/siloam-street/web-data/w/0_0.txt
+graphics-trial/siloam-street/web-data/w/0_1.txt	branch archive: graphics-trial/siloam-street/web-data/w/0_1.txt
+graphics-trial/siloam-street/web-data/w/1000_0.txt	branch archive: graphics-trial/siloam-street/web-data/w/1000_0.txt
+graphics-trial/siloam-street/web-data/w/1000_1.txt	branch archive: graphics-trial/siloam-street/web-data/w/1000_1.txt
+graphics-trial/siloam-street/web-data/w/1001_0.txt	branch archive: graphics-trial/siloam-street/web-data/w/1001_0.txt
+graphics-trial/siloam-street/web-data/w/1001_1.txt	branch archive: graphics-trial/siloam-street/web-data/w/1001_1.txt
+graphics-trial/siloam-street/web-data/w/1002_0.txt	branch archive: graphics-trial/siloam-street/web-data/w/1002_0.txt
+graphics-trial/siloam-street/web-data/w/1002_1.txt	branch archive: graphics-trial/siloam-street/web-data/w/1002_1.txt
+graphics-trial/siloam-street/web-data/w/1003_0.txt	branch archive: graphics-trial/siloam-street/web-data/w/1003_0.txt
+graphics-trial/siloam-street/web-data/w/1003_1.txt	branch archive: graphics-trial/siloam-street/web-data/w/1003_1.txt
+graphics-trial/siloam-street/web-data/w/1004_0.txt	branch archive: graphics-trial/siloam-street/web-data/w/1004_0.txt
+graphics-trial/siloam-street/web-data/w/1004_1.txt	branch archive: graphics-trial/siloam-street/web-data/w/1004_1.txt
+graphics-trial/siloam-street/web-data/w/1005_0.txt	branch archive: graphics-trial/siloam-street/web-data/w/1005_0.txt
+graphics-trial/siloam-street/web-data/w/1005_1.txt	branch archive: graphics-trial/siloam-street/web-data/w/1005_1.txt
+graphics-trial/siloam-street/web-data/w/1006_0.txt	branch archive: graphics-trial/siloam-street/web-data/w/1006_0.txt
+graphics-trial/siloam-street/web-data/w/1006_1.txt	branch archive: graphics-trial/siloam-street/web-data/w/1006_1.txt
+graphics-trial/siloam-street/web-data/w/10_0.txt	branch archive: graphics-trial/siloam-street/web-data/w/10_0.txt
+graphics-trial/siloam-street/web-data/w/10_1.txt	branch archive: graphics-trial/siloam-street/web-data/w/10_1.txt
+graphics-trial/siloam-street/web-data/w/11_0.txt	branch archive: graphics-trial/siloam-street/web-data/w/11_0.txt
+graphics-trial/siloam-street/web-data/w/11_1.txt	branch archive: graphics-trial/siloam-street/web-data/w/11_1.txt
+graphics-trial/siloam-street/web-data/w/12_0.txt	branch archive: graphics-trial/siloam-street/web-data/w/12_0.txt
+graphics-trial/siloam-street/web-data/w/12_1.txt	branch archive: graphics-trial/siloam-street/web-data/w/12_1.txt
+graphics-trial/siloam-street/web-data/w/13_0.txt	branch archive: graphics-trial/siloam-street/web-data/w/13_0.txt
+graphics-trial/siloam-street/web-data/w/13_1.txt	branch archive: graphics-trial/siloam-street/web-data/w/13_1.txt
+graphics-trial/siloam-street/web-data/w/14_0.txt	branch archive: graphics-trial/siloam-street/web-data/w/14_0.txt
+graphics-trial/siloam-street/web-data/w/14_1.txt	branch archive: graphics-trial/siloam-street/web-data/w/14_1.txt
+graphics-trial/siloam-street/web-data/w/15_0.txt	branch archive: graphics-trial/siloam-street/web-data/w/15_0.txt
+graphics-trial/siloam-street/web-data/w/15_1.txt	branch archive: graphics-trial/siloam-street/web-data/w/15_1.txt
+graphics-trial/siloam-street/web-data/w/16_0.txt	branch archive: graphics-trial/siloam-street/web-data/w/16_0.txt
+graphics-trial/siloam-street/web-data/w/16_1.txt	branch archive: graphics-trial/siloam-street/web-data/w/16_1.txt
+graphics-trial/siloam-street/web-data/w/17_0.txt	branch archive: graphics-trial/siloam-street/web-data/w/17_0.txt
+graphics-trial/siloam-street/web-data/w/17_1.txt	branch archive: graphics-trial/siloam-street/web-data/w/17_1.txt
+graphics-trial/siloam-street/web-data/w/18_0.txt	branch archive: graphics-trial/siloam-street/web-data/w/18_0.txt
+graphics-trial/siloam-street/web-data/w/18_1.txt	branch archive: graphics-trial/siloam-street/web-data/w/18_1.txt
+graphics-trial/siloam-street/web-data/w/19_0.txt	branch archive: graphics-trial/siloam-street/web-data/w/19_0.txt
+graphics-trial/siloam-street/web-data/w/19_1.txt	branch archive: graphics-trial/siloam-street/web-data/w/19_1.txt
+graphics-trial/siloam-street/web-data/w/1_0.txt	branch archive: graphics-trial/siloam-street/web-data/w/1_0.txt
+graphics-trial/siloam-street/web-data/w/1_1.txt	branch archive: graphics-trial/siloam-street/web-data/w/1_1.txt
+graphics-trial/siloam-street/web-data/w/20_0.txt	branch archive: graphics-trial/siloam-street/web-data/w/20_0.txt
+graphics-trial/siloam-street/web-data/w/20_1.txt	branch archive: graphics-trial/siloam-street/web-data/w/20_1.txt
+graphics-trial/siloam-street/web-data/w/21_0.txt	branch archive: graphics-trial/siloam-street/web-data/w/21_0.txt
+graphics-trial/siloam-street/web-data/w/21_1.txt	branch archive: graphics-trial/siloam-street/web-data/w/21_1.txt
+graphics-trial/siloam-street/web-data/w/22_0.txt	branch archive: graphics-trial/siloam-street/web-data/w/22_0.txt
+graphics-trial/siloam-street/web-data/w/22_1.txt	branch archive: graphics-trial/siloam-street/web-data/w/22_1.txt
+graphics-trial/siloam-street/web-data/w/23_0.txt	branch archive: graphics-trial/siloam-street/web-data/w/23_0.txt
+graphics-trial/siloam-street/web-data/w/23_1.txt	branch archive: graphics-trial/siloam-street/web-data/w/23_1.txt
+graphics-trial/siloam-street/web-data/w/24_0.txt	branch archive: graphics-trial/siloam-street/web-data/w/24_0.txt
+graphics-trial/siloam-street/web-data/w/24_1.txt	branch archive: graphics-trial/siloam-street/web-data/w/24_1.txt
+graphics-trial/siloam-street/web-data/w/25_0.txt	branch archive: graphics-trial/siloam-street/web-data/w/25_0.txt
+graphics-trial/siloam-street/web-data/w/25_1.txt	branch archive: graphics-trial/siloam-street/web-data/w/25_1.txt
+graphics-trial/siloam-street/web-data/w/26_0.txt	branch archive: graphics-trial/siloam-street/web-data/w/26_0.txt
+graphics-trial/siloam-street/web-data/w/26_1.txt	branch archive: graphics-trial/siloam-street/web-data/w/26_1.txt
+graphics-trial/siloam-street/web-data/w/27_0.txt	branch archive: graphics-trial/siloam-street/web-data/w/27_0.txt
+graphics-trial/siloam-street/web-data/w/27_1.txt	branch archive: graphics-trial/siloam-street/web-data/w/27_1.txt
+graphics-trial/siloam-street/web-data/w/28_0.txt	branch archive: graphics-trial/siloam-street/web-data/w/28_0.txt
+graphics-trial/siloam-street/web-data/w/28_1.txt	branch archive: graphics-trial/siloam-street/web-data/w/28_1.txt
+graphics-trial/siloam-street/web-data/w/29_0.txt	branch archive: graphics-trial/siloam-street/web-data/w/29_0.txt
+graphics-trial/siloam-street/web-data/w/29_1.txt	branch archive: graphics-trial/siloam-street/web-data/w/29_1.txt
+graphics-trial/siloam-street/web-data/w/2_0.txt	branch archive: graphics-trial/siloam-street/web-data/w/2_0.txt
+graphics-trial/siloam-street/web-data/w/2_1.txt	branch archive: graphics-trial/siloam-street/web-data/w/2_1.txt
+graphics-trial/siloam-street/web-data/w/30_0.txt	branch archive: graphics-trial/siloam-street/web-data/w/30_0.txt
+graphics-trial/siloam-street/web-data/w/30_1.txt	branch archive: graphics-trial/siloam-street/web-data/w/30_1.txt
+graphics-trial/siloam-street/web-data/w/31_0.txt	branch archive: graphics-trial/siloam-street/web-data/w/31_0.txt
+graphics-trial/siloam-street/web-data/w/31_1.txt	branch archive: graphics-trial/siloam-street/web-data/w/31_1.txt
+graphics-trial/siloam-street/web-data/w/32_0.txt	branch archive: graphics-trial/siloam-street/web-data/w/32_0.txt
+graphics-trial/siloam-street/web-data/w/32_1.txt	branch archive: graphics-trial/siloam-street/web-data/w/32_1.txt
+graphics-trial/siloam-street/web-data/w/33_0.txt	branch archive: graphics-trial/siloam-street/web-data/w/33_0.txt
+graphics-trial/siloam-street/web-data/w/33_1.txt	branch archive: graphics-trial/siloam-street/web-data/w/33_1.txt
+graphics-trial/siloam-street/web-data/w/34_0.txt	branch archive: graphics-trial/siloam-street/web-data/w/34_0.txt
+graphics-trial/siloam-street/web-data/w/34_1.txt	branch archive: graphics-trial/siloam-street/web-data/w/34_1.txt
+graphics-trial/siloam-street/web-data/w/35_0.txt	branch archive: graphics-trial/siloam-street/web-data/w/35_0.txt
+graphics-trial/siloam-street/web-data/w/35_1.txt	branch archive: graphics-trial/siloam-street/web-data/w/35_1.txt
+graphics-trial/siloam-street/web-data/w/36_0.txt	branch archive: graphics-trial/siloam-street/web-data/w/36_0.txt
+graphics-trial/siloam-street/web-data/w/36_1.txt	branch archive: graphics-trial/siloam-street/web-data/w/36_1.txt
+graphics-trial/siloam-street/web-data/w/37_0.txt	branch archive: graphics-trial/siloam-street/web-data/w/37_0.txt
+graphics-trial/siloam-street/web-data/w/37_1.txt	branch archive: graphics-trial/siloam-street/web-data/w/37_1.txt
+graphics-trial/siloam-street/web-data/w/38_0.txt	branch archive: graphics-trial/siloam-street/web-data/w/38_0.txt
+graphics-trial/siloam-street/web-data/w/38_1.txt	branch archive: graphics-trial/siloam-street/web-data/w/38_1.txt
+graphics-trial/siloam-street/web-data/w/3_0.txt	branch archive: graphics-trial/siloam-street/web-data/w/3_0.txt
+graphics-trial/siloam-street/web-data/w/3_1.txt	branch archive: graphics-trial/siloam-street/web-data/w/3_1.txt
+graphics-trial/siloam-street/web-data/w/4_0.txt	branch archive: graphics-trial/siloam-street/web-data/w/4_0.txt
+graphics-trial/siloam-street/web-data/w/4_1.txt	branch archive: graphics-trial/siloam-street/web-data/w/4_1.txt
+graphics-trial/siloam-street/web-data/w/5_0.txt	branch archive: graphics-trial/siloam-street/web-data/w/5_0.txt
+graphics-trial/siloam-street/web-data/w/5_1.txt	branch archive: graphics-trial/siloam-street/web-data/w/5_1.txt
+graphics-trial/siloam-street/web-data/w/6_0.txt	branch archive: graphics-trial/siloam-street/web-data/w/6_0.txt
+graphics-trial/siloam-street/web-data/w/6_1.txt	branch archive: graphics-trial/siloam-street/web-data/w/6_1.txt
+graphics-trial/siloam-street/web-data/w/7_0.txt	branch archive: graphics-trial/siloam-street/web-data/w/7_0.txt
+graphics-trial/siloam-street/web-data/w/7_1.txt	branch archive: graphics-trial/siloam-street/web-data/w/7_1.txt
+graphics-trial/siloam-street/web-data/w/8_0.txt	branch archive: graphics-trial/siloam-street/web-data/w/8_0.txt
+graphics-trial/siloam-street/web-data/w/8_1.txt	branch archive: graphics-trial/siloam-street/web-data/w/8_1.txt
+graphics-trial/siloam-street/web-data/w/998_0.txt	branch archive: graphics-trial/siloam-street/web-data/w/998_0.txt
+graphics-trial/siloam-street/web-data/w/998_1.txt	branch archive: graphics-trial/siloam-street/web-data/w/998_1.txt
+graphics-trial/siloam-street/web-data/w/999_0.txt	branch archive: graphics-trial/siloam-street/web-data/w/999_0.txt
+graphics-trial/siloam-street/web-data/w/999_1.txt	branch archive: graphics-trial/siloam-street/web-data/w/999_1.txt
+graphics-trial/siloam-street/web-data/w/9_0.txt	branch archive: graphics-trial/siloam-street/web-data/w/9_0.txt
+graphics-trial/siloam-street/web-data/w/9_1.txt	branch archive: graphics-trial/siloam-street/web-data/w/9_1.txt
+graphics-trial/siloam-street/web-data/w/far.txt	branch archive: graphics-trial/siloam-street/web-data/w/far.txt
+graphics-trial/siloam-street/web-data/w/ground.txt	branch archive: graphics-trial/siloam-street/web-data/w/ground.txt
+graphics-trial/siloam-street/web-data/w/list.json	branch archive: graphics-trial/siloam-street/web-data/w/list.json
+graphics-trial/siloam-street/web-data/w/street.json	branch archive: graphics-trial/siloam-street/web-data/w/street.json
+graphics-trial/street-from-gap-thread/patched-game-files/wild.pack.txt	branch archive: graphics-trial/street-from-gap-thread/patched-game-files/wild.pack.txt
+ground/src-before-ground/src/animals/gait.js	branch archive: ground/src-before-ground/src/animals/gait.js
+ground/src-before-ground/src/animals/herds.js	branch archive: ground/src-before-ground/src/animals/herds.js
+ground/src-before-ground/src/animals/horse.js	branch archive: ground/src-before-ground/src/animals/horse.js
+ground/src-before-ground/src/animals/saddle.js	branch archive: ground/src-before-ground/src/animals/saddle.js
+ground/src-before-ground/src/animals/shapes.js	branch archive: ground/src-before-ground/src/animals/shapes.js
+ground/src-before-ground/src/city/artisan-lane.js	branch archive: ground/src-before-ground/src/city/artisan-lane.js
+ground/src-before-ground/src/city/avenue.js	branch archive: ground/src-before-ground/src/city/avenue.js
+ground/src-before-ground/src/city/city.js	branch archive: ground/src-before-ground/src/city/city.js
+ground/src-before-ground/src/city/districts.js	branch archive: ground/src-before-ground/src/city/districts.js
+ground/src-before-ground/src/city/facades.js	branch archive: ground/src-before-ground/src/city/facades.js
+ground/src-before-ground/src/city/fountain.js	branch archive: ground/src-before-ground/src/city/fountain.js
+ground/src-before-ground/src/city/houses.js	branch archive: ground/src-before-ground/src/city/houses.js
+ground/src-before-ground/src/city/joinery.js	branch archive: ground/src-before-ground/src/city/joinery.js
+ground/src-before-ground/src/city/quarter-north.js	branch archive: ground/src-before-ground/src/city/quarter-north.js
+ground/src-before-ground/src/city/quarter.js	branch archive: ground/src-before-ground/src/city/quarter.js
+ground/src-before-ground/src/city/rooms.js	branch archive: ground/src-before-ground/src/city/rooms.js
+ground/src-before-ground/src/city/wares.js	branch archive: ground/src-before-ground/src/city/wares.js
+ground/src-before-ground/src/city/west-shops.js	branch archive: ground/src-before-ground/src/city/west-shops.js
+ground/src-before-ground/src/content/codex-texts.js	branch archive: ground/src-before-ground/src/content/codex-texts.js
+ground/src-before-ground/src/content/english.json	branch archive: ground/src-before-ground/src/content/english.json
+ground/src-before-ground/src/content/sources.js	branch archive: ground/src-before-ground/src/content/sources.js
+ground/src-before-ground/src/core/boot.js	branch archive: ground/src-before-ground/src/core/boot.js
+ground/src-before-ground/src/core/engine.js	branch archive: ground/src-before-ground/src/core/engine.js
+ground/src-before-ground/src/core/lang.js	branch archive: ground/src-before-ground/src/core/lang.js
+ground/src-before-ground/src/core/motion.js	branch archive: ground/src-before-ground/src/core/motion.js
+ground/src-before-ground/src/core/routes.js	branch archive: ground/src-before-ground/src/core/routes.js
+ground/src-before-ground/src/css/access.css	branch archive: ground/src-before-ground/src/css/access.css
+ground/src-before-ground/src/css/judean.css	branch archive: ground/src-before-ground/src/css/judean.css
+ground/src-before-ground/src/css/style.css	branch archive: ground/src-before-ground/src/css/style.css
+ground/src-before-ground/src/css/ui2.css	branch archive: ground/src-before-ground/src/css/ui2.css
+ground/src-before-ground/src/engine/city-cells.js	branch archive: ground/src-before-ground/src/engine/city-cells.js
+ground/src-before-ground/src/engine/city-mesh.js	branch archive: ground/src-before-ground/src/engine/city-mesh.js
+ground/src-before-ground/src/engine/draw-moving.js	branch archive: ground/src-before-ground/src/engine/draw-moving.js
+ground/src-before-ground/src/engine/frame.js	branch archive: ground/src-before-ground/src/engine/frame.js
+ground/src-before-ground/src/engine/lamps.js	branch archive: ground/src-before-ground/src/engine/lamps.js
+ground/src-before-ground/src/engine/light-volume.js	branch archive: ground/src-before-ground/src/engine/light-volume.js
+ground/src-before-ground/src/engine/main.js	branch archive: ground/src-before-ground/src/engine/main.js
+ground/src-before-ground/src/engine/materials.js	branch archive: ground/src-before-ground/src/engine/materials.js
+ground/src-before-ground/src/engine/moving.js	branch archive: ground/src-before-ground/src/engine/moving.js
+ground/src-before-ground/src/engine/people-pools.js	branch archive: ground/src-before-ground/src/engine/people-pools.js
+ground/src-before-ground/src/engine/porticoes.js	branch archive: ground/src-before-ground/src/engine/porticoes.js
+ground/src-before-ground/src/engine/post.js	branch archive: ground/src-before-ground/src/engine/post.js
+ground/src-before-ground/src/engine/shader-gate.js	branch archive: ground/src-before-ground/src/engine/shader-gate.js
+ground/src-before-ground/src/engine/sites/baked.js	branch archive: ground/src-before-ground/src/engine/sites/baked.js
+ground/src-before-ground/src/engine/sites/balsam.js	branch archive: ground/src-before-ground/src/engine/sites/balsam.js
+ground/src-before-ground/src/engine/sites/camp.js	branch archive: ground/src-before-ground/src/engine/sites/camp.js
+ground/src-before-ground/src/engine/sites/cities.js	branch archive: ground/src-before-ground/src/engine/sites/cities.js
+ground/src-before-ground/src/engine/sites/city-grades.json	branch archive: ground/src-before-ground/src/engine/sites/city-grades.json
+ground/src-before-ground/src/engine/sites/city-plan.js	branch archive: ground/src-before-ground/src/engine/sites/city-plan.js
+ground/src-before-ground/src/engine/sites/city-plans.json	branch archive: ground/src-before-ground/src/engine/sites/city-plans.json
+ground/src-before-ground/src/engine/sites/gamla.js	branch archive: ground/src-before-ground/src/engine/sites/gamla.js
+ground/src-before-ground/src/engine/sites/herodium.js	branch archive: ground/src-before-ground/src/engine/sites/herodium.js
+ground/src-before-ground/src/engine/sites/hill-fort.js	branch archive: ground/src-before-ground/src/engine/sites/hill-fort.js
+ground/src-before-ground/src/engine/sites/hippodrome.js	branch archive: ground/src-before-ground/src/engine/sites/hippodrome.js
+ground/src-before-ground/src/engine/sites/jericho.js	branch archive: ground/src-before-ground/src/engine/sites/jericho.js
+ground/src-before-ground/src/engine/sites/magdala.js	branch archive: ground/src-before-ground/src/engine/sites/magdala.js
+ground/src-before-ground/src/engine/sites/masada.js	branch archive: ground/src-before-ground/src/engine/sites/masada.js
+ground/src-before-ground/src/engine/sites/qumran.js	branch archive: ground/src-before-ground/src/engine/sites/qumran.js
+ground/src-before-ground/src/engine/sites/rock-cut.js	branch archive: ground/src-before-ground/src/engine/sites/rock-cut.js
+ground/src-before-ground/src/engine/sites/site-kit.js	branch archive: ground/src-before-ground/src/engine/sites/site-kit.js
+ground/src-before-ground/src/engine/sites/site.js	branch archive: ground/src-before-ground/src/engine/sites/site.js
+ground/src-before-ground/src/engine/sites/stone-town-page.js	branch archive: ground/src-before-ground/src/engine/sites/stone-town-page.js
+ground/src-before-ground/src/engine/sites/stone-town-worker.js	branch archive: ground/src-before-ground/src/engine/sites/stone-town-worker.js
+ground/src-before-ground/src/engine/sites/stream.js	branch archive: ground/src-before-ground/src/engine/sites/stream.js
+ground/src-before-ground/src/engine/sites/tombs.js	branch archive: ground/src-before-ground/src/engine/sites/tombs.js
+ground/src-before-ground/src/engine/sites/town-kit.js	branch archive: ground/src-before-ground/src/engine/sites/town-kit.js
+ground/src-before-ground/src/engine/sites/town-lot.js	branch archive: ground/src-before-ground/src/engine/sites/town-lot.js
+ground/src-before-ground/src/engine/sites/town-parts.json	branch archive: ground/src-before-ground/src/engine/sites/town-parts.json
+ground/src-before-ground/src/engine/sites/village.js	branch archive: ground/src-before-ground/src/engine/sites/village.js
+ground/src-before-ground/src/engine/sites/yodfat.js	branch archive: ground/src-before-ground/src/engine/sites/yodfat.js
+ground/src-before-ground/src/engine/sky-dome.js	branch archive: ground/src-before-ground/src/engine/sky-dome.js
+ground/src-before-ground/src/engine/sky.js	branch archive: ground/src-before-ground/src/engine/sky.js
+ground/src-before-ground/src/engine/textures.js	branch archive: ground/src-before-ground/src/engine/textures.js
+ground/src-before-ground/src/game/arrival.js	branch archive: ground/src-before-ground/src/game/arrival.js
+ground/src-before-ground/src/game/camera.js	branch archive: ground/src-before-ground/src/game/camera.js
+ground/src-before-ground/src/game/combat.js	branch archive: ground/src-before-ground/src/game/combat.js
+ground/src-before-ground/src/game/gear.js	branch archive: ground/src-before-ground/src/game/gear.js
+ground/src-before-ground/src/game/input.js	branch archive: ground/src-before-ground/src/game/input.js
+ground/src-before-ground/src/game/loop.js	branch archive: ground/src-before-ground/src/game/loop.js
+ground/src-before-ground/src/game/pace.js	branch archive: ground/src-before-ground/src/game/pace.js
+ground/src-before-ground/src/game/places.js	branch archive: ground/src-before-ground/src/game/places.js
+ground/src-before-ground/src/game/progress.js	branch archive: ground/src-before-ground/src/game/progress.js
+ground/src-before-ground/src/game/save-and-settings.js	branch archive: ground/src-before-ground/src/game/save-and-settings.js
+ground/src-before-ground/src/game/stable.js	branch archive: ground/src-before-ground/src/game/stable.js
+ground/src-before-ground/src/game/start.js	branch archive: ground/src-before-ground/src/game/start.js
+ground/src-before-ground/src/index.html	branch archive: ground/src-before-ground/src/index.html
+ground/src-before-ground/src/land/country.js	branch archive: ground/src-before-ground/src/land/country.js
+ground/src-before-ground/src/land/garden.js	branch archive: ground/src-before-ground/src/land/garden.js
+ground/src-before-ground/src/land/nature.js	branch archive: ground/src-before-ground/src/land/nature.js
+ground/src-before-ground/src/land/relief.js	branch archive: ground/src-before-ground/src/land/relief.js
+ground/src-before-ground/src/land/ridge.js	branch archive: ground/src-before-ground/src/land/ridge.js
+ground/src-before-ground/src/land/terrain.js	branch archive: ground/src-before-ground/src/land/terrain.js
+ground/src-before-ground/src/land/trail.js	branch archive: ground/src-before-ground/src/land/trail.js
+ground/src-before-ground/src/land/valley.js	branch archive: ground/src-before-ground/src/land/valley.js
+ground/src-before-ground/src/land/wild.js	branch archive: ground/src-before-ground/src/land/wild.js
+ground/src-before-ground/src/life/caravan.js	branch archive: ground/src-before-ground/src/life/caravan.js
+ground/src-before-ground/src/life/feast.js	branch archive: ground/src-before-ground/src/life/feast.js
+ground/src-before-ground/src/life/life.js	branch archive: ground/src-before-ground/src/life/life.js
+ground/src-before-ground/src/life/market-day.js	branch archive: ground/src-before-ground/src/life/market-day.js
+ground/src-before-ground/src/life/town-life.js	branch archive: ground/src-before-ground/src/life/town-life.js
+ground/src-before-ground/src/people/crowd.js	branch archive: ground/src-before-ground/src/people/crowd.js
+ground/src-before-ground/src/people/draw.js	branch archive: ground/src-before-ground/src/people/draw.js
+ground/src-before-ground/src/people/human.js	branch archive: ground/src-before-ground/src/people/human.js
+ground/src-before-ground/src/people/neighbours.js	branch archive: ground/src-before-ground/src/people/neighbours.js
+ground/src-before-ground/src/people/person.js	branch archive: ground/src-before-ground/src/people/person.js
+ground/src-before-ground/src/people/person/arms.js	branch archive: ground/src-before-ground/src/people/person/arms.js
+ground/src-before-ground/src/people/person/face.js	branch archive: ground/src-before-ground/src/people/person/face.js
+ground/src-before-ground/src/people/person/hair.js	branch archive: ground/src-before-ground/src/people/person/hair.js
+ground/src-before-ground/src/people/person/legs.js	branch archive: ground/src-before-ground/src/people/person/legs.js
+ground/src-before-ground/src/people/person/outfit.js	branch archive: ground/src-before-ground/src/people/person/outfit.js
+ground/src-before-ground/src/people/person/place.js	branch archive: ground/src-before-ground/src/people/person/place.js
+ground/src-before-ground/src/people/person/shapes.js	branch archive: ground/src-before-ground/src/people/person/shapes.js
+ground/src-before-ground/src/people/person/tunic.js	branch archive: ground/src-before-ground/src/people/person/tunic.js
+ground/src-before-ground/src/people/sculpt.js	branch archive: ground/src-before-ground/src/people/sculpt.js
+ground/src-before-ground/src/people/throng.js	branch archive: ground/src-before-ground/src/people/throng.js
+ground/src-before-ground/src/render/light.js	branch archive: ground/src-before-ground/src/render/light.js
+ground/src-before-ground/src/render/shared.js	branch archive: ground/src-before-ground/src/render/shared.js
+ground/src-before-ground/src/render/site-pack.js	branch archive: ground/src-before-ground/src/render/site-pack.js
+ground/src-before-ground/src/render/software.js	branch archive: ground/src-before-ground/src/render/software.js
+ground/src-before-ground/src/render/stream.js	branch archive: ground/src-before-ground/src/render/stream.js
+ground/src-before-ground/src/render/webgl.js	branch archive: ground/src-before-ground/src/render/webgl.js
+ground/src-before-ground/src/render/webgl/city-buffers.js	branch archive: ground/src-before-ground/src/render/webgl/city-buffers.js
+ground/src-before-ground/src/render/webgl/draw-lists.js	branch archive: ground/src-before-ground/src/render/webgl/draw-lists.js
+ground/src-before-ground/src/render/webgl/frame.js	branch archive: ground/src-before-ground/src/render/webgl/frame.js
+ground/src-before-ground/src/render/webgl/post.js	branch archive: ground/src-before-ground/src/render/webgl/post.js
+ground/src-before-ground/src/render/webgl/shadow-maps.js	branch archive: ground/src-before-ground/src/render/webgl/shadow-maps.js
+ground/src-before-ground/src/render/webgl/sky-shader.js	branch archive: ground/src-before-ground/src/render/webgl/sky-shader.js
+ground/src-before-ground/src/render/webgl/textures.js	branch archive: ground/src-before-ground/src/render/webgl/textures.js
+ground/src-before-ground/src/render/webgl/world-shader.js	branch archive: ground/src-before-ground/src/render/webgl/world-shader.js
+ground/src-before-ground/src/shared/boat.js	branch archive: ground/src-before-ground/src/shared/boat.js
+ground/src-before-ground/src/shared/plant.js	branch archive: ground/src-before-ground/src/shared/plant.js
+ground/src-before-ground/src/shared/traced-light.js	branch archive: ground/src-before-ground/src/shared/traced-light.js
+ground/src-before-ground/src/shared/unpack.js	branch archive: ground/src-before-ground/src/shared/unpack.js
+ground/src-before-ground/src/sound/ambience.js	branch archive: ground/src-before-ground/src/sound/ambience.js
+ground/src-before-ground/src/sound/score.js	branch archive: ground/src-before-ground/src/sound/score.js
+ground/src-before-ground/src/sound/synth.js	branch archive: ground/src-before-ground/src/sound/synth.js
+ground/src-before-ground/src/sound/voice.js	branch archive: ground/src-before-ground/src/sound/voice.js
+ground/src-before-ground/src/story/courier.js	branch archive: ground/src-before-ground/src/story/courier.js
+ground/src-before-ground/src/story/journey-story.js	branch archive: ground/src-before-ground/src/story/journey-story.js
+ground/src-before-ground/src/story/journey.js	branch archive: ground/src-before-ground/src/story/journey.js
+ground/src-before-ground/src/story/missions.js	branch archive: ground/src-before-ground/src/story/missions.js
+ground/src-before-ground/src/story/north.js	branch archive: ground/src-before-ground/src/story/north.js
+ground/src-before-ground/src/story/passages.js	branch archive: ground/src-before-ground/src/story/passages.js
+ground/src-before-ground/src/story/seal.js	branch archive: ground/src-before-ground/src/story/seal.js
+ground/src-before-ground/src/story/stories.js	branch archive: ground/src-before-ground/src/story/stories.js
+ground/src-before-ground/src/street.js	branch archive: ground/src-before-ground/src/street.js
+ground/src-before-ground/src/temple/carving.js	branch archive: ground/src-before-ground/src/temple/carving.js
+ground/src-before-ground/src/temple/nicanor-gate.js	branch archive: ground/src-before-ground/src/temple/nicanor-gate.js
+ground/src-before-ground/src/temple/porch.js	branch archive: ground/src-before-ground/src/temple/porch.js
+ground/src-before-ground/src/temple/temple.js	branch archive: ground/src-before-ground/src/temple/temple.js
+ground/src-before-ground/src/ui/access.js	branch archive: ground/src-before-ground/src/ui/access.js
+ground/src-before-ground/src/ui/clock.js	branch archive: ground/src-before-ground/src/ui/clock.js
+ground/src-before-ground/src/ui/closeups.js	branch archive: ground/src-before-ground/src/ui/closeups.js
+ground/src-before-ground/src/ui/codex.js	branch archive: ground/src-before-ground/src/ui/codex.js
+ground/src-before-ground/src/ui/compass.js	branch archive: ground/src-before-ground/src/ui/compass.js
+ground/src-before-ground/src/ui/extras.js	branch archive: ground/src-before-ground/src/ui/extras.js
+ground/src-before-ground/src/ui/judean.js	branch archive: ground/src-before-ground/src/ui/judean.js
+ground/src-before-ground/src/ui/map.js	branch archive: ground/src-before-ground/src/ui/map.js
+ground/src-before-ground/src/ui/panel.js	branch archive: ground/src-before-ground/src/ui/panel.js
+ground/src-before-ground/src/ui/ui2.js	branch archive: ground/src-before-ground/src/ui/ui2.js
+masada/exit-fix/masada.txt	branch archive: masada/exit-fix/masada.txt
+masada/exit-fix/masada_m0.txt	branch archive: masada/exit-fix/masada_m0.txt
+masada/exit-fix/masada_n0.txt	branch archive: masada/exit-fix/masada_n0.txt
+masada/exit-fix/masada_n1.txt	branch archive: masada/exit-fix/masada_n1.txt
+masada/exit-fix/masada_n2.txt	branch archive: masada/exit-fix/masada_n2.txt
+masada/game/assets/baked/masada.txt	branch archive: masada/game/assets/baked/masada.txt
+masada/game/assets/baked/masada_m0.txt	branch archive: masada/game/assets/baked/masada_m0.txt
+masada/game/assets/baked/masada_n0.txt	branch archive: masada/game/assets/baked/masada_n0.txt
+masada/game/assets/baked/masada_n1.txt	branch archive: masada/game/assets/baked/masada_n1.txt
+masada/game/assets/baked/masada_n2.txt	branch archive: masada/game/assets/baked/masada_n2.txt
+masada/street-level/masada_n0.txt	branch archive: masada/street-level/masada_n0.txt
+masada/street-level/masada_n1.txt	branch archive: masada/street-level/masada_n1.txt
+masada/street-level/masada_n2.txt	branch archive: masada/street-level/masada_n2.txt
+sailing/src-before-sailing/files.json	branch archive: sailing/src-before-sailing/files.json
+sailing/src-before-sailing/src/animals/gait.js	branch archive: sailing/src-before-sailing/src/animals/gait.js
+sailing/src-before-sailing/src/animals/herds.js	branch archive: sailing/src-before-sailing/src/animals/herds.js
+sailing/src-before-sailing/src/animals/horse.js	branch archive: sailing/src-before-sailing/src/animals/horse.js
+sailing/src-before-sailing/src/animals/saddle.js	branch archive: sailing/src-before-sailing/src/animals/saddle.js
+sailing/src-before-sailing/src/animals/shapes.js	branch archive: sailing/src-before-sailing/src/animals/shapes.js
+sailing/src-before-sailing/src/city/artisan-lane.js	branch archive: sailing/src-before-sailing/src/city/artisan-lane.js
+sailing/src-before-sailing/src/city/avenue.js	branch archive: sailing/src-before-sailing/src/city/avenue.js
+sailing/src-before-sailing/src/city/city.js	branch archive: sailing/src-before-sailing/src/city/city.js
+sailing/src-before-sailing/src/city/districts.js	branch archive: sailing/src-before-sailing/src/city/districts.js
+sailing/src-before-sailing/src/city/facades.js	branch archive: sailing/src-before-sailing/src/city/facades.js
+sailing/src-before-sailing/src/city/fountain.js	branch archive: sailing/src-before-sailing/src/city/fountain.js
+sailing/src-before-sailing/src/city/houses.js	branch archive: sailing/src-before-sailing/src/city/houses.js
+sailing/src-before-sailing/src/city/joinery.js	branch archive: sailing/src-before-sailing/src/city/joinery.js
+sailing/src-before-sailing/src/city/quarter-north.js	branch archive: sailing/src-before-sailing/src/city/quarter-north.js
+sailing/src-before-sailing/src/city/quarter.js	branch archive: sailing/src-before-sailing/src/city/quarter.js
+sailing/src-before-sailing/src/city/rooms.js	branch archive: sailing/src-before-sailing/src/city/rooms.js
+sailing/src-before-sailing/src/city/wares.js	branch archive: sailing/src-before-sailing/src/city/wares.js
+sailing/src-before-sailing/src/city/west-shops.js	branch archive: sailing/src-before-sailing/src/city/west-shops.js
+sailing/src-before-sailing/src/content/codex-texts.js	branch archive: sailing/src-before-sailing/src/content/codex-texts.js
+sailing/src-before-sailing/src/content/english.json	branch archive: sailing/src-before-sailing/src/content/english.json
+sailing/src-before-sailing/src/content/sources.js	branch archive: sailing/src-before-sailing/src/content/sources.js
+sailing/src-before-sailing/src/core/boot.js	branch archive: sailing/src-before-sailing/src/core/boot.js
+sailing/src-before-sailing/src/core/engine.js	branch archive: sailing/src-before-sailing/src/core/engine.js
+sailing/src-before-sailing/src/core/lang.js	branch archive: sailing/src-before-sailing/src/core/lang.js
+sailing/src-before-sailing/src/core/motion.js	branch archive: sailing/src-before-sailing/src/core/motion.js
+sailing/src-before-sailing/src/core/routes.js	branch archive: sailing/src-before-sailing/src/core/routes.js
+sailing/src-before-sailing/src/css/access.css	branch archive: sailing/src-before-sailing/src/css/access.css
+sailing/src-before-sailing/src/css/judean.css	branch archive: sailing/src-before-sailing/src/css/judean.css
+sailing/src-before-sailing/src/css/style.css	branch archive: sailing/src-before-sailing/src/css/style.css
+sailing/src-before-sailing/src/css/ui2.css	branch archive: sailing/src-before-sailing/src/css/ui2.css
+sailing/src-before-sailing/src/engine/city-cells.js	branch archive: sailing/src-before-sailing/src/engine/city-cells.js
+sailing/src-before-sailing/src/engine/city-mesh.js	branch archive: sailing/src-before-sailing/src/engine/city-mesh.js
+sailing/src-before-sailing/src/engine/draw-moving.js	branch archive: sailing/src-before-sailing/src/engine/draw-moving.js
+sailing/src-before-sailing/src/engine/frame.js	branch archive: sailing/src-before-sailing/src/engine/frame.js
+sailing/src-before-sailing/src/engine/lamps.js	branch archive: sailing/src-before-sailing/src/engine/lamps.js
+sailing/src-before-sailing/src/engine/light-volume.js	branch archive: sailing/src-before-sailing/src/engine/light-volume.js
+sailing/src-before-sailing/src/engine/main.js	branch archive: sailing/src-before-sailing/src/engine/main.js
+sailing/src-before-sailing/src/engine/materials.js	branch archive: sailing/src-before-sailing/src/engine/materials.js
+sailing/src-before-sailing/src/engine/moving.js	branch archive: sailing/src-before-sailing/src/engine/moving.js
+sailing/src-before-sailing/src/engine/people-pools.js	branch archive: sailing/src-before-sailing/src/engine/people-pools.js
+sailing/src-before-sailing/src/engine/porticoes.js	branch archive: sailing/src-before-sailing/src/engine/porticoes.js
+sailing/src-before-sailing/src/engine/post.js	branch archive: sailing/src-before-sailing/src/engine/post.js
+sailing/src-before-sailing/src/engine/shader-gate.js	branch archive: sailing/src-before-sailing/src/engine/shader-gate.js
+sailing/src-before-sailing/src/engine/sites/baked.js	branch archive: sailing/src-before-sailing/src/engine/sites/baked.js
+sailing/src-before-sailing/src/engine/sites/balsam.js	branch archive: sailing/src-before-sailing/src/engine/sites/balsam.js
+sailing/src-before-sailing/src/engine/sites/camp.js	branch archive: sailing/src-before-sailing/src/engine/sites/camp.js
+sailing/src-before-sailing/src/engine/sites/cities.js	branch archive: sailing/src-before-sailing/src/engine/sites/cities.js
+sailing/src-before-sailing/src/engine/sites/city-grades.json	branch archive: sailing/src-before-sailing/src/engine/sites/city-grades.json
+sailing/src-before-sailing/src/engine/sites/city-plan.js	branch archive: sailing/src-before-sailing/src/engine/sites/city-plan.js
+sailing/src-before-sailing/src/engine/sites/city-plans.json	branch archive: sailing/src-before-sailing/src/engine/sites/city-plans.json
+sailing/src-before-sailing/src/engine/sites/gamla.js	branch archive: sailing/src-before-sailing/src/engine/sites/gamla.js
+sailing/src-before-sailing/src/engine/sites/herodium.js	branch archive: sailing/src-before-sailing/src/engine/sites/herodium.js
+sailing/src-before-sailing/src/engine/sites/hill-fort.js	branch archive: sailing/src-before-sailing/src/engine/sites/hill-fort.js
+sailing/src-before-sailing/src/engine/sites/hippodrome.js	branch archive: sailing/src-before-sailing/src/engine/sites/hippodrome.js
+sailing/src-before-sailing/src/engine/sites/jericho.js	branch archive: sailing/src-before-sailing/src/engine/sites/jericho.js
+sailing/src-before-sailing/src/engine/sites/magdala.js	branch archive: sailing/src-before-sailing/src/engine/sites/magdala.js
+sailing/src-before-sailing/src/engine/sites/masada.js	branch archive: sailing/src-before-sailing/src/engine/sites/masada.js
+sailing/src-before-sailing/src/engine/sites/qumran.js	branch archive: sailing/src-before-sailing/src/engine/sites/qumran.js
+sailing/src-before-sailing/src/engine/sites/rock-cut.js	branch archive: sailing/src-before-sailing/src/engine/sites/rock-cut.js
+sailing/src-before-sailing/src/engine/sites/site-kit.js	branch archive: sailing/src-before-sailing/src/engine/sites/site-kit.js
+sailing/src-before-sailing/src/engine/sites/site.js	branch archive: sailing/src-before-sailing/src/engine/sites/site.js
+sailing/src-before-sailing/src/engine/sites/stone-town-page.js	branch archive: sailing/src-before-sailing/src/engine/sites/stone-town-page.js
+sailing/src-before-sailing/src/engine/sites/stone-town-worker.js	branch archive: sailing/src-before-sailing/src/engine/sites/stone-town-worker.js
+sailing/src-before-sailing/src/engine/sites/stream.js	branch archive: sailing/src-before-sailing/src/engine/sites/stream.js
+sailing/src-before-sailing/src/engine/sites/tombs.js	branch archive: sailing/src-before-sailing/src/engine/sites/tombs.js
+sailing/src-before-sailing/src/engine/sites/town-kit.js	branch archive: sailing/src-before-sailing/src/engine/sites/town-kit.js
+sailing/src-before-sailing/src/engine/sites/town-lot.js	branch archive: sailing/src-before-sailing/src/engine/sites/town-lot.js
+sailing/src-before-sailing/src/engine/sites/town-parts.json	branch archive: sailing/src-before-sailing/src/engine/sites/town-parts.json
+sailing/src-before-sailing/src/engine/sites/village.js	branch archive: sailing/src-before-sailing/src/engine/sites/village.js
+sailing/src-before-sailing/src/engine/sites/yodfat.js	branch archive: sailing/src-before-sailing/src/engine/sites/yodfat.js
+sailing/src-before-sailing/src/engine/sky-dome.js	branch archive: sailing/src-before-sailing/src/engine/sky-dome.js
+sailing/src-before-sailing/src/engine/sky.js	branch archive: sailing/src-before-sailing/src/engine/sky.js
+sailing/src-before-sailing/src/engine/textures.js	branch archive: sailing/src-before-sailing/src/engine/textures.js
+sailing/src-before-sailing/src/game/arrival.js	branch archive: sailing/src-before-sailing/src/game/arrival.js
+sailing/src-before-sailing/src/game/camera.js	branch archive: sailing/src-before-sailing/src/game/camera.js
+sailing/src-before-sailing/src/game/combat.js	branch archive: sailing/src-before-sailing/src/game/combat.js
+sailing/src-before-sailing/src/game/gear.js	branch archive: sailing/src-before-sailing/src/game/gear.js
+sailing/src-before-sailing/src/game/input.js	branch archive: sailing/src-before-sailing/src/game/input.js
+sailing/src-before-sailing/src/game/loop.js	branch archive: sailing/src-before-sailing/src/game/loop.js
+sailing/src-before-sailing/src/game/pace.js	branch archive: sailing/src-before-sailing/src/game/pace.js
+sailing/src-before-sailing/src/game/places.js	branch archive: sailing/src-before-sailing/src/game/places.js
+sailing/src-before-sailing/src/game/progress.js	branch archive: sailing/src-before-sailing/src/game/progress.js
+sailing/src-before-sailing/src/game/save-and-settings.js	branch archive: sailing/src-before-sailing/src/game/save-and-settings.js
+sailing/src-before-sailing/src/game/stable.js	branch archive: sailing/src-before-sailing/src/game/stable.js
+sailing/src-before-sailing/src/game/start.js	branch archive: sailing/src-before-sailing/src/game/start.js
+sailing/src-before-sailing/src/index.html	branch archive: sailing/src-before-sailing/src/index.html
+sailing/src-before-sailing/src/land/country.js	branch archive: sailing/src-before-sailing/src/land/country.js
+sailing/src-before-sailing/src/land/garden.js	branch archive: sailing/src-before-sailing/src/land/garden.js
+sailing/src-before-sailing/src/land/nature.js	branch archive: sailing/src-before-sailing/src/land/nature.js
+sailing/src-before-sailing/src/land/relief.js	branch archive: sailing/src-before-sailing/src/land/relief.js
+sailing/src-before-sailing/src/land/ridge.js	branch archive: sailing/src-before-sailing/src/land/ridge.js
+sailing/src-before-sailing/src/land/roadways.js	branch archive: sailing/src-before-sailing/src/land/roadways.js
+sailing/src-before-sailing/src/land/terrain.js	branch archive: sailing/src-before-sailing/src/land/terrain.js
+sailing/src-before-sailing/src/land/trail.js	branch archive: sailing/src-before-sailing/src/land/trail.js
+sailing/src-before-sailing/src/land/valley.js	branch archive: sailing/src-before-sailing/src/land/valley.js
+sailing/src-before-sailing/src/land/wild.js	branch archive: sailing/src-before-sailing/src/land/wild.js
+sailing/src-before-sailing/src/life/camels.js	branch archive: sailing/src-before-sailing/src/life/camels.js
+sailing/src-before-sailing/src/life/caravan.js	branch archive: sailing/src-before-sailing/src/life/caravan.js
+sailing/src-before-sailing/src/life/feast.js	branch archive: sailing/src-before-sailing/src/life/feast.js
+sailing/src-before-sailing/src/life/life.js	branch archive: sailing/src-before-sailing/src/life/life.js
+sailing/src-before-sailing/src/life/market-day.js	branch archive: sailing/src-before-sailing/src/life/market-day.js
+sailing/src-before-sailing/src/life/town-life.js	branch archive: sailing/src-before-sailing/src/life/town-life.js
+sailing/src-before-sailing/src/people/crowd.js	branch archive: sailing/src-before-sailing/src/people/crowd.js
+sailing/src-before-sailing/src/people/draw.js	branch archive: sailing/src-before-sailing/src/people/draw.js
+sailing/src-before-sailing/src/people/human.js	branch archive: sailing/src-before-sailing/src/people/human.js
+sailing/src-before-sailing/src/people/neighbours.js	branch archive: sailing/src-before-sailing/src/people/neighbours.js
+sailing/src-before-sailing/src/people/person.js	branch archive: sailing/src-before-sailing/src/people/person.js
+sailing/src-before-sailing/src/people/person/arms.js	branch archive: sailing/src-before-sailing/src/people/person/arms.js
+sailing/src-before-sailing/src/people/person/face.js	branch archive: sailing/src-before-sailing/src/people/person/face.js
+sailing/src-before-sailing/src/people/person/hair.js	branch archive: sailing/src-before-sailing/src/people/person/hair.js
+sailing/src-before-sailing/src/people/person/legs.js	branch archive: sailing/src-before-sailing/src/people/person/legs.js
+sailing/src-before-sailing/src/people/person/outfit.js	branch archive: sailing/src-before-sailing/src/people/person/outfit.js
+sailing/src-before-sailing/src/people/person/place.js	branch archive: sailing/src-before-sailing/src/people/person/place.js
+sailing/src-before-sailing/src/people/person/shapes.js	branch archive: sailing/src-before-sailing/src/people/person/shapes.js
+sailing/src-before-sailing/src/people/person/tunic.js	branch archive: sailing/src-before-sailing/src/people/person/tunic.js
+sailing/src-before-sailing/src/people/sculpt.js	branch archive: sailing/src-before-sailing/src/people/sculpt.js
+sailing/src-before-sailing/src/people/throng.js	branch archive: sailing/src-before-sailing/src/people/throng.js
+sailing/src-before-sailing/src/render/light.js	branch archive: sailing/src-before-sailing/src/render/light.js
+sailing/src-before-sailing/src/render/shared.js	branch archive: sailing/src-before-sailing/src/render/shared.js
+sailing/src-before-sailing/src/render/site-pack.js	branch archive: sailing/src-before-sailing/src/render/site-pack.js
+sailing/src-before-sailing/src/render/software.js	branch archive: sailing/src-before-sailing/src/render/software.js
+sailing/src-before-sailing/src/render/stream.js	branch archive: sailing/src-before-sailing/src/render/stream.js
+sailing/src-before-sailing/src/render/webgl.js	branch archive: sailing/src-before-sailing/src/render/webgl.js
+sailing/src-before-sailing/src/render/webgl/city-buffers.js	branch archive: sailing/src-before-sailing/src/render/webgl/city-buffers.js
+sailing/src-before-sailing/src/render/webgl/draw-lists.js	branch archive: sailing/src-before-sailing/src/render/webgl/draw-lists.js
+sailing/src-before-sailing/src/render/webgl/frame.js	branch archive: sailing/src-before-sailing/src/render/webgl/frame.js
+sailing/src-before-sailing/src/render/webgl/post.js	branch archive: sailing/src-before-sailing/src/render/webgl/post.js
+sailing/src-before-sailing/src/render/webgl/shadow-maps.js	branch archive: sailing/src-before-sailing/src/render/webgl/shadow-maps.js
+sailing/src-before-sailing/src/render/webgl/sky-shader.js	branch archive: sailing/src-before-sailing/src/render/webgl/sky-shader.js
+sailing/src-before-sailing/src/render/webgl/textures.js	branch archive: sailing/src-before-sailing/src/render/webgl/textures.js
+sailing/src-before-sailing/src/render/webgl/world-shader.js	branch archive: sailing/src-before-sailing/src/render/webgl/world-shader.js
+sailing/src-before-sailing/src/shared/boat.js	branch archive: sailing/src-before-sailing/src/shared/boat.js
+sailing/src-before-sailing/src/shared/ground.js	branch archive: sailing/src-before-sailing/src/shared/ground.js
+sailing/src-before-sailing/src/shared/mind-beasts.js	branch archive: sailing/src-before-sailing/src/shared/mind-beasts.js
+sailing/src-before-sailing/src/shared/mind-people.js	branch archive: sailing/src-before-sailing/src/shared/mind-people.js
+sailing/src-before-sailing/src/shared/mind.js	branch archive: sailing/src-before-sailing/src/shared/mind.js
+sailing/src-before-sailing/src/shared/plant.js	branch archive: sailing/src-before-sailing/src/shared/plant.js
+sailing/src-before-sailing/src/shared/traced-light.js	branch archive: sailing/src-before-sailing/src/shared/traced-light.js
+sailing/src-before-sailing/src/shared/unpack.js	branch archive: sailing/src-before-sailing/src/shared/unpack.js
+sailing/src-before-sailing/src/shared/up.js	branch archive: sailing/src-before-sailing/src/shared/up.js
+sailing/src-before-sailing/src/shared/way.js	branch archive: sailing/src-before-sailing/src/shared/way.js
+sailing/src-before-sailing/src/sound/ambience.js	branch archive: sailing/src-before-sailing/src/sound/ambience.js
+sailing/src-before-sailing/src/sound/score.js	branch archive: sailing/src-before-sailing/src/sound/score.js
+sailing/src-before-sailing/src/sound/synth.js	branch archive: sailing/src-before-sailing/src/sound/synth.js
+sailing/src-before-sailing/src/sound/voice.js	branch archive: sailing/src-before-sailing/src/sound/voice.js
+sailing/src-before-sailing/src/story/courier.js	branch archive: sailing/src-before-sailing/src/story/courier.js
+sailing/src-before-sailing/src/story/journey-story.js	branch archive: sailing/src-before-sailing/src/story/journey-story.js
+sailing/src-before-sailing/src/story/journey.js	branch archive: sailing/src-before-sailing/src/story/journey.js
+sailing/src-before-sailing/src/story/missions.js	branch archive: sailing/src-before-sailing/src/story/missions.js
+sailing/src-before-sailing/src/story/north.js	branch archive: sailing/src-before-sailing/src/story/north.js
+sailing/src-before-sailing/src/story/passages.js	branch archive: sailing/src-before-sailing/src/story/passages.js
+sailing/src-before-sailing/src/story/seal.js	branch archive: sailing/src-before-sailing/src/story/seal.js
+sailing/src-before-sailing/src/story/stories.js	branch archive: sailing/src-before-sailing/src/story/stories.js
+sailing/src-before-sailing/src/street.js	branch archive: sailing/src-before-sailing/src/street.js
+sailing/src-before-sailing/src/temple/carving.js	branch archive: sailing/src-before-sailing/src/temple/carving.js
+sailing/src-before-sailing/src/temple/nicanor-gate.js	branch archive: sailing/src-before-sailing/src/temple/nicanor-gate.js
+sailing/src-before-sailing/src/temple/porch.js	branch archive: sailing/src-before-sailing/src/temple/porch.js
+sailing/src-before-sailing/src/temple/temple.js	branch archive: sailing/src-before-sailing/src/temple/temple.js
+sailing/src-before-sailing/src/ui/access.js	branch archive: sailing/src-before-sailing/src/ui/access.js
+sailing/src-before-sailing/src/ui/clock.js	branch archive: sailing/src-before-sailing/src/ui/clock.js
+sailing/src-before-sailing/src/ui/closeups.js	branch archive: sailing/src-before-sailing/src/ui/closeups.js
+sailing/src-before-sailing/src/ui/codex.js	branch archive: sailing/src-before-sailing/src/ui/codex.js
+sailing/src-before-sailing/src/ui/compass.js	branch archive: sailing/src-before-sailing/src/ui/compass.js
+sailing/src-before-sailing/src/ui/extras.js	branch archive: sailing/src-before-sailing/src/ui/extras.js
+sailing/src-before-sailing/src/ui/judean.js	branch archive: sailing/src-before-sailing/src/ui/judean.js
+sailing/src-before-sailing/src/ui/map.js	branch archive: sailing/src-before-sailing/src/ui/map.js
+sailing/src-before-sailing/src/ui/panel.js	branch archive: sailing/src-before-sailing/src/ui/panel.js
+sailing/src-before-sailing/src/ui/ui2.js	branch archive: sailing/src-before-sailing/src/ui/ui2.js

@@ -1,0 +1,1 @@
+const K=Object.entries(window.__villageKit||{}).map(([i,k])=>[i,(k.walks||[]).length,!!k.mid]);const w=window.__villageKit.hebron;if(!w)return ['no kit',K];const q=w.walks[w.walks.length>>1];p.x=q[0][0];p.z=q[0][1];p.y=height(p.x,p.z,1e4);chooseTime(TT);ff(8);__mind.log=[];let a=ff(90,25000);return [K.filter(k=>k[0]=='hebron'),a,mixx(100),sum()]

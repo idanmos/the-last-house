@@ -1,0 +1,2 @@
+(()=>{const V=__caravan.list[2];const q=V.path.at(700);p.x=q[0]+6;p.z=q[1]+3;p.y=height(p.x,p.z,1e4);V.s=600;V.seen=false;const T=[0,0,0],t0=performance.now();let wait=0;for(let k=0;k<5000&&V.s<890;k++){const s=V.s;time+=.05;walkers(p,.05,time);beastsStep(.05);__throng.live(time);__caravan.skip(V,.0505);if(V.s===s)wait++;if(k%5||!V.seen)continue;for(const c of V.camels){T[0]++;if(__siteHit(c.x,c.z,.05))T[1]++;else if(__way.still(c.x,c.z,c.y,.1))T[2]++}}
+return JSON.stringify([T,V.s,wait,performance.now()-t0|0])})()

@@ -1,0 +1,5 @@
+// fast forward: the simulation alone, without pictures; budget in ms
+window.ff=(sec,ms=45000)=>{let g=0;const t0=performance.now(),n=sec/SIM_H|0;let i=0;for(;i<n&&performance.now()-t0<ms;i++){time+=SIM_H;move(SIM_H);walkers(p,SIM_H,time);beastsStep(SIM_H);flockStep(SIM_H);if((++garrisonFrame&63)===0){garrisonTick();flockTick();banditTick();villageFolk();villageLife()}}
+ return {sim:+(i*SIM_H).toFixed(1),msPerStep:+((performance.now()-t0)/i).toFixed(3)}};
+window.mixx=(R=60)=>{const c={},near=crowd.filter(n=>!n.inside&&!(n.out===1)&&Math.hypot(n.x-p.x,n.z-p.z)<R);let bad=0;for(const n of near){const k=(n.mind?n.mind.kind:n.kind)+':'+(n.goal?n.goal.do+(n.goal.here?'*':'>'):n.role?'role':n.gather?'gather':n.wait>0?'idle':'walk');c[k]=(c[k]||0)+1;const h=height(n.x,n.z,n.y);if(h==null||!valid(n.x,n.z,h,.15))bad++}return {near:near.length,inside:crowd.filter(n=>n.inside).length,out:crowd.filter(n=>n.out===1).length,bad,c}};
+window.sum=()=>{const c={};for(const l of __mind.log)c[l[2]+' '+l[3]]=(c[l[2]+' '+l[3]]||0)+1;return c};

@@ -1,0 +1,2 @@
+(()=>{const DT=1/60,N=600,o={};const tm=(k,f)=>{const a=[];for(let r=0;r<3;r++){const T=performance.now();for(let i=0;i<N;i++){time+=DT;f()}a.push((performance.now()-T)/N)}o[k]=+Math.min(...a).toFixed(3)};
+tm('walkers',()=>walkers(p,DT,time));tm('ghosts',()=>ghostStep(DT));tm('beasts',()=>beastsStep(DT));tm('flock',()=>flockStep(DT));if(window.__throng.live)tm('throng',()=>__throng.live(time));o.n=[crowd.length,__throng.agents.length,beasts.length,flock.length];return JSON.stringify(o)})()

@@ -1,0 +1,11 @@
+// the shared unpacker, hour and geometry layout against the code they replaced, on real pieces
+const fs = require('fs'), vm = require('vm'), assert = require('assert'), crypto = require('crypto');
+const old = fs.readFileSync('join/src/engine/sites/baked.js', 'utf8'), un = fs.readFileSync('joined/src/shared/unpack.js', 'utf8'), tl = fs.readFileSync('joined/src/shared/traced-light.js', 'utf8');
+const N = new Function(un + tl + '; return { inflate, unpackPiece, tracedHour, img };')();
+const O = new Function(old.slice(old.indexOf('  async function inflate'), old.indexOf('  // ---- stones laid near')) + '; const lines = 0; return { inflate, AT };'.replace('const lines = 0;', ''))();
+function oldPiece(z, n, ni) { const b = [new Uint8Array(n * 12), new Uint8Array(n * 8), new Uint8Array(n * 8)], I = new Uint32Array(ni); for (let k = 0; k < 28; k++) { const [w, c] = O.AT[k], B = b[w], S = w ? 8 : 12; let p = 0; for (let i = 0, o = k * n; i < n; i++) { p = (p + z[o + i]) & 255; B[i * S + c] = p; } } for (let i = 0, p = 0, o = n * 28; i < ni; i++) { p = (p + (z[o + i] | z[o + ni + i] << 8 | z[o + 2 * ni + i] << 16 | z[o + 3 * ni + i] << 24)) | 0; I[i] = p; } return { a: b[0], b: b[1], c: b[2], I }; }
+const AZ = [90, 95, 100, 106, 113, 121, 131, 143, 157, 173, 187, 203, 217, 229, 239, 247, 254, 260, 265, 270], clamp = (v, a, b) => Math.min(b, Math.max(a, v)), hour = (s) => { const z = (Math.atan2(s[2], s[0]) * 57.2958 + 360) % 360; let k = 0; while (k < 18 && AZ[k + 1] < z) k++; return clamp((k + (z - AZ[k]) / (AZ[k + 1] - AZ[k])) / 19, 0, 1); };
+(async () => { for (let i = 0; i < 1e5; i++) { const s = [Math.random() * 2 - 1, Math.random(), Math.random() * 2 - 1]; assert.strictEqual(hour(s), N.tracedHour(s)); }
+  let done = 0; for (const f of fs.readdirSync('jassets/street').filter((f) => /^c\d+\.txt$/.test(f)).slice(0, 12)) { const t = fs.readFileSync('jassets/street/' + f, 'utf8').split('\n')[0], z = await O.inflate(t), y = await N.inflate(t); assert(Buffer.from(z).equals(Buffer.from(y)));
+    const n = 1000, ni = Math.floor((z.length - 28 * n) / 4), a = oldPiece(z, n, ni), b = N.unpackPiece(z, n, ni); for (const k of 'abcI') assert(Buffer.from(a[k].buffer).equals(Buffer.from(b[k].buffer)), f + k); done++; }
+  console.log('hours: 100000 equal; pieces equal:', done); })();

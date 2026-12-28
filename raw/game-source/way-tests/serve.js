@@ -1,0 +1,2 @@
+const http=require('http'),fs=require('fs'),path=require('path');const T={html:'text/html',js:'text/javascript',css:'text/css',json:'application/json',txt:'text/plain',svg:'image/svg+xml',png:'image/png',jpg:'image/jpeg',webp:'image/webp',woff2:'font/woff2',mp3:'audio/mpeg',wav:'audio/wav'};
+http.createServer((q,s)=>{const f=path.join('/root/dist',decodeURIComponent(q.url.split('?')[0]));fs.readFile(f,(e,b)=>{if(e){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':T[f.split('.').pop()]||'application/octet-stream'});s.end(b)})}).listen(8767)
