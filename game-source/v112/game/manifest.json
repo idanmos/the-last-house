@@ -1,0 +1,19 @@
+{
+  "name": "הבית האחרון · ירושלים 66 לספירה",
+  "short_name": "הבית האחרון",
+  "description": "מסע תלת־ממדי בירושלים בשנת 66 לספירה",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#151f28",
+  "theme_color": "#151f28",
+  "dir": "rtl",
+  "lang": "he",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
