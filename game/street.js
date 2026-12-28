@@ -8842,6 +8842,16 @@ function canWalk(x,z){
  }
  return true
 }
+// The player walks by themselves to a spot, with the same steps and sounds as under the stick: to a door, to the side of an animal. Gives the distance that is left.
+function strollTo(x,z,dt,speed=1.35){
+ const u=x-p.x,v=z-p.z,d=hypot(u,v),q=d>.03?deltaTurn(p.heading,atan2(u,-v)):0,old=p.pace;
+ if(d>.03)p.heading+=clamp(q*7,-6,6)*dt;
+ const want=d>.03?min(speed,d*3.2+.12)*clamp(cos(q),d<.4?.35:.12,1):0;p.pace+=clamp(want-p.pace,-9*dt,4.5*dt);if(!want&&p.pace<.05)p.pace=0;
+ const s=min(d,p.pace*dt),was=p.phase/TAU;if(d>1e-4){p.x+=u/d*s;p.z+=v/d*s}
+ p.phase+=TAU*s/(window.__stride?__stride(p.id,max(.4,p.pace)):1.5);p.gait=mix(p.gait,min(1,s/dt/1.55),1-Math.exp(-dt*12));p.turn=p.bank=p.accel=0;
+ for(let i=0;i<2;i++)if(s>0&&floor(p.phase/TAU-.25-i*.5)>floor(was-.25-i*.5))stepImpact(i);
+ return d-s
+}
 function move(dt){
  if(p.fall)return; // knocked down in a fight
  if(window.__flight?.on&&__flight.move(dt)){sounds(false,false,dt);return} // game/flight.js
@@ -10991,11 +11001,11 @@ function horseClear(x,z,angle,M=mountOf()){
 function leaveMount(required){
  let a=p.heading;
  const M=mountOf(),wide=max(1,M.size*1.08);
- for(let [right,front] of [[1.18,0],[-1.18,0],[1.4,.4],[-1.4,.4],[0,1.87],[0,-1.8]]){
+ for(let [right,front] of [[-.76,0],[.76,0],[-1.18,0],[1.18,0],[1.4,.4],[-1.4,.4],[0,1.87],[0,-1.8]]){
    right*=wide;front*=wide;let x=p.x+right*cos(a)+front*sin(a),z=p.z+right*sin(a)-front*cos(a),y=height(x,z,p.y);
    if(!valid(x,z,y)||!sight(p.x,p.z,p.y,x,z))continue;
    restingHorse={mount:p.mount||'horse',x:p.x,y:height(p.x,p.z,p.y),z:p.z,heading:a,phase:0,gait:0,pace:0,idle:true,bank:0,grade:p.grade||0};
-   p.x=x;p.z=z;p.y=y;return true
+   p.x=x;p.z=z;p.y=y;p.heading=atan2(restingHorse.x-x,z-restingHorse.z);window.__mounts?.land();return true // down beside it, facing it
  }
  return required
 }

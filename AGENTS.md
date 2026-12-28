@@ -118,6 +118,8 @@ node tests.js desk                 # saved spot, draw calls, still picture (then
 node tests.js link                 # ?at=herodium
 node wheelt.js                     # the wheel of the animals: finger, keys, gamepad
 node mountc.js city|story          # calling and riding each animal
+node doors.js '#market' 2 [pics]  # in and out of the doors nearest to the arrival: nothing jumps, not the player and not the view. FARM=1 village doors, FIRST=1 first person, PHONE=1
+node ride.js horse|donkey|camel    # getting on and off in pictures, from the side; the body never jumps
 node newp.js market,upper,pool     # flights and landings: the player goes on from where the bird came down. Also hills, kinneret, theatre
 node sail.js caesarea-ship [pics]  # aboard, out of the harbour, under sail, into the small boat and back; also caesarea, caesarea-3; LINK=dora node sail.js dora-2
 node model.js ship|coaster [sail]  # a vessel alone, from several sides, without the game; FAR=1 the light one
@@ -170,6 +172,7 @@ node still.js                      # the bird alone, close up
 | shader gate | `engine/shader-gate.js` | new materials in play go through it, so nothing freezes |
 | `__boat`, `__root` | `shared/boat.js`, `shared/plant.js` | a boat with a closed floor; the foot of a plant |
 | sailing | `shared/sail.js`, `shared/ship.js` (the merchantman and the cargo boat, built in code), `shared/boat.js`, `content/berths.js` | `S.moor(id, x, z, heading, kind, length)` adds a vessel; every vessel can be boarded and sailed |
+| rooms and doors | `city/rooms.js`, `city/passage.js` | every house one can enter. The leaf of the door is measured and photographed from the street and swings open; the room stands behind it while one walks through, and is drawn through the opening (`portal`). `strollTo` (`core/motion.js`) walks the player to a spot |
 | `MOUNTS` | `core/motion.js`, `game/mounts.js` | one table of traits for horse, camel and donkey |
 | `__areaBusy` | `game/arrival.js` | anything that loads adds a function here; the curtain waits for it |
 | `__frameFX` | `engine/frame.js` | work to do once a frame |
@@ -204,6 +207,7 @@ node still.js                      # the bird alone, close up
 - A name in one add-on (`people/human.js` is a closed function) is not seen in another. An error while the 3D engine starts does not stop the game: it goes on, without a word, with its old renderer. `bench/bench.js` now counts that as an error.
 - `english.json` is large. Add single lines; do not reorder it.
 - Pictures from the bench never showed the stones of Caesarea, Masada or Gamla. A clean picture there proves nothing about those towns. The owner's screenshots showed faults the bench could not.
+- The bench draws nothing while `B.blind(true)`. A door measured then has no picture: call `B.blind(false)` before `__room.enter`.
 
 ## 11. What depends on Claude, and what replaces it elsewhere
 

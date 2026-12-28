@@ -2602,7 +2602,7 @@ window.createThreeRenderer = function createThreeRenderer(canvas, hooks) {
     }
   }
 
-  const shBase = new THREE.Vector3(1e9, 0, 0), _sx = new THREE.Vector3(), _sy = new THREE.Vector3(), _sz = new THREE.Vector3(), _sv = new THREE.Vector3(); let lastPost = null;
+  const shBase = new THREE.Vector3(1e9, 0, 0), _sx = new THREE.Vector3(), _sy = new THREE.Vector3(), _sz = new THREE.Vector3(), _sv = new THREE.Vector3(); let lastPost = null, roomMix = 0;
   function renderFrame(cam, parts, actorsBuf, t, frameState) { if (window.__making) return; // behind the curtain the shaders are made first, no frame is drawn between them
     // 1. Resize renderer cleanly to canvas dimensions
     // street.js sets canvas.width/height from its pixel budget; render at exactly that size
@@ -2676,7 +2676,7 @@ window.createThreeRenderer = function createThreeRenderer(canvas, hooks) {
       if (!e || e.n !== n) { e = { n, buckets: parseCellBuckets(cell, packedWorld), last: 0, sq: Math.floor((cell.x + cell.X) / 2 / SQ) + '_' + Math.floor((cell.z + cell.Z) / 2 / SQ) }; cellCache.set(cell, e); cityDirty = true; dirtySq.add(e.sq); }
       e.last = frameNo;
     }
-    if (frameNo % 120 === 0) for (const [cell, e] of cellCache) if (frameNo - e.last > 1800) { cellCache.delete(cell); cityDirty = true; dirtySq.add(e.sq); }
+    if (frameNo % 120 === 0 && !window.__room?.on) for (const [cell, e] of cellCache) if (frameNo - e.last > 1800) { cellCache.delete(cell); cityDirty = true; dirtySq.add(e.sq); }
     // merge at once on first load, otherwise at most twice a second
     if (cityDirty && (cityMeshes.size === 0 || frameNo - lastBuild > 30)) rebuildCity();
     if (frameNo % 20 === 0) { updateFarCity(); groundCells(player.x, player.z); }
@@ -2782,7 +2782,7 @@ window.createThreeRenderer = function createThreeRenderer(canvas, hooks) {
     if (doorMesh) { doorU.uDay.value = 0.25 + 0.75 * dayness; doorU.uFlame.value = (1 - dayness) * (0.6 + 0.4 * (light.flame || 0)); }
     // Detail is chosen by the distance from the player. The camera swings metres round him, and choosing by its place made houses,
     // stones and people change with every turn of the view. Only a camera that has left the player (a story) counts for itself.
-    { const away = Math.hypot(camera.position.x - player.x, camera.position.z - player.z) > 16, q = away ? camera.position : player; (window.__lodAt ||= new THREE.Vector3()).set(q.x, away ? q.y : q.y + 1.6, q.z); }
+    { const away = Math.hypot(camera.position.x - player.x, camera.position.z - player.z) > 16, q = away ? camera.position : player; const room = window.__room; (window.__lodAt ||= new THREE.Vector3()).set(q.x, room && room.on ? room.out.y + 1.6 : away ? q.y : q.y + 1.6, q.z); } // a room lies deep under its street, and the street must not change meanwhile
     if (window.__frameFX) for (const f of window.__frameFX) { try { f(t, camera, player, dayness, light); } catch (e) { console.warn('frameFX', e); } } // life.js, sky.js and other add-ons
     if (window.__occU) { window.__occU.uOccCam.value.copy(camera.position); window.__occU.uOccHead.value.set(player.x, player.y + 1.45, player.z); }
     if (window.__foliageFX) { camera.updateMatrixWorld(); window.__foliageFX.update(t, camera, _sunDir.set(sx, light.sun[1], sz).normalize(), sunLight.color, dayness); }
@@ -2790,12 +2790,12 @@ window.createThreeRenderer = function createThreeRenderer(canvas, hooks) {
     humanRoot.updateMatrixWorld();
     for (const r of rigs) if (r.root.visible) { const k = r.skeleton; THREE.Skeleton.prototype.update.call(k); if (!k.boneTexture) k.computeBoneTexture(); renderer.initTexture(k.boneTexture); }
     if (window.__gear) window.__gear.sync(renderer); // what the player wears and holds (gear.js)
-    const inRoom = window.__room && window.__room.on, unshade = inRoom ? window.__room.shade(camera, humanRoot) : null; // inside a house only the house is drawn
+    const home = window.__room, unshade = home ? home.frame(camera, humanRoot) : null; roomMix += ((home && home.inside ? 1 : 0) - roomMix) * Math.min(1, 0.09); // inside a house only the house is drawn
     shaderGate.step();
     if (post && post.enabled) {
       try {
         _sunDir.set(sx, light.sun[1], sz).normalize();
-        post.render(lastPost = { fog, sunDir: _sunDir, sunColor: sunLight.color, dayness: inRoom ? 0.04 : dayness, player, nearSpan: shSpan, sky: skyDome, people: humanRoot, t });
+        post.render(lastPost = { fog, sunDir: _sunDir, sunColor: sunLight.color, dayness: dayness + (0.04 - dayness) * roomMix, player, nearSpan: shSpan, sky: skyDome, people: humanRoot, t });
         if (unshade) unshade(); return;
       } catch (e) { post.fail(e); renderer.setRenderTarget(null); }
     }
@@ -2817,6 +2817,7 @@ window.createThreeRenderer = function createThreeRenderer(canvas, hooks) {
     scene,
     camera,
     renderer,
+    post,
     heroRig,
     cityMeshes,
     dynBuckets,
