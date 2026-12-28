@@ -59,6 +59,7 @@
 //@include game/loop.js
 //@include game/start.js
 //@include sound/ambience.js
+//@include sound/hobnails.js
 //@include land/roadways.js
 //@include story/journey.js
 //@include game/stable.js
