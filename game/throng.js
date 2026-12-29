@@ -80,13 +80,19 @@ function figures() { const R = window.__peopleRigs; // the bodies and clothes th
   const man = R.male[1], cloaked = R.male.find(r => r.mantleMesh), woman = R.female[0], mantle = cloaked.parts.find(q => q[0] === cloaked.mantleMesh)[1](2);
   return [[man, { head: 'm1', beard: true, tunic: man.tunic }], [cloaked, { head: 'm2', beard: true, tunic: cloaked.tunic, mantle }], [woman, { head: 'f0', tunic: woman.tunic, veil: true }], [man, { head: 'f0', tunic: man.tunic }], [woman, { head: 'f0', tunic: woman.tunic, net: true }]]; // the fourth is a child: no beard; the last a woman whose hair is in a net
 }
+// The shadow of someone near is thrown by the lighter figure: a point of the shadow map is 8 cm wide, and nobody sees the difference
+const shades = [];
+function shade(THREE, L) { const g = new THREE.InstancedBufferGeometry(), I = {}, cap = L.cap; for (const n in L.g.attributes) if (!L.I[n]) g.setAttribute(n, L.g.attributes[n]); g.setIndex(L.g.index);
+  for (const n of ['aP', 'aS']) g.setAttribute(n, I[n] = new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4).setUsage(THREE.DynamicDrawUsage)); g.instanceCount = 0;
+  const S = { g, I, n: 0, cap }, m = S.m = new THREE.Mesh(g, L.m.material); m.customDepthMaterial = L.m.customDepthMaterial; m.frustumCulled = false; m.castShadow = true; m.visible = false; m.name = 'throng shadows'; m.onBeforeRender = () => { g.instanceCount = 0; }; m.onBeforeShadow = () => { g.instanceCount = S.n; }; window.__scene.add(m); (window.__noDepth ||= []).push(m); return S; }
 function build(THREE) {
   const E = window.__threeEng, R = E && window.__peopleRigs; if (!R || !['body_male', 'body_female', 'm1', 'm2', 'f0', 'hair_m', 'hair_f'].every(pixels)) return;
   const specs = figures();
   const k = (kinds || []).length; if (k === specs.length) { T.ready = true; return; } kinds ||= [];
   const [rig, spec] = specs[k], vis = rig.root.visible; kinds.push(CELL.map((c, l) => { const { g, t, tris } = bake(THREE, rig, spec, c), cap = CAP + 60, I = {};
     for (const [n, s] of INST) g.setAttribute(n, I[n] = new THREE.InstancedBufferAttribute(new Float32Array(cap * s), s).setUsage(THREE.DynamicDrawUsage)); g.instanceCount = 0;
-    const m = new THREE.Mesh(g, material(THREE, t)); m.customDepthMaterial = material(THREE, t, true); m.frustumCulled = false; m.castShadow = !l; m.receiveShadow = true; window.__scene.add(m); (window.__noDepth ||= []).push(m); return { m, g, I, n: 0, cap, tris }; })); rig.root.visible = vis;
+    const m = new THREE.Mesh(g, material(THREE, t)); m.customDepthMaterial = material(THREE, t, true); m.frustumCulled = false; m.castShadow = false; m.receiveShadow = true; window.__scene.add(m); (window.__noDepth ||= []).push(m); return { m, g, I, n: 0, cap, tris }; })); rig.root.visible = vis;
+  shades.push(shade(THREE, kinds[k][1]));
 }
 
 // ---------- dress: the same choices the full figures get in three_engine.js ----------
@@ -96,7 +102,7 @@ function put(n) {
   const app = n.appearance ?? n.id, white = n.color === ivory, g = n.group, female = !n.kid && !white && (!g || g === 'villager') && app % 3 === 1, kid = !!n.kid, net = female && app % 5 === 0, k = kid ? 3 : net ? 4 : female ? 2 : !white && ((g && g !== 'villager') || app % 3 === 0) ? 1 : 0;
   const L = kinds[k][n._d2 > (phone ? 700 : 1600) ? 1 : 0]; if (L.n >= L.cap) return; const i = L.n++, I = L.I;
   I.aP.setXYZW(i, n.x, n.visualY ?? n.y, n.z, n.angle); I.aS.setXYZW(i, (((n.phase / TAU) % 1) + 1) % 1, Math.min(1, n.gait || 0), (n.s || 1) * (female ? 0.95 : 1), n.chat || n.talk ? W + 1 : W);
-  dress(I, i, n, net);
+  dress(I, i, n, net); const S = shades[k]; if (L === kinds[k][0] && S.n < S.cap) { const j = S.n++, A = I.aP.array, B = I.aS.array; for (let q = 0; q < 4; q++) { S.I.aP.array[j * 4 + q] = A[i * 4 + q]; S.I.aS.array[j * 4 + q] = B[i * 4 + q]; } }
 }
 function dress(I, i, n, net) { const app = n.appearance ?? n.id, wear = npcDress(n);
   I.aTunic.setXYZ(i, ...rgb(wear.tunic)); I.aMantle.setXYZ(i, ...rgb(net ? window.__people.netDye(app) : wear.mantle)); I.aHair.setXYZ(i, ...rgb(app % 8 === 5 ? 0x8a7661 : HAIR[app % 3]));
@@ -269,10 +275,11 @@ fx.push((t, camera) => {
   const THREE = window.THREE; if (!THREE || !window.__scene || !window.__threeEng || typeof crowd === 'undefined') return;
   if (!T.ready) { if (seen++ > 20) build(THREE); T.list.length = 0; return; }
   if (!T.still) live(t); fr ||= new THREE.Frustum(); ps ||= new THREE.Matrix4(); ball ||= new THREE.Sphere(new THREE.Vector3(), 1.6); camera.updateMatrixWorld(); fr.setFromProjectionMatrix(ps.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
-  for (const k of kinds) for (const L of k) L.n = 0; const C = camera.position;
+  for (const k of kinds) for (const L of k) L.n = 0; for (const S of shades) S.n = 0; const C = camera.position;
   const show = n => { if (n.seat && !n.seat.stage) return; /* audience.js draws whoever sits in a theatre */ const dx = n.x - C.x, dz = n.z - C.z; n._d2 = dx * dx + dz * dz + UP(); if (n._d2 > 48400 || n._d2 < 1) return; ball.center.set(n.x, (n.visualY ?? n.y) + 1, n.z); if (fr.intersectsSphere(ball)) put(n); };
   for (const n of T.list) show(n); for (const n of agents) show(n); for (const n of crowd) { const dx = n.x - C.x, dz = n.z - C.z, r = dx * dx + dz * dz; if (r > 7200 && r < 48400 && n.kind !== 'soldier' && activeWalker(n)) show(n); } T.list.length = 0;
   audience(THREE, t, camera);
+  for (const S of shades) { S.m.visible = S.n > 0; S.g.instanceCount = S.n; if (S.n) for (const n in S.I) { const a = S.I[n]; a.clearUpdateRanges(); a.addUpdateRange(0, S.n * 4); a.needsUpdate = true; } }
   T.drawn = 0; for (const k of kinds) for (const L of k) { L.g.instanceCount = L.n; L.m.visible = L.n > 0; T.drawn += L.n; if (L.n) for (const [n, s] of INST) { const a = L.I[n]; a.clearUpdateRanges(); a.addUpdateRange(0, L.n * s); a.needsUpdate = true; } }
 });
 T.kinds = () => kinds && kinds.map(k => k.map(L => [L.g.attributes.position.count, L.tris, L.n]));

@@ -223,7 +223,7 @@ window.createRegions = async function createRegions(THREE, scene, o = {}) {
     g.setAttribute('position', new THREE.Float32BufferAttribute([...BP, ...LP], 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute([...BN, ...LN], 3));
     g.setAttribute('uv', new THREE.Float32BufferAttribute([...BU, ...new Array(nb * 2 - BU.length).fill(0), ...LU], 2));
     g.setAttribute('color', new THREE.Float32BufferAttribute([...BC, ...new Array(LP.length).fill(1)], 3));
-    g.addGroup(0, nb, 0); g.addGroup(nb, LP.length / 3, 1); g.computeBoundingSphere(); return g;
+    g.addGroup(0, nb, 0); g.addGroup(nb, LP.length / 3, 1); g.computeBoundingSphere(); return window.__weld ? window.__weld(g) : g;
   }
   // per species: scale range. 0 olive, 1 oak, 2 date palm, 3 burnet, 4 carob, 5 terebinth, 6 sycamore fig, 7 fig
   const kinds = [[0.9, 1.25], [0.85, 1.2], [0.85, 1.15], [0.8, 1.3], [0.85, 1.2], [0.85, 1.25], [0.9, 1.3], [0.8, 1.15]];

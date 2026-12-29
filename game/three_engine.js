@@ -346,7 +346,7 @@ const porticoes = () => porticoSet || (porticoSet = (() => { // made on first us
   }
 
   // ---- drawing
-  const geometry = (K) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(K.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(K.n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(K.u, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(K.c, 3)); g.computeBoundingSphere(); return g; };
+  const geometry = (K) => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(K.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(K.n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(K.u, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(K.c, 3)); g.computeBoundingSphere(); return window.__weld ? window.__weld(g) : g; };
   const VEINS = `#include <color_fragment>
     { vec3 q = vOccW; float a = wN(vec2(q.x + q.z * 0.8, q.y * 0.45) * 1.3), b = wN(vec2(q.x - q.z, q.y * 0.8 + a * 2.5) * 2.7), c = wN(vec2(q.x + q.z, q.y) * 19.0), vein = smoothstep(0.86, 1.0, 1.0 - abs(b * 2.0 - 1.0));
       diffuseColor.rgb *= (0.86 + 0.2 * a) * (0.95 + 0.1 * c) * mix(vec3(1.0), vec3(0.86, 0.83, 0.80), vein); }`; // cloudy, faintly veined stone
@@ -2802,7 +2802,7 @@ window.createThreeRenderer = function createThreeRenderer(canvas, hooks) {
   function drawOnce(list) {
     if (!post || !post.enabled || !lastPost) return; const pick = new Set(list), was = []; for (const o of list) for (let q = o.parent; q; q = q.parent) pick.add(q);
     scene.traverse((o) => { if (o.isLight || o === scene) return; const thing = o.isMesh || o.isPoints || o.isLine || o.isSprite; was.push([o, o.visible, o.frustumCulled]); o.visible = thing ? pick.has(o) : true; if (thing) o.frustumCulled = false; });
-    try { post.again(); renderer.shadowMap.needsUpdate = true; post.render(lastPost); } catch (e) { console.warn('draw once', e); }
+    const seen = window.__onlySeen; window.__onlySeen = null; try { post.again(); renderer.shadowMap.needsUpdate = true; post.render(lastPost); } catch (e) { console.warn('draw once', e); } window.__onlySeen = seen;
     for (const [o, v, f] of was) { o.visible = v; o.frustumCulled = f; } post.again(); renderer.shadowMap.needsUpdate = true;
   }
 
