@@ -226,13 +226,21 @@ const districtStream=(()=>{
    }
    return false
  }
+ // the same question without taking anything away; more: what is already on its way
+ function fits(page,more=0){
+   if(!page.raw)return true;
+   let free=budget()-extra-more-page.raw;if(free>=0)return true;
+   const limit=distance(page,p.x,p.z)+page.tier*48+21;
+   for(const old of known.values())if(distance(old,p.x,p.z)+old.tier*48>=limit&&(free+=old.raw)>=0)return true;
+   return false
+ }
  // Behind the curtain everything that belongs to the place is fetched without pauses (game/arrival.js).
  (window.__areaBusy||=[]).push(()=>{if(!active)return;begin();if(!enabled||locked)return;fetchAhead();if(busy||pending)return 'city';wait=0;return next(now())&&'city'});
  // While the curtain is down the next few packs travel together, and each is unpacked as soon as the one before it is in place.
  const early=new Map();
  function fetchAhead(){
-   const skip=new Set(early.keys());if(running)skip.add(running);
-   while(early.size<6){const page=next(now(),skip);if(!page)break;skip.add(page.id);
+   const skip=new Set(early.keys());if(running)skip.add(running);let more=0;for(const q of pages)if(skip.has(q.id))more+=q.raw||0;
+   while(early.size<6){const page=next(now(),skip);if(!page)break;skip.add(page.id);if(!fits(page,more))continue;more+=page.raw||0; // what finds no room is not fetched
      const ctl=new AbortController(),job=read(page.id,ctl,2*MiB,true,40000);job.catch(()=>{});early.set(page.id,{ctl,job})}
  }
  function dropAhead(){for(const q of early.values())q.ctl.abort();early.clear()}
@@ -254,7 +262,7 @@ const districtStream=(()=>{
        value=min(d,ahead+3)+(page.tier===1?0:36)+page.transfer/50000;
        if(page.tier===1&&d<5)value-=16
      }
-     if(value<score){score=value;best=page}
+     if(value<score&&fits(page)){score=value;best=page}
    }
    return best
  }
