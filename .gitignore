@@ -3,3 +3,4 @@ bench/out/*
 !bench/out/.gitkeep
 dist-artifact/
 .DS_Store
+__pycache__/
