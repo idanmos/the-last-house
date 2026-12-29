@@ -35,11 +35,11 @@ The owner writes in Hebrew. Answer in Hebrew, short and without jargon.
 
 | | |
 |---|---|
-| Live | **version 151**, 29 December 2026 |
+| Live | **version 152**, 29 December 2026 |
 | Where | https://claude.ai/artifact/WgfgJgLeETfBJxJiCDE2SP (public page, published by Claude) |
 | Second copy | https://idanmos.github.io/the-last-house/ : `game/` from `main`, served by GitHub Pages. `.github/workflows/pages.yml` deploys it by itself whenever `game/` changes on `main` |
-| `main` | version 151, file for file what is live (checked by hash), except what section 12 lists |
-| In work | from 29 December 2026, by Claude, in the owner's main channel. The owner: round after round of performance and faults, smarter and without loss of quality; and a fight that looks more real, sword against shield. In this order: the fight, memory while loading, faults, performance again, a kit for a test with five players, a trailer. Another agent: please do not start these |
+| `main` | version 152, file for file what is live (checked by hash), except what section 12 lists |
+| In work | Nothing is half done. Paused on 29 December 2026 after version 152 (sword against shield), to go on by Claude in the owner's main channel from 30 December. Next, in this order: the memory peak while loading (section 4), a round of faults, performance again, a kit for a test with five players (the owner invites them), a short trailer (the owner has not chosen a tool). |
 
 The version number is `data-version` in `src/index.html`.
 
@@ -76,6 +76,7 @@ On the owner's Mac (147) the game ran at 62 in the middle of a long tour and at 
 
 **Ideas the owner raised, not approved for work.** Ask before starting:
 - The phone as a remote control for the game on a computer: a trial is live since 151 (section 14). The delay between two real devices is not measured; the phone shows it on its screen.
+- **Planned only, not to be built before the owner says so** (their words, 29 December): joining the phone to the computer by a QR code or something like it. The idea: in the game on a computer a button that shows a QR code of the `#remote` link, drawn in the page itself with no outside service, a line that both must be signed in with the same account, and the state of the connection; where there is no live room, hide it or say so. The phone's page could say what to check when it has looked for a while.
 - Petra, Alexandria and Arabia (the incense road, Hegra) as a sequel.
 
 ## 6. Decisions already made, with the reason. Do not undo them
@@ -151,6 +152,7 @@ node busy.js '#market' 40           # what the report would call "still loading"
 node look.js '#market' name . . 0.3 -0.1  # still pictures from given spots (x z yaw pitch; '.' keeps the arrival)
 node bouts.js cut,fall              # the movements of a fight as strips of pictures, from the side and the front (out/bt_*.png)
 node fight.js 40                    # a whole ambush at Beth Horon by an autopilot: jumps, sudden turns, men in the ground, getting up
+node duel.js 60                     # the player and the nearest soldier from the side, one picture a moment (out/du_*.png); DRY=1 for a clear day
 node changers.js                   # the money changers: on which day where, talk, the table is solid, pictures
 node climb.js                      # the stick in the air
 node theatre.js                    # the theatre of Caesarea from eleven places; 0, 1 or 2 after it: near, middle or far stones only; climbseats.js: up a stair and down
@@ -334,6 +336,7 @@ Credits and licences of others' work: `game/credits.txt`, `licenses/`, `raw/mode
 - **149**: of trees, columns and animals that are drawn many times, only those in view go to the graphics chip (`engine/seen.js`: `__onlySeen`, `?seen=0` switches it off; the owner of a mesh, the far shadow and the view from above still find all of it); equal points of trees and columns are joined (`__weld`); shadows of people are thrown by their lighter figures; one pilgrim, who lost his place at every arrival in the market (a detour ending exactly on his lane divided by zero), walks again.
 - **150**: people fight by recorded movement (`people/bouts.js`, made by `tools/motion/fight.py` from the CMU library, free for any use): three cuts, a thrust, the throw of the pilum, a stance on guard, two falls and getting up. `bout()` in `people/human.js` lays them over walking and standing. He who is struck down gets up where he fell (before, he was put beside a friend on the slope). Fallen men lie along the slope, and their spear and shield lie flat. Turns to a foe take a quarter of a second.
 - **151**: less work for the same picture. Hidden people and their bones are not reckoned, and those shown once and not twice (`engine/matrices.js`); the houses of a town and the cells of the city are chosen after a step or a turn, not in every picture (`still()` in `town-kit.js`, `visible()`); people from 35 m on walk every second picture, from 60 every third (`throng.js`); the corners under a foot lie side by side (`shared/ground.js`); woods all have a tint and water is drawn once, which ended 30 shader look-ups a picture; the compass no longer asks the browser for a size in every picture. The phone as a remote control, a trial: the link with `#remote` loads only `ui/pad.js` (the rest of the page sleeps in a `<template>`), and `ui/remote.js` reads it in the game as a gamepad, through the page's `room`; only devices of the same person count. A gamepad can now fight. Stairs of village houses.
+- **152**: sword against shield. Nobody goes into a fight with no shield: who has none is lent a round one, and a sword in place of the dagger, until it is over (`lend()` in `gear.js`; what he owns is not touched). `shieldArm()` in `people/human.js` carries the shield of the player and of every foe: before the chest on guard, open past his own blow, giving way under one (`block`), thrust out (`push`), flung wide when the guard is broken (`stagger`); the arm reaches for its grip. Holding Parry keeps him behind it, at a cost in strength. A blade that meets a shield springs back, both step back, chips fly; two blows break a guard, and a foe may answer at once. Soldiers draw the short sword once the javelin is thrown (`n.blade`), and outlaws carry a sword and a round shield. The fallen keep both beside them.
 
 ## 15. How the work was checked, and what never was
 
@@ -367,6 +370,7 @@ Checked on the bench only: everything since 122. Never checked: a real browser r
 | 2026-12-28 | Claude | version 147: audience and pantomime at Caesarea, the camera under roofs | see `git log` |
 | 2026-12-28 | Claude | the game as a site on GitHub Pages | see `git log` |
 | 2026-12-29 | Claude | version 151: a third less work for the processor, village stairs, the phone as a remote (trial) | see `git log` |
+| 2026-12-29 | Claude | version 152: sword against shield in every fight; the QR code for the remote written down as a plan | see `git log` |
 | 2026-12-29 | Claude | version 150: recorded movement in fights | see `git log` |
 | 2026-12-29 | Claude | version 149: only what is in view goes to the chip, lighter shadows, a lost pilgrim | see `git log` |
 | 2026-12-28 | Claude | originals of the first version; the generators run from a clone | 75f1634 to 969b587 |
