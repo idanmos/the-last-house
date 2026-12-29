@@ -24,12 +24,12 @@
       const put = (nm, u, v, turn, a = 1, b = 1, y = at) => { const [x, z] = W(u, v); parts.push({ k: fam + '_' + nm, x, y, z, r: rot + turn * Math.PI / 2, a, b, tilt: 0, c: tint }); };
       const solid = (u, v, w, d) => { const [x, z] = W(u, v); curCols.push({ t: 'b', x, z, hw: w / 2, hd: d / 2, c: cs, s: sn }); };
       put('b' + k, 0, 4.1, 0, bw / 10, 1.05); solid(0, 6.4, bw, 4.6); comps_[comps_.length - 1].door = (k ? 1.8 : -1) * bw / 10;
-      put('w' + (rnd(i, 48) < 0.5 ? 0 : 1), -5.1, 0.6, 3, 7.2 / 5.4, 1.29); solid(-7.3, 0.6, 4.4, 7.2);
+      const wing = 'w' + (rnd(i, 48) < 0.5 ? 0 : 1); put(wing, -5.1, 0.6, 3, 7.2 / 5.4, 1.29); solid(-7.3, 0.6, 4.4, 7.2);
       if (two) { put('w' + (rnd(i, 49) < 0.5 ? 0 : 1), 5.1, 0.6, 1, 7.2 / 5.4, 1.29); solid(7.3, 0.6, 4.4, 7.2); }
       if (rnd(i, 16) < 0.3) put('u0', -2, 4.9, 0, 1, 1, at + window.__townKit.info(fam + '_b' + k).top);
       if (at - lo > 3) for (const [u, v, w, d] of [[0, 6.4, bw - 0.3, 4.3], [-7.3, 0.6, 4.1, 6.9]]) box(u, v, w, at - lo - 2.8, d, lo - 0.4, wallC); // on a steep slope the houses stand on a footing
-      // outside stair up the side wing to the roof
-      if (!greek) for (let s = 0; s < 6; s++) box(-4.6, -2.6 + s * 0.55, 0.9, 0.5 * (s + 1) + (yard - g0), 0.55, g0, wallC);
+      // outside stair up the side wing to the roof: it starts beside the door of the wing and ends in the corner of the broad room
+      if (!greek) { const w = window.__townKit.info(fam + '_' + wing), v0 = 0.6 + w.door * 7.2 / 5.4 + 0.92, n = 12, run = (4.05 - v0) / n, foot = at - g0; for (let s = 0; s < n; s++) { const m = box(-4.62, v0 + run * (s + 0.5), 0.92, foot + (w.top + 0.2) * (s + 1) / n, run + 0.01, g0, fam === 'lime' ? C.ashlar : wallC), t = m.geometry.attributes.uv; for (let q = 0; q < t.count; q++) t.setX(q, t.getX(q) - s * run / 8); } } // one wall of stones, not twelve
       // yard wall with a gate on the downhill side
       put('y0', -5.6, -3.65, 0, 3.6 / 5.4, 1.2); solid(-5.6, -3.4, 3.6, 0.55); put('y0', 4.9, -3.65, 0, 5 / 5.4, 1.2); solid(4.9, -3.4, 5, 0.55);
       if (!two) { put('y0', 7.05, 0.6, 1, 7 / 5.4, 1.2); solid(7.3, 0.6, 0.55, 7); const w = 7.7 - bw / 2; put('y0', bw / 2 + w / 2, 4.1, 0, w / 5.4, 1.2); solid(bw / 2 + w / 2, 4.4, w, 0.55); }
