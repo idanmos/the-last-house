@@ -188,7 +188,7 @@ function attach(r) {
   props[0].position.copy(r.restLocal[20]).multiplyScalar(0.9); props[1].position.copy(r.restLocal[17]).multiplyScalar(0.95);
   const old = r.animate.bind(r);
   r.animate = (x, y, z, h, ph, gait, sc, t, id, pose) => {
-    const show = pose && pose.studio, on = show ? show !== 'stow' && show : fighting() ? (window.__battle.weapon === 'sling' ? 'range' : 'melee') : null, e = r.gear || W, free = pose && !pose.rider && !pose.house && !pose.fall && !pose.act;
+    const show = pose && pose.studio, on = show ? show !== 'stow' && show : fighting() ? (window.__battle.weapon === 'sling' ? 'range' : 'melee') : null, e = r.gear || now(), free = pose && !pose.rider && !pose.house && !pose.fall && !pose.act;
     const mode = on || (r.bareNow ? 'bare' : free && (e.melee === 'spear' || e.melee === 'staff') ? 'carry' : 'stow'), g = geoFor(e, mode);
     mesh.visible = !!g; if (g && mesh.geometry !== g) mesh.geometry = g;
     const st = pose && pose.strike, arms = DRAWN[mode] && !pose.fall, q = arms ? Object.create(pose, { strike: { value: st && st.kind === 'bow' ? null : st }, guard: { value: 0 }, combat: { value: 1 } }) : pose;
@@ -202,7 +202,7 @@ const fighting = () => window.__battle && window.__battle.on;
 function stance(r, mode, e, pose, gait, ph) {
   const st = pose.strike, g = Math.max(0, Math.min(1, pose.guard || 0)), sw = 0.12 * Math.sin(ph) * Math.min(1, gait), bow = mode === 'range' && e.range === 'bow';
   if (!st && !bow && mode === 'range') { r.aim(8, dir(-0.35, -0.85, 0.22 + sw)); r.aim(9, dir(0.02, -0.05, -1)); r.aim(10, dir(0.05, 0.1, -1)); } // a sword or a spear is held as recorded (human.js, bout)
-  if (e.shield && !bow) { r.aim(5, dir(0.38 - 0.1 * g, -0.82 + 0.35 * g, -0.42 - 0.3 * g - sw)); r.aim(6, dir(-0.75, 0.1 + 0.25 * g, -0.6)); r.aim(7, dir(-0.7, 0.05, -0.6)); r.curl(0, 1.3); }
+  if (e.shield && !bow) r.shieldArm(pose);
   else if (!bow && g) { r.aim(5, dir(0.1, 0, -0.8)); r.aim(6, dir(-0.5, 0.4, -0.6)); r.aim(7, dir(-0.5, 0.5, -0.6)); }
   if (bow) { // stand side on, raise, draw to the cheek, loose at 0.42
     const k = st ? st.k : -1, up = st ? clamp(k / 0.12, 0, 1) * clamp((1 - k) / 0.22, 0, 1) : 0, s = up * up * (3 - 2 * up), d = st && k < 0.42 ? Math.sin(clamp((k - 0.1) / 0.24, 0, 1) * PI / 2) : 0; r.drawn = d; r.nocked = st && k < 0.42 && k > 0.04;
@@ -230,7 +230,7 @@ function hold(mode, e, pose, t) {
   if (mode === 'range' && e.range === 'bow') {
     const s = pose && st ? 1 : 0, q = frame(V(mix(0.35, 0.12, s), 1, mix(-0.5, 0, s)), V(mix(0.6, 0.02, s), 0, 1)); put(1, 7, q); props[2].position.set(0, 0, 0.145); props[3].scale.setScalar(r.nocked ? 1 : 0.0001);
     if (r.nocked) { r.jointPos(10, _p); _p.add(_c.copy(r.restLocal[20]).multiplyScalar(0.8).applyQuaternion(r.bodyQ[10])); r.jointPos(7, _b).add(_c.copy(props[1].position).applyQuaternion(r.bodyQ[7])); _p.sub(_b).applyQuaternion(q.clone().invert()); if (r.drawn > 0.02) props[2].position.lerp(_p, Math.min(1, r.drawn * 6)); props[3].position.copy(props[2].position); props[3].quaternion.setFromUnitVectors(V(0, 0, -1), V(0.022, 0.02, 0).sub(props[2].position).normalize()); }
-  } else if (e.shield && DRAWN[mode]) { const y = mix(-0.5, 0.05, g); props[2].position.set(0, 0, 0.145); put(1, 7, new T.Quaternion().setFromEuler(new T.Euler(mix(0.1, -0.12, g), y, 0, 'YXZ'))); }
+  } else if (e.shield && DRAWN[mode]) { props[2].position.set(0, 0, 0.145); if (r.sh && pose) put(1, 7, r.sh.q); }
 }
 
 // hair under a helmet, cap or cloth: only what shows below the rim
@@ -270,12 +270,14 @@ const P = () => window.__prog, owns = (id) => { const i = ITEMS[id]; return !!(i
 for (const [s] of SLOTS) if (W[s] && !ITEMS[W[s]]) W[s] = START[s];
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(W)); } catch {} if (P()) P().tune(); };
 // the sum of what he wears: hurt (how much of a blow gets through), seen (how fast guards notice), rest, tire
-function sum(e = W) { const r = { hurt: 1, seen: e.mantle === 'dark' && !e.body ? 0.82 : 1, rest: 1, tire: 1 }; for (const [s] of SLOTS) { const i = ITEMS[e[s]]; if (!i) continue; r.hurt *= i.hurt || 1; r.seen *= i.seen || 1; r.rest *= i.rest || 1; if (s !== 'melee' && s !== 'range') r.tire *= i.tire || 1; } r.seen = Math.min(1.6, r.seen); return r; }
-const weapon = () => ITEMS[window.__battle && window.__battle.weapon === 'sling' ? W.range : W.melee];
+function sum(e = now()) { const r = { hurt: 1, seen: e.mantle === 'dark' && !e.body ? 0.82 : 1, rest: 1, tire: 1 }; for (const [s] of SLOTS) { const i = ITEMS[e[s]]; if (!i) continue; r.hurt *= i.hurt || 1; r.seen *= i.seen || 1; r.rest *= i.rest || 1; if (s !== 'melee' && s !== 'range') r.tire *= i.tire || 1; } r.seen = Math.min(1.6, r.seen); return r; }
+// a sword and a shield lent for one fight: he has them on until it ends, and his own things stay as they were
+let lent = null; const now = () => lent || W, lend = (o) => { lent = o ? { ...W, ...o } : null; };
+const weapon = () => ITEMS[window.__battle && window.__battle.weapon === 'sling' ? now().range : now().melee];
 
 // dressed anew every frame by three_engine.js; cheap, since only what changed is rebuilt
 function dress(r, barefoot, e) {
-  attach(r); r.gear = e = e || W; r.bareNow = barefoot; const u = r.clavi && r.clavi.value, c = CLAVI[e.clavi]; if (u) { const q = _col.setHex(c ? c[1] : 0); u.set(q.r, q.g, q.b, c ? 1 : 0); }
+  attach(r); r.gear = e = e || now(); r.bareNow = barefoot; const u = r.clavi && r.clavi.value, c = CLAVI[e.clavi]; if (u) { const q = _col.setHex(c ? c[1] : 0); u.set(q.r, q.g, q.b, c ? 1 : 0); }
   r.configure(SKINS[e.skin] || SKINS[0], hex(DYES, e.tunic, 'linen'), hex(HAIR, e.hair, 'dark'), hex(DYES, e.mantle, 'cream'), e.beard > 0, barefoot, { head: e.face, beard: e.beard });
   r.mantleMesh.visible = !!e.mantle && !e.body; hairline(r, e.head);
 }
@@ -304,7 +306,7 @@ function pic(id) {
   for (const o of s.S.children) if (o.isMesh || o.isGroup) o.visible = false; s.S.add(m); s.cam.position.set(mid.x, mid.y + L * 0.12, mid.z - L / 2 / Math.tan(13 * PI / 180)); s.cam.lookAt(mid); shoot(c.getContext('2d'), 176, 176, 0x54473a); s.S.remove(m); g.dispose(); s.floor.visible = true; return pics[id] = c;
 }
 // the round button of the fight: the game's own medallion with the thing itself inside
-const PAINTED = { sica: 'ui/m_sword.webp', sling: 'ui/m_sling.webp' }, medals = {};
+const PAINTED = { sica: 'ui/m_sword.webp', gladius: 'ui/m_sword.webp', sling: 'ui/m_sling.webp' }, medals = {};
 function medal(id, img) {
   if (PAINTED[id]) { img.src = PAINTED[id]; return; } if (medals[id]) { img.src = medals[id]; return; }
   const base = new Image(); base.onload = () => { const c = document.createElement('canvas'), n = c.width = c.height = 192, x = c.getContext('2d'); x.drawImage(base, 0, 0, n, n); x.beginPath(); x.arc(n / 2, n / 2, n * 0.355, 0, 7); x.clip(); const p = pic(id); if (p) x.drawImage(p, n * 0.12, n * 0.12, n * 0.76, n * 0.76); img.src = medals[id] = c.toDataURL(); }; base.src = PAINTED.sica;
@@ -366,7 +368,7 @@ document.head.append(Object.assign(E('style'), { textContent: `
 .gFoot{grid-column:1/-1;display:flex;gap:8px;margin-top:10px}.gFoot button{flex:1;margin:0}
 @media(max-width:640px){.gearP{grid-template-columns:minmax(0,1fr)}.gFig{top:calc(var(--tabs,50px) + env(safe-area-inset-top));height:42vh;z-index:3;margin-bottom:8px}.gNav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-8px;padding-inline:8px}.gNav button{flex:none;min-height:44px}.gGrid{grid-template-columns:repeat(3,1fr)}}` }));
 
-window.__gear = { dress, sync, page, sum, weapon, medal, owns, pic, ITEMS, get W() { return W; }, wear(o) { Object.assign(W, o); save(); }, attach, hairline, START, props: () => props, mesh: () => mesh,
+window.__gear = { dress, sync, page, sum, weapon, medal, owns, pic, ITEMS, get W() { return W; }, get now() { return now(); }, lend, wear(o) { Object.assign(W, o); save(); }, attach, hairline, START, props: () => props, mesh: () => mesh,
   got(key) { for (const id in ITEMS) if ((ITEMS[id].key || id) === key && (!W[ITEMS[id].slot] || key === 'sandals')) W[ITEMS[id].slot] = id; if (key === 'cloak') W.mantle = 'dark'; save(); }, // a gift is put on at once where nothing was worn
   armed: () => !!(W.shield || W.body || W.head === 'helmet' || W.melee === 'spear' || W.melee === 'gladius' || W.range === 'bow') };
 })();

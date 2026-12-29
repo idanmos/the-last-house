@@ -226,6 +226,7 @@ const TONE = new THREE.Color(0xd8a278), _c1 = new THREE.Color();
   set('t0',T);set('t1',T.map((_,f)=>flip(T[(f+50)%100])));
   for(const k of ['w0','w1','w2','w3','r0']){const R=get(k);straight(R,.2);set(k,R)} };
   calm(MOTION, MO); const SHIELD = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), 0.12), MS = [...Array(30).fill(1 / 127), ...Array(9).fill(0.01), 1 / 80, 1 / 80, 1 / 400, 1 / 400], MB = new Float32Array(43), _qa = new THREE.Quaternion(), _qb = new THREE.Quaternion(), _qc = new THREE.Quaternion(), _qi = new THREE.Quaternion();
+  let KIT = null; const _qS = new THREE.Vector3(), _qU = new THREE.Vector3(), _mS = new THREE.Matrix4(), TURNX = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI / 2);
   const mocap = (k, u, w) => { // add w parts of clip k at u (0..1 of its loop) to the blend MB
     if (w < 0.004) return; const C = MOTION[k], x = (u - Math.floor(u)) * C.n, i = Math.floor(x) % C.n, f = x - Math.floor(x), a = C.o + i * 43, b = C.o + ((i + 1) % C.n) * 43;
     for (let j = 0; j < 43; j++) MB[j] += w * MS[j] * (MO[a + j] * (1 - f) + MO[b + j] * f);
@@ -334,15 +335,18 @@ class ThreeHuman {
       const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.015, 2.1, 8), new THREE.MeshStandardMaterial({ color: 0x7a5a3a, roughness: 0.8 })); spear.add(shaft);
       const tip = new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.24, 8), iron); tip.position.y = 1.17; spear.add(tip);
       const sword = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.5, 0.07), new THREE.MeshStandardMaterial({ color: 0x4a3324, roughness: 0.6 }));
-      shared.soldierKit = { mail, mailMat: { tex, iron }, helm, shield, spear, sword };
+      const blade = new THREE.Group(), bit = (g, m, y) => { const q = new THREE.Mesh(g, m); q.position.y = y; blade.add(q); return q; }, edge = new THREE.CylinderGeometry(0.0335, 0.0335, 0.44, 4); // the short sword in the hand: grip, guard, blade and point
+      bit(edge, iron, 0.31).scale.set(1, 1, 0.17); bit(new THREE.ConeGeometry(0.0335, 0.11, 4), iron, 0.585).scale.set(1, 1, 0.17); bit(new THREE.BoxGeometry(0.085, 0.02, 0.035), sword.material, 0.08); bit(new THREE.CylinderGeometry(0.014, 0.014, 0.1, 8), sword.material, 0.02); bit(new THREE.SphereGeometry(0.024, 10, 8), sword.material, -0.045);
+      shared.soldierKit = { mail, mailMat: { tex, iron }, helm, shield, spear, sword, blade };
     }
-    const K = shared.soldierKit;
+    const K = KIT = shared.soldierKit;
     if (!shared.mailShirt) shared.mailShirt = new THREE.MeshStandardMaterial({ color: 0x9a9a96, metalness: 0.7, roughness: 0.5, map: K.mailMat.tex, bumpMap: K.mailMat.tex, bumpScale: 0.6 });
     this.mailMesh = new THREE.SkinnedMesh(K.mail, shared.mailShirt);
     this.mailMesh.castShadow = true; this.mailMesh.frustumCulled = false; this.mailMesh.bind(this.skeleton); this.root.add(this.mailMesh);
     const helm = K.helm.clone(); helm.position.set(0, 0.075, 0.005); this.bones[4].add(helm);
     const shield = this.shield = K.shield.clone(); shield.position.set(0.09, -0.12, -0.08); shield.rotation.z = 0.12; this.bones[6].add(shield);
     const spear = this.spear = new THREE.Group(), pole = K.spear.clone(); pole.position.y = 0.12; spear.add(pole); spear.position.copy(this.restLocal[20]); this.bones[10].add(spear);
+    this.pole = pole; this.held = shield.position; this.arm(K);
     const sword = K.sword.clone(); sword.position.set(-0.2, -0.08, 0.02); sword.rotation.z = -0.25; this.bones[0].add(sword);
     this.hairMesh.visible = false;
     this.soldier = true;
@@ -399,7 +403,7 @@ class ThreeHuman {
     if (this.yarn) this.yarn.visible = !!(pose && pose.courier);
 
     const b = this.bones, pwr = Math.max(0, Math.min(1.4, gait || 0)), g1 = Math.min(1, pwr), sp = stridePhase || 0, idle = 1 - g1, L = 1, R = -1;
-    const dt = Math.min(0.1, Math.max(0, t - (this.lt || t))); this.lt = t;
+    const dt = this.dt = Math.min(0.1, Math.max(0, t - (this.lt || t))); this.lt = t;
     this.liveFace(t, id, pose, dt); this.swayCloth(x, z, heading, t, dt, id);
     const breath = Math.sin(t * 1.5 + id) * 0.014, shift = Math.sin(t * 0.31 + id * 1.7) * idle; // the weight moves slowly from leg to leg
     const s = Math.sin(sp), c = Math.cos(sp);
@@ -455,9 +459,17 @@ class ThreeHuman {
       this.homely(hs, t, id, aimDir); if (k < 1) { for (let i = 0; i < 17; i++) b[i].quaternion.copy(S[i].slerp(b[i].quaternion, k)); b[0].position.y = y0 + (b[0].position.y - y0) * k; this.updateBodyQuats(); } }
     if (!(pose && (pose.fall || pose.studio || pose.house && pose.house.sit != null))) this.plantFeet(x, y, z, heading, sc);
     this.updateLegs();
-    if (this.spear) { const f = pose && pose.fall ? 0 : pose && (pose.strike || pose.combat) ? 1 : 0; this.lean = (this.lean || 0) + (f - (this.lean || 0)) * Math.min(1, dt * 6); this.spear.quaternion.copy(this.bodyQ[10]).invert().multiply(_q1.setFromUnitVectors(_v1.set(0, 1, 0), _v2.set(-0.5 * F.flat, (1.15 - this.lean) * (1 - F.flat) + 0.02, -this.lean * 1.2 - 0.9 * F.flat).normalize()));
-      if (F.flat) this.shield.quaternion.copy(this.bodyQ[6]).invert().multiply(_q1.setFromUnitVectors(_v1.set(1, 0, 0), _v2.set(0.12, 1, 0.1).normalize())).slerp(SHIELD, 1 - F.flat); else this.shield.quaternion.copy(SHIELD); } // a fallen man's spear and shield lie flat
+    if (this.spear) { const f = pose && pose.fall ? 0 : pose && (pose.strike || pose.combat) ? 1 : 0; this.lean = (this.lean || 0) + (f - (this.lean || 0)) * Math.min(1, dt * 6); this.spear.quaternion.copy(this.bodyQ[10]).invert().multiply(_q1.setFromUnitVectors(_v1.set(0, 1, 0), _v2.set(-0.5 * F.flat, (1.15 - this.lean) * (1 - F.flat) + 0.02, -this.lean * 1.2 - 0.9 * F.flat).normalize())); }
+    if (!this.isHero && KIT && (this.soldier || this.blade || pose && pose.combat === 'foe')) this.arms(pose, dt, F.flat);
   }
+  arm(K) { if (!this.shield) { this.shield = K.shield.clone(); this.shield.scale.set(1, 0.74, 0.74); this.shield.children[2].scale.z = 1; this.bones[6].add(this.shield); } this.held = (this.held || new THREE.Vector3(0.09, -0.12, -0.08)).clone(); this.blade = K.blade.clone(); this.blade.position.copy(this.restLocal[20]).multiplyScalar(0.9); this.blade.visible = false; this.bones[10].add(this.blade); }
+  // what a soldier has in his hands: the spear, or after it is thrown (n.blade) the short sword; and how far the shield has come up from the forearm (at)
+  arms(n, dt, flat) { if (!this.blade) this.arm(KIT); const on = n && n.combat === 'foe' && n.state !== 'flee' && !n.fall, st = on && n.strike; this.at = on && this.sh ? Math.min(1, (this.at || 0) + dt * 5) : Math.max(0, (this.at || 0) - dt * 4); const sw = !!(n && n.blade); this.blade.visible = sw; if (this.pole) this.pole.visible = !sw; else this.shield.visible = sw;
+    // a fallen man's shield lies flat; a standing one's hangs from the forearm, or in a fight stands where shieldArm put it
+    if (flat) this.shield.quaternion.copy(this.bodyQ[6]).invert().multiply(_q1.setFromUnitVectors(_v1.set(1, 0, 0), _v2.set(0.12, 1, 0.1).normalize())).slerp(SHIELD, 1 - flat), this.jointPos(6, _v1), _v2.copy(this.held).applyQuaternion(this.bodyQ[6]).add(_v1), _v2.y += (Math.max(_v2.y, 0.05) - _v2.y) * flat, this.shield.position.copy(_v2.sub(_v1).applyQuaternion(_q1.copy(this.bodyQ[6]).invert())); else if (this.at) { const k = this.at; this.jointPos(6, _v1); _v2.copy(this.sh.at).sub(_v1).applyQuaternion(_q1.copy(this.bodyQ[6]).invert()); this.shield.position.copy(this.held).lerp(_v2, k); this.shield.quaternion.copy(SHIELD).slerp(_q1.multiply(this.sh.q).multiply(TURNX), k); } else { this.shield.position.copy(this.held); this.shield.quaternion.copy(SHIELD); }
+    if (!sw) return;
+    const f = _v1.copy(this.restDir[10]).applyQuaternion(this.bodyQ[10]), c = st ? st.k > 0.3 && st.k < 0.85 ? 1 : 0.55 : 0; _v2.copy(f).multiplyScalar(0.55 + 0.4 * c); _v2.y += 0.75 * (1 - c); _v2.z -= 0.45; if (flat) { _v2.copy(f); _v2.y = 0.02; } _v2.normalize(); // the point leads; a fallen man's lies on the ground
+    this.tipD = (this.tipD || new THREE.Vector3(0, 1, 0)).lerp(_v2, Math.min(1, dt * 16)).normalize(); this.blade.quaternion.copy(this.bodyQ[10]).invert().multiply(_q1.setFromUnitVectors(_v2.set(0, 1, 0), this.tipD)); }
   settle(n, t) { const dt = Math.min(0.1, Math.max(0, t - (n.ht ?? -9))), on = n.house; if (n.ht === undefined || t - n.ht > 1) { n.hk = on ? 1 : 0; n.ho = on; } n.ht = t;
     if (on && n.ho !== on && n.hk <= 0) n.ho = on; const up = on && n.ho && on.sit === n.ho.sit && on.kneel === n.ho.kneel; if (up) n.ho = on; n.hk = Math.max(0, Math.min(1, n.hk + (up ? dt : -dt) * 1.1)); return n.hk > 0 ? n.ho : null; }
   // At home (rooms.js): home.sit = height of the seat in metres (0 = on the ground), home.kneel, home.act = what the hands do
@@ -521,7 +533,7 @@ class ThreeHuman {
   // Lays the movement over the walking and standing in MB, by degrees; a movement starts from wherever the one before has come to.
   bout(pose, t, dt, g1) {
     const st = pose && pose.strike, K = window.__bouts, guard = pose && (pose.combat === 1 || pose.combat === 'foe' && pose.state !== 'flee');
-    const k = !pose || pose.rider ? null : pose.fall ? pose.rise ? 'rise' : pose.fallDir < 0 ? 'fall' : 'sink' : st ? st.kind === 'spear' ? 'thrust' : st.kind === 'sling' || st.kind === 'pilum' ? 'throw' : ['cut', 'back', 'great'][st.n || 0] : guard ? 'ready' : null;
+    const k = !pose || pose.rider ? null : pose.fall ? pose.rise ? 'rise' : pose.fallDir < 0 ? 'fall' : 'sink' : st ? st.kind === 'spear' || st.kind === 'stab' ? 'thrust' : st.kind === 'sling' || st.kind === 'pilum' ? 'throw' : ['cut', 'back', 'great'][st.n || 0] : guard ? 'ready' : null;
     const F = this.bo ||= { k: null, w: 0, x: 1, down: 0, now: new Float32Array(44), was: new Float32Array(44) }; if (!this.isHero && F.of !== pose) { F.of = pose; F.w = k ? 1 : 0; F.x = 1; F.down = pose && pose.fall ? 1 : 0; F.k = k; } /* the figure has been given to someone else: he is where he is */ if (!k && F.w < 0.01) { F.w = F.down = 0; F.k = null; return F; }
     if (k && (k !== F.k || st && F.u > st.k + 0.3)) { F.was.set(F.now); F.x = F.k ? 0 : 1; F.k = k; } if (st) F.u = st.k;
     F.w = Math.max(0, Math.min(1, F.w + (k ? dt * 9 : -dt * 4))); F.x = Math.min(1, F.x + dt * (k === 'ready' ? 4 : 6));
@@ -546,13 +558,27 @@ class ThreeHuman {
       this.aim(8, aimDir(-0.3 + 0.2 * Math.cos(a) * (1 - hit), 0.9 * (1 - hit) + 0.1, -0.3 * Math.sin(a) * (1 - hit) - 0.9 * hit));
       this.aim(9, aimDir(-0.2, 0.7 * (1 - hit), -0.6 - 0.4 * hit)); this.aim(10, aimDir(0, 0.4 * (1 - hit), -1));
     }
-    if (pose.guard && !pose.fall) { // shield arm across the chest, a little forward
+    if (this.shield && pose.combat === 'foe' && !pose.fall && pose.state !== 'flee') this.shieldArm(pose);
+    else if (pose.guard && !pose.fall) { // shield arm across the chest, a little forward
       const g = pose.guard; this.aim(5, aimDir(0.35 - 0.25 * g, -0.6 + 0.6 * g, -0.4 - 0.4 * g)); this.aim(6, aimDir(-0.5 * g + 0.2 * (1 - g), 0.1 * g - 0.6 * (1 - g), -0.6)); this.aim(7, aimDir(-0.6 * g, 0.4 * g, -0.6));
     }
     if (pose.hurt && pose.hurt.a > 0.01) { const h = pose.hurt.a, sd = -(pose.hurt.side || 0); b[1].rotation.x -= 0.25 * h; b[1].rotation.z += 0.2 * h * sd; b[3].rotation.x -= 0.3 * h; b[4].rotation.z += 0.25 * h * sd; }
     this.updateBodyQuats && this.updateBodyQuats();
   }
   // a body on the ground lies along the slope: the ground is felt 0.7 m before and behind it, and 0.4 m to its sides
+  // The shield is carried by the arm and not by the recording: its middle, where it faces and how it leans are set here, and the arm
+  // reaches for the grip behind the boss. It covers him from the chin down (guard), swings open when his own blow goes past it (o),
+  // gives way under a blow (pose.block: { a: 1 fading, side }), is thrust out at the other man (pose.push) and flung wide when his guard is broken (stagger).
+  shieldArm(pose) {
+    const S = this.sh ||= { g: 0, o: 0, s: 0, at: new THREE.Vector3(), f: new THREE.Vector3(), q: new THREE.Quaternion() }, dt = this.dt || 0.03, to = (k, v, r) => { S[k] += (v - S[k]) * Math.min(1, dt * r); }, st = pose.strike && pose.strike.kind !== 'sling' ? pose.strike : null;
+    to('g', Math.min(1, pose.guard || 0), 14); to('s', pose.stagger > 0.25 ? 1 : 0, pose.stagger > 0.25 ? 16 : 5); { const h = st && st.hit || 0.42, cut = st && st.kind !== 'spear'; to('o', !st ? 0 : st.k < h * 0.5 ? 0.3 : st.k < h + (cut ? 0.42 : 0.2) ? cut ? 1.55 : 1.15 : 0.4, 14); }
+    const { g, o, s } = S, B = pose.block, a = B ? B.a : 0, sd = B ? B.side || 0 : 0, b = pose.push || 0, m = (x, y, k) => x + (y - x) * k;
+    S.at.set(m(m(m(0.13, 0.05, g), 0.25, o * 0.8), 0.5, s) - 0.05 * sd * a, m(m(m(1.1, 1.25, g), 1.14, o * 0.6), 1.02, s) - 0.05 * a + 0.03 * b, m(m(m(-0.35, -0.42, g), -0.27, o * 0.8), -0.1, s) + 0.13 * a - 0.14 * b);
+    this.jointPos(3, _v1); const R = this.chest ||= [0, 1, 2, 3].reduce((q, i) => q.add(this.restLocal[i]), new THREE.Vector3()); S.at.x += (_v1.x - R.x) * 0.9; S.at.y += (_v1.y - R.y) * 0.8; S.at.z += Math.min(0.05, _v1.z - R.z) - 0.05; // it goes where his chest goes
+    S.f.set(m(m(m(0.28, 0.06, g), 0.62, o), 1.3, s) - 0.35 * sd * a, m(0.02, 0.08, g) + 0.16 * a, -1).normalize();
+    _v1.copy(S.at).addScaledVector(S.f, -0.06); this.reach(5, 6, 7, _qS.copy(_v1), 1); this.aim(7, _qS.set(-0.75, 0.05, -0.55).normalize()); this.curl(0, 1.35);
+    const y = _qU.set(-S.f.y * S.f.x, 1 - S.f.y * S.f.y, -S.f.y * S.f.z).normalize(), z = _qS.copy(S.f).negate(), x = _v1.copy(y).cross(z); S.q.setFromRotationMatrix(_mS.makeBasis(x, y, z)); // its own axes: up, and -z where it faces
+    return S; }
   lie(x, y, z, heading, k, pose) {
     const H = typeof height === 'function' ? height : null; if (!H || !k) return; const s = Math.sin(heading), c = Math.cos(heading), at = (f, r) => { const g = H(x + s * f + c * r, z - c * f + s * r, y + 0.6); return Number.isFinite(g) ? Math.max(-0.6, Math.min(0.6, g - y)) : 0; };
     const S = pose.fall >= 1 && !pose.rise && pose.slope || [Math.atan2(at(0.7, 0) - at(-0.7, 0), 1.4), Math.atan2(at(0, 0.4) - at(0, -0.4), 0.8)]; pose.slope = S; this.root.rotation.x = S[0] * k; this.root.rotation.z = S[1] * k;

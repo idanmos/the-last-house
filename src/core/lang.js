@@ -20,7 +20,7 @@ window.__setLang = v => { try { localStorage.setItem('house.lang', v); } catch {
 window.__src = e => { if (!e) return ''; if (!en) return e.textContent; let s = '', n; const w = document.createTreeWalker(e, 4); while ((n = w.nextNode())) s += src.has(n) ? src.get(n)[0] : n.nodeValue; return s; };
 if (!en) return;
 const root = document.documentElement; root.lang = 'en'; root.dir = 'ltr';
-document.write('<script src="lang_en.js?v=151"><\/script>');
+document.write('<script src="lang_en.js?v=152"><\/script>');
 
 const HEB = /[\u05d0-\u05ea]/, isH = c => c !== undefined && c >= '\u0591' && c <= '\u05f4' && c !== '\u05be';
 const MONTHS = 'ניסן|אייר|סיוון|תמוז|אב|אלול|תשרי|מרחשוון|כסלו|טבת|שבט|אדר', VAL = { א: 1, ב: 2, ג: 3, ד: 4, ה: 5, ו: 6, ז: 7, ח: 8, ט: 9, י: 10, כ: 20, ל: 30, מ: 40, נ: 50, ס: 60, ע: 70, פ: 80 };

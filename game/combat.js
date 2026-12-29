@@ -16,7 +16,7 @@
   // the ambush ground: the narrow descent between Upper and Lower Beth Horon
   const SPOT = [31.88554, 35.11082], ROUTE = [31.88621, 35.10849]; // where the column stands, and where it flees
   const B = window.__battle = { on: false, won: false, foes: [], allies: [], token: null, tokenCd: 0, hp: 1, weapon: 'sword', stamina: 1, losses: 0, pressure: 0 };
-  const me = { swing: null, queue: 0, combo: 0, comboT: 0, parryT: -9, dodgeT: -9, inv: 0, hurt: null, fall: 0, down: 0, stop: 0 };
+  const me = { swing: null, queue: 0, combo: 0, comboT: 0, parryT: -9, hold: false, block: null, push: 0, inv: 0, hurt: null, fall: 0, down: 0, stop: 0 };
 
   // ---- the battle starts when Shimon comes down the ascent on the day, or from ?battle=1
   function near() {
@@ -45,6 +45,7 @@
       const s = seatAt(cx + ux * (row * 2.2 - 6) - uz * col * 1.6, cz + uz * (row * 2.2 - 6) + ux * col * 1.6, 1.4), n = s && place(s[0], s[1], A.bandits ? 'local' : 'soldier'); if (!n) continue; if (A.bandits) Object.assign(n, { group: 'bandit', kid: false, appearance: 3 * (i + 1) });
       Object.assign(n, { combat: 'foe', hp: i === boss ? 3 : 1, poise: i === boss ? 4 : 1, chief: i === boss, pilum: i % 4 === 1 && !A.bandits ? 1 : 0, state: 'hold', t: 0, ring: 4.7 + (i % 3) * 0.4, side: i % 2 ? 1 : -1, angle: Math.atan2(-ux, uz), fallDir: 1 });
       if (n.chief) n.title = A.bandits ? 'ראש השודדים' : 'קנטוריון';
+      n.blade = !n.pilum; // the sword is out; who has a javelin throws it first
       B.foes.push(n);
     }
     // rebels with slings on the slope above the road
@@ -57,7 +58,9 @@
       B.foes = []; B.allies = []; B.retry = performance.now() + 2000; return false;
     }
     Object.assign(B, { on: true, won: false, rout: false, token: null, losses: 0, falls: 0, hp: 1, stamina: 1, flee: [ux, uz], arena: A, start: performance.now() });
-    if (typeof toast === 'function') toast(phone ? 'קרב! מכה, הדיפה, החלפת נשק' : 'קרב! E מכה · Q הדיפה · X החלפת נשק');
+    const G = window.__gear, W = G.W, lent = {}; if (!W.shield) lent.shield = 'round'; if (W.melee === 'sica') lent.melee = 'gladius'; // nobody goes in with a dagger and no shield: his friends lend him theirs until it is over
+    G.lend(lent);
+    if (typeof toast === 'function') { toast(phone ? 'קרב! מכה, הדיפה, החלפת נשק' : 'קרב! E מכה · Q הדיפה · X החלפת נשק'); setTimeout(() => { if (B.on) toast(lent.shield ? 'חבריך נתנו לך מגן לקרב. החזיקו את ההדיפה כדי להישאר מאחוריו.' : 'החזיקו את ההדיפה כדי להישאר מאחורי המגן.'); }, 4500); }
     buttons(true); weaponMesh(); return true;
   }
   function drop(n) { const i = crowd.indexOf(n); if (i >= 0) crowd.splice(i, 1); }
@@ -70,12 +73,12 @@
   }
   let fallen = [];
   function end(won) {
-    const A = B.arena; B.on = false; B.won = won; B.arena = null; buttons(false); weaponMesh();
+    const A = B.arena; B.on = false; B.won = won; B.arena = null; buttons(false); weaponMesh(); window.__gear.lend(null);
     // the fallen of this fight stay on the ground; the living are gone, and so are the fallen of the fight before
     for (const n of fallen) drop(n); fallen = [];
     for (const n of B.foes.concat(B.allies)) if (n.fall) fallen.push(n); else drop(n);
-    B.foes = []; B.allies = []; flying.length = 0; if (stones) stones.count = shafts.count = 0;
-    Object.assign(me, { swing: null, queue: 0, fall: 0, down: 0, guard: 0, hurt: null }); p.strike = null; p.guard = 0; p.hurt = null;
+    B.foes = []; B.allies = []; flying.length = 0; if (stones) stones.count = shafts.count = 0; chips.length = 0;
+    Object.assign(me, { swing: null, queue: 0, fall: 0, down: 0, guard: 0, hurt: null, hold: false, block: null, push: 0, kb: null }); p.strike = null; p.guard = 0; p.hurt = p.block = null; p.push = 0;
     window.hudHP = 1;
     if (won && window.__prog) { __prog.add('fight', 12); }
     if (A && A.done) A.done(won);
@@ -87,8 +90,9 @@
   const act = B.pad = (code) => { const f = { KeyE: press, KeyQ: parry, KeyX: swap }[code]; if (f) f(); return !!f; }; // the gamepad comes here too (core/motion.js)
   addEventListener('keydown', (e) => {
     if (!B.on || e.repeat || (typeof panel !== 'undefined' && panel.open)) return;
-    if (act(e.code)) e.stopImmediatePropagation();
+    if (act(e.code)) { e.stopImmediatePropagation(); if (e.code === 'KeyQ') me.hold = true; }
   }, { capture: true });
+  const letGo = () => { me.hold = false; }; addEventListener('keyup', (e) => { if (e.code === 'KeyQ') letGo(); }, { capture: true }); addEventListener('blur', letGo);
   let ui = null;
   function buttons(on) {
     if (!ui) {
@@ -104,11 +108,11 @@
         #jhud.fight #jHand,#jhud.fight #jLamp,#jhud.fight #jCam,#jhud.fight #jMount,#jhud.fight #jSpur{visibility:hidden}`;
       document.head.append(st);
       const tap = (id, f) => $(id).addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); f(); });
-      tap('jStrike', press); tap('jParry', parry); tap('jWeapon', swap);
+      tap('jStrike', press); tap('jParry', () => { me.hold = true; parry(); }); tap('jWeapon', swap); for (const k of ['pointerup', 'pointercancel']) addEventListener(k, (e) => { if (e.target.closest && e.target.closest('#jParry') || k === 'pointercancel') letGo(); });
     }
     ui.hidden = !on; const hud = $('jhud'); if (hud) hud.classList.toggle('fight', on);
     if (on) seat();
-    if (on) { const G = window.__gear, other = B.weapon === 'sword' ? G.W.range : G.W.melee; G.medal(B.weapon === 'sword' ? G.W.melee : G.W.range, $('jStrike').querySelector('img')); G.medal(other, $('jWeapon').querySelector('img')); $('jWeapon').querySelector('span').textContent = G.ITEMS[other].name; }
+    if (on) { const G = window.__gear, W = G.now, other = B.weapon === 'sword' ? W.range : W.melee; G.medal(B.weapon === 'sword' ? W.melee : W.range, $('jStrike').querySelector('img')); G.medal(other, $('jWeapon').querySelector('img')); $('jWeapon').querySelector('span').textContent = G.ITEMS[other].name; }
   }
   // the fight medallions take the places of talk, focus and lamp, in whatever layout the HUD has now
   function seat() {
@@ -161,10 +165,15 @@
   }
   function damage(n, amount, fromAng, w) {
     // the scutum takes most of a blow that comes from in front of the legionary
-    const front = Math.cos(ang(fromAng - n.angle)) > 0.35 && !n.stagger && n.state !== 'lunge';
-    const d = amount * (front ? (w ? w.front : 0.39) : 1) * (n.stagger ? 2 : 1);
-    n.hp -= d * 0.55; n.poise -= amount * 0.5 * (w && w.poise || 1); n.hurt = { a: 1, side: Math.sin(ang(fromAng - n.angle)) > 0 ? 1 : -1 };
-    if (n.chief && n.poise <= 0 && !n.stagger) { n.stagger = 2.5; n.poise = 4; } // the centurion's guard breaks: a window to finish him
+    const front = Math.cos(ang(fromAng - n.angle)) > 0.35 && !(n.stagger > 0) && n.state !== 'lunge', side = Math.sin(ang(fromAng - n.angle)) > 0 ? 1 : -1, near = w && !w.speed;
+    const d = amount * (front ? (w ? w.front : 0.39) : 1) * (n.stagger > 0 ? 2 : 1);
+    n.hp -= d * 0.55; n.poise -= amount * 0.5 * (w && w.poise || 1); n.hurt = { a: front ? 0.35 : 1, side };
+    if (front) { // the shield takes it: it gives way, he is pushed back, and the blade springs off the board
+      n.block = { a: 1, side }; n.guard = 1; contact(n.x + Math.sin(fromAng) * 0.45, n.y + 1.2, n.z - Math.cos(fromAng) * 0.45);
+      if (near) { n.kb = { a: fromAng + Math.PI, left: 0.14, v: 1.2 + amount * 1.4 }; if (me.swing && !me.swing.w.kind) me.swing.off = 1; }
+      if (near && n.state === 'ring' && !B.token && !window.__easy && n.poise > 0 && Math.random() < 0.35) { B.token = n; n.state = 'warn'; n.t = warnT(n) * 0.4; } // and he answers from behind it
+    }
+    if (n.poise <= 0 && !(n.stagger > 0)) { n.stagger = n.chief ? 2.5 : 1.1; n.poise = n.chief ? 4 : 1; if (B.token === n) { n.state = 'rest'; n.t = 0; n.warn = 0; } } // blow after blow and his guard breaks: a window to finish him
     me.stop = n.hp <= 0 ? 0.079 : 0.044; // hit-stop
     if (front) shieldThud(); else fleshHit();
     if (n.hp <= 0) kill(n);
@@ -178,6 +187,12 @@
     if (me.fall) return;
     me.parryT = performance.now() / 1000; me.guard = 1;
   }
+  // a blow taken on his own shield: it gives way under it and he goes back half a step
+  function takeOn(fromAng, hard) { me.block = { a: 1, side: Math.sin(ang(fromAng - (p.heading ?? yaw))) > 0 ? 1 : -1 }; me.kb = { a: fromAng + Math.PI, left: 0.12, v: hard }; contact(p.x + Math.sin(fromAng) * 0.45, p.y + 1.2, p.z - Math.cos(fromAng) * 0.45); shieldThud(); }
+  // chips of wood and leather fly where a blade meets a board
+  const chips = [];
+  function contact(x, y, z) { for (let i = 0; i < 7 && chips.length < 28; i++) { const a = Math.random() * 6.28, v = 0.6 + Math.random() * 1.6; chips.push({ x, y: y + Math.random() * 0.2, z, vx: Math.cos(a) * v, vz: Math.sin(a) * v, vy: 0.8 + Math.random() * 1.6, t: 0.45 + Math.random() * 0.25 }); } }
+  function pushed(o, dt) { const k = o.kb; if (!k) return; const s = Math.min(k.left, dt) * k.v, x = o.x + Math.sin(k.a) * s, z = o.z - Math.cos(k.a) * s, y = height(x, z, o.y); if (valid(x, z, y, 0.4) && Math.abs(y - o.y) < 0.5) { o.x = x; o.z = z; o.y = y; } if ((k.left -= dt) <= 0) o.kb = null; }
 
   // ---- sling stones and pila on a true arc: the time to arrive is distance / speed, and the upward speed follows from it
   let stones = null; const flying = [];
@@ -204,6 +219,7 @@
       if (s.arrow) { arrow(s); continue; }
       if (k < 64) { M.makeTranslation(s.x, s.y, s.z); if (s.pilum) M.scale(new THREE.Vector3(0.5, 0.5, 12)); stones.setMatrixAt(k++, M); }
     }
+    for (let i = chips.length - 1; i >= 0; i--) { const c = chips[i]; if ((c.t -= dt) <= 0) { chips.splice(i, 1); continue; } c.vy -= 9.8 * dt; c.x += c.vx * dt; c.y += c.vy * dt; c.z += c.vz * dt; if (k < 64) { M.makeScale(0.35, 0.12, 0.5); M.setPosition(c.x, c.y, c.z); stones.setMatrixAt(k++, M); } }
     stones.count = k; stones.instanceMatrix.needsUpdate = true; shafts.count = shaftN; shafts.instanceMatrix.needsUpdate = true;
   }
 
@@ -217,8 +233,8 @@
     const now = performance.now() / 1000;
     // the shield: raised in time it turns a blow (a perfect parry in the last 0.35 s gives strength back and staggers the foe)
     const easy = window.__easy, facing = Math.cos(ang(fromAng - (p.heading ?? yaw))) > (easy ? -0.3 : 0.2);
-    if (facing && now - me.parryT < (easy ? 0.6 : 0.35)) { B.stamina = Math.min(1, B.stamina + 0.3); shieldThud(); if (!missile && B.token) { B.token.stagger = 1.2; B.token.state = 'rest'; B.token.t = 0; } return 'perfect'; }
-    if (facing && now - me.parryT < (easy ? 1.4 : 0.9) * ((window.__gear.ITEMS[window.__gear.W.shield] || {}).block || 0.9)) { B.stamina = Math.max(0, B.stamina - 0.15); shieldThud(); return 'blocked'; }
+    if (facing && now - me.parryT < (easy ? 0.6 : 0.35)) { B.stamina = Math.min(1, B.stamina + 0.3); takeOn(fromAng, 0.4); if (!missile && B.token) { me.push = 1; B.token.kb = { a: fromAng, left: 0.16, v: 2.6 }; B.token.stagger = 1.2; B.token.state = 'rest'; B.token.t = 0; } return 'perfect'; }
+    if (facing && (me.hold && B.stamina > 0.15 || now - me.parryT < (easy ? 1.4 : 0.9) * ((window.__gear.ITEMS[window.__gear.now.shield] || {}).block || 0.9))) { B.stamina = Math.max(0, B.stamina - 0.15); takeOn(fromAng, 2.2); return 'blocked'; }
     B.hp -= amount * (easy ? 0.45 : 1) * (window.__prog ? __prog.k.hurt : 1); me.hurt = { a: 1, side: Math.sin(ang(fromAng - (p.heading ?? yaw))) > 0 ? 1 : -1 }; me.inv = 0.4; fleshHit();
     const h = $('jHurt'); if (h) { h.style.opacity = 1; setTimeout(() => { h.style.opacity = 0; }, 260); }
     if (B.hp <= 0) { me.fall = 0.001; me.down = 3; p.rise = 0; p.fallDir = 1; if (typeof toast === 'function') toast('נפצעת. עוד רגע תקום.'); }
@@ -233,7 +249,7 @@
     // morale (The Free Game): a third of the column fallen and the rest break
     if (!B.rout && total && B.losses / total >= 0.35) { B.rout = true; for (const n of alive) n.state = 'flee'; if (typeof toast === 'function') toast('הרומאים נשברים! הם משליכים את המשא ונמלטים.'); }
     for (const n of B.foes) {
-      n.hurt && (n.hurt.a = Math.max(0, n.hurt.a - dt * 13 * n.hurt.a - dt));
+      n.hurt && (n.hurt.a = Math.max(0, n.hurt.a - dt * 13 * n.hurt.a - dt)); if (n.block && (n.block.a -= dt * (6 * n.block.a + 1)) <= 0) n.block = null; pushed(n, dt); if (n.push) n.push = Math.max(0, n.push - dt * 3.5);
       if (n.fall) { n.fall = Math.min(1, n.fall + dt / (n.fallDir < 0 ? 1 : 1.7)); n.gait = 0; n.strike = null; continue; }
       if (n.stagger > 0) { n.stagger -= dt; n.strike = null; n.guard = 0; n.gait = 0; continue; }
       const dx = p.x - n.x, dz = p.z - n.z, d = Math.hypot(dx, dz) || 0.01, toMe = Math.atan2(dx, -dz);
@@ -241,7 +257,7 @@
       if (n.state === 'flee') { vx = B.flee[0]; vz = B.flee[1]; speed = 3.6; n.guard = 0; n.strike = null; if (n.t > 22) { n.fall = 0; n.combat = 'gone'; } }
       else if (n.state === 'hold') { n.guard = 1; if (d < 60) n.state = 'ring'; }
       else if (n.state === 'ring') {
-        n.guard = B.pressure > 0.5 ? 1 : 0.6; // under the stones they close up behind their shields
+        n.guard = B.pressure > 0.5 || d < 3.4 && (me.swing && me.swing.k < 0.55 || n.block) ? 1 : 0.6; // under the stones they close up behind their shields, and the man before a raised blade covers himself
         const want = n.ring + (B.pressure > 0.5 ? 0.8 : 0);
         const radial = (d - want) * 1.4, sx = -dz / d * n.side, sz = dx / d * n.side;
         vx = dx / d * radial + sx * 0.7; vz = dz / d * radial + sz * 0.7;
@@ -254,15 +270,15 @@
         if (d > 2.2) { vx = dx / d; vz = dz / d; speed = 2.2; }
         if (n.t > warnT(n)) { n.state = 'lunge'; n.t = 0; n.warn = 0; }
       } else if (n.state === 'lunge') { // 0.39 s: the step in and the thrust
-        n.strike = { k: 0.4 + n.t / 0.39 * 0.6, kind: 'spear', hit: 0.66 }; vx = dx / d; vz = dz / d; speed = d > 1.2 ? 6.5 : 0;
-        if (!n.struck && n.t > 0.2) { n.struck = true; if (d < 1.9) hurtMe(n.chief ? 0.2 : 0.12, toMe + Math.PI, false); }
-        if (n.t > 0.39) { n.state = 'rest'; n.t = 0; n.struck = false; n.strike = null; }
+        n.strike = { k: 0.4 + (n.off ? 0.31 - (n.t - 0.2) * 0.9 : n.t / 0.39 * 0.6), kind: 'spear', hit: 0.66 }; vx = dx / d; vz = dz / d; speed = d > 1.2 ? 6.5 : 0;
+        if (!n.struck && n.t > 0.2) { n.struck = true; if (d < 1.9) n.off = hurtMe(n.chief ? 0.2 : 0.12, toMe + Math.PI, false) === 'blocked'; } // off his shield the blade springs back
+        if (n.t > 0.39) { n.state = 'rest'; n.t = 0; n.struck = n.off = false; n.strike = null; }
       } else if (n.state === 'rest') { // 1.8 s back out to the ring before anyone else may come
         vx = -dx / d; vz = -dz / d; speed = d < n.ring ? 1.8 : 0; n.guard = 0.8;
         if (n.t > (n.chief && n.hp < 1.5 ? 1.2 : 1.8)) { n.state = 'ring'; n.t = 0; if (B.token === n) { B.token = null; B.tokenCd = 0.35; } }
       } else if (n.state === 'throw') {
         n.strike = { k: Math.min(1, n.t / 0.9), kind: 'pilum', hit: 0.66 };
-        if (n.t > 0.6 && !n.thrown) { n.thrown = true; throwStone(n.x, n.y + 1.8, n.z, { x: p.x, z: p.z, y: p.y, vx: p.vx || 0, vz: p.vz || 0 }, 18, 'foe', true); }
+        if (n.t > 0.6 && !n.thrown) { n.thrown = true; n.blade = true; throwStone(n.x, n.y + 1.8, n.z, { x: p.x, z: p.z, y: p.y, vx: p.vx || 0, vz: p.vz || 0 }, 18, 'foe', true); }
         if (n.t > 1) { n.state = 'ring'; n.t = 0; n.strike = null; }
       }
       const L = Math.hypot(vx, vz);
@@ -301,7 +317,8 @@
       s.connect(bp).connect(g).connect(ac.destination); s.start();
     } catch (e) { /* no sound */ }
   }
-  const shieldThud = () => noise(0.18, 180, 1.2, 0.5), fleshHit = () => noise(0.12, 900, 0.8, 0.35);
+  const shieldThud = () => { noise(0.18, 180, 1.2, 0.45); noise(0.05, 700, 1.5, 0.22); noise(0.16, 2900 + Math.random() * 500, 14, 0.12); }, // the board, the crack of the wood and the ring of the iron
+     fleshHit = () => noise(0.12, 900, 0.8, 0.35);
 
   // ---- every frame
   let last = performance.now();
@@ -311,7 +328,7 @@
     if (!B.on) { if (due() && near() < 140 && !p.riding && !(B.retry > now)) start(); return; }
     if (near() > (B.arena.free ? 120 : 320)) { end(false); return; } // walked away: the column marches on
     let dt = rdt; if (me.stop > 0) { me.stop -= rdt; dt = rdt * 0.19; } // hit-stop
-    B.stamina = Math.min(1, B.stamina + dt * 0.12 * (1 + (window.__prog ? __prog.k.stamina : 0)));
+    B.stamina = Math.min(1, B.stamina + dt * (me.hold ? 0.03 : 0.12) * (1 + (window.__prog ? __prog.k.stamina : 0)));
     // the player's swing
     if (me.face) { const e = ang(me.face.a - (p.heading ?? yaw)); p.heading = ang((p.heading ?? yaw) + e * Math.min(1, dt / Math.max(dt, me.face.left))); if ((me.face.left -= dt) <= 0) me.face = null; } // he turns to him in a quarter of a second, before the blow lands
     if (me.swing) {
@@ -321,8 +338,11 @@
       if (before < 0.42 && s.k >= 0.42) strikeLands();
       if (s.k >= 1) { me.swing = null; me.combo = (me.combo + 1) % 3; me.comboT = now / 1000; if (me.queue) { me.queue = 0; swing(); } }
     }
-    p.strike = me.swing ? { k: me.swing.k, kind: me.swing.kind, n: me.swing.n } : null;
-    me.guard = Math.max(0, (me.guard || 0) - dt * 1.6 / ((window.__gear.ITEMS[window.__gear.W.shield] || {}).block || 1)); p.guard = me.guard;
+    // a blade that met a shield springs back a little way and is drawn in; the next blow comes no sooner for it
+    { const s = me.swing; p.strike = !s || s.off && s.k > 0.66 ? null : { k: s.off ? 0.42 - 0.2 * Math.sin((s.k - 0.42) / 0.24 * Math.PI / 2) : s.k, kind: s.kind, n: s.n }; }
+    me.guard = Math.max(0, (me.guard || 0) - dt * 1.6 / ((window.__gear.ITEMS[window.__gear.now.shield] || {}).block || 1)); if (me.hold && !me.fall) me.guard = Math.max(me.guard, 0.9); p.guard = me.guard;
+    if (me.block && (me.block.a -= dt * (6 * me.block.a + 1)) <= 0) me.block = null; p.block = me.block; me.push = Math.max(0, me.push - dt * 3.5); p.push = me.push;
+    if (me.kb) { p.kb = me.kb; pushed(p, dt); me.kb = p.kb; p.kb = null; }
     me.inv = Math.max(0, me.inv - dt);
     if (me.hurt) { me.hurt.a = Math.max(0, me.hurt.a - dt * 13 * me.hurt.a - dt); p.hurt = me.hurt; }
     if (me.fall) {
