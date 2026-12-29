@@ -83,11 +83,11 @@
   }
 
   // ---- input: E strike, Q parry (with the shield), X the other weapon; on the phone, buttons
+  const swap = () => { B.weapon = B.weapon === 'sword' ? 'sling' : 'sword'; weaponMesh(); buttons(true); };
+  const act = B.pad = (code) => { const f = { KeyE: press, KeyQ: parry, KeyX: swap }[code]; if (f) f(); return !!f; }; // the gamepad comes here too (core/motion.js)
   addEventListener('keydown', (e) => {
     if (!B.on || e.repeat || (typeof panel !== 'undefined' && panel.open)) return;
-    if (e.code === 'KeyE') { e.stopImmediatePropagation(); press(); }
-    else if (e.code === 'KeyQ') { e.stopImmediatePropagation(); parry(); }
-    else if (e.code === 'KeyX') { e.stopImmediatePropagation(); B.weapon = B.weapon === 'sword' ? 'sling' : 'sword'; weaponMesh(); buttons(true); }
+    if (act(e.code)) e.stopImmediatePropagation();
   }, { capture: true });
   let ui = null;
   function buttons(on) {
@@ -104,7 +104,7 @@
         #jhud.fight #jHand,#jhud.fight #jLamp,#jhud.fight #jCam,#jhud.fight #jMount,#jhud.fight #jSpur{visibility:hidden}`;
       document.head.append(st);
       const tap = (id, f) => $(id).addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); f(); });
-      tap('jStrike', press); tap('jParry', parry); tap('jWeapon', () => { B.weapon = B.weapon === 'sword' ? 'sling' : 'sword'; weaponMesh(); buttons(true); });
+      tap('jStrike', press); tap('jParry', parry); tap('jWeapon', swap);
     }
     ui.hidden = !on; const hud = $('jhud'); if (hud) hud.classList.toggle('fight', on);
     if (on) seat();

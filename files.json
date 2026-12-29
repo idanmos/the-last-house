@@ -44,6 +44,8 @@
   "bird.js": "game/bird.js",
   "flight.js": "game/flight.js",
   "mounts.js": "game/mounts.js",
+  "remote.js": "ui/remote.js",
+  "pad.js": "ui/pad.js",
   "wheel.js": "ui/wheel.js",
   "npc.js": "life/npc.js"
  }

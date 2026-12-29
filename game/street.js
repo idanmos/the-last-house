@@ -8925,6 +8925,7 @@ function rideFromGate(auto=false){
 function readPad(){
  let gp;
  try{gp=Array.from(navigator.getGamepads?.()||[]).find(g=>g&&g.mapping==='standard')}catch{}
+ gp||=window.__remote?.(); // the phone as a remote control (ui/remote.js)
  let dz=a=>abs(a||0)<.16?0:Math.sign(a)*(abs(a)-.16)/.84;
  pad.x=dz(gp?.axes[0]);pad.y=-dz(gp?.axes[1]);pad.lookX=dz(gp?.axes[2]);pad.lookY=dz(gp?.axes[3]);pad.dash=!!gp?.buttons[7]?.pressed;
  if(!gp){pad.buttons=[];return}
@@ -8936,6 +8937,7 @@ function readPad(){
  }else if(wheel&&press(0))window.__mounts.pick();
  else if(wheel&&(press(1)||press(3)))window.__mounts.shut();
  else if(press(9))openPanel('options');
+ else if(window.__battle?.on&&(press(0)||press(1)||press(3)))__battle.pad(press(0)?'KeyE':press(1)?'KeyQ':'KeyX');
  else if(press(8))openPanel('chart');
  else if(press(0))interact();
  else if(press(3))window.__mounts.key(true);
