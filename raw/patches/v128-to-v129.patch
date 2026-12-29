@@ -1,0 +1,533 @@
+diff -ruN v128src/src/city/artisan-lane.js v122/src/city/artisan-lane.js
+--- v128src/src/city/artisan-lane.js	2026-12-26 06:36:56.000000000 +0000
++++ v122/src/city/artisan-lane.js	2026-12-26 10:05:56.682982004 +0000
+@@ -116,12 +116,16 @@
+     bread(x+(k-.5)*.536+range(-.012,.012),y+.049*j,-162.587+i*.425,.204);
+   const u=X+3.13,v=-158.142;
+   y=trestle(u,v,1.36,1.688,.68);
+-  // A rotary hand mill with eye, tapered running stone, and wooden handle.
+-  pillar(u,y,v-.24,.459,.142,.464,0x796854,8,18);
+-  wareWheel(u,y+.143,v-.24,.442,[[0,.998,stone],[.276,.996,0x847567],
+-    [.465,.92,0x927e69],[.43,.673,0x998875],[.176,.221,0x8b7963],[.01,.207,0x4a4135]],18,0,8,4);
+-  pillar(u-.278,y+.271,v-.129,.043,.304,.039,pine,5,8);
+-  pillar(u-.278,y+.551,v-.129,.049,.055,.047,cedar,5,8);
++  // A lever mill of basalt (the Olynthus mill): the upper stone has a hopper with a slit, and a long pole
++  // on a peg swings it from side to side. The round hand mill came with the legions (Frankel 2003).
++  const m=v-.24,basalt=0x57514a,dark=0x3f3a35;
++  box(u,y,m,.62,.12,.56,dark,8);
++  for(let i=0;i<7;i++)box(u-.27+i*.09,y+.12,m,.03,.008,.54,basalt,8);
++  for(let s of [-1,1]){box(u+s*.15,y+.128,m,.16,.17,.42,basalt,8);box(u,y+.128,m+s*.165,.14,.17,.09,basalt,8)}
++  box(u,y+.128,m,.14,.1,.24,0xd9b877,8);
++  pillar(u+.04,y,m-.52,.034,.42,.03,pine,5,7);
++  beam([u+.04,y+.33,m-.58],[u-.05,y+.33,m+.62],.031,cedar,5,7,.024);
++  for(let s of [-1,1])beam([u-.2,y+.3,m+s*.13],[u+.2,y+.3,m+s*.13],.012,hemp,27,5);
+   bowl(u-.302,y,v+.518,.245,earth);
+   pillar(u-.302,y+.122,v+.518,.206,.032,.172,0xedce96,8,13)
+  }
+diff -ruN v128src/src/city/rooms.js v122/src/city/rooms.js
+--- v128src/src/city/rooms.js	2026-12-26 09:54:42.000000000 +0000
++++ v122/src/city/rooms.js	2026-12-26 10:05:27.965389800 +0000
+@@ -354,9 +354,9 @@
+ function chat(n) {
+   const T = TALK[n.line], S = H.data, used = n.used || (n.used = new Set()); clearInput(); p.pace = 0; speaking = n; cineOn(n);
+   const root = (text) => { const o = T.q.map(([q, a], i) => [q, () => { if (!used.has(i)) { used.add(i); window.__prog?.add('speech', 2); window.__prog?.rep(T.rep || 'people', 1); } root(a); }]);
+-    if (T.help && !n.helped) o.push([T.help[0], () => { n.helped = true; endChat(); work(n, T); }]); if (T.sell) o.push(['לקנות תאנים · פרוטה', () => { if (trip.state.coins < 1) return root('אין לך אפילו פרוטה. עזור למישהו ברחוב, ותחזור.'); trip.state.coins--; saveBag(); window.hudHP = 1; root('לבריאות. התאנים משיבות את הנפש, כך אומרים.'); }]);
++    if (T.help && !n.helped) o.push([T.help[0], () => { n.helped = true; endChat(); work(n, T); }]); if (T.sell) o.push(['לקנות חמש תאנים · איסר', () => { if (trip.state.coins < 1) return root('אין לך אפילו איסר. עזור למישהו ברחוב, ותחזור.'); trip.state.coins--; saveBag(); window.hudHP = 1; root('לבריאות. התאנים משיבות את הנפש, כך אומרים.'); }]);
+     if (T.sell && window.__gear) o.push(['להראות לי נשק ובגדים', () => { window.__gear.page(true); }]);
+-    if (T.sell && window.__prog) for (const [g, name, use, price] of __prog.shop()) o.push([name + ' · ' + price + ' פרוטות', () => { if (trip.state.coins < price) return root('זה עולה ' + price + ' פרוטות. אין לך מספיק.'); __prog.pay(-price); __prog.give(g); root('בחירה טובה. ' + use + '.'); }]);
++    if (T.sell && window.__prog) for (const [g, name, use, price] of __prog.shop()) o.push([name + ' · ' + price + ' איסרים', () => { if (trip.state.coins < price) return root('זה עולה ' + price + ' איסרים. אין לך מספיק.'); __prog.pay(-price); __prog.give(g); root('בחירה טובה. ' + use + '.'); }]);
+     if (S.kind === 'farm' && n.line === 18 || S.kind === 'weaver' && n.line === 1) o.push(['אפשר לנוח כאן?', () => { endChat(); sleep(); }]); speak(n, text, o); };
+   const night = typeof times !== 'undefined' && hour * 60 > times.set; root(typeof sabbathNow === 'function' && sabbathNow() && !n.kid ? 'שבת שלום. היום אין מלאכה בבית הזה. שב איתנו.' : night && !n.kid ? 'ערב טוב. מאוחר, אבל הנר עוד דולק. היכנס.' : T.hi);
+ }
+diff -ruN v128src/src/content/codex-texts.js v122/src/content/codex-texts.js
+--- v128src/src/content/codex-texts.js	2026-12-26 06:36:56.000000000 +0000
++++ v122/src/content/codex-texts.js	2026-12-26 10:05:56.683747491 +0000
+@@ -33,7 +33,10 @@
+     {era:'כלכלה ומטבע',title:'מחצית השקל והשולחניים',text:'כל יהודי בוגר בארץ ובתפוצות העלה מדי שנה מחצית השקל לתרומת הלשכה במקדש. בסטיו המלכותי וליד קשת רובינסון ישבו חלפנים ("שולחניים") שהמירו מטבעות רומיים לשקל כסף צורי טהור.'},
+     {era:'טהרה וארכיאולוגיה',title:'כלי אבן גיר ומקוואות טהרה',text:'בבתי ירושלים נמצאו אלפי כלי אבן גיר חרוטים ("קלל", ספלים וקערות) ומאות מקוואות מדורגים. לפי ההלכה כלי אבן אינם מקבלים טומאה — עדות מוחשית לאורח החיים בעיר המקדש.'},
+     {era:'חברה ושפה',title:'עברית, ארמית ויוונית ברחוב אחד',text:'ברחובות ירושלים של שנת 66 נשמעו שלוש שפות במקביל: ארמית בשוק ובחיי היומיום, עברית בתפילה, במשפט ובמטבעות המרד, ויוונית בפי עולי רגל מאלכסנדריה, אנטיוכיה ורומא.'},
+-    {era:'זרמים ומחלוקות',title:'פרושים, צדוקים, איסיים וקנאים',text:'ירושלים של ערב המרד תססה בוויכוחים רוחניים ופוליטיים: הפרושים הובילו את ההלכה העממית, הצדוקים היו מזוהים עם משפחות הכהונה האמידות, והקנאים קראו למרד חמוש בשלטון הרומי.'}
++    {era:'זרמים ומחלוקות',title:'פרושים, צדוקים, איסיים וקנאים',text:'ירושלים של ערב המרד תססה בוויכוחים רוחניים ופוליטיים: הפרושים הובילו את ההלכה העממית, הצדוקים היו מזוהים עם משפחות הכהונה האמידות, והקנאים קראו למרד חמוש בשלטון הרומי.'},
++    {era:'כלכלה ומטבע',title:'כמה עלה לחם',text:'פועל השתכר דינר ליום, שהם 24 איסרים. כיכר לחם עלתה פונדיון, שני איסרים (משנה, פאה ח׳ ז׳). כבש לקורבן עם נסכיו עלה סלע, ארבעה דינרים (מנחות י״ג ח׳). זוג תורים הגיע פעם לדינר זהב, עד שרבן שמעון בן גמליאל הוריד את המחיר ביום אחד לרבע דינר (כריתות א׳ ז׳). שאר המחירים במשחק הם השערה.'},
++    {era:'חוקי העיר',title:'מה לא עשו בירושלים',text:'לפי מסורת התלמוד לא גידלו בעיר תרנגולות, לא הניחו בה אשפות ולא הפעילו בה כבשנים, כדי לשמור על הקודשים ועל הטהרה, ושהעשן לא ישחיר את הבתים (בבא קמא פ״ב ע״ב). ובכל זאת נמצאו באשפה של העיר גם עצמות תרנגולת. קברים ובורסקאות הורחקו חמישים אמה מן העיר (בבא בתרא ב׳ ט׳).'},
++    {era:'מלאכות הבית',title:'ריחיים, נול וזכוכית',text:'בבתים טחנו באבן שחיקה, או בריחיים שמוט ארוך מזיז מצד לצד. הריחיים העגולות באו עם הלגיונות, והעדות הראשונה להן בארץ היא במצדה. שם נמצאו גם כ־110 משקולות נול ו־384 משקולות פלך. ברובע היהודי נמצאה פסולת של בית מלאכה לזכוכית, שבו ניפחו כלים ויצקו אותם בתבנית זה לצד זה.'}
+   ],
+   regions:[
+     {site:2,era:'הר המוריה',title:'הר הבית והמקדש המאוחד (66 לספירה)',text:'לב העיר והעולם היהודי: הרחבה ההרודיאנית, הסורג, עזרת הנשים, שער ניקנור, המזבח וההיכל.'},
+diff -ruN v128src/src/content/english.json v122/src/content/english.json
+--- v128src/src/content/english.json	2026-12-26 09:43:34.000000000 +0000
++++ v122/src/content/english.json	2026-12-26 10:05:56.688585893 +0000
+@@ -1024,7 +1024,7 @@
+  "ירושלים": "Jerusalem",
+  "אתם כאן": "You are here",
+  "ירושלים · 66 לספירה": "Jerusalem · 66 CE",
+- "פרוטות": "prutot",
++ "איסרים": "issars",
+  "דרבן": "Spur",
+  "ירידה מהסוס": "Dismount",
+  "סוס": "Horse",
+@@ -1084,7 +1084,7 @@
+  "שריקה": "Whistle",
+  "קורא לסוס": "Calls the horse",
+  "ארנק": "Purse",
+- "הפרוטות והסחורה": "Coins and goods",
++ "המטבעות והסחורה": "Coins and goods",
+  "גרור כדי לבחור · שחרר כדי להשתמש": "Drag to choose · release to use",
+  "המשך": "Continue",
+  "משימות": "Quests",
+@@ -1327,7 +1327,7 @@
+  "אין חומר. העגלות מבורות החומר בגיא בן הינום עוד לא הגיעו.": "No clay. The carts from the clay pits in the Hinnom Valley have not arrived yet.",
+  "המדפים מלאים כדים. בית הבד עוד לא ביקש, אז אני מוכר בזול.": "The shelves are full of jars. The oil press has not asked yet, so I sell cheap.",
+  "בית הבד מחכה לכדים לשמן, אז אני ליד האובניים מהבוקר. כד אחד ב־": "The oil press is waiting for jars, so I have been at the wheel since morning. One jar for",
+- "פרוטות.": "prutot.",
++ "איסרים.": "issars.",
+  "ערב שבת, לחם כפול. עד השקיעה התנור לא נח.": "Sabbath eve, double bread. The oven does not rest until sunset.",
+  "הקמח נגמר. הטוחנים מחכים ל": "The flour has run out. The millers are waiting for",
+  "שעורה החדשה": "the new barley",
+@@ -1337,14 +1337,14 @@
+  ". הלחם עוד חם.": ". The bread is still warm.",
+  "נגמר הצמר. הרועים מחכים לגזיזה.": "The wool has run out. The shepherds are waiting for the shearing.",
+  "רצועה ארוגה ב־": "A woven strap for",
+- "פרוטות. את הצמר צובעים לנו בשורש הפואה.": "prutot. Our wool is dyed with madder root.",
++ "איסרים. את הצמר צובעים לנו בשורש הפואה.": "issars. Our wool is dyed with madder root.",
+  "הדרכים סגורות מאז שקסטיוס עלה על העיר. מה שיש במחסן, זה מה שיש. שמן ב־": "The roads have been closed since Cestius marched on the city. What is in the store is all there is. Oil at",
+- "פרוטות לכד.": "prutot a jar.",
++ "איסרים לכד.": "issars a jar.",
+  "עונת המסיק. בכל הכפרים מוציאים שמן, וכד עולה רק": "Olive harvest. Every village is pressing oil, and a jar costs only",
+  "העיר מלאה עולי רגל. כבש לקורבן עולה עכשיו": "The city is full of pilgrims. A lamb for sacrifice now costs",
+- "פרוטות, וזוג תורים": "prutot, and a pair of doves",
++ "איסרים, וזוג תורים": "issars, and a pair of doves",
+  "שמן ב־": "Oil at",
+- "פרוטות לכד, לחם ב־": "prutot a jar, bread at",
++ "איסרים לכד, לחם ב־": "issars a jar, bread at",
+  "השמן יקר השנה.": "Oil is dear this year.",
+  "המחירים הוגנים.": "The prices are fair.",
+  "שמעת? הרומאים על הר הצופים. הלחם כבר עולה": "Have you heard? The Romans are on Mount Scopus. Bread already costs",
+@@ -1354,7 +1354,7 @@
+  "הביאו את העומר למקדש. עכשיו מותר לאכול מהשעורה החדשה.": "The omer was brought to the Temple. Now we may eat the new barley.",
+  "קציר החיטים. עוד מעט שבועות, והכפרים יעלו עם הביכורים.": "Wheat harvest. Soon it is Shavuot, and the villages will come up with the first fruits.",
+  "עלינו מהגליל לחג. את הכבש קנינו ב־": "We came up from Galilee for the feast. We bought the lamb for",
+- "פרוטות, יקר מאוד.": "prutot, very dear.",
++ "איסרים, יקר מאוד.": "issars, very dear.",
+  "חווה": "Farmstead",
+  "כפר קטן": "Hamlet",
+  "אדומים": "Idumeans",
+@@ -1786,7 +1786,7 @@
+  "אומרים שהמוכסים לא יעלו השנה לכפר. נראה מי יבוא במקומם.": "They say the tax collectors will not come to the village this year. We shall see who comes instead.",
+  "שמור על הדרך. ליד המעלה ראו אנשים עם פגיונות.": "Take care on the road. Men with daggers were seen near the ascent.",
+  "צדקה, אדוני. אין לי שדה ואין לי מי שיעזור לי.": "Charity, sir. I have no field and no one to help me.",
+- "ברוך אתה. גם פרוטה אחת תביא לחם הערב.": "Bless you. Even one prutah will bring bread tonight.",
++ "ברוך אתה. גם איסר אחד יביא לחם הערב.": "Bless you. Even one issar will bring bread tonight.",
+  "שלום. אנחנו מבני שומרון, ואנחנו עולים להר גריזים, לא לירושלים.": "Peace. We are people of Samaria, and we go up to Mount Gerizim, not to Jerusalem.",
+  "שלום. היהודים העוברים כאן לא תמיד אוהבים אותנו. אבל הדרך פתוחה לכולם.": "Peace. The Jews who pass here do not always like us. But the road is open to all.",
+  "שלום. אנחנו אדומים, ומימי הורקנוס אנחנו נימולים ועולים לירושלים כמוכם.": "Peace. We are Idumeans, and since the days of Hyrcanus we are circumcised and go up to Jerusalem like you.",
+@@ -1864,7 +1864,7 @@
+  "אל התצפית": "To the lookout",
+  "אלעזר קיבל את האיגרת. חותם הזית נשאר בתרמילכם, מזכרת מהמסע מירושלים אל ההר.": "Eleazar received the letter. The olive seal stays in your bag, a keepsake of the journey from Jerusalem to the Mount.",
+  "חזרה אל הרחוב": "Back to the street",
+- "הכד הזה נועד למרים. תוכל לקחת אותו אליה? הנה שתי פרוטות עבור כיכר אצל יואל, מולי. אחר כך תצטרך רצועה כדי להוריד את הכד למים.": "This jar is meant for Miriam. Can you take it to her? Here are two prutot for a loaf from Joel, across from me. After that you will need a strap to lower the jar to the water.",
++ "הכד הזה נועד למרים. תוכל לקחת אותו אליה? הנה שני איסרים עבור כיכר אצל יואל, מולי. אחר כך תצטרך רצועה כדי להוריד את הכד למים.": "This jar is meant for Miriam. Can you take it to her? Here are two issars for a loaf from Joel, across from me. After that you will need a strap to lower the jar to the water.",
+  "כיכר אחת בשביל מרים? היא יצאה מהתנור ממש עכשיו. אפשר לשלם, ואפשר לעזור לי להכין את הכיכר הבאה.": "One loaf for Miriam? It came out of the oven just now. You can pay, or help me make the next loaf.",
+  "אם תגיד לי מה מותח את חוטי השתי בנול שמאחוריי, אתן לך רצועה בשביל הכד.": "If you tell me what pulls the warp threads tight on the loom behind me, I will give you a strap for the jar.",
+  "הגעתם בזמן. העבירו את הרצועה דרך הידיות וקשרו אותה לחבל. כעת נוכל להוריד את הכד אל הפיר.": "You came in time. Pass the strap through the handles and tie it to the rope. Now we can lower the jar into the shaft.",
+@@ -1885,7 +1885,7 @@
+  "לאפס את המשימות, התרמיל והמטבעות? המקומות שגילית יישמרו.": "Reset the quests, bag and coins? The places you discovered will be kept.",
+  "איפוס המסע": "Reset the journey",
+  "ביטול": "Cancel",
+- "פרוטות ·": "prutot ·",
++ "איסרים ·": "issars ·",
+  "אין די מטבעות או מקום בתרמיל. אפשר לעזור לי בעבודה או למכור לי סחורה פנויה.": "Not enough coins or room in the bag. You can help me with the work or sell me spare goods.",
+  "קיבלת": "You received",
+  ". דרך צלחה!": ". Safe travels!",
+@@ -1902,16 +1902,16 @@
+  "חותם האורגים": "The weavers' seal",
+  "אקח את הכד": "I will take the jar",
+  "תודה. שמור היטב על שתי הידיות. הזדקקנו לשלושה ניסיונות עד שהן יצאו שלמות.": "Thank you. Watch both handles. It took us three tries to get them out whole.",
+- "קניית לחם · 2 פרוטות": "Buy bread · 2 prutot",
++ "קניית לחם · 2 איסרים": "Buy bread · 2 issars",
+  "עזרה באפייה": "Help with the baking",
+  "על איזה חלק של התנור תצמיד את הבצק?": "Which part of the oven will you press the dough to?",
+  "אנסה לענות": "I will try to answer",
+  "לשאוב מים": "Draw water",
+  "הכד מלא. השאר את הרצועה קשורה לחבל. מרים מחכה בחצר שממזרח לבריכה הדרומית.": "The jar is full. Leave the strap tied to the rope. Miriam waits in the court east of the southern pool.",
+  "למסור את המים והלחם": "Hand over the water and bread",
+- "קח ארבע פרוטות ואת האיגרת החתומה. צא ברכיבה מן השער המזרחי וחצה את הקדרון.": "Take four prutot and the sealed letter. Ride out by the eastern gate and cross the Kidron.",
++ "קח ארבעה איסרים ואת האיגרת החתומה. צא ברכיבה מן השער המזרחי וחצה את הקדרון.": "Take four issars and the sealed letter. Ride out by the eastern gate and cross the Kidron.",
+  "מסירת האיגרת": "Hand over the letter",
+- "תודה לך! הנה שש פרוטות וחותם זית. הישאר כאן עוד רגע. בשקיעה האור צובע את ירושלים בזהב.": "Thank you! Here are six prutot and an olive seal. Stay here a moment longer. At sunset the light paints Jerusalem gold.",
++ "תודה לך! הנה שישה איסרים וחותם זית. הישאר כאן עוד רגע. בשקיעה האור צובע את ירושלים בזהב.": "Thank you! Here are six issars and an olive seal. Stay here a moment longer. At sunset the light paints Jerusalem gold.",
+  "קנייה ·": "Buy ·",
+  "מכירה ·": "Sell ·",
+  "מטבעות": "coins",
+@@ -3093,8 +3093,8 @@
+  "הרומאים עברו כאן?": "Have the Romans come through?",
+  "עברו. לקחו את החמור ואת הקש, ואמרו שישלמו. אנחנו יודעים מה זה אומר.": "They have. They took the donkey and the straw and said they would pay. We know what that means.",
+  "הבית ישן. חזרו אחרי עלות השחר.": "The house is asleep. Come back after dawn.",
+- "לקנות תאנים · פרוטה": "Buy figs · one prutah",
+- "אין לך אפילו פרוטה. עזור למישהו ברחוב, ותחזור.": "You do not have even one prutah. Help someone in the street, and come back.",
++ "לקנות חמש תאנים · איסר": "Buy five figs · one issar",
++ "אין לך אפילו איסר. עזור למישהו ברחוב, ותחזור.": "You do not have even one issar. Help someone in the street, and come back.",
+  "לבריאות. התאנים משיבות את הנפש, כך אומרים.": "Good health. Figs restore the soul, so they say.",
+  "אפשר לנוח כאן?": "May I rest here?",
+  "שבת שלום. היום אין מלאכה בבית הזה. שב איתנו.": "A peaceful Sabbath. No work is done in this house today. Sit with us.",
+@@ -3159,7 +3159,7 @@
+  "שאלו את הקדר": "Ask the potter",
+  "אני? בלי מים אין לי טיט. מי שחתך את החבל חתך גם את הפרנסה שלי.": "Me? Without water I have no clay. Whoever cut the rope cut my living too.",
+  "שאלו את מוכר המים": "Ask the water seller",
+- "אסון, אסון. אבל מזל שהחמור שלי טעון נאדות מן המעיין. פרוטה לנאד, רק היום.": "A disaster, a disaster. But luckily my donkey is loaded with skins from the spring. One prutah a skin, today only.",
++ "אסון, אסון. אבל מזל שהחמור שלי טעון נאדות מן המעיין. איסר לנאד, רק היום.": "A disaster, a disaster. But luckily my donkey is loaded with skins from the spring. One issar a skin, today only.",
+  "אמרו לזקן מי חתך את החבל": "Tell the elder who cut the rope",
+  "נו, מי זה היה?": "Well, who was it?",
+  "הרועים.": "The shepherds.",
+@@ -3294,7 +3294,7 @@
+  "אז לפחות תגיד לו למה.": "Then at least tell him why.",
+  "הלילה הזה לא היה. תודה.": "This night never was. Thank you.",
+  "הכדים חזרו למטע, והרופא קיבל את שכרו.": "The jars came back to the grove, and the physician was paid.",
+- "הפועל נמסר לממונה, וקיבלתם עשר פרוטות.": "The worker was handed to the overseer, and you received ten prutot.",
++ "הפועל נמסר לממונה, וקיבלתם עשרה איסרים.": "The worker was handed to the overseer, and you received ten issars.",
+  "הגנב הלך לביתו, והממונה עוד מחפש.": "The thief went home, and the overseer is still searching.",
+  "הכדים": "The Jars",
+  "יוספוס, מלחמת היהודים ב׳ 119 עד 161; ארכאולוגיה": "Josephus, Jewish War 2.119-161; Archaeology",
+@@ -4048,5 +4048,13 @@
+  "פיזרת חופן שעורה. התרנגולות רצות אליך.": "You scattered a handful of barley. The hens come running.",
+  "צד הידית": "Side of the stick",
+  "ימין": "Right",
+- "שמאל, הכפתורים מימין": "Left, buttons on the right"
+-}
++ "שמאל, הכפתורים מימין": "Left, buttons on the right",
++ "כמה עלה לחם": "What a loaf cost",
++ "פועל השתכר דינר ליום, שהם 24 איסרים. כיכר לחם עלתה פונדיון, שני איסרים (משנה, פאה ח׳ ז׳). כבש לקורבן עם נסכיו עלה סלע, ארבעה דינרים (מנחות י״ג ח׳). זוג תורים הגיע פעם לדינר זהב, עד שרבן שמעון בן גמליאל הוריד את המחיר ביום אחד לרבע דינר (כריתות א׳ ז׳). שאר המחירים במשחק הם השערה.": "A labourer earned a denarius a day, which is 24 issars. A loaf cost a pundion, two issars (Mishnah, Peah 8:7). A sheep for an offering, with its libations, cost a sela, four denarii (Menahot 13:8). A pair of doves once rose to a gold denarius, until Rabban Shimon ben Gamliel brought it down in one day to a quarter of a denarius (Keritot 1:7). The other prices in the game are a guess.",
++ "חוקי העיר": "The laws of the city",
++ "מה לא עשו בירושלים": "What was not done in Jerusalem",
++ "לפי מסורת התלמוד לא גידלו בעיר תרנגולות, לא הניחו בה אשפות ולא הפעילו בה כבשנים, כדי לשמור על הקודשים ועל הטהרה, ושהעשן לא ישחיר את הבתים (בבא קמא פ״ב ע״ב). ובכל זאת נמצאו באשפה של העיר גם עצמות תרנגולת. קברים ובורסקאות הורחקו חמישים אמה מן העיר (בבא בתרא ב׳ ט׳).": "By the tradition of the Talmud no hens were raised in the city, no dung heaps were kept and no kilns were fired, to guard the holy things and purity, and so that smoke would not blacken the houses (Bava Kamma 82b). Even so, chicken bones were found in the city dump. Graves and tanneries were kept fifty cubits from the town (Bava Batra 2:9).",
++ "מלאכות הבית": "Crafts of the house",
++ "ריחיים, נול וזכוכית": "Mills, looms and glass",
++ "בבתים טחנו באבן שחיקה, או בריחיים שמוט ארוך מזיז מצד לצד. הריחיים העגולות באו עם הלגיונות, והעדות הראשונה להן בארץ היא במצדה. שם נמצאו גם כ־110 משקולות נול ו־384 משקולות פלך. ברובע היהודי נמצאה פסולת של בית מלאכה לזכוכית, שבו ניפחו כלים ויצקו אותם בתבנית זה לצד זה.": "Households ground on a saddle stone, or on a mill that a long pole swings from side to side. The round hand mill came with the legions, and its first trace in the land is at Masada. About 110 loom weights and 384 spindle whorls were found there too. In the Jewish Quarter the waste of a glass workshop was found, where vessels were blown and moulded side by side."
++}
+\ No newline at end of file
+diff -ruN v128src/src/core/lang.js v122/src/core/lang.js
+--- v128src/src/core/lang.js	2026-12-26 06:36:56.000000000 +0000
++++ v122/src/core/lang.js	2026-12-26 23:57:44.104512809 +0000
+@@ -20,7 +20,7 @@
+ window.__src = e => { if (!e) return ''; if (!en) return e.textContent; let s = '', n; const w = document.createTreeWalker(e, 4); while ((n = w.nextNode())) s += src.has(n) ? src.get(n)[0] : n.nodeValue; return s; };
+ if (!en) return;
+ const root = document.documentElement; root.lang = 'en'; root.dir = 'ltr';
+-document.write('<script src="lang_en.js?v=1102"><\/script>');
++document.write('<script src="lang_en.js?v=129"><\/script>');
+ 
+ const HEB = /[\u05d0-\u05ea]/, isH = c => c !== undefined && c >= '\u0591' && c <= '\u05f4' && c !== '\u05be';
+ const MONTHS = 'ניסן|אייר|סיוון|תמוז|אב|אלול|תשרי|מרחשוון|כסלו|טבת|שבט|אדר', VAL = { א: 1, ב: 2, ג: 3, ד: 4, ה: 5, ו: 6, ז: 7, ח: 8, ט: 9, י: 10, כ: 20, ל: 30, מ: 40, נ: 50, ס: 60, ע: 70, פ: 80 };
+@@ -38,7 +38,7 @@
+   else {
+     // dates ("ט״ו בניסן"), prices and small prefixes joined to numbers
+     const q = s.replace(new RegExp('([א-ל][׳״]?[א-ט]?׳?) ב(' + MONTHS + ')(?![א-ת])', 'g'), (m, a, b) => number(a) + ' ' + E[b])
+-      .replace(/ב־(\d+) פרוטות/g, 'for $1 prutot').replace(/יום (?=ראשון|שני|שלישי|רביעי|חמישי|שישי)/g, '');
++      .replace(/ב־(\d+) איסרים/g, 'for $1 issars').replace(/יום (?=ראשון|שני|שלישי|רביעי|חמישי|שישי)/g, '');
+     out = '';
+     for (let i = 0; i < q.length;) {
+       if (!isH(q[i - 1]) || !isH(q[i])) {
+diff -ruN v128src/src/game/arrival.js v122/src/game/arrival.js
+--- v128src/src/game/arrival.js	2026-12-26 09:43:12.000000000 +0000
++++ v122/src/game/arrival.js	2026-12-26 23:50:44.933018522 +0000
+@@ -21,7 +21,7 @@
+   const k = id && window.__villageKit && window.__villageKit[id], q = k && (k.arrive || k.north || k.court);
+   if (q) { p.x = q[0] - (k.arrive ? 0 : 6); p.z = q[1]; p.y = height(p.x, p.z); const to = k.look || k.mid; if (to) yaw = p.heading = Math.atan2(to[0] - p.x, p.z - to[1]); }
+   if (typeof villageFolk === 'function') villageFolk();
+-  if (!p.riding) { freeSpot(); faceOpen(); }
++  if (!p.riding && !(q && k.look && valid(p.x, p.z, p.y))) { freeSpot(); faceOpen(); } // a spot chosen by hand, with its view, is kept: the search for open ground led out of the theatre
+ }
+ // one look in every direction sends all that is seen from here to the graphics chip
+ async function lookRound() { const y = yaw; for (let i = 1; i <= 6; i++) { yaw = y + i * Math.PI / 3; await frames(2); if (window.__threeEng) await window.__threeEng.settled(); } yaw = y; await frames(2); }
+diff -ruN v128src/src/game/flight.js v122/src/game/flight.js
+--- v128src/src/game/flight.js	2026-12-26 07:35:11.000000000 +0000
++++ v122/src/game/flight.js	2026-12-26 23:50:44.934632587 +0000
+@@ -70,5 +70,6 @@
+ const extra0 = window.__room.extra; window.__room.extra = () => (F.on ? (F.down || F.up > 0 ? null : { label: 'נחיתה', run: land }) : extra0 && extra0());
+ const ride0 = toggleRide; toggleRide = function () { if (F.on) { toast('קודם נוחתים.'); return; } return ride0(); };
+ addEventListener('keydown', (e) => { if (e.code === 'KeyZ' && !e.repeat && !panel.open && $('load').hidden && !window.__arriving && !e.metaKey && !e.ctrlKey && !e.altKey) F.toggle(); });
+-if (location.hash === '#eagle') { const go = setInterval(() => { if (!$('load').hidden || window.__arriving || !window.__scene) return; clearInterval(go); start(); }, 400); }
++const byLink = () => { if (!/^#eagle(-|$)/.test(location.hash)) return; const go = setInterval(() => { if (!$('load').hidden || window.__arriving || window.__linkWait || window.__arriveAt || !window.__scene) return; clearInterval(go); start(); }, 400); }; // #eagle, or #eagle-theatre and the like: first there, then up
++byLink(); addEventListener('hashchange', byLink);
+ })();
+diff -ruN v128src/src/game/gear.js v122/src/game/gear.js
+--- v128src/src/game/gear.js	2026-12-26 06:36:56.000000000 +0000
++++ v122/src/game/gear.js	2026-12-26 10:05:27.972432132 +0000
+@@ -241,7 +241,7 @@
+ const hex = (o, k, d) => (o[k] || o[d])[1];
+ const SKINS = [0xc98c62, 0xd8a278, 0xbf8058, 0xad7652, 0xa86b47], HAIR = { dark: ['שחור', 0x2e1e17], brown: ['חום', 0x5a3a22], grey: ['אפור', 0x9a938a] }, CLAVI = { madder: ['אדמדם', 0x7a2a20], plum: ['סגול (פואה ואיסטיס)', 0x4a2338], blue: ['כחול', 0x263f63] };
+ const STORY = 'מתקבל בפרקי המרד, אחרי ';
+-// price in prutot (0 = never sold); step = chapters of the revolt behind him before it is his; owned from the start: free
++// price in issars (24 to the denarius, a day's wage) (0 = never sold); step = chapters of the revolt behind him before it is his; owned from the start: free
+ // weapons: dmg, dur (seconds a blow), reach (metres), kind of movement, front = how much of a blow passes a shield, tire = strength it takes
+ const ITEMS = {
+   sica: { slot: 'melee', name: 'סיקה', free: 1, dmg: 1, dur: 0.92, reach: 1.9, front: 0.39, tire: 0.07, seen: 1, text: 'פגיון קצר ומעוקל. מהיר, וקל להסתיר אותו תחת הבגד.', src: 'יוסף בן מתתיהו, קדמוניות כ׳ 186. הידית והנדן משוערים.' },
+@@ -332,14 +332,14 @@
+       if (buying && !P().has('cloak')) sell(P().GEAR.cloak[0], P().GEAR.cloak[1], P().GEAR.cloak[2], 'cloak'); body.append(E('p', 'gSrc', 'צבעי צמר מצמחים היו מוכרים בתקופה, ופסים על הכתונת היו מקובלים. הגוונים המדויקים משוערים.' + (W.body ? ' מעל השריון לא לובשים טלית.' : ''))); }
+     else if (slot === 'look') { chips('פנים', 'face', [['m0', 'צעיר'], ['m1', 'רחב'], ['m2', 'צר'], ['m3', 'מבוגר']]); chips('גוון העור', 'skin', SKINS.map((c, i) => [i, '', c])); chips('שיער', 'hair', dyes(HAIR)); chips('זקן', 'beard', [[0, 'מגולח'], [0.009, 'קצר'], [0.02, 'מלא'], [0.034, 'ארוך']]); }
+     else {
+-      const grid = E('div', 'gGrid'); for (const id in ITEMS) { const i = ITEMS[id]; if (i.slot !== slot) continue; const b = E('button', owns(id) ? '' : 'far'), p = pic(id); b.dataset.id = id; b.setAttribute('aria-pressed', String(view[slot] === id)); if (p) b.append(p); b.append(E('span', '', i.name)); if (!owns(id)) b.append(E('em', '', i.price ? i.price + ' פרוטות' : 'עוד לא שלך')); b.onclick = () => choose(id); grid.append(b); } body.append(grid);
++      const grid = E('div', 'gGrid'); for (const id in ITEMS) { const i = ITEMS[id]; if (i.slot !== slot) continue; const b = E('button', owns(id) ? '' : 'far'), p = pic(id); b.dataset.id = id; b.setAttribute('aria-pressed', String(view[slot] === id)); if (p) b.append(p); b.append(E('span', '', i.name)); if (!owns(id)) b.append(E('em', '', i.price ? i.price + ' איסרים' : 'עוד לא שלך')); b.onclick = () => choose(id); grid.append(b); } body.append(grid);
+       const id = sel || view[slot], i = ITEMS[id]; if (!i) body.append(E('p', 'gSrc', 'עוד לא נבחר כאן דבר. בחרו פריט כדי לראות אותו על הדמות.'));
+       else { body.append(E('h3', '', i.name), E('p', '', i.text), E('p', 'gSrc', i.src)); if (!owns(id)) { const how = [i.price && 'נמכר בחנויות', i.step && STORY + i.how, !i.step && i.how && 'מתקבל בסיפורי הארץ'].filter(Boolean).join(', או '); if (buying && i.price) sell(null, how, i.price, i.key || id, id); else body.append(E('p', 'gHow', how + '.')); } else if (W[slot] === id && SLOTS.find((q) => q[0] === slot)[2]) { const b = E('button', 'secondary', 'להוריד'); b.onclick = () => choose(id); body.append(b); } }
+     }
+     const a = sum(view), w = ITEMS[view.melee], rows = [['כוח המכה', w.dmg / 1.7], ['מהירות', 0.92 / w.dur / a.tire], ['הגנה', Math.min(1, (1 - a.hurt) * 1.35 + 0.05)], ['הסתרה', clamp(1.1 - (a.seen * (ITEMS[view.melee].seen || 1) - 0.8) * 0.75, 0.05, 1)]], bars = E('div', 'gBars');
+     for (const [n, v] of rows) { const r = E('div'), i = E('i'); i.style.setProperty('--v', clamp(v, 0, 1)); r.append(E('b', '', n), i); bars.append(r); } body.append(bars);
+   }
+-  function sell(name, text, price, key, id) { if (name) body.append(E('h3', '', name)); body.append(E('p', 'gHow', text + '.')); const b = E('button', 'primary', 'לקנות · ' + price + ' פרוטות'); b.disabled = P().coins < price; b.onclick = () => { P().pay(-price); P().give(key, true); if (id) { W[slot] = id; } else W.mantle = 'dark'; view = { ...W }; save(); fill(); }; body.append(b); if (b.disabled) body.append(E('p', 'gSrc', 'יש לך ' + P().coins + ' פרוטות.')); }
++  function sell(name, text, price, key, id) { if (name) body.append(E('h3', '', name)); body.append(E('p', 'gHow', text + '.')); const b = E('button', 'primary', 'לקנות · ' + price + ' איסרים'); b.disabled = P().coins < price; b.onclick = () => { P().pay(-price); P().give(key, true); if (id) { W[slot] = id; } else W.mantle = 'dark'; view = { ...W }; save(); fill(); }; body.append(b); if (b.disabled) body.append(E('p', 'gSrc', 'יש לך ' + P().coins + ' איסרים.')); }
+   loop(cv, ++looping); fill();
+ }
+ function loop(cv, n) {
+diff -ruN v128src/src/game/progress.js v122/src/game/progress.js
+--- v128src/src/game/progress.js	2026-12-26 06:36:56.000000000 +0000
++++ v122/src/game/progress.js	2026-12-26 10:05:27.972835590 +0000
+@@ -5,7 +5,7 @@
+ const KEY = 'house.prog', STEPS = [0, 20, 50, 95, 155, 230];
+ const SKILLS = { speech: ['דיבור', 'נפתחות תשובות נוספות בשיחות'], stealth: ['הסתרה', 'שומרים מבחינים בך לאט יותר'], fight: ['לחימה', 'המכות חזקות יותר, והפגיעות בך קלות יותר'], craft: ['מלאכה', 'עבודת כפיים מסתיימת מהר יותר'], lore: ['ידע', 'רמזים נוספים בסיפורים'] };
+ const GROUPS = { priests: 'הכוהנים', rebels: 'המורדים', romans: 'הרומאים', people: 'אנשי הארץ' };
+-// gear: name, what it does, price in prutot (0 = only received in a story)
++// gear: name, what it does, price in issars (24 to the denarius, a day's wage) (0 = only received in a story)
+ const GEAR = { cloak: ['גלימת צמר כהה', 'שומרים מבחינים בך פחות', 14], sandals: ['סנדלי עור כפולים', 'הכוח מתאושש מהר יותר', 10], bread: ['צידה לדרך', 'הכוח חוזר מהר יותר בקרב', 6], shield: ['מגן עץ ועור', 'פגיעות קלות יותר בקרב', 12], axe: ['גרזן', 'מכה כבדה', 9], spear: ['חנית', 'דקירה ארוכה', 16], bow: ['קשת מורכבת', 'פגיעה מרחוק', 26], cap: ['כובע לבד', 'כובע של עובדים', 4], knife: ['סכין של חוצב', 'מלאכה מהירה יותר', 0], ring: ['טבעת חותם', 'אנשים מקשיבים לך יותר', 0] };
+ let D = { s: {}, r: {}, g: [] }; try { D = Object.assign(D, JSON.parse(localStorage.getItem(KEY)) || {}); } catch {}
+ const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch {} };
+@@ -25,7 +25,7 @@
+   page(skills) {
+     if (skills !== true && window.__threeEng) return window.__gear.page();
+     const { view, add, go } = sheetPage('כישורים ומוניטין');
+-    go('חזרה לציוד', () => window.__gear.page(), 'secondary'); add('span', trip.state.coins + ' פרוטות', 'wallet');
++    go('חזרה לציוד', () => window.__gear.page(), 'secondary'); add('span', trip.state.coins + ' איסרים', 'wallet');
+     add('h3', 'כישורים'); for (const s in SKILLS) { const l = level(s), row = add('div', '', 'pRow'), b = document.createElement('b'), i = document.createElement('i'), t = document.createElement('small'); b.textContent = SKILLS[s][0]; t.textContent = 'דרגה ' + l + ' · ' + SKILLS[s][1]; const lo = STEPS[l], hi = STEPS[Math.min(5, l + 1)]; i.style.setProperty('--v', l === 5 ? 1 : ((D.s[s] || 0) - lo) / (hi - lo)); row.append(b, i, t); }
+     add('h3', 'איך רואים אותך'); for (const g in GROUPS) { const v = D.r[g] || 0, row = add('div', '', 'pRow rep'), b = document.createElement('b'), i = document.createElement('i'), t = document.createElement('small'); b.textContent = GROUPS[g]; t.textContent = mood(v); i.style.setProperty('--v', (v + 100) / 200); row.append(b, i, t); }
+     const own = D.g.filter((g) => ['bread', 'knife', 'ring'].includes(g)); if (own.length) add('h3', 'בתרמיל');
+diff -ruN v128src/src/game/start.js v122/src/game/start.js
+--- v128src/src/game/start.js	2026-12-26 09:43:12.000000000 +0000
++++ v122/src/game/start.js	2026-12-26 23:50:44.932719692 +0000
+@@ -57,7 +57,7 @@
+   if(place!==undefined){chooseTime(600);visit(place)}
+   else if(at==='caravan'){chooseTime(600);visit(12);window.__toCaravan=true;if(window.__caravan?.on)__caravan.go()} // caravan.js takes the player to the camels
+   else if(/^sail-/.test(at))window.__sail?.go(at.slice(5));
+-  else if(at){let n=0;const go=()=>{const s=(window.__landSites||[]).find(s=>s.id===(at==='theatre'?'caesarea':at));if(s&&!s.outside_terrain&&window.travelLand){chooseTime(600);travelLand(s.he,s.lat,s.lon);window.__linkWait=false;window.__arriveAt=at}else if(n++<240)setTimeout(go,250);else window.__linkWait=false};window.__linkWait=true;go()}}
++  else if(at){let n=0;const go=()=>{const s=(window.__landSites||[]).find(s=>s.id===(/^theatre/.test(at)?'caesarea':at));if(s&&!s.outside_terrain&&window.travelLand){chooseTime(600);travelLand(s.he,s.lat,s.lon);window.__linkWait=false;window.__arriveAt=at}else if(n++<240)setTimeout(go,250);else window.__linkWait=false};window.__linkWait=true;go()}}
+  if(location.hash==='#pasture'){chooseTime(549);startEastRide(false)}
+  if(location.hash==='#vineyards'){chooseTime(555);startEastRide(true)}
+  if(location.hash==='#well'){chooseTime(555);visit(31)}
+diff -ruN v128src/src/index.html v122/src/index.html
+--- v128src/src/index.html	2026-12-26 09:43:34.000000000 +0000
++++ v122/src/index.html	2026-12-26 23:57:44.106204699 +0000
+@@ -1,9 +1,9 @@
+ <!doctype html>
+-<html lang="he" dir="rtl" data-version="128">
++<html lang="he" dir="rtl" data-version="129">
+ <head>
+ <meta charset="utf-8"><script>// where the link opens the game: #caravan, #market, #huldah, #pools, #theatre (in Caesarea), or #at-<id of a place in land/sites.json>. claude.ai passes on only a plain #name
+-window.__at=()=>{const h=location.hash.slice(1);return(new URLSearchParams(location.search).get('at')||(/^at[-=]/.test(h)?h.slice(3):/^(caravan|market|huldah|pools|theatre|sail-[a-z]+)$/.test(h)?h:'')).toLowerCase()};
+-window.__soon={};for(const f of['sites.json?v=128','hamlets.json?v=121'])__soon[f]=fetch('land/'+f)</script><script src="lang.js?v=1102"></script><link rel="manifest" href="./manifest.json"><meta name="theme-color" content="#151f28"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="./icon.svg" type="image/svg+xml"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
++window.__at=()=>{const h=location.hash.slice(1).replace(/^eagle-/,'');return(new URLSearchParams(location.search).get('at')||(/^at[-=]/.test(h)?h.slice(3):/^(caravan|market|huldah|pools|theatre|theatre-seats|sail-[a-z]+)$/.test(h)?h:'')).toLowerCase()};
++window.__soon={};for(const f of['sites.json?v=129','hamlets.json?v=121'])__soon[f]=fetch('land/'+f)</script><script src="lang.js?v=129"></script><link rel="manifest" href="./manifest.json"><meta name="theme-color" content="#151f28"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="./icon.svg" type="image/svg+xml"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+ <meta name="theme-color" content="#222c33"><meta name="apple-mobile-web-app-capable" content="yes">
+ <title>הבית האחרון | The Last House</title>
+ <meta name="claude:search" content="A 3D open-world browser game set in Jerusalem in 66 CE. Walk the market streets, climb to the Temple, ride a horse across the Kidron to the Mount of Olives, and follow quests and guided routes. Hebrew interface, third-person exploration game.">
+diff -ruN v128src/src/land/terrain.js v122/src/land/terrain.js
+--- v128src/src/land/terrain.js	2026-12-26 09:43:12.000000000 +0000
++++ v122/src/land/terrain.js	2026-12-26 23:50:45.441757721 +0000
+@@ -400,7 +400,7 @@
+     const c = (x - ix * T) / ST, r = (z - iz * T) / ST, c0 = Math.min(S - 2, c | 0), r0 = Math.min(S - 2, r | 0), fc = c - c0, fr = r - r0, h = t.h, i = r0 * S + c0;
+     return blend(gx, gz, tri(h[i], h[i + 1], h[i + S], h[i + S + 1], fc, fr) / 10);
+   }
+-  const sites = await J('sites.json?v=128'); if (sites.sea) window.__seaLevel = SEA = sites.sea.level + yOff; sites.hamlets = await J('hamlets.json?v=121').catch(() => []); // [id, lat, lon, houses, people, name]
++  const sites = await J('sites.json?v=129'); if (sites.sea) window.__seaLevel = SEA = sites.sea.level + yOff; sites.hamlets = await J('hamlets.json?v=121').catch(() => []); // [id, lat, lon, houses, people, name]
+   for (const s of sites.sites) { [s.gx, s.gz] = toGame(s.x, s.z); s.gy = blend(s.gx, s.gz, s.y); }
+   // the shore path stops at the foot of Masada's western ascent: no caravan goes up to the fortress, which has its own paths
+   const toMasada = sites.roads.find((r) => r.id === 'r_engedi').xyz; if (toMasada.length === 2706) toMasada.splice(2682, 24, [10974.6, -38.4, 51195.9]);
+diff -ruN v128src/src/life/life.js v122/src/life/life.js
+--- v128src/src/life/life.js	2026-12-26 07:00:44.000000000 +0000
++++ v122/src/life/life.js	2026-12-26 10:06:37.442367679 +0000
+@@ -3,11 +3,12 @@
+ // stocks move prices, and what people say comes from the state of the city, not from fixed lines.
+ // Runs after street.js and reads its globals: cal, hour, times, solar, feast, sabbathNow, calWeekday, calFeastName, Caravan.
+ (() => {
+-  // name: [Hebrew, base price in prutot, target stock]
++  // Loaf: a pundion, two issars (M. Peah 8:7). Sheep: a sela, with its libations (M. Menahot 13:8). Doves: a quarter denarius at the low (M. Keritot 1:7). The rest is a guess.
++  // name: [Hebrew, base price in issars (24 to the denarius, a day's wage), target stock]
+   const G = {
+     olives: ['זיתים', 1, 40], oil: ['כד שמן', 6, 20], clay: ['חומר', 1, 30], jars: ['כד חרס', 4, 30],
+     grain: ['שעורה וחיטה', 1, 40], flour: ['קמח', 1, 30], bread: ['כיכר לחם', 2, 40],
+-    wool: ['צמר', 2, 15], cloth: ['רצועה ארוגה', 3, 15], sheep: ['כבש', 48, 30], doves: ['זוג תורים', 4, 40],
++    wool: ['צמר', 2, 15], cloth: ['רצועה ארוגה', 3, 15], sheep: ['כבש', 96, 30], doves: ['זוג תורים', 6, 40],
+   };
+   const stock = {}; for (const k in G) stock[k] = G[k][2];
+   const month = () => cal.m; // Nisan = 0
+@@ -31,7 +32,7 @@
+     const add = (g, n) => { stock[g] = Math.min(G[g][2] * 3, stock[g] + n * dh); };
+     if (!sab) {
+       add('olives', (h.olives ? 8 : 0.5) * cut); add('grain', (h.barley || h.wheat ? 5 : 1.5) * cut);
+-      add('clay', 4 * cut); add('wool', 0.8 * cut); add('sheep', 2 * cut * (feast ? 3 : 1)); add('doves', 3 * cut * (feast ? 2 : 1));
++      add('clay', 4 * cut); add('wool', 0.8 * cut); add('sheep', 0.65 * cut * (feast ? 6 : 1)); add('doves', 0.95 * cut * (feast ? 4 : 1)); // about what is bought, so the price rests near its base
+     }
+     // workshops
+     for (const s of shops) {
+@@ -75,25 +76,25 @@
+     if (who === 'potter') {
+       if (st === 'short:clay') return siege() ? 'אין חומר. מאז שהרומאים חונים על הצופים, העגלות מגיא בן הינום לא עולות.' : 'אין חומר. העגלות מבורות החומר בגיא בן הינום עוד לא הגיעו.';
+       if (st === 'full') return 'המדפים מלאים כדים. בית הבד עוד לא ביקש, אז אני מוכר בזול.';
+-      return 'בית הבד מחכה לכדים לשמן, אז אני ליד האובניים מהבוקר. כד אחד ב־' + price('jars') + ' פרוטות.';
++      return 'בית הבד מחכה לכדים לשמן, אז אני ליד האובניים מהבוקר. כד אחד ב־' + price('jars') + ' איסרים.';
+     }
+     if (who === 'baker') {
+       if (st === 'double') return 'ערב שבת, לחם כפול. עד השקיעה התנור לא נח.';
+       if (st === 'short:flour') return 'הקמח נגמר. הטוחנים מחכים ל' + (harvest().barley ? 'שעורה החדשה' : 'שעורה ממישור החוף') + '.';
+-      return 'כיכר ב־' + price('bread') + ' פרוטות' + (price('bread') > 2 ? '. הקמח התייקר, מה אעשה.' : '. הלחם עוד חם.');
++      return 'כיכר ב־' + price('bread') + ' איסרים' + (price('bread') > 2 ? '. הקמח התייקר, מה אעשה.' : '. הלחם עוד חם.');
+     }
+     if (who === 'weaver') {
+       if (st === 'short:wool') return 'נגמר הצמר. הרועים מחכים לגזיזה.';
+-      return 'רצועה ארוגה ב־' + price('cloth') + ' פרוטות. את הצמר צובעים לנו בשורש הפואה.';
++      return 'רצועה ארוגה ב־' + price('cloth') + ' איסרים. את הצמר צובעים לנו בשורש הפואה.';
+     }
+     if (who === 'merchant') {
+-      if (siege()) return 'הדרכים סגורות מאז שקסטיוס עלה על העיר. מה שיש במחסן, זה מה שיש. שמן ב־' + price('oil') + ' פרוטות לכד.';
+-      if (harvest().olives) return 'עונת המסיק. בכל הכפרים מוציאים שמן, וכד עולה רק ' + price('oil') + ' פרוטות.';
+-      if (feast) return 'העיר מלאה עולי רגל. כבש לקורבן עולה עכשיו ' + price('sheep') + ' פרוטות, וזוג תורים ' + price('doves') + '.';
+-      return 'שמן ב־' + price('oil') + ' פרוטות לכד, לחם ב־' + price('bread') + '. ' + (price('oil') > 6 ? 'השמן יקר השנה.' : 'המחירים הוגנים.');
++      if (siege()) return 'הדרכים סגורות מאז שקסטיוס עלה על העיר. מה שיש במחסן, זה מה שיש. שמן ב־' + price('oil') + ' איסרים לכד.';
++      if (harvest().olives) return 'עונת המסיק. בכל הכפרים מוציאים שמן, וכד עולה רק ' + price('oil') + ' איסרים.';
++      if (feast) return 'העיר מלאה עולי רגל. כבש לקורבן עולה עכשיו ' + price('sheep') + ' איסרים, וזוג תורים ' + price('doves') + '.';
++      return 'שמן ב־' + price('oil') + ' איסרים לכד, לחם ב־' + price('bread') + '. ' + (price('oil') > 6 ? 'השמן יקר השנה.' : 'המחירים הוגנים.');
+     }
+     if (who === 'local') {
+-      if (siege()) return price('bread') > 2 ? 'שמעת? הרומאים על הר הצופים. הלחם כבר עולה ' + price('bread') + ' פרוטות.' : 'שמעת? הרומאים על הר הצופים. כולם קונים קמח ושמן למלאי.';
++      if (siege()) return price('bread') > 2 ? 'שמעת? הרומאים על הר הצופים. הלחם כבר עולה ' + price('bread') + ' איסרים.' : 'שמעת? הרומאים על הר הצופים. כולם קונים קמח ושמן למלאי.';
+       if (erevShabbat() && hour > 12) return 'ערב שבת. כולם רצים לקנות לחם כפול לפני השקיעה.';
+       if (harvest().olives) return 'כל המשפחה שלי במסיק בהר הזיתים. בעיר נשארו רק הזקנים.';
+       if (harvest().barley) return 'הביאו את העומר למקדש. עכשיו מותר לאכול מהשעורה החדשה.';
+@@ -101,7 +102,7 @@
+       return null;
+     }
+     if (who === 'pilgrim') {
+-      if (feast) return 'עלינו מהגליל לחג. את הכבש קנינו ב־' + price('sheep') + ' פרוטות, יקר מאוד.';
++      if (feast) return 'עלינו מהגליל לחג. את הכבש קנינו ב־' + price('sheep') + ' איסרים, יקר מאוד.';
+       return null;
+     }
+     return null;
+diff -ruN v128src/src/story/journey-story.js v122/src/story/journey-story.js
+--- v128src/src/story/journey-story.js	2026-12-26 06:36:56.000000000 +0000
++++ v122/src/story/journey-story.js	2026-12-26 10:05:27.967835383 +0000
+@@ -15,7 +15,7 @@
+  ['end','אלעזר קיבל את האיגרת. חותם הזית נשאר בתרמילכם, מזכרת מהמסע מירושלים אל ההר.','חזרה אל הרחוב']
+ ];
+ const speeches={
+- potter:'הכד הזה נועד למרים. תוכל לקחת אותו אליה? הנה שתי פרוטות עבור כיכר אצל יואל, מולי. אחר כך תצטרך רצועה כדי להוריד את הכד למים.',
++ potter:'הכד הזה נועד למרים. תוכל לקחת אותו אליה? הנה שני איסרים עבור כיכר אצל יואל, מולי. אחר כך תצטרך רצועה כדי להוריד את הכד למים.',
+  baker:'כיכר אחת בשביל מרים? היא יצאה מהתנור ממש עכשיו. אפשר לשלם, ואפשר לעזור לי להכין את הכיכר הבאה.',
+  weaver:'אם תגיד לי מה מותח את חוטי השתי בנול שמאחוריי, אתן לך רצועה בשביל הכד.',
+  keeper:'הגעתם בזמן. העבירו את הרצועה דרך הידיות וקשרו אותה לחבל. כעת נוכל להוריד את הכד אל הפיר.',
+@@ -63,7 +63,7 @@
+  option('לכל המשימות',adventureBook,'secondary');
+  option(tasks[n][2]+(n<7&&!marketOpen()?' · בבוקר':''),startObjective);
+  if(n<7)option(tracking?'הסתרת היעד מהמסך':'סימון היעד בעולם',()=>{sealTarget="";tracking=!tracking;stopTour();panel.close();updateObjective()},'secondary');
+- item('h3','התרמיל שלי');item('div',s.coins+' פרוטות','wallet');item('p',packText());
++ item('h3','התרמיל שלי');item('div',s.coins+' איסרים','wallet');item('p',packText());
+  item('p','שעות המסחר במשחק הן 06:00 עד 18:00. המחירים והדמויות נועדו לסיפור. '+(canRemember?'ההתקדמות נשמרת בדפדפן הזה.':'אין אפשרות לשמור כשהאחסון חסום.'),'muted');
+  if(n>0)option('התחלה מחדש',()=>{
+    view.replaceChildren();item('p','לאפס את המשימות, התרמיל והמטבעות? המקומות שגילית יישמרו.');
+@@ -80,7 +80,7 @@
+  if(speaking!==n)return;
+  n.talk=180;area.replaceChildren();$('speaker').textContent=n.name+' · '+n.job;
+  $('words').textContent=msg||(focus?speeches[role]:locals[role][10]);
+- $('purse').textContent=trip.state.coins+' פרוטות · '+packText();
++ $('purse').textContent=trip.state.coins+' איסרים · '+packText();
+  function opt(label,fn,cls=''){
+   const b=document.createElement('button');b.textContent=label;b.className=cls;
+   b.onclick=()=>{if(speaking!==n)return;n.talk=180;fn()};area.appendChild(b)
+@@ -114,13 +114,13 @@
+  if(focus){
+   if(role==='potter')opt('אקח את הכד',()=>action('accept','תודה. שמור היטב על שתי הידיות. הזדקקנו לשלושה ניסיונות עד שהן יצאו שלמות.'),'taskAction');
+   if(role==='baker'){
+-    opt('קניית לחם · 2 פרוטות',()=>sale(1),'taskAction');
++    opt('קניית לחם · 2 איסרים',()=>sale(1),'taskAction');
+     opt('עזרה באפייה',()=>roleTalk(n,'על איזה חלק של התנור תצמיד את הבצק?','bake'))
+   }
+   if(role==='weaver')opt('אנסה לענות',()=>roleTalk(n,speeches[role],'loom'),'taskAction');
+   if(role==='keeper')opt('לשאוב מים',()=>action('draw','הכד מלא. השאר את הרצועה קשורה לחבל. מרים מחכה בחצר שממזרח לבריכה הדרומית.'),'taskAction');
+-  if(role==='host')opt('למסור את המים והלחם',()=>action('give','קח ארבע פרוטות ואת האיגרת החתומה. צא ברכיבה מן השער המזרחי וחצה את הקדרון.'),'taskAction');
+-  if(role==='guide')opt('מסירת האיגרת',()=>action('finish','תודה לך! הנה שש פרוטות וחותם זית. הישאר כאן עוד רגע. בשקיעה האור צובע את ירושלים בזהב.'),'taskAction')
++  if(role==='host')opt('למסור את המים והלחם',()=>action('give','קח ארבעה איסרים ואת האיגרת החתומה. צא ברכיבה מן השער המזרחי וחצה את הקדרון.'),'taskAction');
++  if(role==='guide')opt('מסירת האיגרת',()=>action('finish','תודה לך! הנה שישה איסרים וחותם זית. הישאר כאן עוד רגע. בשקיעה האור צובע את ירושלים בזהב.'),'taskAction')
+  }else if(tracking&&trip.step<7)opt(tasks[trip.step][2],startObjective,'taskAction');
+  if(g){
+   if(!(role==='baker'&&focus))opt('קנייה · '+Caravan.names[g]+' ב־'+Caravan.prices[g],()=>sale(1));
+diff -ruN v128src/src/story/journey.js v122/src/story/journey.js
+--- v128src/src/story/journey.js	2026-12-26 08:09:22.000000000 +0000
++++ v122/src/story/journey.js	2026-12-26 10:05:27.968385949 +0000
+@@ -117,7 +117,7 @@
+    bandit:['הדרך הזאת שלנו. שים את הצרור על האבן והמשך ללכת, ואל תסתכל אחורה.','אנחנו לא שודדים, אנחנו אלה שהרומאים גירשו מהשדות. אבל את המעיל שלך בכל זאת תשאיר.'],
+    kid:P==='samaritan'?['אבא אמר שמההר רואים את הים. אתה ראית פעם את הים?','הבאר עמוקה עמוקה. זרקתי אבן וספרתי עד שלוש.']:['שמעת את הלויים שרים? אחי הגדול לומד לשיר איתם.','אמא שלחה אותי להביא מים, ואני כבר הולך.','יש לי חמישה אגוזים. רוצה לשחק?','הרבי בבית הספר לימד אותנו היום את האות למ״ד.','ראית את החיילים? אבא אמר לא להתקרב אליהם.'],
+    villager:P==='samaritan'?['שלום. מים יש בבאר, ולחם יש אצל השכן. מאיפה אתה בא?','אצלנו עולים להר גריזים. אבל אורח הוא אורח, שב בצל.']:P==='idumean'?['שלום. אבותינו קיבלו את התורה בימי הורקנוס. עכשיו גם אנחנו שומעים על המהומות בעיר.','היונים בשובך השמינו השנה. אם תרצה, אמכור לך זוג.']:['שלום עליך. הבן שלי ירד לירושלים ולא חזר עדיין. ראית שם מהומות?','ברוך הבא. התנור עוד חם, תיקח פת לדרך.','השנה הגשם איחר. בור המים שלנו חצי ריק, אז חוסכים.','אומרים שהמוכסים לא יעלו השנה לכפר. נראה מי יבוא במקומם.','שמור על הדרך. ליד המעלה ראו אנשים עם פגיונות.'],
+-   beggar:['צדקה, אדוני. אין לי שדה ואין לי מי שיעזור לי.','ברוך אתה. גם פרוטה אחת תביא לחם הערב.'],
++   beggar:['צדקה, אדוני. אין לי שדה ואין לי מי שיעזור לי.','ברוך אתה. גם איסר אחד יביא לחם הערב.'],
+    shepherd:P==='samaritan'?['שלום. אנחנו מבני שומרון, ואנחנו עולים להר גריזים, לא לירושלים.','שלום. היהודים העוברים כאן לא תמיד אוהבים אותנו. אבל הדרך פתוחה לכולם.']:P==='idumean'?['שלום. אנחנו אדומים, ומימי הורקנוס אנחנו נימולים ועולים לירושלים כמוכם.','שלום. העדר יורד אל הבאר לפני החום.']:['שלום לך. העדר יורד אל הבאר לפני הצהריים.','שלום. הכלב שומר על הכבשים יותר טוב ממני.']
+   }[G];
+   $('words').textContent=solar.alt<0?'שלום לך. כבר חשוך, אני ממהר הביתה.':L[n.id%L.length];tellPlan(n);
+diff -ruN v128src/src/story/seal.js v122/src/story/seal.js
+--- v128src/src/story/seal.js	2026-12-26 06:36:56.000000000 +0000
++++ v122/src/story/seal.js	2026-12-26 10:05:27.968836879 +0000
+@@ -275,7 +275,7 @@
+  card('מרוץ השליחים',seal.won?seal.best?'שיא אישי · '+seal.best.toFixed(1)+' שניות':'אתגר ריצה מהגג אל הגשר':'ייפתח עם מציאת חותם האורגים',seal.won?relayPage:openMystery);
+  add('p','בכל שלב אפשר לעזוב את הדרך ולחזור. הדמויות, המשימות והסיפורים בדיוניים. '+(sealStored&&canRemember?'ההתקדמות נשמרת בדפדפן הזה.':'אחסון הדפדפן חסום.'),'muted');
+  if(tracking||sealTarget||tour)go('שיטוט ללא הכוונה',freeRoam,'secondary');
+- go('התרמיל שלי · '+trip.state.coins+' פרוטות',writeQuest,'secondary')
++ go('התרמיל שלי · '+trip.state.coins+' איסרים',writeQuest,'secondary')
+ }
+ // Timed foot courier route. Start on the first step, count only active game
+ // time, and reject map jumps and mounts instead of recording a shortcut.
+diff -ruN v128src/src/story/stories.js v122/src/story/stories.js
+--- v128src/src/story/stories.js	2026-12-26 06:36:56.000000000 +0000
++++ v122/src/story/stories.js	2026-12-26 10:05:27.969902742 +0000
+@@ -38,7 +38,7 @@
+       const looks = [['בדקו את קצה החבל', 'בדיקת החבל', well, 'החתך ישר וחלק. סכין חדה, לא שיניים ולא קרע.'], ['בדקו את הקרקע', 'בדיקת העקבות', at[3], 'עקבות של חמור טעון. הרועים כאן הולכים ברגל, ולקדר אין חמור.'], ['בדקו מה נפל כאן', 'הרמת החפץ', at[4], 'פקק של נאד מים. מישהו מילא כאן הרבה נאדות לפני שחתך.']];
+       for (const [l, v, pt, line] of looks) { await doAt(l, v, pt, 1.4); say('שמעון', line); P.add('lore', 4); await wait(2.5); }
+       const potter = npc(at[1], 'local', { name: 'הקדר' }), seller = npc(at[5], 'merchant', { name: 'מוכר המים' });
+-      await meet(potter, 'שאלו את הקדר', (n) => tell(n, 'אני? בלי מים אין לי טיט. מי שחתך את החבל חתך גם את הפרנסה שלי.')); await meet(seller, 'שאלו את מוכר המים', (n) => tell(n, 'אסון, אסון. אבל מזל שהחמור שלי טעון נאדות מן המעיין. פרוטה לנאד, רק היום.'));
++      await meet(potter, 'שאלו את הקדר', (n) => tell(n, 'אני? בלי מים אין לי טיט. מי שחתך את החבל חתך גם את הפרנסה שלי.')); await meet(seller, 'שאלו את מוכר המים', (n) => tell(n, 'אסון, אסון. אבל מזל שהחמור שלי טעון נאדות מן המעיין. איסר לנאד, רק היום.'));
+       let r, wrong = 0; for (;;) { r = -1; await meet(elder, 'אמרו לזקן מי חתך את החבל', async (n) => { r = await ask(n, 'נו, מי זה היה?', ['הרועים.', 'הקדר.', 'מוכר המים.']); if (r < 0) return false; await ask(n, r === 2 ? 'חמור, סכין ופקק. ברור כשמש. הוא חתך, כדי למכור לנו את המים שלנו.' : 'חשבתי כך, אבל העקבות אינן שלו. חשוב שוב: למי יש חמור?', ['המשך']); return true; }); if (r === 2) break; wrong++; }
+       P.add('lore', wrong ? 6 : 16); await doAt('קשרו חבל חדש', 'קשירת החבל', well, 3); P.add('craft', 10);
+       r = await choose(elder, 'מה ייעשה במוכר המים', 'הצעירים רוצים לסקול אותו. מה אתה אומר?', ['שיחזיר את הכסף וימלא את הבור חודש בחינם.', 'גרשו אותו מן הכפר.'], ['דין של אדם נבון. כך נעשה.', 'הלך עוד אדם שונא אל הדרכים. אולי לא הייתה ברירה.']);
+@@ -92,7 +92,7 @@
+       thief.name = 'ישוע, פועל במטע'; await meet(thief, 'גשו אליו', (n) => tell(n, 'אל תקרא להם. הבת שלי חולה, והרופא רוצה כסף. יהודה משלם לי בלחם. כד אחד קטן, זה הכול.'));
+       const r = await choose(thief, 'החליטו מה לעשות', 'מה תעשה איתי?', ['אתן לך כסף לרופא, ואתה תחזיר את הכדים.', 'תבוא איתי אל הממונה.', 'לא ראיתי דבר.'], ['אתה... אחזיר. עוד הלילה. נשבע בחיי הבת שלי.', 'אז לפחות תגיד לו למה.', 'הלילה הזה לא היה. תודה.']);
+       if (r === 0) { P.pay(-Math.min(3, trip.state.coins)); P.rep('people', 12); } else P.rep('people', r === 1 ? -4 : 4); if (r === 1) P.pay(10); await wait(1);
+-      return ['הכדים חזרו למטע, והרופא קיבל את שכרו.', 'הפועל נמסר לממונה, וקיבלתם עשר פרוטות.', 'הגנב הלך לביתו, והממונה עוד מחפש.'][r];
++      return ['הכדים חזרו למטע, והרופא קיבל את שכרו.', 'הפועל נמסר לממונה, וקיבלתם עשרה איסרים.', 'הגנב הלך לביתו, והממונה עוד מחפש.'][r];
+     } },
+ 
+   { id: 'jars', site: 'qumran', title: 'הכדים', where: 'קומראן', hour: 17.6, src: 'יוספוס, מלחמת היהודים ב׳ 119 עד 161; ארכאולוגיה', brief: 'אנשי העדה שליד ים המלח מבקשים עזרה בדבר שאינם רוצים לומר בקול.',
+diff -ruN v128src/src/ui/judean.js v122/src/ui/judean.js
+--- v128src/src/ui/judean.js	2026-12-26 09:43:12.000000000 +0000
++++ v122/src/ui/judean.js	2026-12-26 10:05:27.966844366 +0000
+@@ -9,7 +9,7 @@
+ 
+   // ---------- Elements ----------
+   const eagles = el('div', 'a', ''); eagles.id = 'jEagles';
+-  const coins = el('div', 'a jt', `${img('coin')}<span><span id="jCoinN">0</span> <small>פרוטות</small></span>`); coins.id = 'jCoins';
++  const coins = el('div', 'a jt', `${img('coin')}<span><span id="jCoinN">0</span> <small>איסרים</small></span>`); coins.id = 'jCoins';
+   const when = el('div', 'a jt'); when.id = 'jWhen';
+   const bar = (n, id) => { const b = el('div', 'a jbar', `${img(n)}<i></i>`); b.id = id; return b; };
+   const hp = bar('bar_hp_m', 'jHp'), st = bar('bar_st_m', 'jSt'), fo = bar('bar_fo_m', 'jFo');
+@@ -170,7 +170,7 @@
+     ['מגילה', 'יומן המסע', () => openPanel('journal')],
+     ['ברדס', 'מסתיר את הפנים', () => { hood = !hood; toast(hood ? 'הברדס על הראש · קשה יותר לזהות אותך' : 'הברדס הוסר'); }],
+     ['שריקה', 'קורא לסוס', whistle],
+-    ['ארנק', 'הפרוטות והסחורה', () => openPanel('quests')],
++    ['ארנק', 'המטבעות והסחורה', () => openPanel('quests')],
+   ];
+   const wheel = el('div', '', `<div class="wheel">${img('wheel_m')}<i class="glow"></i><div class="center"><b></b><small></small></div></div><div class="hint">גרור כדי לבחור · שחרר כדי להשתמש</div>`);
+   wheel.id = 'jWheel'; wheel.hidden = true; document.body.append(wheel);
+@@ -179,7 +179,7 @@
+     sel = (i + 8) % 8; const a = sel * Math.PI / 4, g = wheel.querySelector('.glow');
+     g.style.left = (50 + Math.sin(a) * 39) + '%'; g.style.top = (50 - Math.cos(a) * 39) + '%';
+     wheel.querySelector('.center b').textContent = ITEMS[sel][0];
+-    wheel.querySelector('.center small').textContent = sel === 7 ? (trip?.state?.coins ?? 0) + ' פרוטות' : ITEMS[sel][1];
++    wheel.querySelector('.center small').textContent = sel === 7 ? (trip?.state?.coins ?? 0) + ' איסרים' : ITEMS[sel][1];
+   }
+   function aim(x, y) {
+     const r = wheel.querySelector('.wheel').getBoundingClientRect(), dx = x - (r.left + r.width / 2), dy = y - (r.top + r.height / 2);

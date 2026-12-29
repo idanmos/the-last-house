@@ -1,0 +1,91 @@
+diff -ruN v129src/src/content/english.json v122/src/content/english.json
+--- v129src/src/content/english.json	2026-12-26 10:05:56.000000000 +0000
++++ v122/src/content/english.json	2026-12-27 00:00:11.349944815 +0000
+@@ -4056,5 +4056,6 @@
+  "לפי מסורת התלמוד לא גידלו בעיר תרנגולות, לא הניחו בה אשפות ולא הפעילו בה כבשנים, כדי לשמור על הקודשים ועל הטהרה, ושהעשן לא ישחיר את הבתים (בבא קמא פ״ב ע״ב). ובכל זאת נמצאו באשפה של העיר גם עצמות תרנגולת. קברים ובורסקאות הורחקו חמישים אמה מן העיר (בבא בתרא ב׳ ט׳).": "By the tradition of the Talmud no hens were raised in the city, no dung heaps were kept and no kilns were fired, to guard the holy things and purity, and so that smoke would not blacken the houses (Bava Kamma 82b). Even so, chicken bones were found in the city dump. Graves and tanneries were kept fifty cubits from the town (Bava Batra 2:9).",
+  "מלאכות הבית": "Crafts of the house",
+  "ריחיים, נול וזכוכית": "Mills, looms and glass",
+- "בבתים טחנו באבן שחיקה, או בריחיים שמוט ארוך מזיז מצד לצד. הריחיים העגולות באו עם הלגיונות, והעדות הראשונה להן בארץ היא במצדה. שם נמצאו גם כ־110 משקולות נול ו־384 משקולות פלך. ברובע היהודי נמצאה פסולת של בית מלאכה לזכוכית, שבו ניפחו כלים ויצקו אותם בתבנית זה לצד זה.": "Households ground on a saddle stone, or on a mill that a long pole swings from side to side. The round hand mill came with the legions, and its first trace in the land is at Masada. About 110 loom weights and 384 spindle whorls were found there too. In the Jewish Quarter the waste of a glass workshop was found, where vessels were blown and moulded side by side."
++ "בבתים טחנו באבן שחיקה, או בריחיים שמוט ארוך מזיז מצד לצד. הריחיים העגולות באו עם הלגיונות, והעדות הראשונה להן בארץ היא במצדה. שם נמצאו גם כ־110 משקולות נול ו־384 משקולות פלך. ברובע היהודי נמצאה פסולת של בית מלאכה לזכוכית, שבו ניפחו כלים ויצקו אותם בתבנית זה לצד זה.": "Households ground on a saddle stone, or on a mill that a long pole swings from side to side. The round hand mill came with the legions, and its first trace in the land is at Masada. About 110 loom weights and 384 spindle whorls were found there too. In the Jewish Quarter the waste of a glass workshop was found, where vessels were blown and moulded side by side.",
++ "יום שוק היום. בני הכפרים באו לעיר למכור, וגם לשמוע את התורה בבית הכנסת.": "It is market day. The villagers have come to town to sell, and to hear the Torah in the synagogue."
+ }
+\ No newline at end of file
+diff -ruN v129src/src/core/lang.js v122/src/core/lang.js
+--- v129src/src/core/lang.js	2026-12-26 23:57:44.000000000 +0000
++++ v122/src/core/lang.js	2026-12-27 00:00:11.362716596 +0000
+@@ -20,7 +20,7 @@
+ window.__src = e => { if (!e) return ''; if (!en) return e.textContent; let s = '', n; const w = document.createTreeWalker(e, 4); while ((n = w.nextNode())) s += src.has(n) ? src.get(n)[0] : n.nodeValue; return s; };
+ if (!en) return;
+ const root = document.documentElement; root.lang = 'en'; root.dir = 'ltr';
+-document.write('<script src="lang_en.js?v=129"><\/script>');
++document.write('<script src="lang_en.js?v=130"><\/script>');
+ 
+ const HEB = /[\u05d0-\u05ea]/, isH = c => c !== undefined && c >= '\u0591' && c <= '\u05f4' && c !== '\u05be';
+ const MONTHS = 'ניסן|אייר|סיוון|תמוז|אב|אלול|תשרי|מרחשוון|כסלו|טבת|שבט|אדר', VAL = { א: 1, ב: 2, ג: 3, ד: 4, ה: 5, ו: 6, ז: 7, ח: 8, ט: 9, י: 10, כ: 20, ל: 30, מ: 40, נ: 50, ס: 60, ע: 70, פ: 80 };
+diff -ruN v129src/src/engine/sites/city-plan.js v122/src/engine/sites/city-plan.js
+--- v129src/src/engine/sites/city-plan.js	2026-12-26 06:36:56.000000000 +0000
++++ v122/src/engine/sites/city-plan.js	2026-12-27 00:00:01.082811573 +0000
+@@ -157,7 +157,7 @@
+     const hues = bas ? [STONE, STONE, STONE, [0.8, 0.74, 0.64], [0.42, 0.39, 0.35], [0.74, 0.67, 0.56]] : [STONE, [0.86, 0.8, 0.69], [0.8, 0.72, 0.6], [0.82, 0.75, 0.63], [0.88, 0.84, 0.75], [0.74, 0.6, 0.45]], BU = 44, BV = 34, LANE = 3.6; let n = 0;
+     // a lot: rooms on the street, a court with a wing or a wall on each side, rooms at the back. All of them parts of the town kit (town-kit.js)
+     const lot = (F, w, dp, i, shop, edge) => { const G = [[0, 0], [-w / 2, 0], [w / 2, 0], [-w / 2, dp], [w / 2, dp], [0, dp * 0.6]].map(([a, b]) => hy(F, a, b)); if (G.some((v) => v == null)) return; const lo = Math.min(...G), hi = Math.max(...G); if (hi - lo > 6.8 || lo < window.__seaAt(...F(0, 0)) + 0.8) return;
+-      const r = (k) => rnd(i, k), W = w / 2, f = 5.6, bk = 4.4, cl = dp - f - bk, side = r(49) < 0.5 ? -1 : 1, fam = p.town ? p.fam || (bas ? 'bas' : 'lime') : bas && r(40) < 0.6 ? 'bas' : 'city', v = 0.93 + 0.13 * r(42), c = p.stone === 'kurkar' ? [v * 1.02, v * 0.92, v * 0.76] : [v, v * (0.985 + 0.02 * r(43)), v * (0.95 + 0.05 * r(44))];
++      const r = (k) => rnd(i, k), W = w / 2, f = 5.6, bk = 4.4, cl = dp - f - bk, side = r(49) < 0.5 ? -1 : 1, fam = p.fam || (p.town ? (bas ? 'bas' : 'lime') : bas && r(40) < 0.6 ? 'bas' : 'city'), v = 0.93 + 0.13 * r(42), c = p.stone === 'kurkar' ? [v * 1.02, v * 0.92, v * 0.76] : [v, v * (0.985 + 0.02 * r(43)), v * (0.95 + 0.05 * r(44))];
+       const yc = hy(F, 0, -0.9) ?? G[0], rise = Math.max(-0.07, Math.min(0.07, ((hy(F, W, -0.9) ?? yc) - (hy(F, -W, -0.9) ?? yc)) / w)), k = fam + (shop ? '_f' + [0, 1, 2, 3, 1, 2][Math.floor(r(50) * 6)] : '_f' + (r(50) < (edge ? 0.08 : 0.24) ? 5 : [4, 6, 7][Math.floor(r(51) * 3)])); house(F, k, 0, 0, 0, yc + 0.02, w / 10, 1, rise, c); solid(F, -W, W, 0, f); const top = window.__townKit.info(k)?.top; if (top && r(55) < 0.34) { const a = (r(56) < 0.5 ? -1 : 1) * (W - 2.7); house(F, fam + '_u0', a, 1.9, 0, yc + 0.02 + top + rise * a, 1, 1, rise, c); }
+       const yb = hy(F, 0, f + cl) ?? G[5]; house(F, fam + '_b' + (r(46) < 0.18 ? 2 : r(47) < 0.5 ? 0 : 1), 0, f + cl, 0, yb, w / 10, 1, 0, c); solid(F, -W, W, f + cl, dp); const m = f + cl / 2, yw = (yc + yb) / 2; house(F, fam + '_w' + (r(48) < 0.5 ? 0 : 1), side * (W - 3.4), m, side > 0 ? 1 : 3, yw, cl / 5.4, 1, 0, c); solid(F, side > 0 ? W - 3.4 : -W, side > 0 ? W : -W + 3.4, f, f + cl); house(F, fam + '_y0', -side * (W - 0.45), m, side > 0 ? 3 : 1, yw, cl / 5.4, 1, 0, c); solid(F, side > 0 ? -W : W - 0.45, side > 0 ? -W + 0.45 : W, f, f + cl);
+       const q = r(52), a = -side * W * 0.38, yy = hy(F, a, m); if (yy != null && q < 0.6) house(F, q < 0.3 ? 'p_oven' : q < 0.45 ? 'p_mill' : 'p_trough', a, m, Math.floor(r(53) * 4), yy, 1, 1, 0); else if (q > 0.8) { const [x, z] = F(a, m); plants.push([[7, 0, 7, 5][i % 4], i % 3, x, yy ?? yc, z, 0.5 + 0.25 * r(61), i]); }
+diff -ruN v129src/src/engine/sites/city-plans.json v122/src/engine/sites/city-plans.json
+--- v129src/src/engine/sites/city-plans.json	2026-12-26 06:36:56.000000000 +0000
++++ v122/src/engine/sites/city-plans.json	2026-12-27 00:00:01.083155629 +0000
+@@ -1,8 +1,8 @@
+ {
+ "sebaste": {"r": -1.5708, "o": [0, 0], "hu": 480, "hv": 390, "cv": -110, "cu": 468, "main": 12, "rich": 0.8, "wall": true, "tower": "round", "core": [90, -20, 380, 105], "keep": [[-60, -121, 42, 56]], "start": [-300, 0], "folk": 120, "m": [["gate", -508, 0, 1, null, "rr"], ["agora", 377, -60, 2, [64, 36]], ["basilica", 293, -60, 3, [34, 17]], ["temenos", -60, -262, 2, [24, 43], [11.3, 18]], ["track", 255, -425, 0, [115, 30]]]},
+ "scythopolis": {"r": -1.5708, "o": [-200, -60], "hu": 285, "hv": 192, "main": 8, "cross": 12, "cu": -18, "pave": "bas", "rich": 0.82, "folk": 95, "start": [10, 0], "m": [["agora", 62, -32, 2, [30, 25]], ["temple", 112, 28, 0, [9, 15]], ["temple", 136, 28, 0, [9, 15]], ["theatre", 20, 90, 0, [29, 27]], ["bath", 180, -26, 2]]},
+-"tiberias": {"sea": 1, "r": 0.185, "o": [0, 0], "hu": 400, "hv": 130, "main": 8, "pave": "bas", "stone": "bas", "rich": 0.88, "palms": 1, "folk": 110, "start": [-370, 0], "m": [["gate", -408, 0, 1, null, "rr"], ["agora", 60, -27, 2, [27, 21]], ["hall", 140, 24, 0, [19, 14]], ["palace", -20, 38, 0, [27, 26], true], ["theatre", -166, -112, 3, [30, 30]], ["stadium", 318, 44, 0, [80, 17]]]},
+-"sepphoris": {"r": -1.5708, "o": [-10, 10], "hu": 190, "hv": 165, "main": 6, "rich": 0.87, "wall": true, "tower": "square", "folk": 80, "start": [40, 0], "m": [["gate", 201, 0, 3, null, "ss"], ["agora", 78, 32, 0, [30, 20]], ["hall", 24, -36, 2, [20, 30]], ["mikveh", -52, -14, 2], ["mikveh", -104, 14, 0], ["market", -140, -19, 2]]},
++"tiberias": {"fam": "bas", "sea": 1, "r": 0.185, "o": [0, 0], "hu": 400, "hv": 130, "main": 8, "pave": "bas", "stone": "bas", "rich": 0.88, "palms": 1, "folk": 110, "start": [-370, 0], "m": [["gate", -408, 0, 1, null, "rr"], ["agora", 60, -27, 2, [27, 21]], ["hall", 140, 24, 0, [19, 14]], ["palace", -20, 38, 0, [27, 26], true], ["theatre", -166, -112, 3, [30, 30]], ["stadium", 318, 44, 0, [80, 17]]]},
++"sepphoris": {"fam": "lime", "r": -1.5708, "o": [-10, 10], "hu": 190, "hv": 165, "main": 6, "rich": 0.87, "wall": true, "tower": "square", "folk": 80, "start": [40, 0], "m": [["gate", 201, 0, 3, null, "ss"], ["agora", 78, 32, 0, [30, 20]], ["hall", 24, -36, 2, [20, 30]], ["mikveh", -52, -14, 2], ["mikveh", -104, 14, 0], ["market", -140, -19, 2]]},
+ "hippos": {"r": -2.142, "o": [-33, 56], "hu": 230, "hv": 75, "main": 7, "stone": "bas", "pave": "bas", "rich": 0.86, "wall": true, "tower": "square", "folk": 70, "start": [60, 0], "m": [["gate", 246, 0, 3, null, "sr"], ["gate", -246, 0, 1, null, "ss"], ["temple", -20, -31, 2, [12, 20]], ["agora", -70, 27, 0, [21, 17]]]},
+ "gadara": {"r": -1.5708, "o": [-40, 110], "hu": 360, "hv": 118, "main": 8, "stone": "bas", "pave": "bas", "rich": 0.85, "wall": [[220, 108, 122, 88]], "tower": "square", "folk": 75, "start": [-330, 0], "m": [["gate", -378, 0, 1, null, "rr"], ["gate", 200, 15, 0, null, "ss"], ["temenos", 230, -52, 2, [40, 44], [11, 15]], ["agora", -60, -31, 2, [27, 22]]]},
+ "pella": {"r": -1.107, "o": [0, -20], "hu": 185, "hv": 95, "main": 6, "rich": 0.86, "folk": 60, "m": [["temple", 50, -28, 2], ["agora", -40, 27, 0, [22, 18]]]},
+diff -ruN v129src/src/index.html v122/src/index.html
+--- v129src/src/index.html	2026-12-26 23:57:44.000000000 +0000
++++ v122/src/index.html	2026-12-27 00:00:11.360502064 +0000
+@@ -1,5 +1,5 @@
+ <!doctype html>
+-<html lang="he" dir="rtl" data-version="129">
++<html lang="he" dir="rtl" data-version="130">
+ <head>
+ <meta charset="utf-8"><script>// where the link opens the game: #caravan, #market, #huldah, #pools, #theatre (in Caesarea), or #at-<id of a place in land/sites.json>. claude.ai passes on only a plain #name
+ window.__at=()=>{const h=location.hash.slice(1).replace(/^eagle-/,'');return(new URLSearchParams(location.search).get('at')||(/^at[-=]/.test(h)?h.slice(3):/^(caravan|market|huldah|pools|theatre|theatre-seats|sail-[a-z]+)$/.test(h)?h:'')).toLowerCase()};
+diff -ruN v129src/src/life/life.js v122/src/life/life.js
+--- v129src/src/life/life.js	2026-12-26 10:06:37.000000000 +0000
++++ v122/src/life/life.js	2026-12-27 00:00:11.345993681 +0000
+@@ -96,6 +96,7 @@
+     if (who === 'local') {
+       if (siege()) return price('bread') > 2 ? 'שמעת? הרומאים על הר הצופים. הלחם כבר עולה ' + price('bread') + ' איסרים.' : 'שמעת? הרומאים על הר הצופים. כולם קונים קמח ושמן למלאי.';
+       if (erevShabbat() && hour > 12) return 'ערב שבת. כולם רצים לקנות לחם כפול לפני השקיעה.';
++      if (__marketDay()) return 'יום שוק היום. בני הכפרים באו לעיר למכור, וגם לשמוע את התורה בבית הכנסת.';
+       if (harvest().olives) return 'כל המשפחה שלי במסיק בהר הזיתים. בעיר נשארו רק הזקנים.';
+       if (harvest().barley) return 'הביאו את העומר למקדש. עכשיו מותר לאכול מהשעורה החדשה.';
+       if (harvest().wheat) return 'קציר החיטים. עוד מעט שבועות, והכפרים יעלו עם הביכורים.';
+@@ -107,6 +108,7 @@
+     }
+     return null;
+   }
++  window.__marketDay = () => (calWeekday() === 1 || calWeekday() === 4) && hour > 6 && hour < 14 && !feast; // the villages come to town on Monday and Thursday (M. Megillah 1:1)
+   window.cityEcon = { stock, price, reason, state, name };
+ })();
+ 
+diff -ruN v129src/src/people/throng.js v122/src/people/throng.js
+--- v129src/src/people/throng.js	2026-12-26 08:10:20.000000000 +0000
++++ v122/src/people/throng.js	2026-12-27 00:00:01.083342722 +0000
+@@ -141,7 +141,7 @@
+   else { const w = __way.aim(n, tx, tz, 0.26), u = w[0] - ox, v = w[1] - oz, l = Math.hypot(u, v) || 1, s = Math.min(l, n.pace * dt * 1.35, n.way ? 9 : l * k + n.pace * dt * 0.4), m = go(n, ox + u / l * s, oz + v / l * s, d2); n.lag = Math.hypot(tx - n.x, tz - n.z); n.stuck = m < s * 0.3 ? (n.stuck || 0) + dt : 0; if (n.stuck > 0.7) { if (__way.lost(n, tx, tz, 0.26)) n.stuck = 0; else if (n.stuck > 9) { n.sg = -n.sg; n.stuck = 0; n.lag = 0; n.way = null; } } } let e = a - n.angle; if (n.way) e = Math.atan2(n.x - ox, oz - n.z) - n.angle; e = Math.atan2(Math.sin(e), Math.cos(e)); n.angle += e * k; { const w = Math.hypot(n.x - ox, n.z - oz); if (w < 2) n.phase += w * TAU / (1.39 * n.s); n.gait += (Math.min(1, w / Math.max(dt, 1e-3) / 0.57) - n.gait) * Math.min(1, dt * 5); } }
+ function wanted() { // people out of doors within reach
+   if (window.__battle && window.__battle.on) return 0; const h = typeof hour === 'number' ? hour : 10, day = h > 6 && h < 17.5 ? 1 : h > 5 && h < 19 ? 0.55 : 0.04, city = p.x > -960 && p.x < 340 && p.z > -1000 && p.z < 1570;
+-  let N = 0; if (city) N = Math.PI * 150 * 150 * 0.033 / 7 * (typeof feast !== 'undefined' && feast ? 2.2 : 1) * (p.z > 200 ? 0.35 : onMount(p.x, p.z) ? 1.3 : 1); else for (const id in window.__villageKit || {}) { const v = window.__villageKit[id]; if (v.mid && Math.hypot(v.mid[0] - p.x, v.mid[1] - p.z) < 260) N += v.comps.length * 12 * 0.25; if (v.folk && Math.hypot(v.folk.x - p.x, v.folk.z - p.z) < v.folk.r) N += v.folk.n; }
++  let N = 0; if (city) N = Math.PI * 150 * 150 * 0.033 / 7 * (typeof feast !== 'undefined' && feast ? 2.2 : window.__marketDay?.() ? 1.3 : 1) * (p.z > 200 ? 0.35 : onMount(p.x, p.z) ? 1.3 : 1); else for (const id in window.__villageKit || {}) { const v = window.__villageKit[id]; if (v.mid && Math.hypot(v.mid[0] - p.x, v.mid[1] - p.z) < 260) N += v.comps.length * 12 * 0.25; if (v.folk && Math.hypot(v.folk.x - p.x, v.folk.z - p.z) < v.folk.r) N += v.folk.n; }
+   return Math.min(CAP * (window.__lowFx ? 0.6 : Math.min(1, 0.4 + (window.__detail ?? 0.6))), Math.round(N * day * ((window.__raining || 0) > 0.45 ? 0.3 : 1)));
+ }
+ let tick = 0, first = true, lastT = 0, src = [];

@@ -1,0 +1,3 @@
+process.on('unhandledRejection',e=>{console.log('REJ',e.stack);process.exit(1)});
+(async()=>{const B=await require('./bench.js')({out:process.argv[2],hash:process.argv[3]||'',phone:true,warm:true,W:200,H:300});B.say('programs at open',__threeEng.renderer.info.programs.length,'ropes in scene',!!__scene.getObjectByName('caravan ropes'));B.say('late at open',(window.__shaderGate?.stats.late||[]).length,window.__arrivals.map(a=>[a.name,a.ms,a.parts]));
+for(let i=0;i<4;i++){yaw+=1.57;await B.go(1500)}const l=window.__shaderGate?.stats.late||[];B.say('late after play',l.length,l.slice(0,12));B.say('programs',__threeEng.renderer.info.programs.length,'errors',B.errs.length,B.errs.slice(0,2));process.exit(0)})();

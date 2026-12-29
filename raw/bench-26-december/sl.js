@@ -1,0 +1,2 @@
+// ground plan of what can be walked: '.' free, '#' blocked by a thing, '|' free but a step up or down away from its neighbour
+const [R,G]=[RR,GG];let o='';for(let j=-R;j<=R;j+=G){let l='';for(let i=-R;i<=R;i+=G){const x=p.x+i,z=p.z+j,h=height(x,z,p.y+YY);l+=(Math.abs(i)<G/2&&Math.abs(j)<G/2)?'@':!valid(x,z,h)?'#':Math.abs(h-height(x+G,z,h))>.54*Math.max(1,G)||Math.abs(h-height(x,z+G,h))>.54*Math.max(1,G)?'|':'.'}o+=l+'\n'}return o+[p.x,p.y,p.z].map(v=>v.toFixed(1))

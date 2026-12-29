@@ -1,0 +1,5 @@
+const T=[];for(const e of __cells.values())for(const [id,b] of e.buckets){const P=b.pos;for(let i=0;i<P.length;i+=9){const x=(P[i]+P[i+3]+P[i+6])/3,z=(P[i+2]+P[i+5]+P[i+8])/3;if(z>-356&&z<-333&&x<-60.9&&x>-62.7&&[5,21,31,27,28,26].includes(id))T.push([id,P,i])}}
+const K=new Map(),par=T.map((_,i)=>i),f=(i)=>{while(par[i]!==i)i=par[i]=par[par[i]];return i};
+T.forEach(([id,P,i],t)=>{for(let k=0;k<9;k+=3){const q=id+','+Math.round(P[i+k]*50)+','+Math.round(P[i+k+1]*50)+','+Math.round(P[i+k+2]*50),o=K.get(q);if(o===undefined)K.set(q,t);else par[f(t)]=f(o)}});
+const G=new Map();T.forEach(([id,P,i],t)=>{const r=f(t);let g=G.get(r);if(!g)G.set(r,g={n:0,id,lo:[1e9,1e9,1e9],hi:[-1e9,-1e9,-1e9]});g.n++;for(let k=0;k<9;k+=3)for(let j=0;j<3;j++){g.lo[j]=Math.min(g.lo[j],P[i+k+j]);g.hi[j]=Math.max(g.hi[j],P[i+k+j])}});
+return [...G.values()].sort((a,b)=>a.lo[2]-b.lo[2]).map(g=>{const f=g.lo[2]<-344.16?-62.44:-62.53,r=height(-55,(g.lo[2]+g.hi[2])/2);return 'id'+g.id+' n'+g.n+' o '+(g.lo[0]-f).toFixed(2)+'..'+(g.hi[0]-f).toFixed(2)+' up '+(g.lo[1]-r).toFixed(2)+'..'+(g.hi[1]-r).toFixed(2)+' z '+g.lo[2].toFixed(2)+'..'+g.hi[2].toFixed(2)}).join('\n');

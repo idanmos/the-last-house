@@ -1,0 +1,308 @@
+diff -ruN v127src/src/city/rooms.js v122/src/city/rooms.js
+--- v127src/src/city/rooms.js	2026-12-26 08:06:38.000000000 +0000
++++ v122/src/city/rooms.js	2026-12-26 09:54:42.281847097 +0000
+@@ -402,8 +402,8 @@
+ });
+ document.head.append(Object.assign(document.createElement('style'), { textContent: `
+ #jhud #rAct{position:absolute;left:50%;bottom:calc(var(--u)*92);transform:translateX(-50%);min-width:calc(var(--u)*150);min-height:44px;padding:calc(var(--u)*8) calc(var(--u)*18);background:linear-gradient(180deg,rgba(38,30,22,.9),rgba(20,16,12,.92));border:1px solid var(--bronze);border-radius:4px;color:var(--fg);font:700 max(14px,calc(var(--u)*13)) Frank,serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;white-space:nowrap}
+-#jhud.land #rAct,#jhud.port #rAct{left:auto;right:calc(env(safe-area-inset-right,0px) + var(--u)*20);bottom:calc(env(safe-area-inset-bottom,0px) + var(--u)*200);transform:none}#rAct i{position:absolute;inset:0;transform-origin:right;transform:scaleX(0);background:rgba(200,162,82,.42)}#rAct b{position:relative}#jhud #rAct kbd{position:static;display:inline-block;margin-inline-start:10px;transform:none;color:var(--gold);font:700 .85em Heebo,sans-serif}
+-#jhud.port #rAct kbd,#jhud.land #rAct kbd,.cine #rAct,.cine #rSay{display:none!important}
++#jhud.land #rAct,#jhud.port #rAct{left:var(--act-l);right:var(--act-r);bottom:var(--act-b);transform:none}#rAct i{position:absolute;inset:0;transform-origin:right;transform:scaleX(0);background:rgba(200,162,82,.42)}#rAct b{position:relative}#jhud #rAct kbd{position:static;display:inline-block;margin-inline-start:10px;transform:none;color:var(--gold);font:700 .85em Heebo,sans-serif}
++@media (orientation:portrait){#rSay{bottom:calc(env(safe-area-inset-bottom,0px) + var(--u)*312)!important}}#jhud.port #rAct kbd,#jhud.land #rAct kbd,.cine #rAct,.cine #rSay{display:none!important}
+ #rSay{position:absolute;left:12%;right:12%;bottom:calc(var(--u)*140);text-align:center;font:400 max(16px,calc(var(--u)*15))/1.4 David,serif;text-shadow:var(--tsh);opacity:0;transition:opacity .4s;background:radial-gradient(closest-side,rgba(10,7,4,.62),rgba(10,7,4,0));padding:14px 30px}#jhud.port #rSay{bottom:calc(var(--u)*318);left:6%;right:6%}` }));
+ Object.assign(H, { enter, leave, doors: () => { listDoors(); return doors; }, kindOf, use, chat, press: (v) => { held = v; } });
+ })();
+diff -ruN v127src/src/content/english.json v122/src/content/english.json
+--- v127src/src/content/english.json	2026-12-26 08:14:05.000000000 +0000
++++ v122/src/content/english.json	2026-12-26 09:43:34.807549376 +0000
+@@ -1123,9 +1123,9 @@
+  "רגיל": "Normal",
+  "גדול": "Large",
+  "גדול מאוד": "Very large",
+- "גררו את הידית בצד שמאל כדי ללכת": "Drag the stick on the left to walk",
++ "גררו את הידית כדי ללכת": "Drag the stick to walk",
+  "החצים או WASD כדי ללכת": "Arrow keys or WASD to walk",
+- "גררו בצד ימין של המסך כדי להסתכל סביב": "Drag on the right side of the screen to look around",
++ "גררו בכל מקום פנוי במסך כדי להסתכל סביב": "Drag anywhere free on the screen to look around",
+  "גררו עם העכבר כדי להסתכל סביב": "Drag with the mouse to look around",
+  "דחפו את הידית עד הסוף כדי לרוץ": "Push the stick all the way to run",
+  "לחצו Shift כדי לרוץ": "Press Shift to run",
+@@ -4045,5 +4045,8 @@
+  "הפרד עומד יציב ונותן ללטף את הצוואר.": "The mule stands firm and lets you stroke its neck.",
+  "הגמל נאנח, וממשיך ללעוס.": "The camel groans and goes on chewing.",
+  "הגמל מביט בך מלמעלה, ולא זז.": "The camel looks down at you and does not move.",
+- "פיזרת חופן שעורה. התרנגולות רצות אליך.": "You scattered a handful of barley. The hens come running."
++ "פיזרת חופן שעורה. התרנגולות רצות אליך.": "You scattered a handful of barley. The hens come running.",
++ "צד הידית": "Side of the stick",
++ "ימין": "Right",
++ "שמאל, הכפתורים מימין": "Left, buttons on the right"
+ }
+diff -ruN v127src/src/css/access.css v122/src/css/access.css
+--- v127src/src/css/access.css	2026-12-26 06:36:56.000000000 +0000
++++ v122/src/css/access.css	2026-12-26 09:54:42.282153301 +0000
+@@ -25,3 +25,4 @@
+ #jReport{grid-column:1/-1;width:100%;margin-top:8px}#jReport summary{cursor:pointer;min-height:36px;font:700 17px Frank,serif;color:#E9C982}#jReport p{margin:4px 0 8px;font-size:14px}
+ #jReport pre{margin:0 0 8px;padding:8px;max-height:180px;overflow:auto;white-space:pre-wrap;word-break:break-word;font:12px/1.45 ui-monospace,Menlo,monospace;text-align:left;background:#0003;border-radius:4px;user-select:text;-webkit-user-select:text}
+ #jReport button{min-height:44px;padding:0 16px}
++@media (orientation:portrait){#jCap{bottom:calc(env(safe-area-inset-bottom,0px) + var(--u)*360)}} /* over the arc of buttons */
+diff -ruN v127src/src/css/judean.css v122/src/css/judean.css
+--- v127src/src/css/judean.css	2026-12-26 08:05:00.000000000 +0000
++++ v122/src/css/judean.css	2026-12-26 09:43:12.874472260 +0000
+@@ -40,7 +40,7 @@
+ #jCoins{display:flex;align-items:center;gap:calc(var(--u)*5);font:700 calc(var(--u)*13) Frank,serif}
+ #jCoins img{width:calc(var(--u)*15)}
+ #jCoins small{font-size:calc(var(--u)*11);color:var(--parch2)}
+-#jWhen{font:700 calc(var(--u)*10.5) Frank,serif;color:var(--gold);letter-spacing:.6px;white-space:nowrap;opacity:.92}
++#jWhen{font:700 calc(var(--u)*10.5) Frank,serif;color:#F6E7C4;letter-spacing:.3px;white-space:nowrap;padding:calc(var(--u)*2.5) calc(var(--u)*7);margin-top:calc(var(--u)*1);background:rgba(16,12,9,.66);border-radius:calc(var(--u)*3)}
+ /* Top center: a transparent compass on the world: fine ticks, light letters, bronze rosette at the centre. */
+ #jComp{overflow:hidden;-webkit-mask:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)}
+ #jTicks{position:absolute;left:0;right:0;bottom:calc(var(--u)*5);height:calc(var(--u)*7);background-image:linear-gradient(90deg,rgba(243,227,190,.55) 1px,transparent 1px),linear-gradient(90deg,rgba(243,227,190,.95) 1.5px,transparent 1.5px);background-repeat:repeat-x}
+diff -ruN v127src/src/css/ui2.css v122/src/css/ui2.css
+--- v127src/src/css/ui2.css	2026-12-26 08:04:30.000000000 +0000
++++ v122/src/css/ui2.css	2026-12-26 09:48:23.731096893 +0000
+@@ -195,7 +195,7 @@
+ #clockPanel{border:30px solid transparent!important;border-image:url(ui/frame_stone.webp) 150 / 30px stretch!important;background:rgba(24,20,17,.95) padding-box!important;border-radius:0!important}
+ #clockPanel *{font-family:var(--fr)}
+ /* wave 6 (play.js): save mark, lost-context message, hints, debug panel, calm motion, text size */
+-#jUnsaved{position:fixed;left:calc(var(--u)*12);bottom:calc(var(--u)*10);z-index:60;padding:calc(var(--u)*4) calc(var(--u)*12);background:url(ui/plaque_b.webp) center/100% 100% no-repeat;color:#F3E3BE;font:500 calc(var(--u)*12) Heebo,sans-serif;pointer-events:none}
++#jUnsaved{position:fixed;left:calc(env(safe-area-inset-left,0px) + var(--u)*12);top:calc(env(safe-area-inset-top,0px) + var(--u)*134);z-index:60;padding:calc(var(--u)*4) calc(var(--u)*12);background:url(ui/plaque_b.webp) center/100% 100% no-repeat;color:#F3E3BE;font:500 calc(var(--u)*12) Heebo,sans-serif;pointer-events:none}
+ #jLost{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:rgba(9,7,5,.82)}
+ #jLost>div{width:min(86vw,calc(var(--u)*360));padding:calc(var(--u)*26);background:url(ui/frame_parch.webp) center/100% 100% no-repeat;color:#2B2118;text-align:center;font:400 calc(var(--u)*15)/1.45 David,serif}
+ #jLost b{display:block;font:700 calc(var(--u)*22) 'Frank Ruhl Libre',serif;margin-bottom:calc(var(--u)*6)}
+@@ -204,7 +204,8 @@
+ #jDebug{position:fixed;left:50%;transform:translateX(-50%);top:64px;z-index:300;margin:0;padding:6px 9px;background:rgba(0,0,0,.65);color:#cfe;font:11px/1.35 ui-monospace,monospace;direction:rtl;pointer-events:none}
+ body.calm *,body.calm *:before,body.calm *:after{animation:none!important;transition:none!important}
+ #chat,#cineSub,#toast,#panel p,#panel li{zoom:var(--jText,1)}
+-@media (orientation:portrait){#jHint{bottom:auto;top:56vh}}
++body #jHint{bottom:auto;top:calc(env(safe-area-inset-top,0px) + var(--u)*66);max-width:min(80vw,calc(var(--u)*270))} /* in the sky: the middle of the screen belongs to the player's figure */
++@media (orientation:portrait){body #jHint{top:calc(env(safe-area-inset-top,0px) + var(--u)*164);max-width:80vw}#jUnsaved{top:calc(env(safe-area-inset-top,0px) + var(--u)*216)}}
+ #slowNet{display:flex;align-items:center;gap:12px;margin-top:10px;color:#F3E3BE;font:400 14px/1.3 Heebo,sans-serif}
+ #slowNet button{padding:7px 16px;border:0;background:url(ui/btn_gold_b.webp) center/100% 100% no-repeat;color:#2B2118;font:600 13px Heebo,sans-serif}
+ /* opening: the painting stays on screen until the first 3D frame, then zooms in and opens onto the city */
+@@ -212,7 +213,7 @@
+ #jReveal i{position:absolute;inset:0;background:var(--paint);transition:transform 1.5s cubic-bezier(.5,0,.75,0),opacity 1.5s ease-in}
+ #jReveal.go i{transform:scale(1.6);opacity:0}
+ /* fast travel: the parchment map of the land, centred on where you are going, while the place is built */
+-#jVeil{position:fixed;inset:0;z-index:150;background:#d9c7a0 url(ui/map_land.webp) no-repeat;pointer-events:none;opacity:0;transition:opacity .35s,background-size 1.1s cubic-bezier(.5,0,.75,0)}
++#jVeil{position:fixed;inset:0;z-index:150;background:#d9c7a0 url(ui/map_land.webp?v=107) no-repeat;pointer-events:none;opacity:0;transition:opacity .35s,background-size 1.1s cubic-bezier(.5,0,.75,0)}
+ #jVeil.on{opacity:1;pointer-events:auto;touch-action:none}
+ #jVeil i{position:absolute;left:50%;top:calc(50% + 78px);width:min(260px,56vw);height:4px;margin-left:calc(min(260px,56vw)/-2);border-radius:2px;background:rgba(58,42,18,.22);overflow:hidden}
+ #jVeil s{display:block;height:100%;width:0;background:#8E2F2A;transition:width .3s}
+diff -ruN v127src/src/engine/sites/baked.js v122/src/engine/sites/baked.js
+--- v127src/src/engine/sites/baked.js	2026-12-26 06:36:56.000000000 +0000
++++ v122/src/engine/sites/baked.js	2026-12-26 09:43:34.832160235 +0000
+@@ -163,7 +163,7 @@
+ 
+   // ---- the walking grid: tiles of heights, unpacked near the player
+   function cell(s, X, Z) { // undefined = not ours, null = not unpacked yet, 32767 = blocked
+-    const w = s.walk, i = Math.floor((Z - s.gz - w.x0) / w.z), j = Math.floor((s.gx - X - w.z0) / w.z), a = Math.floor(i / w.n), b = Math.floor(j / w.n), row = w.tiles[b]; if (!row || a < 0 || a >= row.length) return;
++    const w = s.walk, i = Math.floor((Z - s.gz - w.x0) / w.z), j = Math.floor((s.gx - X - w.z0) / w.z), a = Math.floor(i / w.n), b = Math.floor(j / w.n), row = w.tiles[b]; if (!row || a < 0 || a >= row.length) return; const o = s.over && s.over(X, Z); if (o != null) return o === 32767 ? o : (o - w.base) * 50; // floors that the site's own file knows better than the grid
+     const t = s.tiles.get(b * 4096 + a); if (t === undefined) return row[a] > 0 ? null : row[a] ? undefined : 32767; const v = t[(j - b * w.n) * w.n + i - a * w.n]; return v === -32768 ? undefined : v;
+   }
+   function tiles(s, X, Z) { const w = s.walk, T = w.n * w.z, a = (Z - s.gz - w.x0) / T, b = (s.gx - X - w.z0) / T, R = 90 / T, jobs = [];
+diff -ruN v127src/src/game/arrival.js v122/src/game/arrival.js
+--- v127src/src/game/arrival.js	2026-12-26 06:36:56.000000000 +0000
++++ v122/src/game/arrival.js	2026-12-26 09:43:12.878579088 +0000
+@@ -19,7 +19,7 @@
+ // out of any wall that was built round the player, looking down the open street
+ function stand(id) {
+   const k = id && window.__villageKit && window.__villageKit[id], q = k && (k.arrive || k.north || k.court);
+-  if (q) { p.x = q[0] - (k.arrive ? 0 : 6); p.z = q[1]; p.y = height(p.x, p.z); if (k.mid) yaw = p.heading = Math.atan2(k.mid[0] - p.x, p.z - k.mid[1]); }
++  if (q) { p.x = q[0] - (k.arrive ? 0 : 6); p.z = q[1]; p.y = height(p.x, p.z); const to = k.look || k.mid; if (to) yaw = p.heading = Math.atan2(to[0] - p.x, p.z - to[1]); }
+   if (typeof villageFolk === 'function') villageFolk();
+   if (!p.riding) { freeSpot(); faceOpen(); }
+ }
+diff -ruN v127src/src/game/save-and-settings.js v122/src/game/save-and-settings.js
+--- v127src/src/game/save-and-settings.js	2026-12-26 07:28:45.000000000 +0000
++++ v122/src/game/save-and-settings.js	2026-12-26 09:43:12.875058728 +0000
+@@ -153,8 +153,8 @@
+   // ---------- 4. hints, one at a time ----------
+   const done = new Set((LS('house.hints') || '').split(',').filter(Boolean));
+   const HINTS = [
+-    ['walk', phone ? 'גררו את הידית בצד שמאל כדי ללכת' : 'החצים או WASD כדי ללכת', () => moved > 6],
+-    ['look', phone ? 'גררו בצד ימין של המסך כדי להסתכל סביב' : 'גררו עם העכבר כדי להסתכל סביב', () => turned > 1.2],
++    ['walk', phone ? 'גררו את הידית כדי ללכת' : 'החצים או WASD כדי ללכת', () => moved > 6],
++    ['look', phone ? 'גררו בכל מקום פנוי במסך כדי להסתכל סביב' : 'גררו עם העכבר כדי להסתכל סביב', () => turned > 1.2],
+     ['run', phone ? 'דחפו את הידית עד הסוף כדי לרוץ' : 'לחצו Shift כדי לרוץ', () => p.pace > 4],
+     ['map', phone ? 'המדליון של המפה למעלה פותח את המפה' : 'המקש M פותח את המפה', () => opened],
+   ];
+diff -ruN v127src/src/game/start.js v122/src/game/start.js
+--- v127src/src/game/start.js	2026-12-26 07:17:44.000000000 +0000
++++ v122/src/game/start.js	2026-12-26 09:43:12.878485409 +0000
+@@ -57,7 +57,7 @@
+   if(place!==undefined){chooseTime(600);visit(place)}
+   else if(at==='caravan'){chooseTime(600);visit(12);window.__toCaravan=true;if(window.__caravan?.on)__caravan.go()} // caravan.js takes the player to the camels
+   else if(/^sail-/.test(at))window.__sail?.go(at.slice(5));
+-  else if(at){let n=0;const go=()=>{const s=(window.__landSites||[]).find(s=>s.id===at);if(s&&!s.outside_terrain&&window.travelLand){chooseTime(600);travelLand(s.he,s.lat,s.lon);window.__linkWait=false;window.__arriveAt=at}else if(n++<240)setTimeout(go,250);else window.__linkWait=false};window.__linkWait=true;go()}}
++  else if(at){let n=0;const go=()=>{const s=(window.__landSites||[]).find(s=>s.id===(at==='theatre'?'caesarea':at));if(s&&!s.outside_terrain&&window.travelLand){chooseTime(600);travelLand(s.he,s.lat,s.lon);window.__linkWait=false;window.__arriveAt=at}else if(n++<240)setTimeout(go,250);else window.__linkWait=false};window.__linkWait=true;go()}}
+  if(location.hash==='#pasture'){chooseTime(549);startEastRide(false)}
+  if(location.hash==='#vineyards'){chooseTime(555);startEastRide(true)}
+  if(location.hash==='#well'){chooseTime(555);visit(31)}
+diff -ruN v127src/src/index.html v122/src/index.html
+--- v127src/src/index.html	2026-12-26 08:15:13.000000000 +0000
++++ v122/src/index.html	2026-12-26 09:43:34.832758717 +0000
+@@ -1,8 +1,9 @@
+ <!doctype html>
+-<html lang="he" dir="rtl" data-version="127">
++<html lang="he" dir="rtl" data-version="128">
+ <head>
+-<meta charset="utf-8"><script>// where the link opens the game: #caravan, #market, #huldah, #pools, or #at-<id of a place in land/sites.json>. claude.ai passes on only a plain #name
+-window.__at=()=>{const h=location.hash.slice(1);return(new URLSearchParams(location.search).get('at')||(/^at[-=]/.test(h)?h.slice(3):/^(caravan|market|huldah|pools|sail-[a-z]+)$/.test(h)?h:'')).toLowerCase()}</script><script src="lang.js?v=1102"></script><link rel="manifest" href="./manifest.json"><meta name="theme-color" content="#151f28"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="./icon.svg" type="image/svg+xml"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
++<meta charset="utf-8"><script>// where the link opens the game: #caravan, #market, #huldah, #pools, #theatre (in Caesarea), or #at-<id of a place in land/sites.json>. claude.ai passes on only a plain #name
++window.__at=()=>{const h=location.hash.slice(1);return(new URLSearchParams(location.search).get('at')||(/^at[-=]/.test(h)?h.slice(3):/^(caravan|market|huldah|pools|theatre|sail-[a-z]+)$/.test(h)?h:'')).toLowerCase()};
++window.__soon={};for(const f of['sites.json?v=128','hamlets.json?v=121'])__soon[f]=fetch('land/'+f)</script><script src="lang.js?v=1102"></script><link rel="manifest" href="./manifest.json"><meta name="theme-color" content="#151f28"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="icon" href="./icon.svg" type="image/svg+xml"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+ <meta name="theme-color" content="#222c33"><meta name="apple-mobile-web-app-capable" content="yes">
+ <title>הבית האחרון | The Last House</title>
+ <meta name="claude:search" content="A 3D open-world browser game set in Jerusalem in 66 CE. Walk the market streets, climb to the Temple, ride a horse across the Kidron to the Mount of Olives, and follow quests and guided routes. Hebrew interface, third-person exploration game.">
+diff -ruN v127src/src/land/terrain.js v122/src/land/terrain.js
+--- v127src/src/land/terrain.js	2026-12-26 07:47:54.000000000 +0000
++++ v122/src/land/terrain.js	2026-12-26 09:43:12.876534547 +0000
+@@ -11,7 +11,7 @@
+   const fade = o.fade ?? 400;                           // metres to blend from city ground to real ground
+   const cityH = o.cityHeight;                           // game height(x,z); null = no blending
+   const yOff = o.heightOffset ?? (cityH ? cityH(anchor.x, anchor.z) - 743.3 : -743.3); // DEM is 743.3 m at the Temple
+-  const J = (u) => fetch(base + u).then((r) => r.json());
++  const J = (u) => (window.__soon?.[u] || fetch(base + u)).then((r) => r.json()); // __soon: asked for in the first line of the page
+   const meta = await J('meta.json?v=113');
+   const T = meta.tile.size_m, S = meta.tile.samples, ST = meta.tile.spacing_m, CH = meta.chunk.tiles_per_side, packOf = (i) => Math.floor((i + meta.chunk.shift) / CH);
+   function dec(b) {                     // heights in decimetres: each point is written as its difference from left + up - upleft (build: tools/land.py)
+@@ -400,7 +400,7 @@
+     const c = (x - ix * T) / ST, r = (z - iz * T) / ST, c0 = Math.min(S - 2, c | 0), r0 = Math.min(S - 2, r | 0), fc = c - c0, fr = r - r0, h = t.h, i = r0 * S + c0;
+     return blend(gx, gz, tri(h[i], h[i + 1], h[i + S], h[i + S + 1], fc, fr) / 10);
+   }
+-  const sites = await J('sites.json?v=121'); if (sites.sea) window.__seaLevel = SEA = sites.sea.level + yOff; sites.hamlets = await J('hamlets.json?v=121').catch(() => []); // [id, lat, lon, houses, people, name]
++  const sites = await J('sites.json?v=128'); if (sites.sea) window.__seaLevel = SEA = sites.sea.level + yOff; sites.hamlets = await J('hamlets.json?v=121').catch(() => []); // [id, lat, lon, houses, people, name]
+   for (const s of sites.sites) { [s.gx, s.gz] = toGame(s.x, s.z); s.gy = blend(s.gx, s.gz, s.y); }
+   // the shore path stops at the foot of Masada's western ascent: no caravan goes up to the fortress, which has its own paths
+   const toMasada = sites.roads.find((r) => r.id === 'r_engedi').xyz; if (toMasada.length === 2706) toMasada.splice(2682, 24, [10974.6, -38.4, 51195.9]);
+diff -ruN v127src/src/story/missions.js v122/src/story/missions.js
+--- v127src/src/story/missions.js	2026-12-26 08:04:46.000000000 +0000
++++ v122/src/story/missions.js	2026-12-26 09:54:42.286484358 +0000
+@@ -17,10 +17,11 @@
+   css.textContent = `
+   #jhud #mAct{position:absolute;left:50%;bottom:calc(var(--u)*92);transform:translateX(-50%);min-width:calc(var(--u)*150);min-height:44px;padding:calc(var(--u)*8) calc(var(--u)*18);
+     background:linear-gradient(180deg,rgba(38,30,22,.9),rgba(20,16,12,.92));border:1px solid var(--bronze);border-radius:4px;color:var(--fg);font:700 max(14px,calc(var(--u)*13)) Frank,serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+-  #jhud.land #mAct,#jhud.port #mAct{left:auto;right:calc(env(safe-area-inset-right,0px) + var(--u)*20);bottom:calc(env(safe-area-inset-bottom,0px) + var(--u)*200);transform:none}
++  #jhud.land #mAct,#jhud.port #mAct{left:var(--act-l);right:var(--act-r);bottom:var(--act-b);transform:none}
+   #jhud.port #mEye{top:calc(var(--u)*92)}
+   #mAct i{position:absolute;inset:0;transform-origin:right;transform:scaleX(0);background:rgba(200,162,82,.42)}
+   #mAct b{position:relative}#jhud #mAct kbd{position:static;display:inline-block;margin-inline-start:10px;transform:none;color:var(--gold);font:700 .85em Heebo,sans-serif}
++  @media (orientation:portrait){#mSay{bottom:calc(env(safe-area-inset-bottom,0px) + var(--u)*312)!important}}
+   #jhud.port #mAct kbd,#jhud.land #mAct kbd{display:none!important}
+   #mEye{position:absolute;left:50%;top:calc(var(--u)*62);transform:translateX(-50%);width:calc(var(--u)*150);text-align:center;font:700 max(12px,calc(var(--u)*11)) Heebo,sans-serif;text-shadow:var(--tsh)}
+   #mEye s{display:block;height:4px;margin-top:3px;background:rgba(20,16,12,.7);border-radius:2px;overflow:hidden}#mEye i{display:block;height:100%;width:0;background:var(--gold)}#mEye.hot i{background:#c4402f}
+diff -ruN v127src/src/ui/access.js v122/src/ui/access.js
+--- v127src/src/ui/access.js	2026-12-26 07:28:45.000000000 +0000
++++ v122/src/ui/access.js	2026-12-26 09:43:12.876211611 +0000
+@@ -15,6 +15,7 @@
+   const lang = row('שפה · Language', '<select id="langPick" data-keep><option value="he">עברית</option><option value="en">English</option></select>');
+   lang.value = window.__lang; lang.onchange = () => __setLang(lang.value);
+   const check = (text, id, key, apply) => { const i = row(text, `<input type="checkbox" id="${id}">`), on = LS(key) === '1'; i.checked = on; apply(on); i.onchange = () => { apply(i.checked); LS(key, i.checked ? '1' : '0'); }; };
++  if (window.__stickSide && (matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 1)) { const s = row('צד הידית', '<select id="stickSide"><option value="right">ימין</option><option value="left">שמאל, הכפתורים מימין</option></select>'); s.value = __stickSide(); s.onchange = () => __stickSide(s.value); }
+   check('ניגודיות גבוהה', 'highContrast', 'house.contrast', (on) => body.classList.toggle('hc', on));
+   check('כתוביות לצלילים', 'captions', 'house.captions', (on) => { captions = on; });
+   check('קרבות קלים יותר', 'easyFight', 'house.easy', (on) => { window.__easy = on; });
+@@ -68,10 +69,13 @@
+ // time in another tab is not a pause of the game
+ let awayMs = 0, awayAt = document.hidden ? performance.now() : 0; window.__away = () => awayMs + (awayAt ? performance.now() - awayAt : 0);
+ document.addEventListener('visibilitychange', () => { const t = performance.now(); if (document.hidden) awayAt ||= t; else { if (awayAt) awayMs += t - awayAt; awayAt = 0; tl = t; t5 = 0; } });
++// a phone stops the frames before it tells the page that the player went to another app or locked the screen: a pause with such news in it, or just after it, is an absence
++const news = () => { const t = performance.now(); lastNews = t; for (const q of stops) if (t - q.end < 1500) q.gone = true; }; let lastNews = -1e9;
++for (const e of ['blur', 'focus', 'pagehide', 'pageshow']) addEventListener(e, news); document.addEventListener('visibilitychange', news);
+ // how even the frames are: an average of 60 hides one long frame in every twenty
+ const even = { n: 0, long: 0, turn: 0, turnLong: 0, yaw: 0, usual: 16.7 };
+ const pace = [], stops = []; let n5 = 0, t5 = 0, tl = 0; // stops: pauses of over half a second (loading, or the page was in the background)
+-(window.__frameFX || (window.__frameFX = [])).push(() => { const t = performance.now(), gap = t - tl; tl = t; { const turning = Math.abs(yaw - even.yaw) > 0.002; even.yaw = yaw; if (gap < 500 && !document.hidden && !window.__arriving && document.getElementById('load')?.hidden) { even.usual += (Math.min(gap, 50) - even.usual) * 0.01; const l = gap > even.usual * 1.6; even.n++; even.long += l; if (turning) { even.turn++; even.turnLong += l; } } } if (gap > 500) { if (t5 && !document.hidden && stops.length < 50) stops.push({ ms: Math.round(gap), at: Math.round((t - gap) / 1000), arriving: !!window.__arriving || !document.getElementById('load')?.hidden, x: Math.round(p.x), z: Math.round(p.z), did: did.filter((q) => q[0] > t - gap - 50).map((q) => q[1] + ' ' + q[2]).slice(-4), files: [...files.now].slice(0, 3) }); t5 = t; n5 = 0; return; } if (!t5 || t - t5 > 9000 || document.hidden || window.__arriving) { t5 = t; n5 = 0; return; } n5++; if (t - t5 >= 5000) { pace.push([Math.round(n5 * 10000 / (t - t5)) / 10, typeof p !== 'undefined' ? Math.round(p.x) + ',' + Math.round(p.z) : '']); if (pace.length > 120) pace.shift(); t5 = t; n5 = 0; } });
++(window.__frameFX || (window.__frameFX = [])).push(() => { const t = performance.now(), gap = t - tl; tl = t; { const turning = Math.abs(yaw - even.yaw) > 0.002; even.yaw = yaw; if (gap < 500 && !document.hidden && !window.__arriving && document.getElementById('load')?.hidden) { even.usual += (Math.min(gap, 50) - even.usual) * 0.01; const l = gap > even.usual * 1.6; even.n++; even.long += l; if (turning) { even.turn++; even.turnLong += l; } } } if (gap > 500) { if (t5 && !document.hidden && stops.length < 50) stops.push({ end: t, gone: lastNews > t - gap - 1500, ms: Math.round(gap), at: Math.round((t - gap) / 1000), arriving: !!window.__arriving || !document.getElementById('load')?.hidden, x: Math.round(p.x), z: Math.round(p.z), did: did.filter((q) => q[0] > t - gap - 50).map((q) => q[1] + ' ' + q[2]).slice(-4), files: [...files.now].slice(0, 3) }); t5 = t; n5 = 0; return; } if (!t5 || t - t5 > 9000 || document.hidden || window.__arriving) { t5 = t; n5 = 0; return; } n5++; if (t - t5 >= 5000) { pace.push([Math.round(n5 * 10000 / (t - t5)) / 10, typeof p !== 'undefined' ? Math.round(p.x) + ',' + Math.round(p.z) : '']); if (pace.length > 120) pace.shift(); t5 = t; n5 = 0; } });
+ // The run is written down every five seconds, so after a restart the report can still tell about the run before it and how it ended
+ const RUN = 'house.run'; let past = null, left = ''; try { past = JSON.parse(localStorage.getItem(RUN)); } catch {}
+ const born = Date.now(), note = () => { if (document.getElementById('load')?.hidden) LS(RUN, JSON.stringify({ t: Date.now(), born, left, text: now().join('\n') })); };
+@@ -88,7 +92,7 @@
+ };
+ let chipName = ''; const chip = () => { if (!chipName) try { const g = window.__threeEng.renderer.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'); chipName = String(g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER)); } catch { return '?'; } return chipName; };
+ let mine = false; window.__frameFX.push(() => { const E = window.__threeEng, i = E && E.renderer && E.renderer.info; if (!i || !i.autoReset && !mine || /[?&]debug/.test(location.search)) return; if (mine) window.__drawn = i.render.calls + ' draws, ' + Math.round(i.render.triangles / 1000) + ' thousand triangles a frame'; mine = true; i.autoReset = false; i.reset(); });
+-const pauses = () => { const A = stops.filter((q) => !q.arriving), B = stops.length - A.length, top = [...A].sort((a, b) => b.ms - a.ms).slice(0, 5).sort((a, b) => a.at - b.at);
++const pauses = () => { const A = stops.filter((q) => !q.arriving && !q.gone), B = stops.filter((q) => q.arriving && !q.gone).length, top = [...A].sort((a, b) => b.ms - a.ms).slice(0, 5).sort((a, b) => a.at - b.at);
+   return (A.length ? A.length + ' in play' : 'none in play') + (B ? ', ' + B + ' behind the curtain' : '') + top.map((q) => '\n  ' + q.ms + ' ms at second ' + q.at + ', ' + q.x + ',' + q.z + (q.did.length ? ', ' + q.did.join(', ') : '') + (q.files.length ? ', files on the way: ' + q.files.join(' ') : '')).join(''); };
+ // the place, who is there, what is loaded and how long each arrival took
+ const where = () => { const L = [], E = window.__threeEng, i = E && E.renderer && E.renderer.info; if (typeof p === 'undefined') return L; const D = (x, z) => Math.hypot(x - p.x, z - p.z), sites = window.__landSites || [];
+diff -ruN v127src/src/ui/judean.js v122/src/ui/judean.js
+--- v127src/src/ui/judean.js	2026-12-26 08:05:06.000000000 +0000
++++ v122/src/ui/judean.js	2026-12-26 09:43:12.872058885 +0000
+@@ -30,42 +30,45 @@
+ 
+   // ---------- Layout ----------
+   // Positions in mockup pixels: l/r/t/b offsets, w/h sizes, cx = centred horizontally.
+-  // Laid out for a right-handed player: the left thumb has the joystick and nothing beside it. Everything pressed is on the right,
+-  // in an arc round the main action, which lies under the right thumb. What is only read (vitals, purse, hour) is at the top left.
++  // The joystick is under the right thumb, in both ways of holding the phone. Upright, that one thumb does everything: the buttons stand
++  // in an arc round the stick, clear of its rim. Held sideways, the left thumb is free, so the buttons are under it.
++  // The settings can put the stick on the left (house.stick): then the buttons are on the right. What is only read is at the top.
+   const READ = (l, t, w) => ({ eagles: { l, t }, hp: { l, t: t + 28, w }, st: { l, t: t + 43, w: w * 0.9 }, fo: { l, t: t + 58, w: w * 0.79 }, coins: { l, t: t + 76 }, when: { l, t: t + 95 } });
+   const LAND = { ...READ(16, 12, 92),
+     comp: { cx: 1, t: 8, w: 210, h: 30 }, dist: { cx: 1, t: 40, w: 210 },
+     mini: { r: 16, t: 10, w: 104, h: 104 }, quest: { r: 128, t: 12, w: 134 }, small: { r: 128, t: 66 },
+-    zone: { l: 36, b: 32, w: 122, h: 122 },
+-    mHand: { r: 26, b: 34, w: 70 }, mFocus: { r: 108, b: 28, w: 50 }, mWhistle: { r: 100, b: 94, w: 50 }, mDis: { r: 100, b: 94, w: 50 },
+-    mSpur: { r: 32, b: 122, w: 50 }, mLamp: { r: 170, b: 28, w: 46 },
+     sub: { l: 176, r: 226, b: 16 }, keys: { r: 24, b: 18 },
+   };
+   const PORT = { ...READ(12, 46, 92),
+     comp: { cx: 1, t: 4, w: 200, h: 28 }, dist: { cx: 1, t: 33, w: 150 }, // compass along the top edge, clear of the view
+     mini: { r: 12, t: 46, w: 104, h: 104 }, quest: { r: 124, t: 46, w: 146 }, small: { r: 124, t: 100 },
+-    zone: { l: 24, b: 36, w: 124, h: 124 },
+-    mHand: { r: 20, b: 40, w: 72 }, mFocus: { r: 104, b: 34, w: 50 }, mWhistle: { r: 98, b: 100, w: 50 }, mDis: { r: 98, b: 100, w: 50 },
+-    mSpur: { r: 30, b: 130, w: 50 }, mLamp: { r: 168, b: 34, w: 46 },
+-    sub: { l: 12, r: 12, b: 262 }, keys: { r: 14, b: 14 },
++    sub: { l: 12, r: 12, b: 306 }, keys: { r: 14, b: 14 },
++  };
++  const THUMB = {
++    land: { right: { zone: { r: 36, b: 32, w: 122, h: 122 }, mHand: { l: 26, b: 34, w: 70 }, mFocus: { l: 108, b: 28, w: 50 }, mWhistle: { l: 100, b: 94, w: 50 }, mDis: { l: 100, b: 94, w: 50 }, mSpur: { l: 32, b: 122, w: 50 }, mLamp: { l: 170, b: 28, w: 46 }, sub: { l: 226, r: 176, b: 16 }, act: { l: 20, b: 200 } },
++      left: { zone: { l: 36, b: 32, w: 122, h: 122 }, mHand: { r: 26, b: 34, w: 70 }, mFocus: { r: 108, b: 28, w: 50 }, mWhistle: { r: 100, b: 94, w: 50 }, mDis: { r: 100, b: 94, w: 50 }, mSpur: { r: 32, b: 122, w: 50 }, mLamp: { r: 170, b: 28, w: 46 }, act: { r: 20, b: 200 } } },
++    port: { right: { zone: { r: 34, b: 44, w: 124, h: 124 }, mHand: { r: 141, b: 153, w: 72 }, mFocus: { r: 181, b: 89, w: 50 }, mWhistle: { r: 75, b: 191, w: 50 }, mDis: { r: 75, b: 191, w: 50 }, mSpur: { r: 13, b: 174, w: 50 }, mLamp: { r: 170, b: 24, w: 46 }, act: { r: 20, b: 254 } },
++      left: { zone: { l: 24, b: 36, w: 124, h: 124 }, mHand: { r: 20, b: 40, w: 72 }, mFocus: { r: 104, b: 34, w: 50 }, mWhistle: { r: 98, b: 100, w: 50 }, mDis: { r: 98, b: 100, w: 50 }, mSpur: { r: 30, b: 130, w: 50 }, mLamp: { r: 168, b: 34, w: 46 }, act: { r: 20, b: 200 } } },
+   };
+   // Desktop: the same places, and the medallions in one row at the bottom right, each with its key.
+-  const DESK = { ...LAND,
++  const DESK = { ...LAND, zone: { r: 36, b: 32, w: 122, h: 122 },
+     mini: { r: 16, t: 12, w: 124, h: 124 }, quest: { r: 150, t: 12, w: 170 }, small: { r: 150, t: 66 }, sub: { l: 200, r: 200, b: 44 },
+     mHand: { r: 22, b: 30, w: 46 }, mFocus: { r: 80, b: 30, w: 46 }, mLamp: { r: 138, b: 30, w: 46 },
+     mWhistle: { r: 196, b: 30, w: 46 }, mDis: { r: 196, b: 30, w: 46 }, mSpur: { r: 254, b: 30, w: 46 },
+   };
+   const nodes = { eagles, coins, when, hp, st, fo, comp, dist, quest, small, mini, zone, mSpur, mDis, mWhistle, mFocus, mLamp, mHand, sub, keys };
+   const U = (n) => `calc(var(--u) * ${n})`;
+-  let mode = '';
++  let mode = '', side = 'right'; try { if (localStorage.getItem('house.stick') === 'left') side = 'left'; } catch {}
++  window.__stickSide = (v) => { if (v) { side = v; try { localStorage.setItem('house.stick', v); } catch {} layout(); } return side; };
+   function layout() {
+     const W = innerWidth, H = innerHeight, touch = matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 1;
+     mode = !touch && W > 900 ? 'desk' : H > W ? 'port' : 'land';
+     const u = mode === 'port' ? Math.min(W / 390, H / 844) : mode === 'desk' ? Math.min(1.35, Math.min(W / 844, H / 390) * 0.78) : Math.min(W / 844, H / 390);
+     document.documentElement.style.setProperty('--u', u.toFixed(4) + 'px');
+     hud.className = mode; pauseBox.className = mode;
+-    const T = mode === 'port' ? PORT : mode === 'desk' ? DESK : LAND;
+-    const inset = (side) => `env(safe-area-inset-${side},0px)`;
++    const T = mode === 'desk' ? DESK : { ...(mode === 'port' ? PORT : LAND), ...THUMB[mode][side] };
++    const inset = (edge) => `env(safe-area-inset-${edge},0px)`;
++    if (T.act) for (const [k, v] of [['--act-l', T.act.l], ['--act-r', T.act.r], ['--act-b', T.act.b]]) hud.style.setProperty(k, v == null ? 'auto' : k === '--act-b' ? `calc(${inset('bottom')} + ${U(v)})` : `calc(${inset(k === '--act-l' ? 'left' : 'right')} + ${U(v)})`); // the button of what can be done here (missions.js, rooms.js)
+     for (const [k, n] of Object.entries(nodes)) {
+       const s = T[k], st = n.style; if (!s) continue;
+       st.left = s.cx ? `calc(50% - ${U(s.w / 2)})` : s.l != null ? `calc(${inset('left')} + ${U(s.l)})` : 'auto';
+diff -ruN v127src/src/ui/ui2.js v122/src/ui/ui2.js
+--- v127src/src/ui/ui2.js	2026-12-26 06:36:56.000000000 +0000
++++ v122/src/ui/ui2.js	2026-12-26 09:43:12.878214323 +0000
+@@ -71,11 +71,12 @@
+   const view = el('div', '', '<canvas></canvas><div class="labels"></div><i class="shade"></i>');
+   view.id = 'jWorld'; view.hidden = true; $id('mapFrame').append(view);
+   const cv = view.querySelector('canvas'), cx2 = cv.getContext('2d'), labels = view.querySelector('.labels');
+-  const land = new Image(); land.src = 'ui/map_land.webp?v=107'; land.onload = () => draw();
++  const calmly = (f) => { const go = () => ($id('load')?.hidden && !window.__arriving) || panel.open ? f() : setTimeout(go, 400); go(); }; // the sheets of the map wait until the first place stands
++  const land = new Image(); land.onload = () => draw(); calmly(() => { land.src = 'ui/map_land.webp?v=107'; });
+   // The whole land in 66 CE: a 200 m a pixel sheet over 33.70–37.00 E, 29.30–34.00 N (Copernicus relief, same colours),
+   // with the regions, districts, roads, streams and sites of the canaan66 gazetteer drawn on it.
+   const WORLD = { x0: (33.70 - 35.2354) * 94370, z0: -(34.00 - 31.7781) * 111000, w: 1557 * 200, h: 2608 * 200 };
+-  const world = new Image(); world.src = 'ui/map_world.webp'; world.onload = () => draw();
++  const world = new Image(); world.onload = () => draw(); calmly(() => { world.src = 'ui/map_world.webp'; });
+   const COL = { ju: '#b3202f', id: '#c2662a', sa: '#8a5a2b', gl: '#d2453f', gu: '#a93a5e', pe: '#cf5a72', ag: '#6b3fa0', de: '#1f6fa8', ph: '#0f8278', co: '#3d8f4a', na: '#c79a12', ch: '#5d6670' };
+   const PPL = { J: 'יהודים', S: 'שומרונים', I: 'אדומים שהתגיירו', G: 'יוונים־סורים', M: 'יהודים ונכרים', N: 'נבטים', R: 'ותיקי לגיונות', P: 'פיניקים', T: 'יטורים וערבים' };
+   const TY = { city: 'עיר', town: 'עיירה', village: 'כפר', fort: 'מבצר', palace: 'ארמון', port: 'נמל', sanctuary: 'מקום קדוש', settlement: 'יישוב', estate: 'אחוזה', works: 'מחצבה או מלאכה', station: 'תחנת דרכים', ruin: 'חורבה', battle: 'שדה קרב', water: 'מקור מים', spring: 'מעיין', bath: 'מעיינות חמים', mount: 'הר', monument: 'מבנה', pass: 'מעבר' };

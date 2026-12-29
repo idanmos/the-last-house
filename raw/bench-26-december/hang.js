@@ -1,0 +1,3 @@
+// hang.js <script> args: runs a bench script and says where the main thread is every 25 s
+const {Worker}=require('worker_threads');new Worker(`const i=require('inspector'),s=new i.Session();s.connectToMainThread();s.on('Debugger.paused',m=>{console.log('AT',m.params.callFrames.slice(0,9).map(f=>f.functionName+'@'+f.url.split('/').pop()+':'+f.location.lineNumber+':'+f.location.columnNumber).join(' < '));s.post('Debugger.resume')});s.post('Debugger.enable',()=>{});setInterval(()=>s.post('Debugger.pause'),25000)`,{eval:true});
+process.argv.splice(1,1);require(require('path').resolve(process.argv[1]));

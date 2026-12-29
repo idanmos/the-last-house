@@ -1,0 +1,6 @@
+// how the body and the view answer a push to the side. node turn.js [out]
+(async()=>{const B=await require('./bench.js')({out:process.argv[2]||'/root/lh/out122',hash:'#pasture',fake:true});await B.go(3000);
+crowd.length=0;if(window.__throng){__throng.agents.length=0;__throng.still=true}
+dismount(false);const x0=p.x,z0=p.z,y0=p.y;const run=(name,a,b,ride)=>{clearInput();resetMotion();p.x=x0;p.z=z0;p.y=y0;yaw=p.heading=Math.PI/2;p.pace=0;keyHeld=1;for(let i=0;i<60;i++){dz=1;dx=0;move(1/60)}const h0=p.heading,w0=yaw,X=p.x,Z=p.z,pk=[];let mh=0,mw=0,t90=0,hp=p.heading,yp=yaw;for(let i=0;i<120;i++){dx=a;dz=b;move(1/60);mh=Math.max(mh,Math.abs(deltaTurn(hp,p.heading))*60);mw=Math.max(mw,Math.abs(deltaTurn(yp,yaw))*60);hp=p.heading;yp=yaw;if(i===14||i===29||i===59)pk.push([(deltaTurn(h0,p.heading)*57.3|0),(deltaTurn(w0,yaw)*57.3|0)])}
+ B.say(name,'body rad/s',mh.toFixed(2),'view rad/s',mw.toFixed(2),'[body,view] deg at .25 .5 1 s',pk,'end',deltaTurn(h0,p.heading)*57.3|0,'walked',Math.hypot(p.x-X,p.z-Z).toFixed(2));dx=dz=0};
+run('straight right',1,0);run('half right',.707,.707);run('a little right',.26,.966);run('forward',0,1);running=true;run('run right',1,0);running=false;B.say('errors',B.errs.length,B.errs.slice(0,2));process.exit(0)})();
