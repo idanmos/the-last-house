@@ -170,7 +170,7 @@ function wanted() { // people out of doors within reach
 }
 let tick = 0, first = true, lastT = 0, src = [];
 function live(t) {
-  const dt = Math.min(0.1, Math.max(0, t - lastT)); lastT = t; tick++; if (tick % 30 === 1) { T.want = wanted(); T.road = !(window.__battle && window.__battle.on) && hour > 5.6 && hour < 18.6 && !(typeof sabbathNow === 'function' && sabbathNow()) ? onRoads() : 0; src = crowd.filter(n => !n.thr && !n.role && !n.combat && n.kind !== 'soldier' && !n.beggar && !n.nabatean && !n.courier && !n.visitor && Math.abs(n.x - p.x) < REACH && Math.abs(n.z - p.z) < REACH && activeWalker(n)); if (agents.length < 5) first = true; }
+  const step1 = Math.min(0.1, Math.max(0, t - lastT)); lastT = t; tick++; if (tick % 30 === 1) { T.want = wanted(); T.road = !(window.__battle && window.__battle.on) && hour > 5.6 && hour < 18.6 && !(typeof sabbathNow === 'function' && sabbathNow()) ? onRoads() : 0; src = crowd.filter(n => !n.thr && !n.role && !n.combat && n.kind !== 'soldier' && !n.beggar && !n.nabatean && !n.courier && !n.visitor && Math.abs(n.x - p.x) < REACH && Math.abs(n.z - p.z) < REACH && activeWalker(n)); if (agents.length < 5) first = true; }
   let rn = 0; for (const n of agents) if (n.rd || (n.lead && n.lead.rd)) rn++; if (rn < T.road && (first || tick % 20 === 0)) for (let i = 0; i < (first ? 4 : 1); i++) traveller(first);
   for (let i = 0; i < (first ? 14 : 2) && agents.length - rn < T.want; i++) spawn(src, !first); if (agents.length >= T.want * 0.9 || tick % 240 === 0) first = false;
   let plans = phone ? 1 : 2;
@@ -178,6 +178,8 @@ function live(t) {
     if (d2 > (REACH + 25) ** 2 || n.dead > 3 || (!n.rd && !n.lead && agents.length > T.want + T.road + 12 && d2 > 3600 && !inView(n.x, n.z))) { n.gone = 1; agents.splice(i, 1); continue; }
     if (d2 < NEAR * NEAR) { n.gone = 1; agents.splice(i, 1); n.home = [n.x, n.z]; if (!n.goal) { n.tx = undefined; n.wait = 0.2; } if (n.rd) { const G = n.rd, q = []; for (let j = 1; j < 9; j++) { const i = Math.floor(n.k) + (n.sg > 0 ? j : 1 - j), g = G[i]; if (g) { const e = G[i + n.sg] || g, L = Math.hypot(e[0] - g[0], e[2] - g[2]) || 1; q.push([g[0] - (e[2] - g[2]) / L * n.o, g[2] + (e[0] - g[0]) / L * n.o]); } } n.path = q.length > 1 ? q : null; n.index = 0; n.wait = 0; } crowd.push(n); continue; } // now a full person of the street
     if ((tick + n.id) % 90 === 0 && __way.wall(n.x, n.z, n.y, 0.08)) { n.gone = 1; agents.splice(i, 1); continue; } // a wall has been built where he stood
+    // someone 35 metres away takes his steps every second picture, beyond 60 every third: less than a point of the screen each time
+    n.due = Math.min(0.2, (n.due || 0) + step1); if (d2 > 1225 && (tick + n.id) % (d2 > 3600 ? 3 : 2)) continue; const dt = n.due; n.due = 0; n.turn = (n.turn || 0) + 1;
     const L = n.lead; if (L && L.gone) n.lead = null;
     if (d2 < 3600) __mind.sense(n, Math.sqrt(d2)); // a galloping horse, a blade, a horn: they see and hear it too
     if (n.goal || n.inside) pursue(n, dt, d2);
@@ -186,7 +188,7 @@ function live(t) {
     else if (n.wait > 0) { n.wait -= dt; if (n.chat) n.chat = n.wait > 0 ? n.wait : 0; if (d2 < 3600) __way.aside(n, 0.24, dt * 1.6); n.gait *= 1 - Math.min(1, dt * 8); }
     else if (n.go <= 0.1) { if (plans-- > 0) plan(n); else n.gait *= 0.9; }
     else { let e = n.dir - n.angle; e = Math.atan2(Math.sin(e), Math.cos(e)); n.angle += Math.max(-dt * 3, Math.min(dt * 3, e)); const w = n.pace * dt * Math.max(0.1, Math.cos(Math.min(1.5, Math.abs(e)))); const m = go(n, n.x + Math.sin(n.dir) * w, n.z - Math.cos(n.dir) * w, d2); n.go -= w; n.halt = m < w * 0.3 ? (n.halt || 0) + dt : 0; if (n.halt > 0.8) { n.halt = 0; n.go = 0; } n.phase += m * TAU / (1.39 * n.s); n.gait += (1 - n.gait) * Math.min(1, dt * 8); }
-    if ((tick + n.id) % (d2 > 2500 ? 8 : 3) === 0) { const h = height(n.x, n.z, n.y) ?? n.y, a = n.gait > 0.2 ? height(n.x + Math.sin(n.angle) * 0.2, n.z - Math.cos(n.angle) * 0.2, h) ?? h : h; n.y = a > h && a < h + 0.3 ? a : h; } /* the foot in front already stands on the next step */ n.visualY = Math.max(n.y - 0.03, n.visualY + (n.y - n.visualY) * Math.min(1, dt * 6));
+    if (n.turn % (d2 > 3600 ? 3 : d2 > 1225 ? 2 : 3) === 0) { const h = height(n.x, n.z, n.y) ?? n.y, a = n.gait > 0.2 ? height(n.x + Math.sin(n.angle) * 0.2, n.z - Math.cos(n.angle) * 0.2, h) ?? h : h; n.y = a > h && a < h + 0.3 ? a : h; } /* the foot in front already stands on the next step */ n.visualY = Math.max(n.y - 0.03, n.visualY + (n.y - n.visualY) * Math.min(1, dt * 6));
   }
   if (tick % 20 === 0) for (let i = crowd.length - 1; i >= 0; i--) { const n = crowd[i]; if (!n.thr || n === speaking || Math.hypot(n.x - p.x, n.z - p.z, Math.sqrt(UP())) < NEAR * 1.7) continue; crowd.splice(i, 1); if (n.inside) continue; if (__mind.keeps(n) && n.tx !== undefined) n.wait = 0; else { __mind.quit(n); n.tx = undefined; n.wait = 0; } n.house = undefined; n.leaving = 0; n.chat = 0; n.buddy = null; n.gone = 0; n.lead = null; n.path = null; if (n.rd) { let b = 1e9, w = n.k; for (let j = Math.max(0, Math.floor(n.k) - 12); j < Math.min(n.rd.length, n.k + 12); j++) { const d = Math.hypot(n.rd[j][0] - n.x, n.rd[j][2] - n.z); if (d < b) { b = d; w = j; } } n.k = w; } n.go = 0; n.dir = n.angle; agents.push(n); }
 }

@@ -204,7 +204,7 @@ function rigMats(sh) {
   if (RIG.leather) return RIG; const std = o => new THREE.MeshStandardMaterial(o);
   RIG.leather = std({ color: 0x5a3622, roughness: 0.62, metalness: 0.05, vertexColors: true, side: THREE.DoubleSide });
   RIG.eye = new THREE.MeshPhysicalMaterial({ map: sh.eyeTex, roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.03 });
-  RIG.lash = {}; for (const k of ['lash_m', 'lash_f']) RIG.lash[k] = std({ map: tex(k), color: 0x1a1210, roughness: 0.9, transparent: true, alphaTest: 0.2, depthWrite: false, side: THREE.DoubleSide });
+  RIG.lash = {}; for (const k of ['lash_m', 'lash_f']) RIG.lash[k] = std({ map: tex(k), color: 0x1a1210, roughness: 0.9, transparent: true, alphaTest: 0.2, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true });
   RIG.tefillin = std({ color: 0x141210, roughness: 0.5 }); RIG.cord = std({ color: 0x1c1712, roughness: 0.7 });
   RIG.yarn = std({ color: 0x1d5f9e, roughness: 0.95, bumpMap: sh.linenBump, bumpScale: 0.01 });
   return RIG;

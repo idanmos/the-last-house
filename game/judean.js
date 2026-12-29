@@ -94,7 +94,7 @@
   const dayWord = (t) => { const h = +t.split(':')[0]; return h < 5 ? 'לילה' : h < 7 ? 'שחר' : h < 11 ? 'בוקר' : h < 14 ? 'צהריים' : h < 17 ? 'אחר הצהריים' : h < 19 ? 'ערב' : 'לילה'; };
   const cache = {};
   const set = (k, v, f) => { if (cache[k] !== v) { cache[k] = v; f(v); } };
-  let last = performance.now();
+  let last = performance.now(), beat = 0, cw = 0;
 
   function tick(now) {
     const dt = Math.min(0.2, (now - last) / 1000); last = now;
@@ -118,8 +118,9 @@
     set('qs', qStep, (v) => { quest.querySelector('small').textContent = v; });
     // Compass: Hebrew directions slide with the view, the goal is a tekhelet diamond.
     const heading = ((yaw * 180 / Math.PI + 270) % 360 + 360) % 360, span = 150;
-    set('hd', Math.round(heading * 2), () => {
-      const tw = comp.clientWidth / 10; ticks.style.backgroundSize = `${tw}px 100%, ${tw * 3}px 100%`; ticks.style.backgroundPosition = `${comp.clientWidth / 2 - heading / 15 * tw}px 0, ${comp.clientWidth / 2 - heading / 15 * tw}px 0`;
+    if (!(beat++ % 60)) cw = comp.clientWidth; // asking for a size makes the browser lay the page out at once, so it is not asked in every picture
+    set('hd', Math.round(heading * 2) + '|' + cw, () => {
+      const tw = cw / 10; ticks.style.backgroundSize = `${tw}px 100%, ${tw * 3}px 100%`; ticks.style.backgroundPosition = `${cw / 2 - heading / 15 * tw}px 0, ${cw / 2 - heading / 15 * tw}px 0`;
       dirEls.forEach((d, i) => { let a = ((i * 45 - heading + 540) % 360) - 180; d.style.left = (50 + a / span * 100) + '%'; d.style.display = Math.abs(a) < 70 ? '' : 'none'; d.style.fontSize = i % 2 ? U(9) : ''; d.style.opacity = 1 - Math.abs(a) / 85; });
     });
     let rel = null, m = null;

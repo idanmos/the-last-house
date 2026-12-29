@@ -53,7 +53,8 @@
     bake(q) { q.done = true; const A = q.shape.P, m = q.m, P = new Float32Array(A.length), s = this.src.push({ P, I: null }) - 1, keep = this.keep; for (let i = 0; i < A.length; i += 3) for (let k = 0; k < 3; k++) P[i + k] = m[k] * A[i] + m[4 + k] * A[i + 1] + m[8 + k] * A[i + 2] + m[12 + k]; this.keep = null; for (let i = 0; i < P.length / 3; i += 3) this.sort(s, i); this.keep = keep; }
     at(X, Z, lim) { const x = X - this.x, z = Z - this.z, k = key(Math.floor(x / C), Math.floor(z / C)), w = this.wait.get(k); if (w) { this.wait.delete(k); for (const q of w) if (!q.done) this.bake(q); }
       const L = this.cells.get(k); if (!L) return null; let top = null;
-      for (let i = 0; i < L.length; i += 4) { const P = this.src[L[i]].P, a = L[i + 1], b = L[i + 2], c = L[i + 3], ax = P[a] - x, az = P[a + 2] - z, bx = P[b] - x, bz = P[b + 2] - z, cx = P[c] - x, cz = P[c + 2] - z, u = bx * cz - bz * cx, v = cx * az - cz * ax, w = ax * bz - az * bx; if ((u < 0 || v < 0 || w < 0) && (u > 0 || v > 0 || w > 0)) continue; const t = u + v + w; if (!t) continue; const y = (u * P[a + 1] + v * P[b + 1] + w * P[c + 1]) / t; if (y <= lim && (top === null || y > top)) top = y; }
+      let F = L.F; if (!F || L.n !== L.length) { L.n = L.length; F = L.F = new Float32Array(L.n / 4 * 9); for (let i = 0, j = 0; i < L.n; i += 4) { const P = this.src[L[i]].P; for (let k = 1; k < 4; k++) for (let m = 0; m < 3; m++) F[j++] = P[L[i + k] + m]; } } // the corners side by side, the first time somebody stands here
+      for (let i = 0; i < F.length; i += 9) { const ax = F[i] - x, az = F[i + 2] - z, bx = F[i + 3] - x, bz = F[i + 5] - z, cx = F[i + 6] - x, cz = F[i + 8] - z, u = bx * cz - bz * cx, v = cx * az - cz * ax, w = ax * bz - az * bx; if ((u < 0 || v < 0 || w < 0) && (u > 0 || v > 0 || w > 0)) continue; const t = u + v + w; if (!t) continue; const y = (u * F[i + 1] + v * F[i + 4] + w * F[i + 7]) / t; if (y <= lim && (top === null || y > top)) top = y; }
       return top; }
   }
   function work(ms) { const end = performance.now() + ms; while (jobs.length) { const j = jobs[0]; if (j.skin.gone || j.i >= j.n) { jobs.shift(); continue; } for (let k = 0; k < 64 && j.i < j.n; k++, j.i += 3) j.skin.sort(j.s, j.i); if (performance.now() > end) return; } }
@@ -585,7 +586,7 @@ function createWorldMaterialLibrary(textures, waresRGB, portable) {
       // Still pool water: no colour texture, a deep green-blue body you see into near the edges,
       // the sky reflected by Fresnel, and fine wind ripples from a tileable normal map.
       mat = new THREE.MeshPhysicalMaterial({ color: 0x24474a, vertexColors: false, roughness: 0.1, metalness: 0, ior: 1.33, specularIntensity: 0.4,
-        normalMap: rippleNormals(), normalScale: new THREE.Vector2(0.35, 0.35), transparent: true, opacity: 0.72, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: 0.5 });
+        normalMap: rippleNormals(), normalScale: new THREE.Vector2(0.35, 0.35), transparent: true, opacity: 0.72, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true, envMapIntensity: 0.5 });
       mat.normalMap.repeat.set(0.6, 0.6);
       waterLook(mat);
     } else if (id === 16 || id === 14) {
@@ -2298,7 +2299,7 @@ window.createThreeRenderer = function createThreeRenderer(canvas, hooks) {
             for (const p of g.userData.plants) { const k = p[0] * 3 + p[1] + (p[7] ? 100 : 0); if (!by.has(k)) by.set(k, []); by.get(k).push(p); }
             for (const [k, list] of by) { const M = new Float32Array(list.length * 16), kind = Math.floor(k % 100 / 3), v = k % 100 % 3; let ball = null;
               list.forEach((p, i) => { q.setFromAxisAngle(up, p[6]); const foot = window.__root(p[2], p[4]); mm.compose(new THREE.Vector3(p[2], (foot !== null && Math.abs(foot - p[3]) < 1.2 ? foot : p[3]) - 0.05, p[4]), q, new THREE.Vector3(p[5], p[5], p[5])).toArray(M, i * 16); });
-              const lods = [T.vegGeo, T.vegLow, T.vegFar].map((S, l) => { const geo = S[kind] && S[kind][v]; if (!geo) return null; const im = new THREE.InstancedMesh(geo, T.vegMats, list.length); im.instanceMatrix.array.set(M); if (!ball) { im.computeBoundingSphere(); ball = im.boundingSphere; } im.boundingSphere = ball; im.count = 0; im.userData.shared = true; im.castShadow = l < 2; im.receiveShadow = true; m.add(im); return im; });
+              const lods = [T.vegGeo, T.vegLow, T.vegFar].map((S, l) => { const geo = S[kind] && S[kind][v]; if (!geo) return null; const im = T.white(new THREE.InstancedMesh(geo, T.vegMats, list.length)); im.instanceMatrix.array.set(M); if (!ball) { im.computeBoundingSphere(); ball = im.boundingSphere; } im.boundingSphere = ball; im.count = 0; im.userData.shared = true; im.castShadow = l < 2; im.receiveShadow = true; m.add(im); return im; });
               (m.userData.trees ||= []).push({ M, lods, least: k >= 100 ? 1 : 0 }); }
             sortTrees(m, cx, cz, true); }
           // measured from the middle of the site: tens of kilometres from the city the screen card rounds to 4 mm, and walls would tremble as one looks round
@@ -2508,6 +2509,15 @@ window.createThreeRenderer = function createThreeRenderer(canvas, hooks) {
   // Human Pool: 1 Hero + up to 24 visible NPCs (Male/Female/Priest/Pilgrim)
   const humanRoot = new THREE.Group();
   scene.add(humanRoot);
+  // Where everything stands is worked out before each picture. Three.js does it for hidden things too, and here most are hidden: the
+  // people nobody plays now, with 23 bones each. They wait until they are shown; a move of what holds them is remembered for that moment.
+  const plainWorld = THREE.Object3D.prototype.updateMatrixWorld;
+  function placeAll(o, force) {
+    if (o.matrixAutoUpdate) o.updateMatrix();
+    if (o.matrixWorldNeedsUpdate || force) { if (o.matrixWorldAutoUpdate) { if (o.parent) o.matrixWorld.multiplyMatrices(o.parent.matrixWorld, o.matrix); else o.matrixWorld.copy(o.matrix); } o.matrixWorldNeedsUpdate = false; force = true; }
+    const C = o.children; for (let i = 0; i < C.length; i++) { const c = C[i]; if (!c.visible) { if (force) c.matrixWorldNeedsUpdate = true; } else if (c.updateMatrixWorld === plainWorld) placeAll(c, force); else c.updateMatrixWorld(force); } }
+  scene.updateMatrixWorld = function (force) { placeAll(this, !!force); };
+  humanRoot.updateMatrixWorld = function (force) { if (!this.fresh) placeAll(this, !!force); };
   const heroRig = new ThreeHuman(shared, false, true, false, true);
   { const own = new Map([heroRig.beltMat, heroRig.eyes.material].map((m) => [m, window.__people.melting(m)])); heroRig.root.traverse((o) => { if (own.has(o.material)) o.material = own.get(o.material); }); heroRig.beltMat = own.get(heroRig.beltMat); }
   heroRig.root.traverse((o) => { for (const m of [].concat(o.material || [])) m.userData.gone = window.__heroGone ||= { value: 0 }; }); // so that the player can melt in where the eagle lands
@@ -2662,7 +2672,7 @@ window.createThreeRenderer = function createThreeRenderer(canvas, hooks) {
 
     // 4. Static city: keep every cell seen recently, merge when that set changes
     frameNo++;
-    for (let i = 0; i < parts.length; i++) {
+    if (!parts.old) for (let i = 0; i < parts.length; i++) {
       const cell = parts[i];
       if (!cell || !cell.v) continue;
       const n = cell.count != null ? cell.count : (cell.used || cell.v.length);
@@ -2781,7 +2791,7 @@ window.createThreeRenderer = function createThreeRenderer(canvas, hooks) {
     if (window.__occU) { window.__occU.uOccCam.value.copy(camera.position); window.__occU.uOccHead.value.set(player.x, player.y + 1.45, player.z); }
     if (window.__foliageFX) { camera.updateMatrixWorld(); window.__foliageFX.update(t, camera, _sunDir.set(sx, light.sun[1], sz).normalize(), sunLight.color, dayness); }
     // the joints of all the people go to the chip here, together: an upload in the middle of a pass makes a phone store and reload the picture
-    humanRoot.updateMatrixWorld();
+    humanRoot.fresh = false; humanRoot.updateMatrixWorld(); humanRoot.fresh = true; // once for all the passes of this picture
     for (const r of rigs) if (r.root.visible) { const k = r.skeleton; THREE.Skeleton.prototype.update.call(k); if (!k.boneTexture) k.computeBoneTexture(); renderer.initTexture(k.boneTexture); }
     if (window.__gear) window.__gear.sync(renderer); // what the player wears and holds (gear.js)
     const home = window.__room, unshade = home ? home.frame(camera, humanRoot) : null; roomMix += ((home && home.inside ? 1 : 0) - roomMix) * Math.min(1, 0.09); // inside a house only the house is drawn
@@ -2790,11 +2800,11 @@ window.createThreeRenderer = function createThreeRenderer(canvas, hooks) {
       try {
         _sunDir.set(sx, light.sun[1], sz).normalize();
         post.render(lastPost = { fog, sunDir: _sunDir, sunColor: sunLight.color, dayness: dayness + (0.04 - dayness) * roomMix, player, nearSpan: shSpan, sky: skyDome, people: humanRoot, t });
-        if (unshade) unshade(); return;
+        humanRoot.fresh = false; if (unshade) unshade(); return;
       } catch (e) { post.fail(e); renderer.setRenderTarget(null); }
     }
     if (post && !post.enabled && !scene.fog) scene.fog = fog;
-    renderer.render(scene, camera); if (unshade) unshade();
+    renderer.render(scene, camera); humanRoot.fresh = false; if (unshade) unshade();
   }
 
   // One picture, behind the curtain, with one of every kind of thing in the place, also what now stands out of sight: each shader is used

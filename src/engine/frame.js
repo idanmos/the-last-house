@@ -64,7 +64,7 @@
 
     // 4. Static city: keep every cell seen recently, merge when that set changes
     frameNo++;
-    for (let i = 0; i < parts.length; i++) {
+    if (!parts.old) for (let i = 0; i < parts.length; i++) {
       const cell = parts[i];
       if (!cell || !cell.v) continue;
       const n = cell.count != null ? cell.count : (cell.used || cell.v.length);
@@ -183,7 +183,7 @@
     if (window.__occU) { window.__occU.uOccCam.value.copy(camera.position); window.__occU.uOccHead.value.set(player.x, player.y + 1.45, player.z); }
     if (window.__foliageFX) { camera.updateMatrixWorld(); window.__foliageFX.update(t, camera, _sunDir.set(sx, light.sun[1], sz).normalize(), sunLight.color, dayness); }
     // the joints of all the people go to the chip here, together: an upload in the middle of a pass makes a phone store and reload the picture
-    humanRoot.updateMatrixWorld();
+    humanRoot.fresh = false; humanRoot.updateMatrixWorld(); humanRoot.fresh = true; // once for all the passes of this picture
     for (const r of rigs) if (r.root.visible) { const k = r.skeleton; THREE.Skeleton.prototype.update.call(k); if (!k.boneTexture) k.computeBoneTexture(); renderer.initTexture(k.boneTexture); }
     if (window.__gear) window.__gear.sync(renderer); // what the player wears and holds (gear.js)
     const home = window.__room, unshade = home ? home.frame(camera, humanRoot) : null; roomMix += ((home && home.inside ? 1 : 0) - roomMix) * Math.min(1, 0.09); // inside a house only the house is drawn
@@ -192,9 +192,9 @@
       try {
         _sunDir.set(sx, light.sun[1], sz).normalize();
         post.render(lastPost = { fog, sunDir: _sunDir, sunColor: sunLight.color, dayness: dayness + (0.04 - dayness) * roomMix, player, nearSpan: shSpan, sky: skyDome, people: humanRoot, t });
-        if (unshade) unshade(); return;
+        humanRoot.fresh = false; if (unshade) unshade(); return;
       } catch (e) { post.fail(e); renderer.setRenderTarget(null); }
     }
     if (post && !post.enabled && !scene.fog) scene.fog = fog;
-    renderer.render(scene, camera); if (unshade) unshade();
+    renderer.render(scene, camera); humanRoot.fresh = false; if (unshade) unshade();
   }

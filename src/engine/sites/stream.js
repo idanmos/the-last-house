@@ -49,7 +49,7 @@
             for (const p of g.userData.plants) { const k = p[0] * 3 + p[1] + (p[7] ? 100 : 0); if (!by.has(k)) by.set(k, []); by.get(k).push(p); }
             for (const [k, list] of by) { const M = new Float32Array(list.length * 16), kind = Math.floor(k % 100 / 3), v = k % 100 % 3; let ball = null;
               list.forEach((p, i) => { q.setFromAxisAngle(up, p[6]); const foot = window.__root(p[2], p[4]); mm.compose(new THREE.Vector3(p[2], (foot !== null && Math.abs(foot - p[3]) < 1.2 ? foot : p[3]) - 0.05, p[4]), q, new THREE.Vector3(p[5], p[5], p[5])).toArray(M, i * 16); });
-              const lods = [T.vegGeo, T.vegLow, T.vegFar].map((S, l) => { const geo = S[kind] && S[kind][v]; if (!geo) return null; const im = new THREE.InstancedMesh(geo, T.vegMats, list.length); im.instanceMatrix.array.set(M); if (!ball) { im.computeBoundingSphere(); ball = im.boundingSphere; } im.boundingSphere = ball; im.count = 0; im.userData.shared = true; im.castShadow = l < 2; im.receiveShadow = true; m.add(im); return im; });
+              const lods = [T.vegGeo, T.vegLow, T.vegFar].map((S, l) => { const geo = S[kind] && S[kind][v]; if (!geo) return null; const im = T.white(new THREE.InstancedMesh(geo, T.vegMats, list.length)); im.instanceMatrix.array.set(M); if (!ball) { im.computeBoundingSphere(); ball = im.boundingSphere; } im.boundingSphere = ball; im.count = 0; im.userData.shared = true; im.castShadow = l < 2; im.receiveShadow = true; m.add(im); return im; });
               (m.userData.trees ||= []).push({ M, lods, least: k >= 100 ? 1 : 0 }); }
             sortTrees(m, cx, cz, true); }
           // measured from the middle of the site: tens of kilometres from the city the screen card rounds to 4 mm, and walls would tremble as one looks round

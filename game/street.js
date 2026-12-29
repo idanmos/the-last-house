@@ -394,7 +394,10 @@ function economy(){return safeView||typeof quality!=='undefined'&&(quality==='lo
 const _sortDist=(a,b)=>a.dist-b.dist;
 function visible(cam){
  const low=economy(),far=low?(cam.z>160?361:305):700;
- const a=_visCells;a.length=0;
+ const a=_visCells,E=window.__threeEng;
+ // The 3D engine only asks which cells are about: after some steps, or every eighth picture, and not anew each time.
+ if(E&&a.n++<7&&a.of===E&&a.low===low&&hypot(cam.x-a.x,cam.z-a.z)<4){a.old=true;return a}
+ a.of=E;a.low=low;a.n=0;a.x=cam.x;a.z=cam.z;a.old=false;a.length=0;
  const {x,y,z,si,co,sp,cp,fw,fh}=cam,fw1=1+fw,fh1=1+fh;
  for(let c of cells.values()){
    if(!layerActive(c.style))continue;

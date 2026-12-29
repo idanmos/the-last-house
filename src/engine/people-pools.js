@@ -1,6 +1,7 @@
   // Human Pool: 1 Hero + up to 24 visible NPCs (Male/Female/Priest/Pilgrim)
   const humanRoot = new THREE.Group();
   scene.add(humanRoot);
+//@include engine/matrices.js
   const heroRig = new ThreeHuman(shared, false, true, false, true);
   { const own = new Map([heroRig.beltMat, heroRig.eyes.material].map((m) => [m, window.__people.melting(m)])); heroRig.root.traverse((o) => { if (own.has(o.material)) o.material = own.get(o.material); }); heroRig.beltMat = own.get(heroRig.beltMat); }
   heroRig.root.traverse((o) => { for (const m of [].concat(o.material || [])) m.userData.gone = window.__heroGone ||= { value: 0 }; }); // so that the player can melt in where the eagle lands

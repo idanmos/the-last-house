@@ -72,7 +72,7 @@ function createWorldMaterialLibrary(textures, waresRGB, portable) {
       // Still pool water: no colour texture, a deep green-blue body you see into near the edges,
       // the sky reflected by Fresnel, and fine wind ripples from a tileable normal map.
       mat = new THREE.MeshPhysicalMaterial({ color: 0x24474a, vertexColors: false, roughness: 0.1, metalness: 0, ior: 1.33, specularIntensity: 0.4,
-        normalMap: rippleNormals(), normalScale: new THREE.Vector2(0.35, 0.35), transparent: true, opacity: 0.72, depthWrite: false, side: THREE.DoubleSide, envMapIntensity: 0.5 });
+        normalMap: rippleNormals(), normalScale: new THREE.Vector2(0.35, 0.35), transparent: true, opacity: 0.72, depthWrite: false, side: THREE.DoubleSide, forceSinglePass: true, envMapIntensity: 0.5 });
       mat.normalMap.repeat.set(0.6, 0.6);
       waterLook(mat);
     } else if (id === 16 || id === 14) {

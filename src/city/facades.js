@@ -310,7 +310,7 @@ function plan(THREE) {
   for (const t of O ? O.orchard : []) put(t.x, t.y, t.z, t.kind, t.v, t.s, t.x * 7 % 6.28); // the gardens round the city (land/outskirts.js)
   if (window.__way) __way.things('city trees', trunks.map(([x, z, k]) => ({ shape: __way.disc(0.3 * k), x, y: height(x, z), z })));
   grp = new THREE.Group(); grp.name = 'city trees'; sets = [];
-  for (const [key, list] of by) [G.vegGeo, G.vegLow, G.vegFar].forEach((S, lod) => { const im = new THREE.InstancedMesh(S[key / 3 | 0][key % 3], G.vegMats, list.length); im.castShadow = lod < 2; im.receiveShadow = true; im.frustumCulled = false; im.count = 0; grp.add(im); sets.push({ im, list, lod }); });
+  for (const [key, list] of by) [G.vegGeo, G.vegLow, G.vegFar].forEach((S, lod) => { const im = G.white(new THREE.InstancedMesh(S[key / 3 | 0][key % 3], G.vegMats, list.length)); im.castShadow = lod < 2; im.receiveShadow = true; im.frustumCulled = false; im.count = 0; grp.add(im); sets.push({ im, list, lod }); });
   window.__scene.add(grp);
 }
 (window.__frameFX ||= []).push(() => {

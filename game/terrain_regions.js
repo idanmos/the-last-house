@@ -232,7 +232,9 @@ window.createRegions = async function createRegions(THREE, scene, o = {}) {
     vegFar = kinds.map((_, k) => Array.from({ length: VAR }, (_, v) => treeGeo(k, v + 1, 2)));
   const PH = matchMedia('(pointer: coarse)').matches; let NEAR = PH ? 120 : 320, MID = PH ? 360 : 800; // full-detail trees within NEAR, light ones up to MID, the lightest beyond; burnet only near
   const vegMats = [barkMat, leafMat];
-  window.__trees = { vegGeo, vegLow, vegFar, vegMats };
+  // every wood has a tint for each tree, if only white: with and without one are two shaders, and going to and fro between them costs a look-up each time
+  const white = (im) => { im.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(im.instanceMatrix.count * 3).fill(1), 3); return im; };
+  window.__trees = { vegGeo, vegLow, vegFar, vegMats, white };
   const jericho = [(35.444 - 35.2354) * 94370 * 1 + 0, -(31.857 - 31.7781) * 111000]; // data x east, z south
   const hash = (a, b) => { let h = Math.imul(a * 73856093 ^ b * 19349663, 2654435761); h ^= h >>> 15; return (h >>> 0) / 4294967296; };
   let vegEx = null; // settlements from sites.json: no wild trees inside them
