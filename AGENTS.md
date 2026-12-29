@@ -35,15 +35,17 @@ The owner writes in Hebrew. Answer in Hebrew, short and without jargon.
 
 | | |
 |---|---|
-| Live | **version 150**, 29 December 2026 |
+| Live | **version 151**, 29 December 2026 |
 | Where | https://claude.ai/artifact/WgfgJgLeETfBJxJiCDE2SP (public page, published by Claude) |
 | Second copy | https://idanmos.github.io/the-last-house/ : `game/` from `main`, served by GitHub Pages. `.github/workflows/pages.yml` deploys it by itself whenever `game/` changes on `main` |
-| `main` | version 150, file for file what is live (checked by hash), except what section 12 lists |
-| In work | from 29 December 2026, by Claude, in the owner's main channel (the owner's words: in the order you think best, with bug fixes and performance again and again): a round of faults and performance (items 1 and 3 of section 4), then recorded motion for fighting, item 2, a small trial of the phone as a remote control, a kit for a test with five players, a trailer. Another agent: please do not start these |
+| `main` | version 151, file for file what is live (checked by hash), except what section 12 lists |
+| In work | from 29 December 2026, by Claude, in the owner's main channel. The owner: round after round of performance and faults, smarter and without loss of quality; and a fight that looks more real, sword against shield. In this order: the fight, memory while loading, faults, performance again, a kit for a test with five players, a trailer. Another agent: please do not start these |
 
 The version number is `data-version` in `src/index.html`.
 
 ## 4. Open list, in order
+
+**0. The processor, for weak phones** (the owner's son has a Xiaomi 15C). 151, on the bench: the script of one picture 26.5 -> 17 ms in the market, 15.8 -> 10.4 at Tekoa, 13.4 -> 9.9 in the theatre of Caesarea. Next to win there (`bench/cpu.js`): the people near the player (`walkers`, 3 of the 17), Three.js itself (4.3), heights and walls (2).
 
 **1. A steady 60 on the owner's iPhone.** Version 145 in the market and the streets of Jerusalem: middle 39 frames a second, 29 at the slowest, because the game remembered "30" from an old version and then spent the time left on more pixels. 146 measures anew and tries 60 with a slightly softer picture first (`game/pace.js`, `bench/pace.js`). Done when a report from the iPhone shows it. The same report said "still loading: city" after minutes: the count held packs that have no room in the memory a phone allows (`fits()` in `render/stream.js`, 149). One small picture that took 291 s is not explained.
 
@@ -52,7 +54,7 @@ The version number is `data-version` in `src/index.html`.
 On the owner's Mac (147) the game ran at 62 in the middle of a long tour and at about 90 by Helena's tomb, with two stretches of 21 and 28 there. 148 removes a long frame every 3 metres in the open country; a new report should show whether that was all. Arrivals take 8 to 11 s there.
 
 **2. Left to the models** (with the generators in `raw/`):
-   1. The old flat stairs to a roof: at Tekoa one runs across the door of a side room (`part()` in town.py, `village.js`).
+   1. Done in 151: the outside stairs of the village houses start beside the door of the side room (`village.js`, `bench/yards.js`).
    2. Caesarea and Masada are closed at the borders of their pieces, and Caesarea from the air too (`raw/caesarea/build/air/air.sh`; `holes.py` and `top.py` in `raw/game-source/baked-sites` measure what is open). Left: the finest stones of Caesarea have no roofs that only a bird sees, so `baked.js` shows the middle ones while the eagle flies. A full new packing (24 files, 185 MB) would mend that too.
 
 **3. Memory on phones.** A run of 142 on the owner's iPhone ended after 15 s without a word; the phone probably closed the page (not proven). Measured in Chromium with a phone's settings, 144 against 145: textures on the chip 298 -> 144 MB, the page in play about 985 -> 875 MB. **The peak while loading did not fall for certain** (1.2 to 1.3 GB, it differs from run to run). Next to win: `_visCells` (24 MB, but the fallback renderer reads it), the light volume (22), the horizon in `wild.js` (9), the text of the packs while they are unpacked. The first run of 145 on his iPhone was not cut off.
@@ -73,7 +75,7 @@ On the owner's Mac (147) the game ran at 62 in the middle of a long tour and at 
 - A site of its own (section 11).
 
 **Ideas the owner raised, not approved for work.** Ask before starting:
-- The phone as a remote control for the game on a computer. Only floated. On the claude.ai page it could work through its live rooms, with the same account on both devices; the delay is unknown. On a site of its own it needs a small WebSocket or WebRTC server.
+- The phone as a remote control for the game on a computer: a trial is live since 151 (section 14). The delay between two real devices is not measured; the phone shows it on its screen.
 - Petra, Alexandria and Arabia (the incense road, Hegra) as a sequel.
 
 ## 6. Decisions already made, with the reason. Do not undo them
@@ -104,7 +106,7 @@ node serve.mjs       # http://localhost:8080
 `game/` is a complete static site: any web server can serve it. It has to be served; opening `index.html` as a file does not work.
 
 **Edit**
-- Code: only in `src/`. Then `node make.mjs`. Never edit the built files (the 46 names in `files.json`) in `game/`.
+- Code: only in `src/`. Then `node make.mjs`. Never edit the built files (the 48 names in `files.json`) in `game/`.
 - Pictures, models, sounds, land data, `game/baked/*.js`: directly in `game/`. They have no other source here.
 - A new script needs a line in `files.json` and a `<script>` line in `src/index.html`.
 - New text on the screen is written in Hebrew in the code and needs its English in `src/content/english.json`.
@@ -136,6 +138,11 @@ node person.js 10,1                # people of the crowd close up: 10, 25, 40.. 
 NET=8 node firstload.js            # what the first arrival asks for and what the curtain waited for, on a line of 8 MB a second
 node spikes.js '#at-helena_tomb' 15 # the longest frame of each per-frame job at 15 m a second; PHONE=1. A job that runs every few metres shows here
 node after.js '#at-helena_tomb' 25 2 # what is still sent to the graphics chip after an arrival, standing (1) or moving (2); PROF=1: script time by function
+node cpu.js '#market' walk            # what the processor does in a picture, function by function, on a graphics chip that costs nothing. FAST=1: only the time; OUT=folder: another build, to compare; OF='^height': who calls it
+node progs.js '#market'             # materials whose shader is looked up anew in every picture
+node less.js '#market'              # what is seen stands where the full reckoning puts it
+node remote.js                      # the phone as a remote control, both sides in a pretended room
+node yards.js tekoa 4               # village yards from above and from the door: stairs, doors
 node seen.js '#market' 12           # the picture with only what is in view against the whole one, while turning and walking: the same to the bit
 node tris.js '#market' 24           # who draws the triangles and points of a picture, and how many of them stand out of view; Q='&seen=0'
 node gpucost.js '#market'           # what each pass and each shader costs next to the others (software chip); feat.js: what each feature of the shaders costs
@@ -249,7 +256,7 @@ One file owns the land right outside the walls: the city wall itself with its to
 
 ## 11. What depends on Claude, and what replaces it elsewhere
 
-The code uses **no** Claude or claude.ai programming interface: no `window.claude`, no database, no accounts. Progress is saved in the browser's `localStorage`. Two things tie the live copy to its host:
+The game itself uses **no** Claude or claude.ai programming interface: no database, no accounts. One trial does: the phone as a remote control asks for the page's live room (`window.claude.use('room')` in `ui/remote.js` and `ui/pad.js`; the artifact declares `room` beside `assets`). Where there is none, nothing happens; elsewhere a small WebSocket server would take its place. Progress is saved in the browser's `localStorage`. Two things tie the live copy to its host:
 
 1. **Publishing to the link in section 3.** Only Claude, working for the owner, can change that page. Another agent cannot. Elsewhere: publish `game/` on any static host. GitHub Pages does so since 28 December 2026 (section 3); a push to `main` is enough, so any agent can update that copy. A site there may weigh 1 GB (`game/` is about 640 MB) and one file 100 MB.
 2. **The asset store.** 60 big files live beside the page and are asked for as `/_blob/<id>`. `store.json` lists path, id and sha256; the page holds the list in `window.__store`, and `abs()` in `src/engine/sites/baked.js` uses it. The normal build writes an empty list, so every file is asked for at its plain path under `game/`. Elsewhere: put the files at those paths and nothing else is needed.
@@ -326,6 +333,7 @@ Credits and licences of others' work: `game/credits.txt`, `licenses/`, `raw/mode
 - **148**: walking and riding outside the city without a long frame every 3 metres: grass is worked out only for the new edge of the circle (`kept` in `land/country.js`), and a field asks only the villages near it (`villagesAt` in `life/life.js`). Longest frame of that job on the test machine: 155 ms before, some 7 after.
 - **149**: of trees, columns and animals that are drawn many times, only those in view go to the graphics chip (`engine/seen.js`: `__onlySeen`, `?seen=0` switches it off; the owner of a mesh, the far shadow and the view from above still find all of it); equal points of trees and columns are joined (`__weld`); shadows of people are thrown by their lighter figures; one pilgrim, who lost his place at every arrival in the market (a detour ending exactly on his lane divided by zero), walks again.
 - **150**: people fight by recorded movement (`people/bouts.js`, made by `tools/motion/fight.py` from the CMU library, free for any use): three cuts, a thrust, the throw of the pilum, a stance on guard, two falls and getting up. `bout()` in `people/human.js` lays them over walking and standing. He who is struck down gets up where he fell (before, he was put beside a friend on the slope). Fallen men lie along the slope, and their spear and shield lie flat. Turns to a foe take a quarter of a second.
+- **151**: less work for the same picture. Hidden people and their bones are not reckoned, and those shown once and not twice (`engine/matrices.js`); the houses of a town and the cells of the city are chosen after a step or a turn, not in every picture (`still()` in `town-kit.js`, `visible()`); people from 35 m on walk every second picture, from 60 every third (`throng.js`); the corners under a foot lie side by side (`shared/ground.js`); woods all have a tint and water is drawn once, which ended 30 shader look-ups a picture; the compass no longer asks the browser for a size in every picture. The phone as a remote control, a trial: the link with `#remote` loads only `ui/pad.js` (the rest of the page sleeps in a `<template>`), and `ui/remote.js` reads it in the game as a gamepad, through the page's `room`; only devices of the same person count. A gamepad can now fight. Stairs of village houses.
 
 ## 15. How the work was checked, and what never was
 
@@ -358,6 +366,7 @@ Checked on the bench only: everything since 122. Never checked: a real browser r
 | 2026-12-28 | Claude | version 146: the camera button, 60 frames before 30 | see `git log` |
 | 2026-12-28 | Claude | version 147: audience and pantomime at Caesarea, the camera under roofs | see `git log` |
 | 2026-12-28 | Claude | the game as a site on GitHub Pages | see `git log` |
+| 2026-12-29 | Claude | version 151: a third less work for the processor, village stairs, the phone as a remote (trial) | see `git log` |
 | 2026-12-29 | Claude | version 150: recorded movement in fights | see `git log` |
 | 2026-12-29 | Claude | version 149: only what is in view goes to the chip, lighter shadows, a lost pilgrim | see `git log` |
 | 2026-12-28 | Claude | originals of the first version; the generators run from a clone | 75f1634 to 969b587 |
