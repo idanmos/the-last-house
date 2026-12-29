@@ -274,6 +274,8 @@ Saved games do not move from one address to another.
 | where | what |
 |---|---|
 | `raw/` | the generators, map data, plans, free models, screen designs, trials, research, working notes, and the first version with its full-size pictures (`raw/original`). Start with `raw/README.md`. The build never reads this folder |
+| `raw/motion`, `raw/wheel`, `raw/pictures/versions`, `raw/patches`, `raw/bench-26-december` | since 29 December: the recordings the fight is made from, the pictures the wheel is made from, pictures of versions 135 to 152, the changes from 121 to 130, and the first test scripts |
+| `tools/release/` | `changed.py` lists the built files that differ from what is live, `compare.py` checks the live files after publishing |
 | branch `archive` | old versions of the game (19 to 28, 88 to 122), live copies of 109 and 111, older baked data. Fetch it only when needed |
 | `game/baked`, `game/town`, `game/*.txt` | all 60 big data files, about 400 MB, so a clone holds every town |
 
@@ -285,6 +287,8 @@ The generators run from a clone: `bash raw/workshop.sh` lays out a working folde
 |---|---|
 | five background recordings `amb_birds`, `amb_cicadas`, `amb_night`, `amb_water`, `amb_wind` (`.mp3`) | their source is not recorded, and this repository is public. They are in the live game; a clone runs with less ambience. Replace them with recordings of a known licence |
 | the owner's phone screenshots and screen recordings | personal |
+| three photographs of griffon vultures looked at for version 135 | other people's pictures |
+| `motion.py`, which made the walking and talking | not found anywhere; its table is in `src/people/human.js` |
 
 Credits and licences of others' work: `game/credits.txt`, `licenses/`, `raw/models/manifest.json`, `raw/canaan66/README.md`.
 
@@ -371,6 +375,7 @@ Checked on the bench only: everything since 122. Never checked: a real browser r
 | 2026-12-28 | Claude | the game as a site on GitHub Pages | see `git log` |
 | 2026-12-29 | Claude | version 151: a third less work for the processor, village stairs, the phone as a remote (trial) | see `git log` |
 | 2026-12-29 | Claude | version 152: sword against shield in every fight; the QR code for the remote written down as a plan | see `git log` |
+| 2026-12-29 | Claude | the last things that were only on a machine: recordings, scripts, pictures, release tools | see `git log` |
 | 2026-12-29 | Claude | version 150: recorded movement in fights | see `git log` |
 | 2026-12-29 | Claude | version 149: only what is in view goes to the chip, lighter shadows, a lost pilgrim | see `git log` |
 | 2026-12-28 | Claude | originals of the first version; the generators run from a clone | 75f1634 to 969b587 |

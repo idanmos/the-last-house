@@ -15,6 +15,7 @@ Everything the game was made from. The game itself does not need this folder: `n
 | `game-source/mind`, `npc-far`, `way-tests`, `ground`, `camera-smooth` | behaviour, paths, ground, camera: notes, measurements and tests |
 | `hud`, `ui-overhaul`, `ui-makeover` | screen designs and the pictures they are cut from |
 | `previews66`, `rendering`, `explore`, `caravan`, `gear`, `way` | concept pictures and before-after pictures |
+| `motion`, `wheel`, `pictures/versions`, `patches`, `bench-26-december` | recordings of the fight, pictures of the wheel, pictures of versions, early changes and scripts (each has its own README) |
 | `research`, `arabia66`, `docs` | research and plans |
 | `original` | the first version of the game, the tools that made it, and the full-size pictures, textures and sounds (its own README) |
 
