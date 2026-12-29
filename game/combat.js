@@ -75,7 +75,7 @@
     for (const n of fallen) drop(n); fallen = [];
     for (const n of B.foes.concat(B.allies)) if (n.fall) fallen.push(n); else drop(n);
     B.foes = []; B.allies = []; flying.length = 0; if (stones) stones.count = shafts.count = 0;
-    Object.assign(me, { swing: null, queue: 0, fall: 0, down: 0, guard: 0, hurt: null }); p.strike = null; p.fall = 0; p.guard = 0; p.hurt = null;
+    Object.assign(me, { swing: null, queue: 0, fall: 0, down: 0, guard: 0, hurt: null }); p.strike = null; p.guard = 0; p.hurt = null;
     window.hudHP = 1;
     if (won && window.__prog) { __prog.add('fight', 12); }
     if (A && A.done) A.done(won);
@@ -140,7 +140,7 @@
     me.swing = { k: 0, dur, kind: w.kind || 'sword', w, far: sling, hit: false, n: me.combo };
     B.stamina -= w.tire * window.__gear.sum().tire;
     const t = lockTarget(14);
-    if (t) { p.heading = Math.atan2(t.x - p.x, p.z - t.z); const d = Math.hypot(t.x - p.x, t.z - p.z); if (!sling && d > 2.2 && d < 4.9) me.lunge = { x: t.x, z: t.z, left: 0.18 }; }
+    if (t) { me.face = { a: Math.atan2(t.x - p.x, p.z - t.z), left: 0.25 }; const d = Math.hypot(t.x - p.x, t.z - p.z); if (!sling && d > 2.2 && d < 4.9) me.lunge = { x: t.x, z: t.z, left: 0.28 }; }
     me.target = t;
   }
   function strikeLands() {
@@ -171,7 +171,7 @@
   }
   function kill(n) {
     n.fall = 0.001; n.state = 'dead'; n.combat = 'dead'; B.losses++;
-    n.fallDir = Math.random() < 0.5 ? 1 : -1;
+    n.fallDir = Math.cos(ang(Math.atan2(p.x - n.x, n.z - p.z) - n.angle)) > 0 && Math.random() < 0.6 ? -1 : 1; // struck from the front, over on his back; else down on his knees and his face
     if (B.token === n) B.token = null;
   }
   function parry() {
@@ -221,10 +221,11 @@
     if (facing && now - me.parryT < (easy ? 1.4 : 0.9) * ((window.__gear.ITEMS[window.__gear.W.shield] || {}).block || 0.9)) { B.stamina = Math.max(0, B.stamina - 0.15); shieldThud(); return 'blocked'; }
     B.hp -= amount * (easy ? 0.45 : 1) * (window.__prog ? __prog.k.hurt : 1); me.hurt = { a: 1, side: Math.sin(ang(fromAng - (p.heading ?? yaw))) > 0 ? 1 : -1 }; me.inv = 0.4; fleshHit();
     const h = $('jHurt'); if (h) { h.style.opacity = 1; setTimeout(() => { h.style.opacity = 0; }, 260); }
-    if (B.hp <= 0) { me.fall = 0.001; me.down = 4; if (typeof toast === 'function') toast('נפצעת. החברים גוררים אותך אל המדרון.'); }
+    if (B.hp <= 0) { me.fall = 0.001; me.down = 3; p.rise = 0; p.fallDir = 1; if (typeof toast === 'function') toast('נפצעת. עוד רגע תקום.'); }
   }
 
   // ---- the foes: keep a ring round the player, slide sideways away from each other, and take turns to attack
+  const ease = (a, b, dt) => (a || 0) + (b - (a || 0)) * Math.min(1, dt * 8);
   const warnT = (n) => (n.chief && n.hp < 1.5 ? 0.8 : 1.2) * (window.__easy ? 1.7 : 1);
   function stepFoes(dt) {
     const now = performance.now() / 1000; B.tokenCd -= dt; B.pressure = Math.max(0, B.pressure - 0.38 * dt);
@@ -233,7 +234,7 @@
     if (!B.rout && total && B.losses / total >= 0.35) { B.rout = true; for (const n of alive) n.state = 'flee'; if (typeof toast === 'function') toast('הרומאים נשברים! הם משליכים את המשא ונמלטים.'); }
     for (const n of B.foes) {
       n.hurt && (n.hurt.a = Math.max(0, n.hurt.a - dt * 13 * n.hurt.a - dt));
-      if (n.fall) { n.fall = Math.min(1, n.fall + dt / 1.15); n.gait = 0; n.strike = null; continue; }
+      if (n.fall) { n.fall = Math.min(1, n.fall + dt / (n.fallDir < 0 ? 1 : 1.7)); n.gait = 0; n.strike = null; continue; }
       if (n.stagger > 0) { n.stagger -= dt; n.strike = null; n.guard = 0; n.gait = 0; continue; }
       const dx = p.x - n.x, dz = p.z - n.z, d = Math.hypot(dx, dz) || 0.01, toMe = Math.atan2(dx, -dz);
       let vx = 0, vz = 0, speed = 0; n.t += dt; if (Math.abs(p.y - n.y) > 20) n.y = height(n.x, n.z);
@@ -247,20 +248,20 @@
         for (const o of alive) if (o !== n) { const ox = n.x - o.x, oz = n.z - o.z, od = Math.hypot(ox, oz); if (od < 2.2 && od > 0.01) { vx += ox / od * (2.2 - od) * 2; vz += oz / od * (2.2 - od) * 2; } }
         speed = Math.min(2.2, Math.hypot(vx, vz)); if (n.t > 3 + (n.id % 3)) { n.side = -n.side; n.t = 0; }
         if (n.pilum && d > 8 && d < 22 && B.tokenCd <= 0) { n.pilum = 0; n.state = 'throw'; n.t = 0; B.tokenCd = 1.5; }
-        else if (!B.token && B.tokenCd <= 0 && d < 7 && me.down <= 0 && !B.rout) { B.token = n; n.state = 'warn'; n.t = 0; }
+        else if (!B.token && B.tokenCd <= 0 && d < 7 && !me.fall && !B.rout) { B.token = n; n.state = 'warn'; n.t = 0; }
       } else if (n.state === 'warn') { // 1.2 s of warning (2 s in the gentler fights): the sword drawn back behind the shield
-        n.guard = 0.4; n.strike = { k: Math.min(0.4, n.t / warnT(n) * 0.4), kind: 'spear' }; n.warn = 1;
+        n.guard = 0.4; n.strike = { k: Math.min(0.4, n.t / warnT(n) * 0.4), kind: 'spear', hit: 0.66 }; n.warn = 1;
         if (d > 2.2) { vx = dx / d; vz = dz / d; speed = 2.2; }
         if (n.t > warnT(n)) { n.state = 'lunge'; n.t = 0; n.warn = 0; }
       } else if (n.state === 'lunge') { // 0.39 s: the step in and the thrust
-        n.strike = { k: 0.4 + n.t / 0.39 * 0.6, kind: 'spear' }; vx = dx / d; vz = dz / d; speed = d > 1.2 ? 6.5 : 0;
+        n.strike = { k: 0.4 + n.t / 0.39 * 0.6, kind: 'spear', hit: 0.66 }; vx = dx / d; vz = dz / d; speed = d > 1.2 ? 6.5 : 0;
         if (!n.struck && n.t > 0.2) { n.struck = true; if (d < 1.9) hurtMe(n.chief ? 0.2 : 0.12, toMe + Math.PI, false); }
         if (n.t > 0.39) { n.state = 'rest'; n.t = 0; n.struck = false; n.strike = null; }
       } else if (n.state === 'rest') { // 1.8 s back out to the ring before anyone else may come
         vx = -dx / d; vz = -dz / d; speed = d < n.ring ? 1.8 : 0; n.guard = 0.8;
         if (n.t > (n.chief && n.hp < 1.5 ? 1.2 : 1.8)) { n.state = 'ring'; n.t = 0; if (B.token === n) { B.token = null; B.tokenCd = 0.35; } }
       } else if (n.state === 'throw') {
-        n.strike = { k: Math.min(1, n.t / 0.9), kind: 'sling' };
+        n.strike = { k: Math.min(1, n.t / 0.9), kind: 'pilum', hit: 0.66 };
         if (n.t > 0.6 && !n.thrown) { n.thrown = true; throwStone(n.x, n.y + 1.8, n.z, { x: p.x, z: p.z, y: p.y, vx: p.vx || 0, vz: p.vz || 0 }, 18, 'foe', true); }
         if (n.t > 1) { n.state = 'ring'; n.t = 0; n.strike = null; }
       }
@@ -271,9 +272,9 @@
         else if (n.state === 'flee') { // round a wall: the first clear heading away from the flight line
           for (const a of [0.8, -0.8, 1.6, -1.6]) { const c = Math.cos(a), s = Math.sin(a), ex = (vx * c - vz * s) / L, ez = (vx * s + vz * c) / L, qx = n.x + ex * speed * dt, qz = n.z + ez * speed * dt, qy = height(qx, qz); if (valid(qx, qz, qy, 0.3)) { n.x = qx; n.z = qz; n.y = qy; break; } }
         }
-        n.gait = Math.min(1.3, speed / 1.5); n.phase = (n.phase || 0) + speed * dt * 4.2;
-      } else n.gait = 0;
-      n.angle = n.state === 'flee' ? Math.atan2(B.flee[0], -B.flee[1]) : toMe;
+        n.gait = ease(n.gait, Math.min(1.3, speed / 1.5), dt); n.phase = (n.phase || 0) + speed * dt * 4.2;
+      } else n.gait = ease(n.gait, 0, dt);
+      n.angle += Math.max(-8 * dt, Math.min(8 * dt, ang((n.state === 'flee' ? Math.atan2(B.flee[0], -B.flee[1]) : toMe) - n.angle)));
     }
     if (B.token && (B.token.fall || B.token.state === 'ring')) B.token = null;
     if (B.rout && alive.every((n) => n.state === 'flee' && n.t > 6)) end(true);
@@ -306,27 +307,29 @@
   let last = performance.now();
   fx.push((t) => {
     const now = performance.now(), rdt = Math.min(0.1, (now - last) / 1000); last = now;
+    if (!B.on && p.fall) { p.fall = Math.min(1, p.fall + rdt / 1.7); if (p.fall >= 1) { p.rise = Math.min(1, (p.rise || 0) + rdt / 2.2); if (p.rise >= 1) p.fall = p.rise = 0; } } // the fight ended with him on the ground: he gets up
     if (!B.on) { if (due() && near() < 140 && !p.riding && !(B.retry > now)) start(); return; }
     if (near() > (B.arena.free ? 120 : 320)) { end(false); return; } // walked away: the column marches on
     let dt = rdt; if (me.stop > 0) { me.stop -= rdt; dt = rdt * 0.19; } // hit-stop
     B.stamina = Math.min(1, B.stamina + dt * 0.12 * (1 + (window.__prog ? __prog.k.stamina : 0)));
     // the player's swing
+    if (me.face) { const e = ang(me.face.a - (p.heading ?? yaw)); p.heading = ang((p.heading ?? yaw) + e * Math.min(1, dt / Math.max(dt, me.face.left))); if ((me.face.left -= dt) <= 0) me.face = null; } // he turns to him in a quarter of a second, before the blow lands
     if (me.swing) {
       const s = me.swing, before = s.k; s.k += dt / s.dur;
       if (me.lunge && me.lunge.left > 0) { const step = Math.min(me.lunge.left, dt); me.lunge.left -= step; const dx = me.lunge.x - p.x, dz = me.lunge.z - p.z, L = Math.hypot(dx, dz);
-        if (L > 1.6) { const nx = p.x + dx / L * 14 * step, nz = p.z + dz / L * 14 * step, ny = height(nx, nz); if (valid(nx, nz, ny, 0.4)) { p.x = nx; p.z = nz; p.y = ny; } } }
+        if (L > 1.6) { const nx = p.x + dx / L * 9 * step, nz = p.z + dz / L * 9 * step, ny = height(nx, nz); if (valid(nx, nz, ny, 0.4)) { p.x = nx; p.z = nz; p.y = ny; } } }
       if (before < 0.42 && s.k >= 0.42) strikeLands();
       if (s.k >= 1) { me.swing = null; me.combo = (me.combo + 1) % 3; me.comboT = now / 1000; if (me.queue) { me.queue = 0; swing(); } }
     }
-    p.strike = me.swing ? { k: me.swing.k, kind: me.swing.kind } : null;
+    p.strike = me.swing ? { k: me.swing.k, kind: me.swing.kind, n: me.swing.n } : null;
     me.guard = Math.max(0, (me.guard || 0) - dt * 1.6 / ((window.__gear.ITEMS[window.__gear.W.shield] || {}).block || 1)); p.guard = me.guard;
     me.inv = Math.max(0, me.inv - dt);
     if (me.hurt) { me.hurt.a = Math.max(0, me.hurt.a - dt * 13 * me.hurt.a - dt); p.hurt = me.hurt; }
     if (me.fall) {
-      me.fall = Math.min(1, me.fall + dt / 1.15); p.fall = me.fall; me.down -= dt;
-      if (me.down <= 0) { // carried up the slope by the others; back on your feet
-        if (++B.falls >= 3) { end(false); return; }
-        me.fall = 0; p.fall = 0; B.hp = 0.6; const a = B.allies[0]; if (a) { p.x = a.x + 1; p.z = a.z; p.y = height(p.x, p.z); }
+      me.fall = Math.min(1, me.fall + dt / 1.7); p.fall = me.fall; me.down -= dt; me.inv = 0.5;
+      if (me.down <= 0) { // back on your feet, where you fell; the third time the fight is lost
+        if (!p.rise && ++B.falls >= 3) { end(false); return; }
+        p.rise = Math.min(1, p.rise + dt / 2.2); if (p.rise >= 1) { me.fall = p.fall = p.rise = 0; B.hp = 0.6; me.inv = 1; }
       }
     }
     window.hudHP = B.hp; window.hudStaminaFight = B.stamina;

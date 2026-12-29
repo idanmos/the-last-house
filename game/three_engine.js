@@ -2535,7 +2535,7 @@ window.createThreeRenderer = function createThreeRenderer(canvas, hooks) {
     r = null; for (const q of pool) if (q.used !== frameNo && !(q.used === frameNo - 1 && q.who !== n && q.who._vis === frameNo) && (!r || (fits ? fits(q) - fits(r) : 0) > 0 || (!fits || fits(q) === fits(r)) && (q.used || 0) < (r.used || 0))) r = q;
     if (r) { r.who = n; n._rig = r; r.used = frameNo; } return r;
   }
-  const npcPoolSoldier = [];
+  const npcPoolSoldier = window.__peopleRigs.soldier = [];
   for (let i = 0; i < (portable ? 6 : 10); i++) { const r = new ThreeHuman(shared, false, false, false, false, true); humanRoot.add(r.root); npcPoolSoldier.push(r); }
   const rigs = [heroRig, ...npcPoolMale, ...npcPoolFemale, ...npcPoolPriest, ...npcPoolSoldier]; for (const r of rigs) r.skeleton.update = () => {}; // done once a frame in renderFrame
   let lastW = 0, lastH = 0;
