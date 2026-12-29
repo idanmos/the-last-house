@@ -39,7 +39,7 @@ The owner writes in Hebrew. Answer in Hebrew, short and without jargon.
 | Where | https://claude.ai/artifact/WgfgJgLeETfBJxJiCDE2SP (public page, published by Claude) |
 | Second copy | https://idanmos.github.io/the-last-house/ : `game/` from `main`, served by GitHub Pages. `.github/workflows/pages.yml` deploys it by itself whenever `game/` changes on `main` |
 | `main` | version 148, file for file what is live (checked by hash), except what section 12 lists |
-| In work | nothing half done. Next: item 1 of section 4 |
+| In work | from 29 December 2026, by Claude, in the owner's main channel (the owner's words: in the order you think best, with bug fixes and performance again and again): a round of faults and performance (items 1 and 3 of section 4), then recorded motion for fighting, item 2, a small trial of the phone as a remote control, a kit for a test with five players, a trailer. Another agent: please do not start these |
 
 The version number is `data-version` in `src/index.html`.
 
