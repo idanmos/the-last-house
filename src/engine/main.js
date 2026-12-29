@@ -271,7 +271,7 @@ window.createThreeRenderer = function createThreeRenderer(canvas, hooks) {
   function drawOnce(list) {
     if (!post || !post.enabled || !lastPost) return; const pick = new Set(list), was = []; for (const o of list) for (let q = o.parent; q; q = q.parent) pick.add(q);
     scene.traverse((o) => { if (o.isLight || o === scene) return; const thing = o.isMesh || o.isPoints || o.isLine || o.isSprite; was.push([o, o.visible, o.frustumCulled]); o.visible = thing ? pick.has(o) : true; if (thing) o.frustumCulled = false; });
-    try { post.again(); renderer.shadowMap.needsUpdate = true; post.render(lastPost); } catch (e) { console.warn('draw once', e); }
+    const seen = window.__onlySeen; window.__onlySeen = null; try { post.again(); renderer.shadowMap.needsUpdate = true; post.render(lastPost); } catch (e) { console.warn('draw once', e); } window.__onlySeen = seen;
     for (const [o, v, f] of was) { o.visible = v; o.frustumCulled = f; } post.again(); renderer.shadowMap.needsUpdate = true;
   }
 

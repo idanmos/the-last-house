@@ -4,6 +4,7 @@
  * The sky dome writes display colours, so sky pixels skip the tone map.
  * window.createPostFX(THREE, renderer, scene, camera, { portable }) -> { render(state), enabled } or null.
  */
+//@include engine/seen.js
 (function () {
 'use strict';
 
@@ -374,7 +375,7 @@ window.createPostFX = function createPostFX(THREE, renderer, scene, camera, opts
         camera.updateMatrixWorld();
         camU.uInvProj.value.copy(camera.projectionMatrixInverse);
         camU.uCamWorld.value.copy(camera.matrixWorld);
-        renderer.setRenderTarget(main); renderer.render(scene, camera);
+        const whole = window.__onlySeen && window.__onlySeen(scene, camera, st.player, st.nearSpan, st.sunDir); renderer.setRenderTarget(main); try { renderer.render(scene, camera); } finally { if (whole) whole(); }
 
         const eye = window.__eye, ex = (st.exposure || 1.18 + 0.14 * st.dayness) * (eye ? eye.k : 1);
         aoMat.uniforms.uTexel.value.set(1 / W, 1 / H);
