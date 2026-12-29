@@ -201,7 +201,7 @@ function attach(r) {
 const fighting = () => window.__battle && window.__battle.on;
 function stance(r, mode, e, pose, gait, ph) {
   const st = pose.strike, g = Math.max(0, Math.min(1, pose.guard || 0)), sw = 0.12 * Math.sin(ph) * Math.min(1, gait), bow = mode === 'range' && e.range === 'bow';
-  if (!st && !bow) { r.aim(8, dir(-0.35, -0.85, 0.22 + sw)); r.aim(9, dir(0.02, -0.05, -1)); r.aim(10, dir(0.05, 0.1, -1)); }
+  if (!st && !bow && mode === 'range') { r.aim(8, dir(-0.35, -0.85, 0.22 + sw)); r.aim(9, dir(0.02, -0.05, -1)); r.aim(10, dir(0.05, 0.1, -1)); } // a sword or a spear is held as recorded (human.js, bout)
   if (e.shield && !bow) { r.aim(5, dir(0.38 - 0.1 * g, -0.82 + 0.35 * g, -0.42 - 0.3 * g - sw)); r.aim(6, dir(-0.75, 0.1 + 0.25 * g, -0.6)); r.aim(7, dir(-0.7, 0.05, -0.6)); r.curl(0, 1.3); }
   else if (!bow && g) { r.aim(5, dir(0.1, 0, -0.8)); r.aim(6, dir(-0.5, 0.4, -0.6)); r.aim(7, dir(-0.5, 0.5, -0.6)); }
   if (bow) { // stand side on, raise, draw to the cheek, loose at 0.42

@@ -2,6 +2,7 @@
 // Data comes from three_humans_data.js, textures from people/*.webp. three_engine.js builds its rigs from ThreeHuman.
 (function () {
 'use strict';
+//@include people/bouts.js
 const THREE = window.THREE, H = window.__THREE_HUMANS__;
 const buf = (() => { const s = atob(H.b64), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); H.b64 = ''; return a.buffer; })();
 const phone = matchMedia('(pointer: coarse)').matches;
@@ -224,7 +225,7 @@ const TONE = new THREE.Color(0xd8a278), _c1 = new THREE.Color();
   const flip=r=>{const o=r.slice();for(const [a,b] of [[0,3],[1,4],[2,5],[6,8],[7,9]])for(const [p,q] of [[a,b],[b,a]])for(let i=0;i<3;i++)o[p*3+i]=r[q*3+i]*(i?1:-1);for(let j=30;j<39;j+=3){o[j+1]=-r[j+1];o[j+2]=-r[j+2]}o[41]=-r[41];return o};
   set('t0',T);set('t1',T.map((_,f)=>flip(T[(f+50)%100])));
   for(const k of ['w0','w1','w2','w3','r0']){const R=get(k);straight(R,.2);set(k,R)} };
-  calm(MOTION, MO); const MS = [...Array(30).fill(1 / 127), ...Array(9).fill(0.01), 1 / 80, 1 / 80, 1 / 400, 1 / 400], MB = new Float32Array(43), _qa = new THREE.Quaternion(), _qb = new THREE.Quaternion(), _qc = new THREE.Quaternion(), _qi = new THREE.Quaternion();
+  calm(MOTION, MO); const SHIELD = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), 0.12), MS = [...Array(30).fill(1 / 127), ...Array(9).fill(0.01), 1 / 80, 1 / 80, 1 / 400, 1 / 400], MB = new Float32Array(43), _qa = new THREE.Quaternion(), _qb = new THREE.Quaternion(), _qc = new THREE.Quaternion(), _qi = new THREE.Quaternion();
   const mocap = (k, u, w) => { // add w parts of clip k at u (0..1 of its loop) to the blend MB
     if (w < 0.004) return; const C = MOTION[k], x = (u - Math.floor(u)) * C.n, i = Math.floor(x) % C.n, f = x - Math.floor(x), a = C.o + i * 43, b = C.o + ((i + 1) % C.n) * 43;
     for (let j = 0; j < 43; j++) MB[j] += w * MS[j] * (MO[a + j] * (1 - f) + MO[b + j] * f);
@@ -340,7 +341,7 @@ class ThreeHuman {
     this.mailMesh = new THREE.SkinnedMesh(K.mail, shared.mailShirt);
     this.mailMesh.castShadow = true; this.mailMesh.frustumCulled = false; this.mailMesh.bind(this.skeleton); this.root.add(this.mailMesh);
     const helm = K.helm.clone(); helm.position.set(0, 0.075, 0.005); this.bones[4].add(helm);
-    const shield = K.shield.clone(); shield.position.set(0.09, -0.12, -0.08); shield.rotation.z = 0.12; this.bones[6].add(shield);
+    const shield = this.shield = K.shield.clone(); shield.position.set(0.09, -0.12, -0.08); shield.rotation.z = 0.12; this.bones[6].add(shield);
     const spear = this.spear = new THREE.Group(), pole = K.spear.clone(); pole.position.y = 0.12; spear.add(pole); spear.position.copy(this.restLocal[20]); this.bones[10].add(spear);
     const sword = K.sword.clone(); sword.position.set(-0.2, -0.08, 0.02); sword.rotation.z = -0.25; this.bones[0].add(sword);
     this.hairMesh.visible = false;
@@ -413,7 +414,8 @@ class ThreeHuman {
     const who = pose && pose.id != null ? pose.id : id, run = pose && !pose.rider ? runs(this.isHero ? pose.pace : pose.run ? pose.speed : 0) : 0, talks = pose?.talk && !pose.strike && !pose.combat && !this.soldier ? idle : 0; this.tk = (this.tk || 0) + (talks - (this.tk || 0)) * Math.min(1, dt * 3);
     const u = (sp - Math.PI / 2) / 6.2832 + 100, tk = Math.min(idle, this.tk), M = MB; M.fill(0);
     mocap(gaitOf(who), u, g1 * (1 - run)); mocap('r0', u, g1 * run); mocap('i' + (who & 1), t / 14 + who * 0.137, idle - tk); mocap('t' + (who & 1), t / 10 + who * 0.171, tk);
-    b[0].position.set(this.restLocal[0].x + M[41] * LEG, this.restLocal[0].y, this.restLocal[0].z);
+    const F = this.bout(pose, t, dt, g1), tall = this.restLocal[0].y;
+    b[0].position.set(this.restLocal[0].x + M[41] * LEG * (1 - F.w) + (F.w ? F.now[41] / 100 * tall * F.legs : 0), tall, this.restLocal[0].z + (F.w ? F.now[43] / 100 * tall * F.legs : 0));
     turn(_qa, 30, 1); turn(_qb, 33, 1); turn(_qc, 36, 0.8); b[0].quaternion.copy(_qa); _qi.copy(_qa).invert().multiply(_qb); _q1.identity().slerp(_qi, 0.5); b[1].quaternion.copy(_q1); b[2].quaternion.copy(_q1);
     b[1].rotation.x += breath - 0.05 * run; b[2].rotation.x += breath - 0.05 * run; _qi.copy(_qb).invert().multiply(_qc); _q1.identity().slerp(_qi, 0.5); b[3].quaternion.copy(_q1); b[4].quaternion.copy(_q1);
     b[3].rotation.x += nod * 0.4; b[3].rotation.y += this.look * 0.4; b[4].rotation.x += nod * 0.6 + 0.06 * run; b[4].rotation.y += this.look * 0.6;
@@ -432,23 +434,29 @@ class ThreeHuman {
       this.aim(14, aimDir(-0.5, -0.45, -0.75)); this.aim(15, aimDir(-0.25, -0.95, 0.12)); this.footFlat(16, 0.15); this.updateLegs(); return;
     }
     this.updateBodyQuats();
-    const toe = [M[39] * g1, M[40] * g1], D = (k) => aimDir(M[k * 3], M[k * 3 + 1], M[k * 3 + 2]);
+    const toe = [M[39] * Math.max(g1, F.legs || 0), M[40] * Math.max(g1, F.legs || 0)], D = (k) => aimDir(M[k * 3], M[k * 3 + 1], M[k * 3 + 2]);
     this.aim(11, D(6)); this.aim(12, D(7)); this.footFlat(13, toe[0]); this.aim(14, D(8)); this.aim(15, D(9)); this.footFlat(16, toe[1]);
     // the lower foot stands on the ground, whatever the pose
     let low = 9; for (let k = 0; k < 2; k++) low = Math.min(low, this.jointPos(k ? 16 : 13, _v3).y - this.spec.bones[13][1] - Math.max(0, toe[k]) * 0.13);
-    if (!(pose && pose.fall)) b[0].position.y -= Math.max(-0.2, Math.min(0.2, low)) - M[42] * LEG * run; // in a run both feet leave the ground
+    b[0].position.y -= Math.max(-0.2, Math.min(0.2, low)) - M[42] * LEG * run; // in a run both feet leave the ground
+    F.flat = 0; if (F.down) { b[0].position.y += (Math.max(0.12, F.now[42] / 100) * tall - b[0].position.y) * F.down; const flat = F.flat = F.down * Math.max(0, Math.min(1, (80 - F.now[42]) / 40)); // near the ground the feet follow the shins
+      for (const i of [13, 16]) { b[i].quaternion.slerp(_q1.identity(), flat); this.bodyQ[i].multiplyQuaternions(this.bodyQ[this.spec.parents[i]], b[i].quaternion); } if (pose && pose.fall) this.lie(x, y, z, heading, flat, pose); }
+    const above = (i, j) => { if (!F.flat) return; const S = this.jointPos(i, _v6), l = this.restLocal[j].length(), d = _v7.copy(this.restDir[i]).applyQuaternion(this.bodyQ[i]), y = Math.max(-0.95, Math.min(0.95, (0.055 - S.y) / l)); if (d.y < y) { d.y = 0; d.setLength(Math.sqrt(1 - y * y)).y = y; this.aim(i, _v8.copy(d)); } }; // no arm or leg goes into the ground
+    above(11, 12); above(12, 13); above(14, 15); above(15, 16);
     if (wave > 0) { this.aim(5, aimDir(0.55, 0.35 * wave - 0.6 * (1 - wave), -0.35)); this.aim(6, aimDir(0.25, 0.9 * wave - 0.5 * (1 - wave), -0.3)); this.aim(7, aimDir(0.2 + Math.sin(t * 9) * 0.25, 1, -0.2)); this.curl(0, 0.1); }
     else { this.aim(5, D(0)); this.aim(6, D(1)); this.aim(7, D(2)); this.curl(0, 0.46 + (id % 4) * 0.05 + 0.4 * run - 0.3 * tk); }
-    if (this.soldier) { const a = s * 0.4 * g1, e = a + 1.1 + 0.12 * pwr; this.aim(8, down(R, a, 0.13)); this.aim(9, down(R, e + Math.max(0, a) * 0.6, 0.02)); this.aim(10, down(R, e + 0.1, 0)); this.curl(1, 1.25); } // the spear hand
+    if (this.soldier) { const a = s * 0.4 * g1, e = a + 1.1 + 0.12 * pwr; const q = F.w ? F.arms : 0, to = (i, d, k) => this.aim(i, q ? _v3.copy(d).lerp(D(k), q).normalize() : d); to(8, down(R, a, 0.13), 3); to(9, down(R, e + Math.max(0, a) * 0.6, 0.02), 4); to(10, down(R, e + 0.1, 0), 5); this.curl(1, 1.25); } // the spear hand
     else { this.aim(8, D(3)); this.aim(9, D(4)); this.aim(10, D(5)); this.curl(1, 0.5 + (id % 3) * 0.05 + 0.4 * run - 0.3 * tk); }
     if (pose && (pose.strike || pose.guard || pose.hurt || pose.fall || pose.combat)) { this.fight(pose, aimDir); if (!pose.fall) this.curl(1, 1.3); }
+    above(5, 6); above(6, 7); above(8, 9); above(9, 10);
     // sitting down, rising and taking up a task last a second: the pose is laid over the standing one by degrees. pose.hk = how far, pose.ho = which
     const hs = pose && this.settle(pose, t), low1 = hs && (hs.sit != null || hs.kneel); this.robe.on.value = low1 && pose.hk > 0.6 ? 1 : 0;
     if (hs) { const k = pose.hk * pose.hk * (3 - 2 * pose.hk), S = this.was ||= Array.from({ length: 17 }, () => new THREE.Quaternion()), y0 = b[0].position.y; if (k < 1) for (let i = 0; i < 17; i++) S[i].copy(b[i].quaternion);
       this.homely(hs, t, id, aimDir); if (k < 1) { for (let i = 0; i < 17; i++) b[i].quaternion.copy(S[i].slerp(b[i].quaternion, k)); b[0].position.y = y0 + (b[0].position.y - y0) * k; this.updateBodyQuats(); } }
     if (!(pose && (pose.fall || pose.studio || pose.house && pose.house.sit != null))) this.plantFeet(x, y, z, heading, sc);
     this.updateLegs();
-    if (this.spear) { const f = pose && pose.fall ? 0 : pose && (pose.strike || pose.combat) ? 1 : 0; this.lean = (this.lean || 0) + (f - (this.lean || 0)) * Math.min(1, dt * 6); this.spear.quaternion.copy(this.bodyQ[10]).invert().multiply(_q1.setFromUnitVectors(_v1.set(0, 1, 0), _v2.set(0, 1.15 - this.lean, -this.lean * 1.2).normalize())); }
+    if (this.spear) { const f = pose && pose.fall ? 0 : pose && (pose.strike || pose.combat) ? 1 : 0; this.lean = (this.lean || 0) + (f - (this.lean || 0)) * Math.min(1, dt * 6); this.spear.quaternion.copy(this.bodyQ[10]).invert().multiply(_q1.setFromUnitVectors(_v1.set(0, 1, 0), _v2.set(-0.5 * F.flat, (1.15 - this.lean) * (1 - F.flat) + 0.02, -this.lean * 1.2 - 0.9 * F.flat).normalize()));
+      if (F.flat) this.shield.quaternion.copy(this.bodyQ[6]).invert().multiply(_q1.setFromUnitVectors(_v1.set(1, 0, 0), _v2.set(0.12, 1, 0.1).normalize())).slerp(SHIELD, 1 - F.flat); else this.shield.quaternion.copy(SHIELD); } // a fallen man's spear and shield lie flat
   }
   settle(n, t) { const dt = Math.min(0.1, Math.max(0, t - (n.ht ?? -9))), on = n.house; if (n.ht === undefined || t - n.ht > 1) { n.hk = on ? 1 : 0; n.ho = on; } n.ht = t;
     if (on && n.ho !== on && n.hk <= 0) n.ho = on; const up = on && n.ho && on.sit === n.ho.sit && on.kneel === n.ho.kneel; if (up) n.ho = on; n.hk = Math.max(0, Math.min(1, n.hk + (up ? dt : -dt) * 1.1)); return n.hk > 0 ? n.ho : null; }
@@ -508,41 +516,46 @@ class ThreeHuman {
     S.x = -(wx * ch + wz * sh) * l; S.y = (-wx * sh + wz * ch) * l; S.z = 0.012; S.w = t + id; // into the mirrored body frame
   }
 
-  // Fighting (combat.js): pose.strike = { k: 0..1 through the swing, kind: 'sword' | 'spear' | 'sling' }, pose.guard = 0..1
-  // (shield or arm raised), pose.hurt = { a: amount decaying at rate 13, side: -1 left .. 1 right }, pose.fall = 0..1 (after Sandline:
-  // the fall starts from the last pose, the knees fold and the body lies down round the pelvis). No motion capture.
+  // Fighting (combat.js), by recorded movement (people/bouts.js). pose.strike = { k: 0..1 through the blow, kind: 'sword' | 'spear' | 'sling' | 'pilum',
+  // n: which cut of three, hit: the k at which it lands }, pose.combat: on guard, pose.fall and pose.rise = 0..1, pose.fallDir: -1 on the back, 1 on the face.
+  // Lays the movement over the walking and standing in MB, by degrees; a movement starts from wherever the one before has come to.
+  bout(pose, t, dt, g1) {
+    const st = pose && pose.strike, K = window.__bouts, guard = pose && (pose.combat === 1 || pose.combat === 'foe' && pose.state !== 'flee');
+    const k = !pose || pose.rider ? null : pose.fall ? pose.rise ? 'rise' : pose.fallDir < 0 ? 'fall' : 'sink' : st ? st.kind === 'spear' ? 'thrust' : st.kind === 'sling' || st.kind === 'pilum' ? 'throw' : ['cut', 'back', 'great'][st.n || 0] : guard ? 'ready' : null;
+    const F = this.bo ||= { k: null, w: 0, x: 1, down: 0, now: new Float32Array(44), was: new Float32Array(44) }; if (!this.isHero && F.of !== pose) { F.of = pose; F.w = k ? 1 : 0; F.x = 1; F.down = pose && pose.fall ? 1 : 0; F.k = k; } /* the figure has been given to someone else: he is where he is */ if (!k && F.w < 0.01) { F.w = F.down = 0; F.k = null; return F; }
+    if (k && (k !== F.k || st && F.u > st.k + 0.3)) { F.was.set(F.now); F.x = F.k ? 0 : 1; F.k = k; } if (st) F.u = st.k;
+    F.w = Math.max(0, Math.min(1, F.w + (k ? dt * 9 : -dt * 4))); F.x = Math.min(1, F.x + dt * (k === 'ready' ? 4 : 6));
+    const C = K[F.k], h = C.h / (C.n - 1), hit = st && st.hit || 0.42, u = F.k === 'ready' ? 0.5 - 0.5 * Math.cos(t * 3 + (pose && pose.id || 0)) : k === 'rise' ? pose.rise : k && pose.fall ? pose.fall : st ? st.k < hit ? st.k / hit * h : h + (st.k - hit) / (1 - hit) * (1 - h) : 1;
+    const x = Math.max(0, Math.min(1, u)) * (C.n - 1), i = Math.min(C.n - 2, Math.floor(x)), f = x - i, a = C.o + i * 44, e = F.x * F.x * (3 - 2 * F.x), O = F.now;
+    for (let j = 0; j < 44; j++) O[j] = F.was[j] * (1 - e) + (K.data[a + j] * (1 - f) + K.data[a + 44 + j] * f) * e;
+    if (e < 1) for (let j = 0; j < 30; j += 3) { // between two opposite directions an arm goes round by the side, a leg by straight down, not through itself
+      let d = 0; for (let q = 0; q < 3; q++) d += F.was[j + q] * (K.data[a + j + q] * (1 - f) + K.data[a + 44 + j + q] * f); d = Math.max(0, 0.3 - d / 16129) * 4 * e * (1 - e) * 110; if (d) { O[j] += j < 9 ? d : j < 18 ? -d : 0; O[j + 1] -= j < 18 ? d * 0.3 : d; } }
+    const low = k === 'fall' || k === 'sink' || k === 'rise', w = F.w * F.w * (3 - 2 * F.w), legs = low ? w : w * (1 - g1), arms = F.k === 'ready' ? w * (1 - 0.5 * g1) : w; F.legs = legs; F.arms = arms;
+    F.down = low ? w : Math.max(0, F.down - dt * 5);
+    for (let j = 0; j < 30; j++) { const q = j < 18 ? arms : legs; MB[j] += (O[j] / 127 - MB[j]) * q; }
+    for (let j = 30; j < 39; j++) { const q = j < 33 ? legs : arms; MB[j] += (O[j] / 40 * (j > 35 && !low ? 0.5 : 1) - MB[j]) * q; } // the eyes stay on the other man
+    if (F.k === 'fall' && u > 0.6) { const r = (u - 0.6) * 2.2 * arms; for (let j = 0; j < 18; j += 3) { MB[j] += ((j < 9 ? 0.75 : -0.75) - MB[j]) * r; MB[j + 1] += (-0.35 - MB[j + 1]) * r; MB[j + 2] += (0.3 - MB[j + 2]) * r; } } // the arms drop beside him
+    for (let j = 39; j < 41; j++) MB[j] += ((O[j] - 22) / 80 - MB[j]) * legs;
+    return F;
+  }
+  // what is not recorded: the arm that whirls the sling, the shield before the chest, and the jolt of a blow. pose.guard = 0..1, pose.hurt = { a: amount decaying at rate 13, side: -1 left .. 1 right }
   fight(pose, aimDir) {
-    const b = this.bones, st = pose.strike, L = 1, R = -1;
-    if (st) {
-      const k = st.k, up = Math.min(1, k / 0.42), hit = Math.max(0, Math.min(1, (k - 0.42) / 0.25)), back = Math.max(0, (k - 0.67) / 0.33);
-      if (st.kind === 'spear') { // draw back, then thrust straight out at shoulder height
-        const ext = hit * (1 - back);
-        this.aim(8, aimDir(-0.25 - 0.1 * up, 0.1 * up - 0.2 * ext, 0.6 * up * (1 - ext) - 0.9 * ext));
-        this.aim(9, aimDir(-0.1, 0.05, 0.4 * (1 - ext) - 1.0 * ext)); this.aim(10, aimDir(0, 0, -1));
-        b[1].rotation.y += -0.35 * up * (1 - ext) + 0.25 * ext;
-      } else if (st.kind === 'sling') { // whirl overhead, release forward
-        const a = k * 14;
-        this.aim(8, aimDir(-0.3 + 0.2 * Math.cos(a) * (1 - hit), 0.9 * (1 - hit) + 0.1, -0.3 * Math.sin(a) * (1 - hit) - 0.9 * hit));
-        this.aim(9, aimDir(-0.2, 0.7 * (1 - hit), -0.6 - 0.4 * hit)); this.aim(10, aimDir(0, 0.4 * (1 - hit), -1));
-      } else { // sword: raised high and back, then cut down and across
-        const sw = hit * (1 - back * 0.6);
-        this.aim(8, aimDir(-0.45 + 0.6 * sw, 0.85 * up * (1 - sw) - 0.35 * sw, 0.25 * up * (1 - sw) - 0.85 * sw));
-        this.aim(9, aimDir(-0.2 + 0.5 * sw, 0.9 * up * (1 - sw) - 0.3 * sw, -0.3 - 0.6 * sw)); this.aim(10, aimDir(0.2 * sw, 0.5 * (1 - sw), -1));
-        b[1].rotation.y += -0.3 * up * (1 - sw) + 0.35 * sw; b[2].rotation.x += 0.12 * sw;
-      }
+    const b = this.bones, st = pose.strike;
+    if (st && st.kind === 'sling' && !pose.fall) { // whirl overhead, release forward
+      const k = st.k, hit = Math.max(0, Math.min(1, (k - 0.42) / 0.25)), a = k * 14;
+      this.aim(8, aimDir(-0.3 + 0.2 * Math.cos(a) * (1 - hit), 0.9 * (1 - hit) + 0.1, -0.3 * Math.sin(a) * (1 - hit) - 0.9 * hit));
+      this.aim(9, aimDir(-0.2, 0.7 * (1 - hit), -0.6 - 0.4 * hit)); this.aim(10, aimDir(0, 0.4 * (1 - hit), -1));
     }
-    if (pose.guard) { // shield arm across the chest, a little forward
+    if (pose.guard && !pose.fall) { // shield arm across the chest, a little forward
       const g = pose.guard; this.aim(5, aimDir(0.35 - 0.25 * g, -0.6 + 0.6 * g, -0.4 - 0.4 * g)); this.aim(6, aimDir(-0.5 * g + 0.2 * (1 - g), 0.1 * g - 0.6 * (1 - g), -0.6)); this.aim(7, aimDir(-0.6 * g, 0.4 * g, -0.6));
     }
     if (pose.hurt && pose.hurt.a > 0.01) { const h = pose.hurt.a, sd = -(pose.hurt.side || 0); b[1].rotation.x -= 0.25 * h; b[1].rotation.z += 0.2 * h * sd; b[3].rotation.x -= 0.3 * h; b[4].rotation.z += 0.25 * h * sd; }
-    if (pose.fall) {
-      const f = Math.min(1, pose.fall), kf = Math.min(1, f * 2), lay = Math.max(0, (f - 0.3) / 0.7), e = lay * lay * (3 - 2 * lay);
-      b[0].position.y = this.restLocal[0].y * (1 - 0.35 * kf * (1 - e)); // the knees fold first, then the body goes down
-      this.root.rotation.order = 'YXZ'; this.root.rotation.x = -e * 1.45 * (pose.fallDir || 1); this.root.position.y += 0.12 * e;
-      this.aim(11, aimDir(0.08, -0.6, -0.8 * kf)); this.aim(12, aimDir(0.05, -0.95, 0.3 * kf)); this.aim(14, aimDir(-0.08, -0.6 + 0.3 * e, -0.7 * kf)); this.aim(15, aimDir(-0.05, -0.9, 0.35 * kf));
-      this.aim(5, aimDir(0.6 + 0.3 * e, -0.5, -0.3)); this.aim(8, aimDir(-0.6 - 0.3 * e, -0.5, -0.4));
-    }
     this.updateBodyQuats && this.updateBodyQuats();
+  }
+  // a body on the ground lies along the slope: the ground is felt 0.7 m before and behind it, and 0.4 m to its sides
+  lie(x, y, z, heading, k, pose) {
+    const H = typeof height === 'function' ? height : null; if (!H || !k) return; const s = Math.sin(heading), c = Math.cos(heading), at = (f, r) => { const g = H(x + s * f + c * r, z - c * f + s * r, y + 0.6); return Number.isFinite(g) ? Math.max(-0.6, Math.min(0.6, g - y)) : 0; };
+    const S = pose.fall >= 1 && !pose.rise && pose.slope || [Math.atan2(at(0.7, 0) - at(-0.7, 0), 1.4), Math.atan2(at(0, 0.4) - at(0, -0.4), 0.8)]; pose.slope = S; this.root.rotation.x = S[0] * k; this.root.rotation.z = S[1] * k;
   }
 
   // Feet on steps and slopes (after Sandline and Vesper): each foot is put on the ground under it with a two-bone leg IK,
