@@ -35,17 +35,19 @@ The owner writes in Hebrew. Answer in Hebrew, short and without jargon.
 
 | | |
 |---|---|
-| Live | **version 148**, 28 December 2026 |
+| Live | **version 149**, 29 December 2026 |
 | Where | https://claude.ai/artifact/WgfgJgLeETfBJxJiCDE2SP (public page, published by Claude) |
 | Second copy | https://idanmos.github.io/the-last-house/ : `game/` from `main`, served by GitHub Pages. `.github/workflows/pages.yml` deploys it by itself whenever `game/` changes on `main` |
-| `main` | version 148, file for file what is live (checked by hash), except what section 12 lists |
+| `main` | version 149, file for file what is live (checked by hash), except what section 12 lists |
 | In work | from 29 December 2026, by Claude, in the owner's main channel (the owner's words: in the order you think best, with bug fixes and performance again and again): a round of faults and performance (items 1 and 3 of section 4), then recorded motion for fighting, item 2, a small trial of the phone as a remote control, a kit for a test with five players, a trailer. Another agent: please do not start these |
 
 The version number is `data-version` in `src/index.html`.
 
 ## 4. Open list, in order
 
-**1. A steady 60 on the owner's iPhone.** Version 145 in the market and the streets of Jerusalem: middle 39 frames a second, 29 at the slowest, because the game remembered "30" from an old version and then spent the time left on more pixels. 146 measures anew and tries 60 with a slightly softer picture first (`game/pace.js`, `bench/pace.js`). Done when a report from the iPhone shows it. The same report said "still loading: city" after minutes and one small picture that took 291 s; neither is explained.
+**1. A steady 60 on the owner's iPhone.** Version 145 in the market and the streets of Jerusalem: middle 39 frames a second, 29 at the slowest, because the game remembered "30" from an old version and then spent the time left on more pixels. 146 measures anew and tries 60 with a slightly softer picture first (`game/pace.js`, `bench/pace.js`). Done when a report from the iPhone shows it. The same report said "still loading: city" after minutes: the count held packs that have no room in the memory a phone allows (`fits()` in `render/stream.js`, 149). One small picture that took 291 s is not explained.
+
+149 takes work off the graphics chip in the market, measured on the bench with a phone's settings, one view: the main picture 1,165 -> 861 thousand triangles and 1,705 -> 761 thousand points, the shadow map some 800 -> 417 thousand triangles. What it gives on the iPhone is not measured. Where the time goes, by the software chip: the shading of stones and people is twenty times dearer than all passes after it; leaving out reflections, soft light, traced light or shadows saves 5 to 15% each, so there is no single dear thing left there. Next to win: the street people (up to 17,000 triangles for the nearest), horses and donkeys (some 26,000 to 34,000 each, at every distance), and the 43,000 triangles of the city's own cells, whose points are not joined.
 
 On the owner's Mac (147) the game ran at 62 in the middle of a long tour and at about 90 by Helena's tomb, with two stretches of 21 and 28 there. 148 removes a long frame every 3 metres in the open country; a new report should show whether that was all. Arrivals take 8 to 11 s there.
 
@@ -135,6 +137,12 @@ node person.js 10,1                # people of the crowd close up: 10, 25, 40.. 
 NET=8 node firstload.js            # what the first arrival asks for and what the curtain waited for, on a line of 8 MB a second
 node spikes.js '#at-helena_tomb' 15 # the longest frame of each per-frame job at 15 m a second; PHONE=1. A job that runs every few metres shows here
 node after.js '#at-helena_tomb' 25 2 # what is still sent to the graphics chip after an arrival, standing (1) or moving (2); PROF=1: script time by function
+node seen.js '#market' 12           # the picture with only what is in view against the whole one, while turning and walking: the same to the bit
+node tris.js '#market' 24           # who draws the triangles and points of a picture, and how many of them stand out of view; Q='&seen=0'
+node gpucost.js '#market'           # what each pass and each shader costs next to the others (software chip); feat.js: what each feature of the shaders costs
+node nan.js '#market' 60            # people who lose their place (NaN); ID=430 traps one person and tells where it happened
+node busy.js '#market' 40           # what the report would call "still loading" after an arrival
+node look.js '#market' name . . 0.3 -0.1  # still pictures from given spots (x z yaw pitch; '.' keeps the arrival)
 node changers.js                   # the money changers: on which day where, talk, the table is solid, pictures
 node climb.js                      # the stick in the air
 node theatre.js                    # the theatre of Caesarea from eleven places; 0, 1 or 2 after it: near, middle or far stones only; climbseats.js: up a stair and down
@@ -236,7 +244,7 @@ One file owns the land right outside the walls: the city wall itself with its to
 - A texture on a phone may have been packed (`t._packed`): its picture is gone, so do not read or change `t.image` later. Draw into textures that change often without mipmaps, and they are left alone.
 - `english.json` is large. Add single lines; do not reorder it.
 - Pictures from the bench never showed the stones of Caesarea, Masada or Gamla. A clean picture there proves nothing about those towns. The owner's screenshots showed faults the bench could not.
-- The bench draws nothing while `B.blind(true)`. A door measured then has no picture: call `B.blind(false)` before `__room.enter`.
+- The bench draws nothing while `B.blind(true)`. The view from above (`__cover`) is then empty too, and the camera climbs over awnings: walk 9 m and back unblinded before you judge a camera. A door measured then has no picture: call `B.blind(false)` before `__room.enter`.
 
 ## 11. What depends on Claude, and what replaces it elsewhere
 
@@ -315,6 +323,7 @@ Credits and licences of others' work: `game/credits.txt`, `licenses/`, `raw/mode
 - **146**: the focus button, which did nothing, is a camera button: seven views (`lenses` in `core/motion.js`), on foot, riding and in flight; `field` keeps its direction, as in a broadcast. Arriving at a place no longer switches to first person. The game tries for 60 frames before it settles for 30.
 - **147**: an audience of some 540 (phones) or 920 people and a pantomime with pipe and chorus in the theatre of Caesarea (`people/audience.js`, `people/pantomime.js`; what is told and what is guessed is in the comments there and in `game/baked/caesarea.js`); under a roof or a portico the high views come down to the plain one (`underRoof` in `game/camera.js`, `__cover` in `engine/post.js`).
 - **148**: walking and riding outside the city without a long frame every 3 metres: grass is worked out only for the new edge of the circle (`kept` in `land/country.js`), and a field asks only the villages near it (`villagesAt` in `life/life.js`). Longest frame of that job on the test machine: 155 ms before, some 7 after.
+- **149**: of trees, columns and animals that are drawn many times, only those in view go to the graphics chip (`engine/seen.js`: `__onlySeen`, `?seen=0` switches it off; the owner of a mesh, the far shadow and the view from above still find all of it); equal points of trees and columns are joined (`__weld`); shadows of people are thrown by their lighter figures; one pilgrim, who lost his place at every arrival in the market (a detour ending exactly on his lane divided by zero), walks again.
 
 ## 15. How the work was checked, and what never was
 
@@ -347,6 +356,7 @@ Checked on the bench only: everything since 122. Never checked: a real browser r
 | 2026-12-28 | Claude | version 146: the camera button, 60 frames before 30 | see `git log` |
 | 2026-12-28 | Claude | version 147: audience and pantomime at Caesarea, the camera under roofs | see `git log` |
 | 2026-12-28 | Claude | the game as a site on GitHub Pages | see `git log` |
+| 2026-12-29 | Claude | version 149: only what is in view goes to the chip, lighter shadows, a lost pilgrim | see `git log` |
 | 2026-12-28 | Claude | originals of the first version; the generators run from a clone | 75f1634 to 969b587 |
 | 2026-12-27 | Claude | this file | see `git log AGENTS.md` |
 | 2026-12-28 | Claude | raw materials, research and notes in `raw/`; old versions on the branch `archive` | 9338241 to a7dd657 |
