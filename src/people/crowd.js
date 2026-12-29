@@ -197,7 +197,7 @@ function walkers(p,dt,t){
   const goal=n.goal,sits=goal?.here&&n.house?.sit!=null;
   let vx=0,vz=0,turn=n.angle,lame=0;
   if(n.tx!==undefined&&!n.talk&&!n.chat&&n.wait<=0){
-    const go=__way.aim(n,n.tx,n.tz);let u=go[0]-x,v=go[1]-z,dist=hypot(u,v);if(n.lane!==undefined&&(!goal||goal.step)){u=clamp(u,-4,4);v=pilgrimZ(x+u)+n.lane-z;dist=hypot(u,v)}
+    const go=__way.aim(n,n.tx,n.tz);let u=go[0]-x,v=go[1]-z,dist=hypot(u,v);if(n.lane!==undefined&&!n.way&&(!goal||goal.step)){u=clamp(u,-4,4);v=pilgrimZ(x+u)+n.lane-z;dist=hypot(u,v)}
     if(dist<.38&&!n.way){
       n.tx=undefined;
       if(!__mind.arrive(n)){n.wait=range(1.55,5.5);if(n.path)n.index=(n.index+1)%n.path.length}
