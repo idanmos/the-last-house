@@ -1,5 +1,5 @@
   // Build Shared MakeHuman 17-Bone SkinnedMesh Resources
-  const eyeTex = new THREE.TextureLoader().load('people/eye.jpg?v=90');
+  const eyeTex = new THREE.TextureLoader().load('people/eye.jpg?v=90', undefined, undefined, () => { console.warn('picture not loaded', 'people/eye.jpg'); window.__faults?.note('picture not loaded: people/eye.jpg'); });
   eyeTex.colorSpace = THREE.SRGBColorSpace;
   const skinBump = makeProceduralBump('skin'), linenBump = makeProceduralBump('linen'), hairBump = makeProceduralBump('hair');
   const shared = { eyeTex, skinBump, linenBump, clothMap: makeClothMap(), brassMat: new THREE.MeshStandardMaterial({ color: 0xd4a44a, metalness: 0.90, roughness: 0.22 }) };

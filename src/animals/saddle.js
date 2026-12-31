@@ -29,9 +29,10 @@ function readBronze(buffer){
 async function refineSculpt(){
  if(window.__STANDALONE_LIVE__)return;
  try{
-  const reply=await fetch('rider.glb');
+  const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),30000);
+  const reply=await fetch('rider.glb',{signal:ctl.signal});
   if(!reply.ok)return;
-  const [bay,face]=readBronze(await reply.arrayBuffer());
+  const [bay,face]=readBronze(await reply.arrayBuffer());clearTimeout(timer);
   Object.assign(bayHorse,bay);Object.assign(faceSculpt,face)
  }catch{/* The small LOD is available synchronously. */}
 }

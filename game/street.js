@@ -6417,7 +6417,7 @@ function step(){
 const AREAS=[{id:'kidron',x:-160,z:500,R:900,in:(x,z)=>open(x,z)&&z>100},{id:'hinnom',x:-1000,z:-600,R:700,in:(x,z)=>x<-550&&!(z>100&&inBox(x,z))},{id:'west',x:-150,z:-1150,R:600,in:(x,z)=>z<-985&&x>=-550&&x<327},{id:'north',x:700,z:-400,R:1000,in:(x,z)=>x>=327}];
 for(const a of AREAS){a.tombs=tombs.filter(t=>AREAS.find(b=>b.in(t.x,t.z))===a);a.gardens=kinds.filter(g=>AREAS.find(b=>b.in(g[0],g[1]))===a)}
 (window.__frameFX||=[]).push(step);
-(window.__areaBusy||=[]).push((x,z)=>{if(!window.__townKit)return;step();for(const a of AREAS)if(!stateOf[a.id]&&hypot(x-a.x,z-a.z)<a.R)return 'outskirts '+a.id});
+(window.__areaBusy||=[]).push((x,z,peek)=>{if(!window.__townKit)return;if(!peek)step();for(const a of AREAS)if(!stateOf[a.id]&&hypot(x-a.x,z-a.z)<a.R)return 'outskirts '+a.id});
 
 window.__outskirts={open,edge,base,land,at,shape,cut,gone,soil,hit,inBox,houseNear,tombNear,GLSL,BOX,tombs,blocked,
  free:(x,z)=>!tombNear(x,z,3)&&!kinds.some(g=>abs((x-g[0])*cos(g[2])-(z-g[1])*sin(g[2]))<g[3]+3&&abs((x-g[0])*sin(g[2])+(z-g[1])*cos(g[2]))<g[4]+3)&&!oldWall(x,z,16),
@@ -6471,9 +6471,10 @@ function readBronze(buffer){
 async function refineSculpt(){
  if(window.__STANDALONE_LIVE__)return;
  try{
-  const reply=await fetch('rider.glb');
+  const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),30000);
+  const reply=await fetch('rider.glb',{signal:ctl.signal});
   if(!reply.ok)return;
-  const [bay,face]=readBronze(await reply.arrayBuffer());
+  const [bay,face]=readBronze(await reply.arrayBuffer());clearTimeout(timer);
   Object.assign(bayHorse,bay);Object.assign(faceSculpt,face)
  }catch{/* The small LOD is available synchronously. */}
 }
@@ -6706,7 +6707,7 @@ Object.assign(locals,visitors);
 //   __way.ask(a, b, r, done)  the same through the streets, sought a little in every frame (__way.think): done(points or null). False: too many are asking.
 //   __way.route(a, b, r)     a way round everything that stands still: [[x, z], ...] or null.   __way.aim(q, x, z, r) walks one: the next point to make for
 (() => { 'use strict';
-const C = 0.2, H4 = 4, key = (i, j) => i * 65536 + j, layers = new Map(), sources = new Map(), hand = new Map(); let quiet = 0;
+const C = 0.2, H4 = 4, key = (i, j) => i * 65536 + j, layers = new Map(), sources = new Map(), hand = new Map(); let quiet = 0, layerList = null; // the layers as a list, kept until one is added or taken away: inThings is asked for every step of every walker
 const W = window.__way = { version: 0, stats: { steps: 0, routes: 0, nodes: 0 } };
 const now = () => typeof time === 'number' ? time : performance.now() / 1000;
 
@@ -6725,7 +6726,7 @@ W.shapeOf = (P, I, { from = 0, to = I ? I.length : P.length / 3, s = 1, keep } =
     if (Math.max(A[1], B[1], D[1]) < 0.12 || Math.min(A[1], B[1], D[1]) > 2.2) continue;
     for (let u = 0; u <= n; u++) for (let w = 0; w <= n - u; w++) { const e = u / n, f = w / n, g = 1 - e - f; mark(A[0] * g + B[0] * e + D[0] * f, A[1] * g + B[1] * e + D[1] * f, A[2] * g + B[2] * e + D[2] * f); } }
   return { cells, R }; };
-W.things = (id, list, passing) => { layers.delete(id); if (!passing) W.version++; /* passing: things that come and go with the player, such as boulders */ if (!list || !list.length) return; const L = { bins: new Map(), x0: 1e9, x1: -1e9, z0: 1e9, z1: -1e9, n: list.length };
+W.things = (id, list, passing) => { layers.delete(id); layerList = null; if (!passing) W.version++; /* passing: things that come and go with the player, such as boulders */ if (!list || !list.length) return; const L = { bins: new Map(), x0: 1e9, x1: -1e9, z0: 1e9, z1: -1e9, n: list.length };
   for (const t of list) { if (t.shape.cells && !t.shape.cells.size) continue; const m = t.m || [1, 0, 0, 1], det = m[0] * m[3] - m[1] * m[2] || 1, k = Math.sqrt(Math.abs(det)), R = t.shape.R * Math.max(Math.hypot(m[0], m[2]), Math.hypot(m[1], m[3])), q = { s: t.shape, x: t.x, y: t.y, z: t.z, R, k, a: m[3] / det, b: -m[1] / det, c: -m[2] / det, d: m[0] / det, who: t.who };
     L.x0 = Math.min(L.x0, t.x - R); L.x1 = Math.max(L.x1, t.x + R); L.z0 = Math.min(L.z0, t.z - R); L.z1 = Math.max(L.z1, t.z + R);
     for (let i = Math.floor((t.x - R) / H4); i <= Math.floor((t.x + R) / H4); i++) for (let j = Math.floor((t.z - R) / H4); j <= Math.floor((t.z + R) / H4); j++) { const g = i * 65536 + j, b = L.bins.get(g); b ? b.push(q) : L.bins.set(g, [q]); } }
@@ -6734,7 +6735,7 @@ W.things = (id, list, passing) => { layers.delete(id); if (!passing) W.version++
 W.tree = (x, z, r) => { for (const [id, L] of layers) { if (!/^(trees|plants|orchard|city trees)/.test(id) || x + r < L.x0 || x - r > L.x1 || z + r < L.z0 || z - r > L.z1) continue; for (let i = Math.floor((x - r) / H4); i <= Math.floor((x + r) / H4); i++) for (let j = Math.floor((z - r) / H4); j <= Math.floor((z + r) / H4); j++) for (const q of L.bins.get(i * 65536 + j) || []) if (Math.hypot(x - q.x, z - q.z) < r + q.R) return true; } return false; };
 W.people = (id, list) => W.things('people ' + id, list && list.map(q => ({ shape: FOLK, x: q.x, y: q.y, z: q.z, who: q }))); const FOLK = W.disc(0.2, 1.7);
 // how deep a body of radius r stands in the things here; 0 = clear of them
-function inThings(x, z, y, r) { let deep = 0; for (const L of layers.values()) { if (x + r < L.x0 || x - r > L.x1 || z + r < L.z0 || z - r > L.z1) continue;
+function inThings(x, z, y, r) { let deep = 0; const list = layerList || (layerList = [...layers.values()]); for (let li = 0; li < list.length; li++) { const L = list[li]; if (x + r < L.x0 || x - r > L.x1 || z + r < L.z0 || z - r > L.z1) continue;
     const i0 = Math.floor((x - r) / H4), i1 = Math.floor((x + r) / H4), j0 = Math.floor((z - r) / H4), j1 = Math.floor((z + r) / H4);
     for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const b = L.bins.get(i * 65536 + j); if (b) for (const q of b) { if (q.who && q.who.woke) continue; /* he left his place (npc.js) */ const dx = x - q.x, dz = z - q.z, far = q.R + r, d2 = dx * dx + dz * dz; if (d2 > far * far) continue; const s = q.s, up = y - q.y;
           if (!s.cells) { if (s.hi > up + 0.3 && s.lo < up + 1.7) deep = Math.max(deep, far - Math.sqrt(d2)); continue; }
@@ -6753,21 +6754,21 @@ function gather() { const t = now(); if (t === at) return; at = t; bins = new Ma
   for (const f of sources.values()) f(add); for (const [id, o] of hand) o.until < t ? hand.delete(id) : one(o, o.r, 0, 0); }
 W.gather = gather;
 // calls f(body, distance between the two edges) for the bodies whose edge is nearer than r
-function near(x, z, y, r, self, f, soft) { /* soft: a call to make room, seen only by who can step aside; rope: the player may duck under it */ gather(); const i = Math.floor(x / 2), j = Math.floor(z / 2), n = r > 1.2 ? Math.ceil((r + 0.8) / 2) : 1; for (let a = -n; a <= n; a++) for (let b = -n; b <= n; b++) { const L = bins.get((i + a) * 65536 + j + b); if (L) for (const v of L) { const o = v.o; if (o === self || o.soft && !soft || Math.abs((o.y ?? y) - y) > 1.6 || self && (o.pal === self || self.pal === o || o.rider === self || self.pass || o.rope && self === p)) continue; const d = Math.hypot(x - o.x - v.dx, z - o.z - v.dz) - v.r - r; if (d < 0) f(v, d); } } }
+function near(x, z, y, r, self, f, soft) { /* soft: a call to make room, seen only by who can step aside; rope: the player may duck under it */ gather(); const i = Math.floor(x / 2), j = Math.floor(z / 2), n = r > 1.2 ? Math.ceil((r + 0.8) / 2) : 1; for (let a = -n; a <= n; a++) for (let b = -n; b <= n; b++) { const L = bins.get((i + a) * 65536 + j + b); if (L) for (const v of L) { const o = v.o; if (o === self || o.soft && !soft || Math.abs((o.y ?? y) - y) > 1.6 || self && (o.pal === self || self.pal === o || o.rider === self || self.pass || o.rope && self === p)) continue; const ex = x - o.x - v.dx, ez = z - o.z - v.dz, rr = v.r + r, d2 = ex * ex + ez * ez; if (d2 < rr * rr) f(v, Math.sqrt(d2) - rr); } } } // squared first: most bodies near by do not touch, and hypot is dear
 function inBodies(x, z, y, r, self) { let deep = 0; near(x, z, y, r, self, (v, d) => { if (-d > deep) deep = -d; }); return deep; }
 W.near = near; W.bodies = inBodies; W.depth = (x, z, y, r, self) => Math.max(inThings(x, z, y, r), inBodies(x, z, y, r, self));
 W.free = (x, z, y, r = 0.25, self = null) => !wall(x, z, y, r) && !W.depth(x, z, y, r, self);
 
 // ---------- one step. Straight on if it is clear, else along what stands there; who already stands in something may only come out of it
 const TURN = [0, 0.45, -0.45, 0.9, -0.9, 1.35, -1.35, 1.9, -1.9];
-W.step = (q, x, z, r = 0.25, up = 0.51) => { const dx = x - q.x, dz = z - q.z, d = Math.hypot(dx, dz); if (d < 1e-6) return 0; W.stats.steps++;
+W.step = (q, x, z, r = 0.25, up = 0.51) => { const dx = x - q.x, dz = z - q.z, d = Math.sqrt(dx * dx + dz * dz); if (d < 1e-6) return 0; W.stats.steps++;
   const y = q.y, t0 = inThings(q.x, q.z, y, r), b0 = inBodies(q.x, q.z, y, r, q), tight = wall(q.x, q.z, y, Math.min(r, 0.25)), stuck = tight && wall(q.x, q.z, y, 0.1), sd = q.side || 1;
   for (const a0 of TURN) { const a = a0 * sd, k = a ? Math.max(0.35, Math.cos(a)) : 1, c = Math.cos(a) * k, s = Math.sin(a) * k, X = q.x + dx * c - dz * s, Z = q.z + dx * s + dz * c, h = level(X, Z, y); if (h == null || Math.abs(h - y) > up) continue;
     if (!stuck && wall(X, Z, h, tight ? 0.1 : r)) continue; const t = inThings(X, Z, h, r); if (t > 0 && t >= t0) continue; const b = inBodies(X, Z, h, r, q); if (b > 0 && b >= b0) continue;
     if (a0) q.side = a0 < 0 ? -sd : sd; q.x = X; q.z = Z; return d * k; }
   return 0; };
 // who is pressed by a body steps aside, if there is room. Gives how deep the two still are in each other
-W.aside = (q, r = 0.25, most = 0.05) => { let px = 0, pz = 0, m = 0; near(q.x, q.z, q.y, r, q, (v, d) => { const o = v.o, dx = q.x - o.x - v.dx, dz = q.z - o.z - v.dz, l = Math.hypot(dx, dz) || 0.01; px -= dx / l * d; pz -= dz / l * d; m = Math.max(m, -d); }, true); const l = Math.hypot(px, pz), k = l > most ? most / l : 1; if (l > 1e-4) W.step(q, q.x + px * k, q.z + pz * k, r); return m; };
+W.aside = (q, r = 0.25, most = 0.05) => { let px = 0, pz = 0, m = 0; near(q.x, q.z, q.y, r, q, (v, d) => { const o = v.o, dx = q.x - o.x - v.dx, dz = q.z - o.z - v.dz, l = Math.sqrt(dx * dx + dz * dz) || 0.01; px -= dx / l * d; pz -= dz / l * d; m = Math.max(m, -d); }, true); const l = Math.sqrt(px * px + pz * pz), k = l > most ? most / l : 1; if (l > 1e-4) W.step(q, q.x + px * k, q.z + pz * k, r); return m; };
 // the nearest place with room for a body, within so many metres; null if there is none
 W.room = (x, z, y, r = 0.3, far = 8, self = null) => { for (let d = 0; d <= far; d += 0.5) for (let k = 0, n = d ? Math.ceil(d * 8) : 1; k < n; k++) { const a = k / n * 6.2832, X = x + Math.cos(a) * d, Z = z + Math.sin(a) * d, h = level(X, Z, y); if (h != null && Math.abs(h - y) < 0.5 + d * 0.5 && W.free(X, Z, h, r, self)) return [X, Z, h]; } return null; };
 
@@ -6818,7 +6819,7 @@ const even = (P) => { if (P.length < 2) return P.slice(); const o = []; let left
 W.path = function* (P, r, o) { const m = yield* W.mend(P, r, o); if (m.same) return { pieces: [even(P)], same: true }; const pieces = [[]]; for (const q of m.p) { if (q.jump) pieces.push([]); pieces[pieces.length - 1].push(q); }
   for (let i = 0; i < pieces.length; i++) { let Q = even(pieces[i]); if (Q.length > 4) { const soft = Q.map((_, k) => k > 1 && k < Q.length - 2 && [-3, -2, -1, 0, 1, 2, 3].some(d => Q[k + d] && Q[k + d].round)); for (let n = 0; n < 24; n++) { for (let k = 2; k < Q.length - 2; k++) if (soft[k]) { const x = (Q[k - 1][0] + Q[k][0] * 2 + Q[k + 1][0]) / 4, z = (Q[k - 1][1] + Q[k][1] * 2 + Q[k + 1][1]) / 4; if (!still(x, z, level(x, z, 1e4), r)) { Q[k][0] = x; Q[k][1] = z; } } yield; } Q = even(Q); } pieces[i] = Q; }
   return { pieces: pieces.filter(q => q.length > 1) }; };
-W.aim = (q, x, z, r = 0.28) => { let w = q.way; if (w && (Math.hypot(w.x - x, w.z - z) > 0.8 || !w.p.length)) w = q.way = null; if (!w) return [x, z]; while (w.p.length && Math.hypot(w.p[0][0] - q.x, w.p[0][1] - q.z) < 0.35) w.p.shift(); return w.p.length ? w.p[0] : [x, z]; };
+W.aim = (q, x, z, r = 0.28) => { let w = q.way; if (w && ((w.x - x) * (w.x - x) + (w.z - z) * (w.z - z) > 0.64 || !w.p.length)) w = q.way = null; if (!w) return [x, z]; while (w.p.length && (w.p[0][0] - q.x) * (w.p[0][0] - q.x) + (w.p[0][1] - q.z) * (w.p[0][1] - q.z) < 0.1225) w.p.shift(); return w.p.length ? w.p[0] : [x, z]; };
 // seconds since somebody last came nearer to the point he makes for: whoever slides to and fro before a step is moving, but gets nowhere
 W.vain = (q, w, l, dt) => { if (q.mx !== w[0] || q.mz !== w[1] || l < q.least - 0.08) { q.mx = w[0]; q.mz = w[1]; q.least = l; return q.lame = 0; } return q.lame = (q.lame || 0) + dt; };
 W.lost = (q, x, z, r = 0.28) => { const t = now(), a = [q.x, q.z, q.y]; if (q.lostAt > t - 4 || asked.length > 7) return false; q.lostAt = t; // true: a way is being sought, first through the streets, then in small squares
@@ -6858,7 +6859,7 @@ function npcDress(n){
 }
 const crowd=[];
 let conversationalist=null;
-const deltaTurn=(a,b)=>atan2(sin(b-a),cos(b-a));
+const deltaTurn=(a,b)=>{let d=b-a;if(d>PI||d<-PI){d%=TAU;if(d>PI)d-=TAU;else if(d<-PI)d+=TAU}return d}; // the same turn, wrapped by arithmetic, not by three trig calls a person a step
 function available(x,z,y){let b=height(x,z,y);return abs(b-y)<.51&&valid(x,z,b,.35)}
 function sight(x,z,y,u,v){
  let n=ceil(hypot(u-x,v-z)/.42);
@@ -7010,19 +7011,19 @@ function walkers(p,dt,t){
     if(d2>4900){if(((_walkerTick+n.id)&3)!==0)continue;stepDt=dt*4;}
     else{if(((_walkerTick+n.id)&1)!==0)continue;stepDt=dt*2;}
   }
-  let d=sqrt(d2),bearing=atan2(dx,-dz);
+  let d=sqrt(d2),bearing; // worked out only where it is used: most people in a step never need it
   if(d<3.23&&abs(y-p.y)<1.56){let score=d-(n.role?.58:0)+.45*(1-cos(p.heading-atan2(-dx,dz)));if(score<best&&sight(x,z,y,p.x,p.z)){best=score;selected=n}}
   n.wait=max(0,n.wait-stepDt);n.cool-=stepDt;n.talk=max(0,n.talk-stepDt);n.chat=max(0,n.chat-stepDt);
   if(n===speaking)n.talk=max(n.talk,2); // stay and face the player for the whole conversation
   if(n.talk>0&&d>5)n.talk=0;
-  if(n.cv){n.cv(bearing,d,stepDt,t);continue} // the people of the caravans walk with their camels (caravan.js)
+  if(n.cv){n.cv(bearing??=atan2(dx,-dz),d,stepDt,t);continue} // the people of the caravans walk with their camels (caravan.js)
   if(!n.chat)n.buddy=null;
   if(d<60)__mind.sense(n,d);
   if(n.tx===undefined&&n.wait<=0&&!n.chat&&!n.talk)nextStop(n);
   const goal=n.goal,sits=goal?.here&&n.house?.sit!=null;
   let vx=0,vz=0,turn=n.angle,lame=0;
   if(n.tx!==undefined&&!n.talk&&!n.chat&&n.wait<=0){
-    const go=__way.aim(n,n.tx,n.tz);let u=go[0]-x,v=go[1]-z,dist=hypot(u,v);if(n.lane!==undefined&&!n.way&&(!goal||goal.step)){u=clamp(u,-4,4);v=pilgrimZ(x+u)+n.lane-z;dist=hypot(u,v)}
+    const go=__way.aim(n,n.tx,n.tz);let u=go[0]-x,v=go[1]-z,dist=sqrt(u*u+v*v);if(n.lane!==undefined&&!n.way&&(!goal||goal.step)){u=clamp(u,-4,4);v=pilgrimZ(x+u)+n.lane-z;dist=sqrt(u*u+v*v)}
     if(dist<.38&&!n.way){
       n.tx=undefined;
       if(!__mind.arrive(n)){n.wait=range(1.55,5.5);if(n.path)n.index=(n.index+1)%n.path.length}
@@ -7051,7 +7052,7 @@ function walkers(p,dt,t){
   }
   if(n.chat&&n.buddy)turn=atan2(n.buddy.x-x,z-n.buddy.z);
   else if(goal?.here&&goal.face!=null)turn=goal.face;
-  if(n.talk)turn=bearing;
+  if(n.talk)turn=bearing??=atan2(dx,-dz);
   let ahead=-hx*dx-hz*dz,offset=-hz*dx+hx*dz;
   let risk=p.pace>.4&&ahead>-.23&&ahead<(p.riding?max(5,p.pace*.85):2.6)&&abs(offset)<(p.riding?1.55:.85);
   let safe=p.riding?2.03:1.02;
@@ -7067,15 +7068,15 @@ function walkers(p,dt,t){
   if(d<3.3&&!risk&&n.cool<=0&&!n.talk&&p.pace<1.52){
     n.grace=1.35;n.cool=19;n.wait=max(n.wait,1.67)
   }
-  if(n.grace>0){n.grace-=dt;if(!risk&&d>=safe)turn=bearing}
+  if(n.grace>0){n.grace-=dt;if(!risk&&d>=safe)turn=bearing??=atan2(dx,-dz)}
   const fixed=__mind.fixed(n); // at his stall or in his seat
   if(n.role&&fixed){vx=vz=0;n.chat=0;if(!n.talk&&n.grace<=0)turn=n.face+.28*sin(t*.9+n.id)}
   if(n.gather&&fixed&&!risk&&d>=safe){vx=vz=0;n.wait=1e7;n.tx=undefined;if(!n.talk&&!n.chat&&n.grace<=0)turn=n.face+.2*sin(t*.37+n.id*2.1)}
   if(sits&&!risk){vx=vz=0;if(!n.talk&&goal.face!=null)turn=goal.face} // who sits is not pushed along
-  let desired=hypot(vx,vz);
+  let desired=sqrt(vx*vx+vz*vz);
   if(desired>.18&&!n.talk)turn=atan2(vx,-vz);
   n.angle+=clamp(deltaTurn(n.angle,turn),-dt*3.2,dt*3.2);
-  let look=d<4.7||n.talk?clamp(deltaTurn(n.angle,bearing),-.93,.93):.129*sin(t*.98+n.id);
+  let look=d<4.7||n.talk?clamp(deltaTurn(n.angle,bearing??=atan2(dx,-dz)),-.93,.93):.129*sin(t*.98+n.id);
   n.look=mix(n.look,look,min(1,dt*5));
   let gesture=n.talk>0?.35+.47*smooth(-.44,.84,sin(t*2.53+n.id)+.31*sin(t*4.72)):n.grace>0&&!risk?.85:n.chat?.67*smooth(.05,.81,sin(t*2.36+n.id)):0;
   n.wave=mix(n.wave,gesture,min(1,dt*6));
@@ -7088,7 +7089,7 @@ function walkers(p,dt,t){
   n.vx=mix(n.vx,vx*factor/mag,react);n.vz=mix(n.vz,vz*factor/mag,react);
   if(!fixed&&!sits)__way.aside(n,.24,stepDt*1.6); // makes room for whoever comes
   __way.step(n,n.x+n.vx*stepDt,n.z+n.vz*stepDt,.24);
-  let walk=hypot(n.x-x,n.z-z);
+  let wx=n.x-x,wz=n.z-z,walk=sqrt(wx*wx+wz*wz);
   n.stuck=walk<.14*stepDt&&desired>.41?n.stuck+stepDt:0;
   if(n.stuck>.6&&n.tx!==undefined&&n.lane===undefined&&__way.lost(n,n.tx,n.tz,.26))n.stuck=0; // something stands in the way: he looks for a way round
   n.speed=walk/max(.001,stepDt);
@@ -8011,7 +8012,7 @@ const folkOf=n=>n.group==='greek'||n.kind==='soldier'?'greek':n.group==='nabatea
 const lady=n=>!n.kid&&n.kind!=='priest'&&(!n.group||n.group==='villager')&&(n.appearance??n.id)%3===1;
 const idle=o=>!o.role&&!o.goal?.with&&!o.talk&&!o.chat&&!o.combat&&!o.cv&&!o.gather&&!o.leaving&&!o.inside&&!o.run&&!o.beggar;
 // people near by, from this step's list of walkers (crowd.js)
-const round=(n,r,ok)=>{let best=null,b=r;for(const o of _walkerList){if(o===n)continue;const d=far(o,n);if(d<b&&abs(o.y-n.y)<1.3&&ok(o)){b=d;best=o}}return best};
+const round=(n,r,ok)=>{let best=null,b=r*r;for(const o of _walkerList){if(o===n)continue;const dx=o.x-n.x,dz=o.z-n.z,d2=dx*dx+dz*dz;if(d2<b&&abs(o.y-n.y)<1.3&&ok(o)){b=d2;best=o}}return best}; // squared: the whole list is scanned, and hypot is dear
 M.round=round;
 M.mates=(a,b)=>idle(a)&&idle(b)&&a.group!=='essene'&&b.group!=='essene'&&folkOf(a)===folkOf(b)&&(lady(a)===lady(b)||a.kin===b||b.kin===a)&&(!a.goal||a.goal.do==='stroll')&&(!b.goal||b.goal.do==='stroll'); // who falls into talk with whom
 const holy=n=>folkOf(n)==='samaritan'?landGame(32.2009,35.2731):[0,-20]; // Mount Gerizim or the house in Jerusalem
@@ -9272,7 +9273,7 @@ const districtStream=(()=>{
  let active=false,started=false,busy=false,enabled=!basicOnly,held=false,reduced=false;
  let pages=[],span=104,baseBytes=0,extra=0,pending=null,clock=0,wait=0;
  let mean=0,hot=0,cool=0,delay=0,shadowDue=0,lastShadow=0,stableFrames=0;
- let generation=0,controller=null,failed=0,previous='',running='',locked=false;
+ let generation=0,controller=null,failed=0,previous='',running='',runningSince=0,locked=false,lockedUntil=0;
  const known=new Map(),now=()=>performance.now();
  function check(ok){if(!ok)throw Error('Invalid scenery data')}
  function stamp(id){
@@ -9287,11 +9288,14 @@ const districtStream=(()=>{
    return Promise.all(['layout','scans','ewer'].map(name=>new Promise((resolve,reject)=>{
      const script=document.createElement('script');
      script.dataset.optional='true';script.src=name+'.js?v=19';
-     script.onload=resolve;script.onerror=()=>reject(Error(name));document.head.appendChild(script)
+     const timer=setTimeout(()=>reject(Error(name+' timed out')),30000);
+     script.onload=()=>{clearTimeout(timer);resolve()};script.onerror=()=>{clearTimeout(timer);reject(Error(name))};document.head.appendChild(script)
    })))
  }
- async function read(id,ctl,limit,urgent=false,still=urgent?12500:9000){ // still: gives up only after so long without a single byte, so a slow line is no failure
-   let timer;const arm=()=>{clearTimeout(timer);timer=setTimeout(()=>ctl.abort(),still)};arm();
+ async function read(id,ctl,limit,urgent=false,still=urgent?12500:9000){ // still: gives up only after so long without a single byte, so a slow line is no failure; but a trickle is not progress either, so there is a whole-read limit too, and a warning at 30 s naming the pack
+   const t0=now();let timer,size0=0;const arm=()=>{clearTimeout(timer);timer=setTimeout(()=>ctl.abort(),still)};arm();
+   const warn=setTimeout(()=>{console.warn('city pack still coming',id,Math.round((now()-t0)/1000)+'s',size0+' bytes');window.__faults?.note('city pack slow: '+id+' '+(size0>>10)+' KB in 30 s')},30000);
+   const whole=setTimeout(()=>{console.warn('city pack given up',id,Math.round((now()-t0)/1000)+'s',size0+' bytes');window.__faults?.note('city pack timed out: '+id);ctl.abort()},urgent?180000:120000);
    try{
      const res=await fetch('regions/'+id+'.bin?v=30',{signal:ctl.signal,priority:urgent?'high':'low'});
      check(res.ok&&res.body);
@@ -9299,14 +9303,14 @@ const districtStream=(()=>{
      let parts=[],size=0;
      while(true){
        const {done,value}=await reader.read();if(done)break;arm();
-       size+=value.length;
+       size+=value.length;size0=size;
        if(size>limit){await reader.cancel();throw Error('Scenery over budget')}
        parts.push(value)
      }
      const data=new Uint8Array(size);let i=0;
      for(const part of parts){data.set(part,i);i+=part.length}
      return data
-   }finally{clearTimeout(timer)}
+   }finally{clearTimeout(timer);clearTimeout(warn);clearTimeout(whole)}
  }
  function decode(data,id,expected){
    const header=new DataView(data.buffer,data.byteOffset,4).getUint32(0,true);
@@ -9398,7 +9402,8 @@ const districtStream=(()=>{
  }
  function attach(key,parts){for(let i=0;i<parts.length;i++){parts[i].page=key;cells.set(key+':'+i,parts[i])}}
  function reset(){
-   active=started=false;generation++;controller?.abort();controller=null;
+   active=started=false;generation++;controller?.abort();controller=null;dropAhead();
+   busy=false;pending=null;running='';extra=0;baseBytes=0;failed=0;locked=false;lockedUntil=0;held=false;wait=0;
    pages=[];known.clear();cells.clear();terrainSizes=null;
    solids.length=mapped.length=lamps.length=0;collisionGrid.clear();if(lampMap)lampMap.fill(0);
    seed=1981;detail=buildStyle=0;skyStamp=-1
@@ -9448,20 +9453,22 @@ const districtStream=(()=>{
    wrap.hidden=false;toggle.checked=enabled;
    toggle.onchange=()=>{
      enabled=toggle.checked;
-     if(!enabled){generation++;controller?.abort();locked=false;failed=0}
-     else{wait=now();failed=0;locked=false;for(const page of pages)if(page.tries>=2){page.until=0;page.tries=0}}
+     if(!enabled){generation++;controller?.abort();dropAhead();locked=false;lockedUntil=0;failed=0}
+     else{wait=now();failed=0;locked=false;lockedUntil=0;for(const page of pages)if(page.tries>=2){page.until=0;page.tries=0}}
      display()
    };
    // Ordinary navigation is not a crash. Keep the marker only when the
    // renderer disappears without a page lifecycle notification.
-   addEventListener('pagehide',()=>{generation++;controller?.abort();stamp('')});
+   addEventListener('pagehide',()=>{generation++;controller?.abort();dropAhead();stamp('')});
    document.addEventListener('visibilitychange',()=>{
-     if(document.hidden){generation++;controller?.abort()}
+     if(document.hidden){generation++;controller?.abort();dropAhead()}
      else{wait=now()+450;stableFrames=0}
    });
    display()
  }
+ function unlock(){if(locked&&now()>=lockedUntil){locked=false;failed=0;for(const page of pages)if(page.tries>=2){page.until=0;page.tries=0}}return locked}
  function display(){
+   unlock();
    const box=$('streamInfo');
    if(!started||!box)return;
    const status=!enabled?'פרטים נוספים מושהים':locked?'טעינת הפרטים נעצרה':
@@ -9500,20 +9507,24 @@ const districtStream=(()=>{
    return false
  }
  // Behind the curtain everything that belongs to the place is fetched without pauses (game/arrival.js).
- (window.__areaBusy||=[]).push(()=>{if(!active)return;begin();if(!enabled||locked)return;fetchAhead();if(busy||pending)return 'city';wait=0;return next(now())&&'city'});
+ (window.__areaBusy||=[]).push((x,z,peek)=>{if(!active)return;if(!peek)begin();if(!enabled||unlock())return;
+   if(busy)return 'city '+running; // a pack is really on its way, in play as behind the curtain
+   for(const [id,q] of early)if(!q.done)return 'city '+id; // fetched ahead and not in yet (a finished one waiting to be unpacked is not loading)
+   if(!window.__arriving)return; // in play the rest is only wanted, not loading: the report must not call it still loading, nor start it
+   fetchAhead();if(pending)return 'city '+pending.page.id;wait=0;const page=next(now());return page&&'city '+page.id});
  // While the curtain is down the next few packs travel together, and each is unpacked as soon as the one before it is in place.
  const early=new Map();
  function fetchAhead(){
    const skip=new Set(early.keys());if(running)skip.add(running);let more=0;for(const q of pages)if(skip.has(q.id))more+=q.raw||0;
    while(early.size<6){const page=next(now(),skip);if(!page)break;skip.add(page.id);if(!fits(page,more))continue;more+=page.raw||0; // what finds no room is not fetched
-     const ctl=new AbortController(),job=read(page.id,ctl,2*MiB,true,40000);job.catch(()=>{});early.set(page.id,{ctl,job})}
+     const ctl=new AbortController(),job=read(page.id,ctl,2*MiB,true,20000);const q={ctl,job,since:now(),done:false};job.then(()=>{q.done=true},()=>{q.done=true});early.set(page.id,q)}
  }
  function dropAhead(){for(const q of early.values())q.ctl.abort();early.clear()}
  function next(t,skip){
    let best,score=Infinity;
    const reach=clamp(12+p.pace*2,12,38);
    const x=p.x+sin(p.heading)*reach,z=p.z-cos(p.heading)*reach;
-   const light=!window.__arriving&&(held||delay>t)||!enabled||locked;
+   const light=!window.__arriving&&(held||delay>t)||!enabled||unlock();
    for(const page of pages){
      if(page.until>t||page.id===previous||page.done||known.has(page.id)||skip?.has(page.id))continue;
      let value;
@@ -9537,7 +9548,7 @@ const districtStream=(()=>{
  }
  function recover(){
    if(!active)return;
-   generation++;controller?.abort();reduced=true;
+   generation++;controller?.abort();dropAhead();reduced=true;
    for(let page of known.values())if(page.tier===2||distance(page,p.x,p.z)>115)remove(page);
    for(const page of [...known.values()].sort((a,b)=>distance(b,p.x,p.z)-distance(a,p.x,p.z))){
      if(extra<=budget())break;
@@ -9551,7 +9562,7 @@ const districtStream=(()=>{
    previous=a.page.id;
    if(a.rollback)try{a.rollback()}catch{}
    else remove(a.page);
-   stamp('');generation++;controller?.abort();prev='';sleep=0;
+   stamp('');generation++;controller?.abort();dropAhead();prev='';sleep=0;
    cooling(5500);return true
  }
  function swap(page,rollback){
@@ -9560,11 +9571,11 @@ const districtStream=(()=>{
  }
  function stale(page,epoch){
    return generation!==epoch||document.hidden||page.tier<=2&&distance(page,p.x,p.z)>470||
-     page.tier>1&&(!enabled||locked||!window.__arriving&&(held||now()<delay))
+     page.tier>1&&(!enabled||unlock()||!window.__arriving&&(held||now()<delay))
  }
  function start(page,epoch){if(!busy&&!pending&&epoch===generation&&!page.done&&!known.has(page.id)&&!stale(page,epoch)&&!panel.open)load(page)} // two may ask for the same pack
  async function load(page){
-   busy=true;running=page.id;stamp(page.id);
+   busy=true;running=page.id;runningSince=now();stamp(page.id);
    const epoch=generation,ctl=controller=new AbortController();
    display();
    try{
@@ -9592,7 +9603,7 @@ const districtStream=(()=>{
          const staged=decode(data,page.id,page.raw);
          if(stale(page,epoch)||!room(page)){page.until=now()+3500;return}
          page.n=staged.parts.length;
-         swap(page,null);attach(page.id,staged.parts);known.set(page.id,page);extra+=page.raw;
+         swap(page,null);attach(page.id,staged.parts);if(!known.has(page.id))extra+=page.raw;known.set(page.id,page);
          if(!shadowDue)shadowDue=now()+1000
        }
      }
@@ -9600,14 +9611,16 @@ const districtStream=(()=>{
    }catch(err){
      if(generation!==epoch)return;
      if(pending?.page===page)undo();
-     page.tries++;page.until=page.tries>=2?Infinity:now()+8500;
-     if(++failed>=3)locked=true;
-     console.warn('Optional detail deferred',page.id,err.message)
+     page.tries++;page.until=now()+(page.tries>=2?60000:8500); // two failures used to ban a pack for the whole run
+     if(++failed>=3){locked=true;lockedUntil=now()+60000}
+     console.warn('Optional detail deferred',page.id,err.message);window.__faults?.note('city pack failed: '+page.id+' '+(err&&err.message||err))
    }finally{
-     if(!pending)stamp('');
-     busy=false;running='';controller=null;wait=window.__arriving?0:now()+(held?1020:portable?105:55);display();
-     if(!window.__arriving)dropAhead();
-     else if(generation===epoch&&enabled&&!locked){pending=null;stamp('');const page=next(now());if(page&&(!page.raw||room(page)))setTimeout(()=>{start(page,epoch)},0)}
+     // A load from before a generation change (hidden page, toggle, recover, undo) must not clear the state of a newer
+     // load: that let two packs load at once and counted the same pack's bytes twice, so fits() then refused packs.
+     if(controller===ctl){if(!pending)stamp('');
+       busy=false;running='';controller=null;wait=window.__arriving?0:now()+(held?1020:portable?105:55);display();
+       if(!window.__arriving)dropAhead();
+       else if(generation===epoch&&enabled&&!unlock()){pending=null;stamp('');const page=next(now());if(page&&(!page.raw||room(page)))setTimeout(()=>{start(page,epoch)},0)}}
    }
  }
  // Use measured draw cost and motion cadence. CPU mode intentionally skips idle
@@ -9632,7 +9645,7 @@ const districtStream=(()=>{
    else {hot=0;stableFrames++;if(mean<limit*.92)cool++}
    if(!window.__arriving&&!held&&(hot>=4||sample>limit*3.5))cooling(2500);
    if(held&&t>=delay&&cool>=(gpu?14:4)){held=false;display()}
-   if(busy||pending||t<wait||document.hidden||stable.open||panel.open||locked||!enabled)return;
+   if(busy||pending||t<wait||document.hidden||stable.open||panel.open||unlock()||!enabled)return;
    if(shadowDue&&t>shadowDue&&!nextField&&!held&&t-lastShadow>3500){
      shadowDue=0;lastShadow=t;shadowKey='';skyStamp=-1
    }
@@ -9649,7 +9662,8 @@ const districtStream=(()=>{
    },0)
  }
  return {open,begin,tick,reset,recover,undo,classic,ensureCpuMips,get active(){return active},
-   stats:()=>({baseBytes,extra,limit:budget(),running,held,failed,locked,previous,pages:known.size,frames:clock})}
+   stats:()=>{unlock();const t=now(),want=active&&enabled&&!locked?next(t):null;
+     return {baseBytes,extra,limit:budget(),running,runningFor:busy?Math.round((t-runningSince)/1000):0,pending:pending?pending.page.id:'',early:[...early].map(([id,q])=>id+' '+Math.round((t-q.since)/1000)+'s'+(q.done?' in':'')),want:want?want.id:'',held,failed,locked,lockedFor:locked?Math.ceil((lockedUntil-t)/1000):0,previous,pages:known.size,frames:clock}}}
 })();
 
 ;
@@ -9899,8 +9913,8 @@ for(const name of Object.keys(mapAreas)){
  $('area-'+name).onclick=()=>{mapArea=name;paintMap()}
 }
 // The whole land of Judea and Samaria, over a real hillshade (Copernicus DEM).
-var landRose=new Image();landRose.src='ui/rosette.webp';
-const landRelief=new Image();landRelief.src='relief.jpg';landRelief.onload=()=>{if(mapArea==='land'&&!$('chart').hidden)paintMap()};
+var landRose=new Image();landRose.onerror=()=>{console.warn('picture not loaded','ui/rosette.webp');window.__faults?.note('picture not loaded: ui/rosette.webp')};landRose.src='ui/rosette.webp';
+const landRelief=new Image();landRelief.onerror=()=>{console.warn('picture not loaded','relief.jpg');window.__faults?.note('picture not loaded: relief.jpg')};landRelief.src='relief.jpg';landRelief.onload=()=>{if(mapArea==='land'&&!$('chart').hidden)paintMap()};
 $('area-land').onclick=()=>{mapArea='land';paintMap()};
 const landPlaces=[
  ['ירושלים',31.778,35.235,3],['בית לחם',31.704,35.207,2],['הרודיון',31.666,35.241,2],['חברון',31.524,35.11,2],
@@ -10475,12 +10489,13 @@ for(let b of document.querySelectorAll('[data-variant]'))b.onclick=()=>{
 // Arriving at a place. Nothing may load or sharpen in front of the player, so every jump (a link, the map, a saved game, a story)
 // goes behind a curtain that opens only when the whole area is ready: ground, buildings, people, shaders and pictures.
 // Any part of the game that loads things of its own adds a function to window.__areaBusy: it returns a short word while
-// something near the player is still on its way, otherwise a false value.
+// something near the player is still on its way, otherwise a false value. Called with (x, z, true) it is only being
+// asked, for the report: it must then start nothing, fetch nothing and build nothing, only say what is on its way.
 (() => {
 const busy = window.__areaBusy ||= [], $a = (id) => document.getElementById(id), log = window.__arrivals = [], sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const LIMIT = 90000, LEAP = 120; // a place that is still not ready after 90 seconds of waiting is shown as it is
 let at = null, job = null;
-const waiting = () => { const out = []; if (window.__linkWait) return ['place']; if (!window.__regions) out.push('land'); for (const f of busy) { let w = ''; try { w = f(p.x, p.z); } catch (e) { console.warn('arrival', e); } if (w) out.push(w); } return out; };
+const waiting = () => { const out = []; if (window.__linkWait) return ['place']; if (!window.__regions) out.push('land'); for (const f of busy) { let w = ''; try { w = f(p.x, p.z); } catch (e) { console.warn('arrival', e); window.__faults?.note('still-loading check failed: ' + (e && e.message || e)); } if (w) out.push(w); } return out; };
 const frames = async (n) => { const f = framesShown, t = performance.now(); while (framesShown < f + n && performance.now() - t < 15000) await sleep(20); };
 
 // waits until nothing is on its way for a few looks in a row; writes down how long each thing was waited for
@@ -10499,15 +10514,16 @@ function stand(id) {
   if (!p.riding && !(q && k.look && valid(p.x, p.z, p.y))) { freeSpot(); faceOpen(); } // a spot chosen by hand, with its view, is kept: the search for open ground led out of the theatre
 }
 // one look in every direction sends all that is seen from here to the graphics chip
-async function lookRound() { const y = yaw; for (let i = 1; i <= 6; i++) { yaw = y + i * Math.PI / 3; await frames(2); if (window.__threeEng) await window.__threeEng.settled(); } yaw = y; await frames(2); }
+async function lookRound() { const y = yaw, end = performance.now() + 30000; for (let i = 1; i <= 6 && performance.now() < end; i++) { yaw = y + i * Math.PI / 3; await frames(2); if (window.__threeEng) await window.__threeEng.settled(Math.max(0, end - performance.now())); } yaw = y; await frames(2); } // capped: six looks at 15 s a frame-wait and 15 s a GPU-wait could hold the curtain for minutes
 
 window.__areaReady = (show = () => {}, move = true) => job || (job = (async () => {
   const rec = { name: '', ms: 0, parts: {}, t: performance.now(), away: window.__away ? window.__away() : 0 }; window.__arriving = true; log.push(rec); if (log.length > 12) log.shift();
   try {
     await settle(rec, (k) => show(0.6 * k)); if (move) stand(window.__arriveAt); window.__arriveAt = null;
     await settle(rec, (k) => show(0.6 + 0.15 * k)); let t = performance.now();
-    if (window.__threeEng) { window.__making = true; try { await Promise.race([window.__threeEng.warm((k) => show(0.75 + 0.15 * k)), sleep(45000)]); } finally { window.__making = false; } } rec.parts.shaders = performance.now() - t; t = performance.now();
-    await lookRound(); rec.parts.pictures = performance.now() - t; show(1);
+    if (rec.late) { /* already waited the whole limit: open as it is, as promised, instead of warming and looking round on top */ }
+    else if (window.__threeEng) { window.__making = true; try { await Promise.race([window.__threeEng.warm((k) => show(0.75 + 0.15 * k)), sleep(45000)]); } finally { window.__making = false; } } rec.parts.shaders = performance.now() - t; t = performance.now();
+    if (!rec.late) await lookRound(); rec.parts.pictures = performance.now() - t; show(1);
   } catch (e) { console.warn('arrival', e); rec.late = String(e); }
   rec.name = window.__src ? window.__src($a('here')) : ''; rec.ms = Math.round(performance.now() - rec.t); if (window.__away) { const h = window.__away() - rec.away; if (h > 500) rec.parts['page in the background'] = h; } at = [p.x, p.z]; job = null; window.__arriving = false; if (typeof resPace !== 'undefined') resPace.ring.length = 0;
 })());
@@ -11206,7 +11222,7 @@ function* blocked(G, mine) { for (let i = 0; i + 1 < G.length; i++) { if (!mine(
 const mark = () => [...window.__siteCols.keys()].sort().join() + W.version;
 function tick(x, z, ms) { if (job) { const t = performance.now(); let r; do r = job.next(); while (!r.done && performance.now() - t < ms); R.ms += performance.now() - t; if (r.done) job = null; return !r.done; }
   if (Math.abs(x) < 3000 && inCity(x, z) && !R.clear && !window.__landSites) return false; const far = Math.hypot(x - at[0], z - at[1]); if (far > SEE * 2) R.clear = false; if (waiting(x, z) && (held ||= performance.now()) > performance.now() - 40000) return true; held = 0; const m = mark(); if (m === done && far < SEE / 3) return false; done = m; at = [x, z]; job = mend(x, z); R.until = window.__arriving && !R.clear ? performance.now() + 5000 : 0; return true; }
-(window.__areaBusy ||= []).push((x, z) => window.__regions && window.__siteCols && !inCity(x, z) && tick(x, z, 400) && job && performance.now() < R.until ? 'roads' : undefined); // the curtain waits for it five seconds at most, by the clock; the rest is done in play
+(window.__areaBusy ||= []).push((x, z, peek) => window.__regions && window.__siteCols && !inCity(x, z) && (peek ? !!job : tick(x, z, 400)) && job && performance.now() < R.until ? 'roads' : undefined); // the curtain waits for it five seconds at most, by the clock; the rest is done in play; peek must not do 400 ms of it
 (window.__frameFX ||= []).push((t, cam, pl) => { if (window.__arriving || !window.__siteCols || !window.__regions) return; if (job) tick(pl.x, pl.z, 2.5); else if (t > next || t < next - 5) { next = t + 1; tick(pl.x, pl.z, 2.5); } });
 })();
 // journey.js
@@ -11803,7 +11819,7 @@ C.draw = (list, O, place, t = 0) => { uT.value = t % 1000; for (const M of C.mes
 C.TINT = [[0.46, 0.285, 0.145], [0.54, 0.36, 0.20], [0.36, 0.20, 0.10], [0.55, 0.40, 0.25], [0.27, 0.155, 0.085], [0.50, 0.32, 0.17]]; // fawn, sand, chestnut, pale, dark brown
 // ---------- the caravans in the world ----------
 const STEP = 4.1, SPEED = 1.15, near = (a, b, r) => (a.x - b.x) ** 2 + (a.z - b.z) ** 2 < r * r, SEE = phone ? 105 : 160;
-const turnTo = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a)), ease = (a, b, k) => a + (b - a) * Math.min(1, k);
+const turnTo = (a, b) => { let d = b - a; if (d > Math.PI || d < -Math.PI) { d %= Math.PI * 2; if (d > Math.PI) d -= Math.PI * 2; else if (d < -Math.PI) d += Math.PI * 2; } return d; }, ease = (a, b, k) => a + (b - a) * Math.min(1, k);
 // a path is a line of points one metre apart
 function track(P) { const o = [], c = (a, b, d, e, t) => 0.5 * (2 * b + (d - a) * t + (2 * a - 5 * b + 4 * d - e) * t * t + (3 * b - a - 3 * d + e) * t * t * t); let left = 0;
   for (let i = 0; i + 1 < P.length; i++) { const a = P[Math.max(0, i - 1)], b = P[i], d = P[i + 1], e = P[Math.min(P.length - 1, i + 2)], L = Math.hypot(d[0] - b[0], d[1] - b[1]); for (; left < L; left++) o.push([c(a[0], b[0], d[0], e[0], left / L), c(a[1], b[1], d[1], e[1], left / L)]); left -= L; }

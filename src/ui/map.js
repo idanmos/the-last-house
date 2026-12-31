@@ -42,8 +42,8 @@ for(const name of Object.keys(mapAreas)){
  $('area-'+name).onclick=()=>{mapArea=name;paintMap()}
 }
 // The whole land of Judea and Samaria, over a real hillshade (Copernicus DEM).
-var landRose=new Image();landRose.src='ui/rosette.webp';
-const landRelief=new Image();landRelief.src='relief.jpg';landRelief.onload=()=>{if(mapArea==='land'&&!$('chart').hidden)paintMap()};
+var landRose=new Image();landRose.onerror=()=>{console.warn('picture not loaded','ui/rosette.webp');window.__faults?.note('picture not loaded: ui/rosette.webp')};landRose.src='ui/rosette.webp';
+const landRelief=new Image();landRelief.onerror=()=>{console.warn('picture not loaded','relief.jpg');window.__faults?.note('picture not loaded: relief.jpg')};landRelief.src='relief.jpg';landRelief.onload=()=>{if(mapArea==='land'&&!$('chart').hidden)paintMap()};
 $('area-land').onclick=()=>{mapArea='land';paintMap()};
 const landPlaces=[
  ['ירושלים',31.778,35.235,3],['בית לחם',31.704,35.207,2],['הרודיון',31.666,35.241,2],['חברון',31.524,35.11,2],

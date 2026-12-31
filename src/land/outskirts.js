@@ -151,7 +151,7 @@ function step(){
 const AREAS=[{id:'kidron',x:-160,z:500,R:900,in:(x,z)=>open(x,z)&&z>100},{id:'hinnom',x:-1000,z:-600,R:700,in:(x,z)=>x<-550&&!(z>100&&inBox(x,z))},{id:'west',x:-150,z:-1150,R:600,in:(x,z)=>z<-985&&x>=-550&&x<327},{id:'north',x:700,z:-400,R:1000,in:(x,z)=>x>=327}];
 for(const a of AREAS){a.tombs=tombs.filter(t=>AREAS.find(b=>b.in(t.x,t.z))===a);a.gardens=kinds.filter(g=>AREAS.find(b=>b.in(g[0],g[1]))===a)}
 (window.__frameFX||=[]).push(step);
-(window.__areaBusy||=[]).push((x,z)=>{if(!window.__townKit)return;step();for(const a of AREAS)if(!stateOf[a.id]&&hypot(x-a.x,z-a.z)<a.R)return 'outskirts '+a.id});
+(window.__areaBusy||=[]).push((x,z,peek)=>{if(!window.__townKit)return;if(!peek)step();for(const a of AREAS)if(!stateOf[a.id]&&hypot(x-a.x,z-a.z)<a.R)return 'outskirts '+a.id});
 
 window.__outskirts={open,edge,base,land,at,shape,cut,gone,soil,hit,inBox,houseNear,tombNear,GLSL,BOX,tombs,blocked,
  free:(x,z)=>!tombNear(x,z,3)&&!kinds.some(g=>abs((x-g[0])*cos(g[2])-(z-g[1])*sin(g[2]))<g[3]+3&&abs((x-g[0])*sin(g[2])+(z-g[1])*cos(g[2]))<g[4]+3)&&!oldWall(x,z,16),

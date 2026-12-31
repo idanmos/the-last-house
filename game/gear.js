@@ -309,7 +309,7 @@ function pic(id) {
 const PAINTED = { sica: 'ui/m_sword.webp', gladius: 'ui/m_sword.webp', sling: 'ui/m_sling.webp' }, medals = {};
 function medal(id, img) {
   if (PAINTED[id]) { img.src = PAINTED[id]; return; } if (medals[id]) { img.src = medals[id]; return; }
-  const base = new Image(); base.onload = () => { const c = document.createElement('canvas'), n = c.width = c.height = 192, x = c.getContext('2d'); x.drawImage(base, 0, 0, n, n); x.beginPath(); x.arc(n / 2, n / 2, n * 0.355, 0, 7); x.clip(); const p = pic(id); if (p) x.drawImage(p, n * 0.12, n * 0.12, n * 0.76, n * 0.76); img.src = medals[id] = c.toDataURL(); }; base.src = PAINTED.sica;
+  const base = new Image(); base.onload = () => { const c = document.createElement('canvas'), n = c.width = c.height = 192, x = c.getContext('2d'); x.drawImage(base, 0, 0, n, n); x.beginPath(); x.arc(n / 2, n / 2, n * 0.355, 0, 7); x.clip(); const p = pic(id); if (p) x.drawImage(p, n * 0.12, n * 0.12, n * 0.76, n * 0.76); img.src = medals[id] = c.toDataURL(); }; base.onerror = () => { console.warn('picture not loaded', PAINTED.sica); window.__faults?.note('picture not loaded: ' + PAINTED.sica); }; base.src = PAINTED.sica;
 }
 
 // ---------- the page: the figure, turned with a finger, beside what he can put on

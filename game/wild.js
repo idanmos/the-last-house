@@ -12,7 +12,7 @@ function noise(x, z) { const i = Math.floor(x), k = Math.floor(z); let u = x - i
 
 // the stones, plants and ground pictures (8 MB) come after the city is on screen, so they never hold up the start
 const shown = new Promise((ok) => { const el = document.getElementById('load'), t = setInterval(() => { if (!el || el.hidden || window.__arriving) { clearInterval(t); ok(); } }, 400); });
-let pack = shown.then(() => fetch('wild.pack.txt?v=110')).then((r) => { if (!r.ok) throw Error('wild.pack ' + r.status); return r.text(); }).then((t) => {
+let pack = shown.then(() => { const ctl = new AbortController(), timer = setTimeout(() => { console.warn('wild pack given up after 180 s'); window.__faults?.note('wild pack timed out'); ctl.abort(); }, 180000); return fetch('wild.pack.txt?v=110', { signal: ctl.signal }).then((r) => { if (!r.ok) throw Error('wild.pack ' + r.status); return r.text(); }).finally(() => clearTimeout(timer)); }).then((t) => {
   const n = t.indexOf('\n'), head = JSON.parse(t.slice(0, n)), s = atob(t.slice(n + 1)), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
   const img = (k) => createImageBitmap(new Blob([u.subarray(head[k][0], head[k][0] + head[k][1])], { type: 'image/webp' }), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
   return { head, u, img }; });
@@ -272,7 +272,10 @@ window.createWild = function createWild(THREE, grp, api) {
         .replace('#include <aomap_fragment>', '{ float o = clamp(vL.x * 1.9, 0.0, 1.05); reflectedLight.indirectDiffuse *= (0.15 + 0.85 * o) * vHl.y; reflectedLight.directDiffuse *= vHl.x * (0.35 + 0.65 * smoothstep(0.05, 0.4, vL.x)); reflectedLight.indirectDiffuse += diffuseColor.rgb * uBounce * (0.25 + 1.6 * vL.y); }'); };
     nMat.customProgramCacheKey = () => 'wildLeaf'; const NC = PH ? [14, 90] : [60, 330];
     const twin = p.head.np.map((n, i) => { const G = made('nplants')(n.lod[0]), cap = NC[i < 2 ? 0 : 1]; G.setAttribute('aCell', new THREE.InstancedBufferAttribute(new Float32Array(cap * 4), 4)); return new Pool(G, nMat, cap, false); }); NEARR = nearN; NH = p.head.np.map((n) => n.size[1]);
-    if (p.head.hor) { const ims = await Promise.all([0, 1, 2].map((i) => p.img('hor' + i))), { w, h } = p.head.hor, A = new Uint8Array(w * h * 9); cv.width = w; cv.height = h; ims.forEach((b, i) => { g.drawImage(b, 0, 0); const D = g.getImageData(0, 0, w, h).data; for (let k = 0; k < w * h; k++) for (let c = 0; c < 3; c++) A[k * 9 + i * 3 + c] = D[k * 4 + c]; b.close(); }); hor = { ...p.head.hor, A }; cv.width = 1; }
+    // On a phone the horizon is kept at half size (180 m a point instead of 90): 2.4 MB instead of
+    // 9.4, and the hill-shadow picture it feeds is 90 m a point either way, so the shade only
+    // smooths a little. The centre of each kept point moves half a step, hence x0 and z0.
+    if (p.head.hor) { const ims = await Promise.all([0, 1, 2].map((i) => p.img('hor' + i))), { w, h, x0, z0, st } = p.head.hor, s = PH ? 2 : 1, W = Math.ceil(w / s), H = Math.ceil(h / s), A = new Uint8Array(W * H * 9); cv.width = W; cv.height = H; ims.forEach((b, i) => { g.drawImage(b, 0, 0, W, H); const D = g.getImageData(0, 0, W, H).data; for (let k = 0; k < W * H; k++) for (let c = 0; c < 3; c++) A[k * 9 + i * 3 + c] = D[k * 4 + c]; b.close(); }); hor = { w: W, h: H, x0: x0 + st * (s - 1) / 2, z0: z0 + st * (s - 1) / 2, st: st * s, A }; cv.width = 1; }
     kit = { walls, verge: [0, 1].map((l) => km.verge.map((w) => new Pool(made('kit')(w.lod[l]), rockMat, PH ? [1, 40][l] : [18, 90][l], !l))), litter: km.litter.map((w) => new Pool(made('kit')(w.lod[1]), rockMat, PH ? 26 : 90, false)), twin,
       big: [0, 1, 2].map((l) => pool(big, l, PH ? [30, 90, 260][l] : [90, 320, 900][l], l < 2)), mid: [0, 1].map((l) => pool(mid, l + (PH ? 1 : 0), PH ? 160 : [260, 900][l], l < 1 && !PH)), face: [0, 1].map((l) => pool(face, l, [40, PH ? 60 : 300][l], true)),
       shrub: new Pool(card(3, SC), plantMat, SC, true), grass: new Pool(card(2, GC), plantMat, GC, false), kerb: { geometry: geos[by([1])[0]].lod[1], material: rockMat } }; W0.kerb = kit.kerb;

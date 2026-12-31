@@ -24,7 +24,7 @@
     for (let k = 0; k < 28; k++) { const [w, c] = AT[k], B = b[w], S = w ? 8 : 12; let p = 0; for (let i = 0, o = k * n; i < n; i++) { p = (p + z[o + i]) & 255; B[i * S + c] = p; } }
     return { a: b[0], b: b[1], c: b[2], I: indices(z, n * 28, ni) };
   }
-  const texts = new Map(), get = (url) => { let p = texts.get(url); if (!p) { texts.set(url, p = fetch(url).then((r) => { if (!r.ok) throw Error(url + ' ' + r.status); return r.text(); })); p.catch(() => 0).then(() => setTimeout(() => texts.delete(url), 15000)); } return p; }; // several pieces share a file
+  const texts = new Map(), get = (url) => { let p = texts.get(url); if (!p) { const ctl = new AbortController(), timer = setTimeout(() => { console.warn('file given up after 180 s', url); ctl.abort(); }, 180000); texts.set(url, p = fetch(url, { signal: ctl.signal }).then((r) => { if (!r.ok) throw Error(url + ' ' + r.status); return r.text(); }).finally(() => clearTimeout(timer))); p.catch(() => 0).then(() => setTimeout(() => texts.delete(url), 15000)); } return p; }; // several pieces share a file; no limit before: a hung file held 'stones of the street' for ever
   const jobs = {
     async piece({ url, line, text, n, ni }) { return unpackPiece(await inflate(text || (await get(url)).split('\n')[line]), n, ni); },
     async person({ url, W, half }) {
@@ -341,8 +341,8 @@
   // how far the raised stones of the older city's walls (facades.js) reach: little of them is seen between the houses, more near a side lane
   A.reach = (X, Z, y, far) => { if (!phone || !inStreet(X, Z, y, 2)) return far; const s = X + XB; return Math.min(far, Math.max(12, far - 1.2 * Math.min(...GAPS.map((g) => Math.max(g[0] - s, s - g[1], 0))))); };
 
-  (window.__areaBusy ||= []).push((X, Z) => { if (A.failed || /[?&]avenue=0/.test(location.search)) return; const near = X < 60 && X > -1300 && Math.abs(Z + ZB) < 420; const town = !near && !A.people && (window.__landSites || []).some((s) => (s.asked || s.id === 'masada') && Math.hypot(6 + (s.lat - 31.7781) * 111000 - X, 25 + (s.lon - 35.2354) * 94370 - Z) < 1500); if (town) folk(); /* people will be wanted there: they are fetched while the place is built */ if (near && !A.on) { A.start(); return 'street'; }
-    if (near) { stream(X, Z); if (A.wait) return 'stones of the street'; } if ((near || guests) && !A.people) { folk(); return 'people'; } });
+  (window.__areaBusy ||= []).push((X, Z, peek) => { if (A.failed || /[?&]avenue=0/.test(location.search)) return; const near = X < 60 && X > -1300 && Math.abs(Z + ZB) < 420; const town = !near && !A.people && (window.__landSites || []).some((s) => (s.asked || s.id === 'masada') && Math.hypot(6 + (s.lat - 31.7781) * 111000 - X, 25 + (s.lon - 35.2354) * 94370 - Z) < 1500); if (town && !peek) folk(); /* people will be wanted there: they are fetched while the place is built */ if (near && !A.on) { if (!peek) A.start(); return 'street'; }
+    if (near) { if (!peek) stream(X, Z); if (A.wait) return 'stones of the street'; } if ((near || guests) && !A.people) { if (!peek) folk(); return 'people'; } });
   let tick = 0;
   (window.__frameFX || (window.__frameFX = [])).push((t, camera, player, dayness, light) => {
     if (!A.on && !guests) { taken.length = 0; if (!started && (tick++ & 63) === 0 && !window.__linkWait && player.x < 60 && player.x > -1300 && Math.abs(player.z + ZB) < 420) A.start(); return; }

@@ -24,7 +24,7 @@
   const low = (x, z, y) => { const h = window.height(x, z); return h == null || y < h + 3; }; // roofs are nobody's ground
   const builtSites = new Map(); window.__builtSites = builtSites;
   // behind the curtain of an arrival one place after the other is built without waiting; in play one in sixteen frames
-  (window.__areaBusy ||= []).push((px, pz) => { if (!regions) return; if (!landSites.length) return 'places'; updateSites(px, pz); for (const site of landSites) { if (window.__siteActive && !window.__siteActive(site)) continue; const [x, z] = toGameLL(site.lat, site.lon), d = Math.hypot(x - px, z - pz);
+  (window.__areaBusy ||= []).push((px, pz, peek) => { if (!regions) return; if (!landSites.length) return 'places'; if (!peek) updateSites(px, pz); for (const site of landSites) { if (window.__siteActive && !window.__siteActive(site)) continue; const [x, z] = toGameLL(site.lat, site.lon), d = Math.hypot(x - px, z - pz);
     if (d < 3500 && !site.lost && (site.in_city || regions.heightAt(x, z) != null) && !builtSites.has(site.id) && !builtSites.has('x' + site.id)) return (site.file ? 'file of ' : 'building ') + site.id; } });
   // a site whose state has changed (window.__siteState[id]) is taken down, its ground is shaped again, and updateSites builds it anew
   window.__siteRebuild = (id) => { if (work && work.id === id) work = null; const m = builtSites.get(id); if (m && m.geometry) { scene.remove(m); m.geometry.dispose(); m.children.forEach((c) => c.userData.shared || c.geometry.dispose()); } builtSites.delete(id); builtSites.delete('x' + id); siteCols.delete(id); window.__ground.remove('site ' + id); if ((window.__landPatches || []).some((q) => q.id === id)) regions.repatch(); };

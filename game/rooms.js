@@ -17,6 +17,7 @@ function material(k) {
     const set = (dir, mean, rough, normal = 1) => {
       const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: rough, side: THREE.DoubleSide }), got = () => { m.wants--; }, put = (key, t, srgb) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = an; if (srgb) t.colorSpace = THREE.SRGBColorSpace; m[key] = t; m.needsUpdate = true; got(); }; m.wants = 2;
       const lin = mean.map((v) => Math.pow(v / 255, 2.2)), g = lin[0] * 0.3 + lin[1] * 0.59 + lin[2] * 0.11;
+      setTimeout(() => { if (m.wants > 0) { console.warn('room pictures still coming after 30 s', dir, m.wants); window.__faults?.note('picture slow: pbr/' + dir + ' over 30 s'); } }, 30000);
       L.load('pbr/' + dir + '/diff.webp', (t) => { m.color.setRGB(0.55 / lin[0] * 0.8 + 0.11 / g, 0.55 / lin[1] * 0.8 + 0.11 / g, 0.55 / lin[2] * 0.8 + 0.11 / g, THREE.LinearSRGBColorSpace); put('map', t, true); }, undefined, got);
       L.load('pbr/' + dir + '/nor.webp', (t) => { m.normalScale = new THREE.Vector2(normal, normal); put('normalMap', t); }, undefined, got);
       return m;
@@ -457,7 +458,7 @@ H.frame = (camera, people) => { // called once a frame, just before the picture 
   if (!H.on && !W) return null; if (W) { swing(W.S); camera.updateMatrixWorld(); W.S.view.visible = H.inside && W.way === 'out'; through(camera, people); if (W.way === 'out' && H.inside) W.S.view.visible = P.mix < 1; }
   return H.on || H.inside ? H.shade(camera, people) : null;
 };
-let warm = 0; (window.__areaBusy ||= []).push(() => { // the plaster, the wood and the clay of all rooms are ready behind the first curtain
+let warm = 0; (window.__areaBusy ||= []).push((x, z, peek) => { if (peek) return warm !== 2 && eng()?.renderer ? 'rooms' : undefined; // the plaster, the wood and the clay of all rooms are ready behind the first curtain
   if (!eng()?.renderer || warm === 2) return; if (!warm) { warm = 1; const G = new THREE.Group(), K = Kit(4, 4, 3); material('plaster'); for (const k in mats) K.box(k, 0.1, 0.1, 0.1, C.lime, 0, 0, 1); K.done(G); const t = new THREE.DataTexture(new Uint8Array(4), 1, 1); t.needsUpdate = true;
     P.kept = [{ map: t, transparent: true }, { map: t }, {}].map((o) => new THREE.MeshBasicMaterial({ ...o, toneMapped: false, side: THREE.DoubleSide })); for (const m of [...P.kept, flameMat(), pane().material]) G.add(new THREE.Mesh(new THREE.PlaneGeometry(1, 1), m)); G.visible = false; warm = { G, t: performance.now() }; }
   if (Object.values(mats).some((m) => m.wants) && performance.now() - warm.t < 15000) return 'rooms'; const R = eng().renderer, old = R.getRenderTarget(), q = target(); R.setRenderTarget(q.texture ? q : null); try { warm.G.visible = true; R.compile(warm.G, eng().camera, window.__scene); const e = new THREE.Scene(); e.add(new THREE.Mesh(new THREE.PlaneGeometry(1, 1), reader())); R.compile(e, eng().camera); } catch (e) { console.warn('rooms', e); } R.setRenderTarget(old); warm.G.traverse((o) => o.geometry?.dispose()); warm = 2; });

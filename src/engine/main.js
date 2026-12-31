@@ -74,7 +74,8 @@ window.createThreeRenderer = function createThreeRenderer(canvas, hooks) {
   let skyEnvName = '', skyEnvRT = null, skyEnvBusy = false;
   function loadSkyEnv(name) {
     if (skyEnvBusy || name === skyEnvName) return; skyEnvBusy = true;
-    fetch('hdri/' + name + '.txt').then((r) => r.text()).then((b64) => {
+    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 60000);
+    fetch('hdri/' + name + '.txt', { signal: ctl.signal }).then((r) => { if (!r.ok) throw Error('hdri ' + r.status); return r.text(); }).then((b64) => {
       const bin = atob(b64), W = 512, H = 256, n = W * H, f = new Float32Array(n * 3); let sum = 0;
       for (let i = 0; i < n; i++) { const e = bin.charCodeAt(i * 4 + 3); if (!e) continue; const k = Math.pow(2, e - 136);
         for (let c = 0; c < 3; c++) { const v = Math.min(40, bin.charCodeAt(i * 4 + c) * k); f[i * 3 + c] = v; sum += v; } }
@@ -84,7 +85,7 @@ window.createThreeRenderer = function createThreeRenderer(canvas, hooks) {
       t.mapping = THREE.EquirectangularReflectionMapping; t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true;
       const pm = new THREE.PMREMGenerator(renderer), rt = pm.fromEquirectangular(t); pm.dispose(); t.dispose();
       if (skyEnvRT) skyEnvRT.dispose(); skyEnvRT = rt; scene.environment = rt.texture; skyEnvName = name;
-    }).catch(() => {}).finally(() => { skyEnvBusy = false; });
+    }).catch((e) => { console.warn('sky', name, e); window.__faults?.note('sky not loaded: ' + name); }).finally(() => { clearTimeout(timer); skyEnvBusy = false; });
   }
 
   renderer.shadowMap.autoUpdate = false;
@@ -144,11 +145,13 @@ window.createThreeRenderer = function createThreeRenderer(canvas, hooks) {
   const hemiLight = new THREE.HemisphereLight(0xa4c8f0, 0xd8b58a, 0.95);
   scene.add(hemiLight);
   // On a phone the light volume (about 50 MB live while it unpacks) waits until the city is on
-  // screen, like the wild pack in land/wild.js, so it never adds to the peak while loading.
-  // The placeholders and the fade-in in light-volume.js cover the first seconds.
+  // screen, so it never adds to the peak while loading. The placeholders and the fade-in in
+  // light-volume.js cover the first seconds. Not __arriving, unlike the wild pack in
+  // land/wild.js: the first arrival runs behind the loading screen, so that would unpack it
+  // inside the peak, and nothing waits for the light volume behind the curtain.
   if (portable) {
     const wait = setInterval(() => { const el = document.getElementById('load');
-      if (!el || el.hidden || window.__arriving) { clearInterval(wait); lightVolume.load(); } }, 400);
+      if (!el || el.hidden) { clearInterval(wait); lightVolume.load(); } }, 400);
   } else lightVolume.load();
 
   // Soft warm sandstone bounce fill so faces in shadow keep crisp 3D relief
@@ -174,7 +177,8 @@ window.createThreeRenderer = function createThreeRenderer(canvas, hooks) {
   // courtyard houses, and Herod's round fortress on the Herodium mound.
   // Settlements of 66 CE from land/sites.json (regions thread). Each people builds in its own way.
   let landSites = [];
-  Promise.all(['sites', 'hamlets'].map((f) => fetch(`land/${f}.json?v=${f === 'sites' ? 141 : 121}`).then((r) => r.json()))).then(([j, small]) => {
+  const loadPlaces = (tries = 0) => Promise.all(['sites', 'hamlets'].map((f) => { const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 60000);
+    return fetch(`land/${f}.json?v=${f === 'sites' ? 141 : 121}`, { signal: ctl.signal }).then((r) => { if (!r.ok) throw Error(f + ' ' + r.status); return r.json(); }).finally(() => clearTimeout(timer)); })).then(([j, small]) => {
     landSites = j.sites.filter((s) => !s.outside_terrain && s.id !== 'temple');
     // the small villages and farmsteads between them: 42 known names, the rest placed so that their number and size match the surveys (tools: hamlets.py)
     window.__hamlets = small.map(([id, lat, lon, houses, people, he]) => ({ id, lat, lon, houses, he: he || (houses < 5 ? 'חווה' : 'כפר קטן'), people: ['judean', 'idumean', 'samaritan'][people], type: 'village', hamlet: true, named: !!he, people_he: j.people && { 0: 'יהודים', 1: 'אדומים', 2: 'שומרונים' }[people], note66: 'כפר מן התקופה. המקום לפי המקורות והסקרים, והבתים שוחזרו לפי כפרים שנחפרו.' }));
@@ -189,7 +193,8 @@ window.createThreeRenderer = function createThreeRenderer(canvas, hooks) {
     for (let i = 0; i + 1 < AQ.length; i += 20) { const path = AQ.slice(i, i + 21), m = path[path.length >> 1];
       landSites.push({ id: 'aq' + i, type: 'aqueduct', he: 'אמת המים התחתונה', people: 'judean', houses: 0, lat: m[0], lon: m[1], path }); }
     window.__landSites = j.sites;
-  }).catch(() => {});
+  }).catch((e) => { console.warn('places', e); window.__faults?.note('places not loaded: ' + (e && e.message || e)); if (tries < 5) setTimeout(() => loadPlaces(tries + 1), 15000); }); // a silent catch here left the curtain waiting for 'places' for ever
+  loadPlaces();
   const toGameLL = (la, lo) => [6 + (la - 31.7781) * 111000, 25 + (lo - 35.2354) * 94370];
   const rnd = (a, b) => { let h = Math.imul(a * 2654435761 ^ b * 40503, 2246822519); h ^= h >>> 13; return (h >>> 0) / 4294967296; };
   function stoneBox(w, h, d) { // box with UVs in metres so the stone texture keeps its scale

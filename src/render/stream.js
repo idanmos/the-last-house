@@ -7,7 +7,7 @@ const districtStream=(()=>{
  let active=false,started=false,busy=false,enabled=!basicOnly,held=false,reduced=false;
  let pages=[],span=104,baseBytes=0,extra=0,pending=null,clock=0,wait=0;
  let mean=0,hot=0,cool=0,delay=0,shadowDue=0,lastShadow=0,stableFrames=0;
- let generation=0,controller=null,failed=0,previous='',running='',locked=false;
+ let generation=0,controller=null,failed=0,previous='',running='',runningSince=0,locked=false,lockedUntil=0;
  const known=new Map(),now=()=>performance.now();
  function check(ok){if(!ok)throw Error('Invalid scenery data')}
  function stamp(id){
@@ -22,11 +22,14 @@ const districtStream=(()=>{
    return Promise.all(['layout','scans','ewer'].map(name=>new Promise((resolve,reject)=>{
      const script=document.createElement('script');
      script.dataset.optional='true';script.src=name+'.js?v=19';
-     script.onload=resolve;script.onerror=()=>reject(Error(name));document.head.appendChild(script)
+     const timer=setTimeout(()=>reject(Error(name+' timed out')),30000);
+     script.onload=()=>{clearTimeout(timer);resolve()};script.onerror=()=>{clearTimeout(timer);reject(Error(name))};document.head.appendChild(script)
    })))
  }
- async function read(id,ctl,limit,urgent=false,still=urgent?12500:9000){ // still: gives up only after so long without a single byte, so a slow line is no failure
-   let timer;const arm=()=>{clearTimeout(timer);timer=setTimeout(()=>ctl.abort(),still)};arm();
+ async function read(id,ctl,limit,urgent=false,still=urgent?12500:9000){ // still: gives up only after so long without a single byte, so a slow line is no failure; but a trickle is not progress either, so there is a whole-read limit too, and a warning at 30 s naming the pack
+   const t0=now();let timer,size0=0;const arm=()=>{clearTimeout(timer);timer=setTimeout(()=>ctl.abort(),still)};arm();
+   const warn=setTimeout(()=>{console.warn('city pack still coming',id,Math.round((now()-t0)/1000)+'s',size0+' bytes');window.__faults?.note('city pack slow: '+id+' '+(size0>>10)+' KB in 30 s')},30000);
+   const whole=setTimeout(()=>{console.warn('city pack given up',id,Math.round((now()-t0)/1000)+'s',size0+' bytes');window.__faults?.note('city pack timed out: '+id);ctl.abort()},urgent?180000:120000);
    try{
      const res=await fetch('regions/'+id+'.bin?v=30',{signal:ctl.signal,priority:urgent?'high':'low'});
      check(res.ok&&res.body);
@@ -34,14 +37,14 @@ const districtStream=(()=>{
      let parts=[],size=0;
      while(true){
        const {done,value}=await reader.read();if(done)break;arm();
-       size+=value.length;
+       size+=value.length;size0=size;
        if(size>limit){await reader.cancel();throw Error('Scenery over budget')}
        parts.push(value)
      }
      const data=new Uint8Array(size);let i=0;
      for(const part of parts){data.set(part,i);i+=part.length}
      return data
-   }finally{clearTimeout(timer)}
+   }finally{clearTimeout(timer);clearTimeout(warn);clearTimeout(whole)}
  }
  function decode(data,id,expected){
    const header=new DataView(data.buffer,data.byteOffset,4).getUint32(0,true);
@@ -133,7 +136,8 @@ const districtStream=(()=>{
  }
  function attach(key,parts){for(let i=0;i<parts.length;i++){parts[i].page=key;cells.set(key+':'+i,parts[i])}}
  function reset(){
-   active=started=false;generation++;controller?.abort();controller=null;
+   active=started=false;generation++;controller?.abort();controller=null;dropAhead();
+   busy=false;pending=null;running='';extra=0;baseBytes=0;failed=0;locked=false;lockedUntil=0;held=false;wait=0;
    pages=[];known.clear();cells.clear();terrainSizes=null;
    solids.length=mapped.length=lamps.length=0;collisionGrid.clear();if(lampMap)lampMap.fill(0);
    seed=1981;detail=buildStyle=0;skyStamp=-1
@@ -183,20 +187,22 @@ const districtStream=(()=>{
    wrap.hidden=false;toggle.checked=enabled;
    toggle.onchange=()=>{
      enabled=toggle.checked;
-     if(!enabled){generation++;controller?.abort();locked=false;failed=0}
-     else{wait=now();failed=0;locked=false;for(const page of pages)if(page.tries>=2){page.until=0;page.tries=0}}
+     if(!enabled){generation++;controller?.abort();dropAhead();locked=false;lockedUntil=0;failed=0}
+     else{wait=now();failed=0;locked=false;lockedUntil=0;for(const page of pages)if(page.tries>=2){page.until=0;page.tries=0}}
      display()
    };
    // Ordinary navigation is not a crash. Keep the marker only when the
    // renderer disappears without a page lifecycle notification.
-   addEventListener('pagehide',()=>{generation++;controller?.abort();stamp('')});
+   addEventListener('pagehide',()=>{generation++;controller?.abort();dropAhead();stamp('')});
    document.addEventListener('visibilitychange',()=>{
-     if(document.hidden){generation++;controller?.abort()}
+     if(document.hidden){generation++;controller?.abort();dropAhead()}
      else{wait=now()+450;stableFrames=0}
    });
    display()
  }
+ function unlock(){if(locked&&now()>=lockedUntil){locked=false;failed=0;for(const page of pages)if(page.tries>=2){page.until=0;page.tries=0}}return locked}
  function display(){
+   unlock();
    const box=$('streamInfo');
    if(!started||!box)return;
    const status=!enabled?'פרטים נוספים מושהים':locked?'טעינת הפרטים נעצרה':
@@ -235,20 +241,24 @@ const districtStream=(()=>{
    return false
  }
  // Behind the curtain everything that belongs to the place is fetched without pauses (game/arrival.js).
- (window.__areaBusy||=[]).push(()=>{if(!active)return;begin();if(!enabled||locked)return;fetchAhead();if(busy||pending)return 'city';wait=0;return next(now())&&'city'});
+ (window.__areaBusy||=[]).push((x,z,peek)=>{if(!active)return;if(!peek)begin();if(!enabled||unlock())return;
+   if(busy)return 'city '+running; // a pack is really on its way, in play as behind the curtain
+   for(const [id,q] of early)if(!q.done)return 'city '+id; // fetched ahead and not in yet (a finished one waiting to be unpacked is not loading)
+   if(!window.__arriving)return; // in play the rest is only wanted, not loading: the report must not call it still loading, nor start it
+   fetchAhead();if(pending)return 'city '+pending.page.id;wait=0;const page=next(now());return page&&'city '+page.id});
  // While the curtain is down the next few packs travel together, and each is unpacked as soon as the one before it is in place.
  const early=new Map();
  function fetchAhead(){
    const skip=new Set(early.keys());if(running)skip.add(running);let more=0;for(const q of pages)if(skip.has(q.id))more+=q.raw||0;
    while(early.size<6){const page=next(now(),skip);if(!page)break;skip.add(page.id);if(!fits(page,more))continue;more+=page.raw||0; // what finds no room is not fetched
-     const ctl=new AbortController(),job=read(page.id,ctl,2*MiB,true,40000);job.catch(()=>{});early.set(page.id,{ctl,job})}
+     const ctl=new AbortController(),job=read(page.id,ctl,2*MiB,true,20000);const q={ctl,job,since:now(),done:false};job.then(()=>{q.done=true},()=>{q.done=true});early.set(page.id,q)}
  }
  function dropAhead(){for(const q of early.values())q.ctl.abort();early.clear()}
  function next(t,skip){
    let best,score=Infinity;
    const reach=clamp(12+p.pace*2,12,38);
    const x=p.x+sin(p.heading)*reach,z=p.z-cos(p.heading)*reach;
-   const light=!window.__arriving&&(held||delay>t)||!enabled||locked;
+   const light=!window.__arriving&&(held||delay>t)||!enabled||unlock();
    for(const page of pages){
      if(page.until>t||page.id===previous||page.done||known.has(page.id)||skip?.has(page.id))continue;
      let value;
@@ -272,7 +282,7 @@ const districtStream=(()=>{
  }
  function recover(){
    if(!active)return;
-   generation++;controller?.abort();reduced=true;
+   generation++;controller?.abort();dropAhead();reduced=true;
    for(let page of known.values())if(page.tier===2||distance(page,p.x,p.z)>115)remove(page);
    for(const page of [...known.values()].sort((a,b)=>distance(b,p.x,p.z)-distance(a,p.x,p.z))){
      if(extra<=budget())break;
@@ -286,7 +296,7 @@ const districtStream=(()=>{
    previous=a.page.id;
    if(a.rollback)try{a.rollback()}catch{}
    else remove(a.page);
-   stamp('');generation++;controller?.abort();prev='';sleep=0;
+   stamp('');generation++;controller?.abort();dropAhead();prev='';sleep=0;
    cooling(5500);return true
  }
  function swap(page,rollback){
@@ -295,11 +305,11 @@ const districtStream=(()=>{
  }
  function stale(page,epoch){
    return generation!==epoch||document.hidden||page.tier<=2&&distance(page,p.x,p.z)>470||
-     page.tier>1&&(!enabled||locked||!window.__arriving&&(held||now()<delay))
+     page.tier>1&&(!enabled||unlock()||!window.__arriving&&(held||now()<delay))
  }
  function start(page,epoch){if(!busy&&!pending&&epoch===generation&&!page.done&&!known.has(page.id)&&!stale(page,epoch)&&!panel.open)load(page)} // two may ask for the same pack
  async function load(page){
-   busy=true;running=page.id;stamp(page.id);
+   busy=true;running=page.id;runningSince=now();stamp(page.id);
    const epoch=generation,ctl=controller=new AbortController();
    display();
    try{
@@ -327,7 +337,7 @@ const districtStream=(()=>{
          const staged=decode(data,page.id,page.raw);
          if(stale(page,epoch)||!room(page)){page.until=now()+3500;return}
          page.n=staged.parts.length;
-         swap(page,null);attach(page.id,staged.parts);known.set(page.id,page);extra+=page.raw;
+         swap(page,null);attach(page.id,staged.parts);if(!known.has(page.id))extra+=page.raw;known.set(page.id,page);
          if(!shadowDue)shadowDue=now()+1000
        }
      }
@@ -335,14 +345,16 @@ const districtStream=(()=>{
    }catch(err){
      if(generation!==epoch)return;
      if(pending?.page===page)undo();
-     page.tries++;page.until=page.tries>=2?Infinity:now()+8500;
-     if(++failed>=3)locked=true;
-     console.warn('Optional detail deferred',page.id,err.message)
+     page.tries++;page.until=now()+(page.tries>=2?60000:8500); // two failures used to ban a pack for the whole run
+     if(++failed>=3){locked=true;lockedUntil=now()+60000}
+     console.warn('Optional detail deferred',page.id,err.message);window.__faults?.note('city pack failed: '+page.id+' '+(err&&err.message||err))
    }finally{
-     if(!pending)stamp('');
-     busy=false;running='';controller=null;wait=window.__arriving?0:now()+(held?1020:portable?105:55);display();
-     if(!window.__arriving)dropAhead();
-     else if(generation===epoch&&enabled&&!locked){pending=null;stamp('');const page=next(now());if(page&&(!page.raw||room(page)))setTimeout(()=>{start(page,epoch)},0)}
+     // A load from before a generation change (hidden page, toggle, recover, undo) must not clear the state of a newer
+     // load: that let two packs load at once and counted the same pack's bytes twice, so fits() then refused packs.
+     if(controller===ctl){if(!pending)stamp('');
+       busy=false;running='';controller=null;wait=window.__arriving?0:now()+(held?1020:portable?105:55);display();
+       if(!window.__arriving)dropAhead();
+       else if(generation===epoch&&enabled&&!unlock()){pending=null;stamp('');const page=next(now());if(page&&(!page.raw||room(page)))setTimeout(()=>{start(page,epoch)},0)}}
    }
  }
  // Use measured draw cost and motion cadence. CPU mode intentionally skips idle
@@ -367,7 +379,7 @@ const districtStream=(()=>{
    else {hot=0;stableFrames++;if(mean<limit*.92)cool++}
    if(!window.__arriving&&!held&&(hot>=4||sample>limit*3.5))cooling(2500);
    if(held&&t>=delay&&cool>=(gpu?14:4)){held=false;display()}
-   if(busy||pending||t<wait||document.hidden||stable.open||panel.open||locked||!enabled)return;
+   if(busy||pending||t<wait||document.hidden||stable.open||panel.open||unlock()||!enabled)return;
    if(shadowDue&&t>shadowDue&&!nextField&&!held&&t-lastShadow>3500){
      shadowDue=0;lastShadow=t;shadowKey='';skyStamp=-1
    }
@@ -384,7 +396,8 @@ const districtStream=(()=>{
    },0)
  }
  return {open,begin,tick,reset,recover,undo,classic,ensureCpuMips,get active(){return active},
-   stats:()=>({baseBytes,extra,limit:budget(),running,held,failed,locked,previous,pages:known.size,frames:clock})}
+   stats:()=>{unlock();const t=now(),want=active&&enabled&&!locked?next(t):null;
+     return {baseBytes,extra,limit:budget(),running,runningFor:busy?Math.round((t-runningSince)/1000):0,pending:pending?pending.page.id:'',early:[...early].map(([id,q])=>id+' '+Math.round((t-q.since)/1000)+'s'+(q.done?' in':'')),want:want?want.id:'',held,failed,locked,lockedFor:locked?Math.ceil((lockedUntil-t)/1000):0,previous,pages:known.size,frames:clock}}}
 })();
 
 ;

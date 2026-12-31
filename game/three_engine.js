@@ -112,7 +112,8 @@ const lightVolume = (() => {
 #endif`;
   let ready = false, far = null, eyes = null; // eyes: how much sky is seen at head height, kept for the exposure
   async function load() {
-    const r = await fetch('regions/light.bin?v=113'), d = new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()), [nx, nz, K] = new Int32Array(d.buffer, 0, 3), n = nx * nz, N = n * K;
+    const ctl = new AbortController(), timer = setTimeout(() => { console.warn('light volume given up after 120 s'); window.__faults?.note('light volume timed out'); ctl.abort(); }, 120000);
+    const r = await fetch('regions/light.bin?v=113', { signal: ctl.signal }), d = new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()); clearTimeout(timer); const [nx, nz, K] = new Int32Array(d.buffer, 0, 3), n = nx * nz, N = n * K;
     const pause = () => new Promise((f) => setTimeout(f, 0)), g = new Int16Array(d.buffer, 16, n), hh = new Uint16Array(n);
     for (let j = 0; j < nz; j++) for (let i = 0, s = 0; i < nx; i++) { s += g[j * nx + i]; hh[j * nx + i] = THREE.DataUtils.toHalfFloat(s / 20); }
     await pause(); const a = new Uint8Array(N * 4), b = new Uint8Array(N * 4), full = [42, 42, 42, 85, 51, 51, 51, 51]; let o = 16 + n * 2;
@@ -353,7 +354,7 @@ const porticoes = () => porticoSet || (porticoSet = (() => { // made on first us
       diffuseColor.rgb *= (0.86 + 0.2 * a) * (0.95 + 0.1 * c) * mix(vec3(1.0), vec3(0.86, 0.83, 0.80), vein); }`; // cloudy, faintly veined stone
   let sets = null, fixed = [], lastX = 1e9, lastZ = 1e9, phone = false;
   function build(scene, portable, aniso) {
-    phone = portable; const L = new THREE.TextureLoader(), pic = (n, srgb) => { const t = L.load('pbr/' + n + '.webp'); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = aniso; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
+    phone = portable; const L = new THREE.TextureLoader(), pic = (n, srgb) => { const t = L.load('pbr/' + n + '.webp', undefined, undefined, () => { console.warn('picture not loaded', n); window.__faults?.note('picture not loaded: pbr/' + n + '.webp'); }); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = aniso; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
     const material = (o, veins) => { const m = new THREE.MeshStandardMaterial({ vertexColors: true, metalness: 0, ...o }); if (veins) { m.onBeforeCompile = (sh) => { sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', VEINS); }; m.customProgramCacheKey = () => 'column'; } window.__weather(m, false); window.__seeThrough(m); return m; };
     const marble = material({ map: pic('marble_01/diff', true), normalMap: pic('marble_01/nor'), color: new THREE.Color(1.62, 1.78, 2.35), roughness: 0.62 }), whole = material({ color: new THREE.Color(0.74, 0.62, 0.45), roughness: 0.58 }, true), cedar = material({ map: pic('raw_plank_wall/diff', true), normalMap: pic('raw_plank_wall/nor'), roughness: 0.8 }), clay = material({ roughness: 0.9 });
     const S = stoa(); for (const [n, mat] of [['stone', marble], ['wood', cedar], ['tile', clay]]) for (const K of S[n]) { const m = new THREE.Mesh(geometry(K), mat); m.name = 'royal stoa'; m.castShadow = n !== 'wood'; m.receiveShadow = true; m.matrixAutoUpdate = false; scene.add(m); fixed.push(m); }
@@ -624,7 +625,7 @@ function createWorldMaterialLibrary(textures, waresRGB, portable) {
   // switched by a soft world-scale noise, and darkens/lightens large patches.
   // The earth road to the Mount of Olives: trodden soil and grit in metres, worn pale along the middle, its edges lost in the grass
   function dirtRoad(mat) {
-    const L = new THREE.TextureLoader(), T = 2.6, img = (n, srgb) => { const t = L.load('pbr/dirt_floor/' + n + '.webp'); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = maxAniso; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
+    const L = new THREE.TextureLoader(), T = 2.6, img = (n, srgb) => { const t = L.load('pbr/dirt_floor/' + n + '.webp', undefined, undefined, () => { console.warn('picture not loaded', 'pbr/dirt_floor/' + n); window.__faults?.note('picture not loaded: pbr/dirt_floor/' + n + '.webp'); }); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = maxAniso; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
     mat.map = img('diff', true); mat.normalMap = img('nor'); mat.bumpMap = null; mat.normalScale = new THREE.Vector2(1.3, 1.3); mat.roughness = 0.96; mat.transparent = true; mat.depthWrite = false; mat.polygonOffset = true; mat.polygonOffsetFactor = -2; mat.polygonOffsetUnits = -2;
     mat.onBeforeCompile = (sh) => {
       sh.vertexShader = 'varying float vSide;\n' + sh.vertexShader.replace('#include <uv_vertex>', `#include <uv_vertex>\n vSide = uv.x; vMapUv = position.xz / ${T.toFixed(1)}; vNormalMapUv = vMapUv;`);
@@ -679,7 +680,13 @@ function createWorldMaterialLibrary(textures, waresRGB, portable) {
     const [set, real] = e, rep = (id >= 100 ? 8 : TSIZE[id]) / real, L = new THREE.TextureLoader(), base = 'pbr/' + set + '/', street = id === 1 || id === 4, size = street ? (portable ? (id === 1 ? 1024 : 768) : 1536) : portable ? 512 : 1024;
     const prep = (t, srgb) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); t.anisotropy = maxAniso; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.needsUpdate = true; return t; };
     // street stone (made offline, pave/bake.py) is one picture: colour, normal, light and roughness side by side; slabs above, plain blocks below
-    const load = (n, f) => { const k = ['diff', 'nor', 'arm'].indexOf(n); if (!street) return L.load(base + n + '.webp', f); if (portable) return L.load(`pbr/paving_${id}_${n}.webp`, f); /* the one picture opens to 54 MB; for phones it is cut into six (raw/tests/paving-phone.py) */ (loadPBR.pic || (loadPBR.pic = new Promise((ok) => L.load('pbr/paving.webp', ok)))).then((t) => { const w = t.image.height / 2, c = document.createElement('canvas'); c.width = c.height = w; c.getContext('2d').drawImage(t.image, -k * w, id === 1 ? 0 : -w); f({ image: c, dispose() {} }); }); };
+    const load = (n, f) => { const k = ['diff', 'nor', 'arm'].indexOf(n), url = street && portable ? `pbr/paving_${id}_${n}.webp` : base + n + '.webp'; let done = false;
+      const bad = () => { done = true; console.warn('picture not loaded', url); window.__faults?.note('picture not loaded: ' + url); }; // no onError before: the material silently stayed procedural and nothing said why
+      setTimeout(() => { if (!done) { console.warn('picture still coming after 60 s', url); window.__faults?.note('picture slow: ' + url + ' over 60 s'); } }, 60000);
+      const got = (t) => { done = true; f(t); };
+      if (!street || portable) return L.load(url, got, undefined, bad);
+      /* the one picture opens to 54 MB; for phones it is cut into six (raw/tests/paving-phone.py) */
+      (loadPBR.pic || (loadPBR.pic = new Promise((ok, no) => L.load('pbr/paving.webp', ok, undefined, no)))).then((t) => { const w = t.image.height / 2, c = document.createElement('canvas'); c.width = c.height = w; c.getContext('2d').drawImage(t.image, -k * w, id === 1 ? 0 : -w); got({ image: c, dispose() {} }); }, bad); };
     const shrink = (img, f) => { const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d'); g.drawImage(img, 0, 0, size, size); if (f) { const d = g.getImageData(0, 0, size, size); f(d.data); g.putImageData(d, 0, 0); } return c; };
     load('diff', (t) => {
       // ground: take out the photo's own large light and dark patches, which would repeat as bands across a hillside
@@ -933,7 +940,8 @@ window.createThreeRenderer = function createThreeRenderer(canvas, hooks) {
   let skyEnvName = '', skyEnvRT = null, skyEnvBusy = false;
   function loadSkyEnv(name) {
     if (skyEnvBusy || name === skyEnvName) return; skyEnvBusy = true;
-    fetch('hdri/' + name + '.txt').then((r) => r.text()).then((b64) => {
+    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 60000);
+    fetch('hdri/' + name + '.txt', { signal: ctl.signal }).then((r) => { if (!r.ok) throw Error('hdri ' + r.status); return r.text(); }).then((b64) => {
       const bin = atob(b64), W = 512, H = 256, n = W * H, f = new Float32Array(n * 3); let sum = 0;
       for (let i = 0; i < n; i++) { const e = bin.charCodeAt(i * 4 + 3); if (!e) continue; const k = Math.pow(2, e - 136);
         for (let c = 0; c < 3; c++) { const v = Math.min(40, bin.charCodeAt(i * 4 + c) * k); f[i * 3 + c] = v; sum += v; } }
@@ -943,7 +951,7 @@ window.createThreeRenderer = function createThreeRenderer(canvas, hooks) {
       t.mapping = THREE.EquirectangularReflectionMapping; t.magFilter = t.minFilter = THREE.LinearFilter; t.needsUpdate = true;
       const pm = new THREE.PMREMGenerator(renderer), rt = pm.fromEquirectangular(t); pm.dispose(); t.dispose();
       if (skyEnvRT) skyEnvRT.dispose(); skyEnvRT = rt; scene.environment = rt.texture; skyEnvName = name;
-    }).catch(() => {}).finally(() => { skyEnvBusy = false; });
+    }).catch((e) => { console.warn('sky', name, e); window.__faults?.note('sky not loaded: ' + name); }).finally(() => { clearTimeout(timer); skyEnvBusy = false; });
   }
 
   renderer.shadowMap.autoUpdate = false;
@@ -1076,11 +1084,13 @@ window.createThreeRenderer = function createThreeRenderer(canvas, hooks) {
   const hemiLight = new THREE.HemisphereLight(0xa4c8f0, 0xd8b58a, 0.95);
   scene.add(hemiLight);
   // On a phone the light volume (about 50 MB live while it unpacks) waits until the city is on
-  // screen, like the wild pack in land/wild.js, so it never adds to the peak while loading.
-  // The placeholders and the fade-in in light-volume.js cover the first seconds.
+  // screen, so it never adds to the peak while loading. The placeholders and the fade-in in
+  // light-volume.js cover the first seconds. Not __arriving, unlike the wild pack in
+  // land/wild.js: the first arrival runs behind the loading screen, so that would unpack it
+  // inside the peak, and nothing waits for the light volume behind the curtain.
   if (portable) {
     const wait = setInterval(() => { const el = document.getElementById('load');
-      if (!el || el.hidden || window.__arriving) { clearInterval(wait); lightVolume.load(); } }, 400);
+      if (!el || el.hidden) { clearInterval(wait); lightVolume.load(); } }, 400);
   } else lightVolume.load();
 
   // Soft warm sandstone bounce fill so faces in shadow keep crisp 3D relief
@@ -1106,7 +1116,8 @@ window.createThreeRenderer = function createThreeRenderer(canvas, hooks) {
   // courtyard houses, and Herod's round fortress on the Herodium mound.
   // Settlements of 66 CE from land/sites.json (regions thread). Each people builds in its own way.
   let landSites = [];
-  Promise.all(['sites', 'hamlets'].map((f) => fetch(`land/${f}.json?v=${f === 'sites' ? 141 : 121}`).then((r) => r.json()))).then(([j, small]) => {
+  const loadPlaces = (tries = 0) => Promise.all(['sites', 'hamlets'].map((f) => { const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 60000);
+    return fetch(`land/${f}.json?v=${f === 'sites' ? 141 : 121}`, { signal: ctl.signal }).then((r) => { if (!r.ok) throw Error(f + ' ' + r.status); return r.json(); }).finally(() => clearTimeout(timer)); })).then(([j, small]) => {
     landSites = j.sites.filter((s) => !s.outside_terrain && s.id !== 'temple');
     // the small villages and farmsteads between them: 42 known names, the rest placed so that their number and size match the surveys (tools: hamlets.py)
     window.__hamlets = small.map(([id, lat, lon, houses, people, he]) => ({ id, lat, lon, houses, he: he || (houses < 5 ? 'חווה' : 'כפר קטן'), people: ['judean', 'idumean', 'samaritan'][people], type: 'village', hamlet: true, named: !!he, people_he: j.people && { 0: 'יהודים', 1: 'אדומים', 2: 'שומרונים' }[people], note66: 'כפר מן התקופה. המקום לפי המקורות והסקרים, והבתים שוחזרו לפי כפרים שנחפרו.' }));
@@ -1121,7 +1132,8 @@ window.createThreeRenderer = function createThreeRenderer(canvas, hooks) {
     for (let i = 0; i + 1 < AQ.length; i += 20) { const path = AQ.slice(i, i + 21), m = path[path.length >> 1];
       landSites.push({ id: 'aq' + i, type: 'aqueduct', he: 'אמת המים התחתונה', people: 'judean', houses: 0, lat: m[0], lon: m[1], path }); }
     window.__landSites = j.sites;
-  }).catch(() => {});
+  }).catch((e) => { console.warn('places', e); window.__faults?.note('places not loaded: ' + (e && e.message || e)); if (tries < 5) setTimeout(() => loadPlaces(tries + 1), 15000); }); // a silent catch here left the curtain waiting for 'places' for ever
+  loadPlaces();
   const toGameLL = (la, lo) => [6 + (la - 31.7781) * 111000, 25 + (lo - 35.2354) * 94370];
   const rnd = (a, b) => { let h = Math.imul(a * 2654435761 ^ b * 40503, 2246822519); h ^= h >>> 13; return (h >>> 0) / 4294967296; };
   function stoneBox(w, h, d) { // box with UVs in metres so the stone texture keeps its scale
@@ -2280,7 +2292,7 @@ window.createThreeRenderer = function createThreeRenderer(canvas, hooks) {
   const low = (x, z, y) => { const h = window.height(x, z); return h == null || y < h + 3; }; // roofs are nobody's ground
   const builtSites = new Map(); window.__builtSites = builtSites;
   // behind the curtain of an arrival one place after the other is built without waiting; in play one in sixteen frames
-  (window.__areaBusy ||= []).push((px, pz) => { if (!regions) return; if (!landSites.length) return 'places'; updateSites(px, pz); for (const site of landSites) { if (window.__siteActive && !window.__siteActive(site)) continue; const [x, z] = toGameLL(site.lat, site.lon), d = Math.hypot(x - px, z - pz);
+  (window.__areaBusy ||= []).push((px, pz, peek) => { if (!regions) return; if (!landSites.length) return 'places'; if (!peek) updateSites(px, pz); for (const site of landSites) { if (window.__siteActive && !window.__siteActive(site)) continue; const [x, z] = toGameLL(site.lat, site.lon), d = Math.hypot(x - px, z - pz);
     if (d < 3500 && !site.lost && (site.in_city || regions.heightAt(x, z) != null) && !builtSites.has(site.id) && !builtSites.has('x' + site.id)) return (site.file ? 'file of ' : 'building ') + site.id; } });
   // a site whose state has changed (window.__siteState[id]) is taken down, its ground is shaped again, and updateSites builds it anew
   window.__siteRebuild = (id) => { if (work && work.id === id) work = null; const m = builtSites.get(id); if (m && m.geometry) { scene.remove(m); m.geometry.dispose(); m.children.forEach((c) => c.userData.shared || c.geometry.dispose()); } builtSites.delete(id); builtSites.delete('x' + id); siteCols.delete(id); window.__ground.remove('site ' + id); if ((window.__landPatches || []).some((q) => q.id === id)) regions.repatch(); };
@@ -2426,7 +2438,7 @@ window.createThreeRenderer = function createThreeRenderer(canvas, hooks) {
   porticoes().build(scene, portable, portable ? 2 : 4);
 
   // Build Shared MakeHuman 17-Bone SkinnedMesh Resources
-  const eyeTex = new THREE.TextureLoader().load('people/eye.jpg?v=90');
+  const eyeTex = new THREE.TextureLoader().load('people/eye.jpg?v=90', undefined, undefined, () => { console.warn('picture not loaded', 'people/eye.jpg'); window.__faults?.note('picture not loaded: people/eye.jpg'); });
   eyeTex.colorSpace = THREE.SRGBColorSpace;
   const skinBump = makeProceduralBump('skin'), linenBump = makeProceduralBump('linen'), hairBump = makeProceduralBump('hair');
   const shared = { eyeTex, skinBump, linenBump, clothMap: makeClothMap(), brassMat: new THREE.MeshStandardMaterial({ color: 0xd4a44a, metalness: 0.90, roughness: 0.22 }) };

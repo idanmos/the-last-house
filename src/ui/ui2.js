@@ -42,7 +42,7 @@
   const TILE = 512 * 25, tiles = new Map();
   const tile = (tx, ty) => {
     const key = tx + '_' + ty; let t = tiles.get(key);
-    if (!t) { t = new Image(); t.src = 'ui/land/' + key + '.webp?v=88'; t.onload = () => draw(); tiles.set(key, t); if (tiles.size > 48) tiles.delete(tiles.keys().next().value); }
+    if (!t) { t = new Image(); t.onload = () => draw(); t.onerror = () => { tiles.delete(key); console.warn('picture not loaded', 'ui/land/' + key); window.__faults?.note('picture not loaded: ui/land/' + key + '.webp'); }; t.src = 'ui/land/' + key + '.webp?v=88'; tiles.set(key, t); if (tiles.size > 48) tiles.delete(tiles.keys().next().value); }
     else { tiles.delete(key); tiles.set(key, t); } // most recently used last
     return t;
   };
@@ -72,11 +72,11 @@
   view.id = 'jWorld'; view.hidden = true; $id('mapFrame').append(view);
   const cv = view.querySelector('canvas'), cx2 = cv.getContext('2d'), labels = view.querySelector('.labels');
   const calmly = (f) => { const go = () => ($id('load')?.hidden && !window.__arriving) || panel.open ? f() : setTimeout(go, 400); go(); }; // the sheets of the map wait until the first place stands
-  const land = new Image(); land.onload = () => draw(); calmly(() => { land.src = 'ui/map_land.webp?v=107'; });
+  const land = new Image(); land.onload = () => draw(); land.onerror = () => { console.warn('picture not loaded', 'ui/map_land.webp'); window.__faults?.note('picture not loaded: ui/map_land.webp'); }; calmly(() => { land.src = 'ui/map_land.webp?v=107'; });
   // The whole land in 66 CE: a 200 m a pixel sheet over 33.70–37.00 E, 29.30–34.00 N (Copernicus relief, same colours),
   // with the regions, districts, roads, streams and sites of the canaan66 gazetteer drawn on it.
   const WORLD = { x0: (33.70 - 35.2354) * 94370, z0: -(34.00 - 31.7781) * 111000, w: 1557 * 200, h: 2608 * 200 };
-  const world = new Image(); world.onload = () => draw(); calmly(() => { world.src = 'ui/map_world.webp'; });
+  const world = new Image(); world.onload = () => draw(); world.onerror = () => { console.warn('picture not loaded', 'ui/map_world.webp'); window.__faults?.note('picture not loaded: ui/map_world.webp'); }; calmly(() => { world.src = 'ui/map_world.webp'; });
   const COL = { ju: '#b3202f', id: '#c2662a', sa: '#8a5a2b', gl: '#d2453f', gu: '#a93a5e', pe: '#cf5a72', ag: '#6b3fa0', de: '#1f6fa8', ph: '#0f8278', co: '#3d8f4a', na: '#c79a12', ch: '#5d6670' };
   const PPL = { J: 'יהודים', S: 'שומרונים', I: 'אדומים שהתגיירו', G: 'יוונים־סורים', M: 'יהודים ונכרים', N: 'נבטים', R: 'ותיקי לגיונות', P: 'פיניקים', T: 'יטורים וערבים' };
   const TY = { city: 'עיר', town: 'עיירה', village: 'כפר', fort: 'מבצר', palace: 'ארמון', port: 'נמל', sanctuary: 'מקום קדוש', settlement: 'יישוב', estate: 'אחוזה', works: 'מחצבה או מלאכה', station: 'תחנת דרכים', ruin: 'חורבה', battle: 'שדה קרב', water: 'מקור מים', spring: 'מעיין', bath: 'מעיינות חמים', mount: 'הר', monument: 'מבנה', pass: 'מעבר' };
@@ -136,6 +136,7 @@
   };
   const art = new Image(); art.src = 'ui/map_city.webp?v=107';
   let mark = null; // Jerusalem on the map of the land: the Temple Mount cut from the city art, with soft edges
+  art.onerror = () => { console.warn('picture not loaded', 'ui/map_city.webp'); window.__faults?.note('picture not loaded: ui/map_city.webp'); };
   art.onload = () => {
     mark = document.createElement('canvas'); mark.width = 500; mark.height = 360; const g = mark.getContext('2d');
     g.drawImage(art, 1200, 150, 500, 360, 0, 0, 500, 360); g.globalCompositeOperation = 'destination-in'; g.scale(1, .72);

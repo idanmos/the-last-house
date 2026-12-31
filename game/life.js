@@ -248,12 +248,12 @@
   const R = phone ? 10 : 14, STEP = phone ? 0.34 : 0.3, MAXN = Math.ceil(Math.PI * R * R / (STEP * STEP) * 1.05);
   const CR = phone ? 140 : 220, CS = phone ? 2 : 1.6; // the canopy: the field seen as a whole, out to CR metres
   let villages = null, field = null, canopy = null, fieldU = null, fieldAt = null, canopyAt = null;
-  Promise.all(['sites', 'hamlets'].map((f) => fetch(`land/${f}.json?v=121`).then((r) => r.json()))).then(([j, small]) => {
+  Promise.all(['sites', 'hamlets'].map((f) => { const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 60000); return fetch(`land/${f}.json?v=121`, { signal: ctl.signal }).then((r) => { if (!r.ok) throw Error(f + ' ' + r.status); return r.json(); }).finally(() => clearTimeout(timer)); })).then(([j, small]) => {
     const skip = new Set(['feshkha', 'engedi', 'jericho_town', 'phasaelis', 'archelais']); // oases of palms and balsam, not grain
     villages = j.sites.filter((v) => (v.type === 'village' || v.type === 'town') && !skip.has(v.id))
       .map((v) => [6 - v.z, v.x + 25, v.r || 95 + Math.sqrt(v.houses || 30) * 9]) // game x, z and the radius of the houses
       .concat(small.map(([, la, lo, n]) => [6 + (la - 31.7781) * 111000, 25 + (lo - 35.2354) * 94370, 45 + Math.sqrt(n) * 9, 150 + Math.sqrt(n) * 45])); // a hamlet tills less land
-  }).catch(() => {});
+  }).catch((e) => { console.warn('villages', e); window.__faults?.note('villages not loaded: ' + (e && e.message || e)); });
   const hash = (x, z) => { const h = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return h - Math.floor(h); };
   // crop stage: [height in m, ripeness 0 green .. 1 gold, 1 = stubble] for barley and wheat
   function crop() {

@@ -138,7 +138,7 @@ const eyesGeo = head => cached('eyes' + head, () => {
 
 // ---- textures and shaders
 const loader = new THREE.TextureLoader(), texCache = {};
-function tex(name) { if (!texCache[name]) { const t = texCache[name] = loader.load('people/' + name + '.webp?v=90'); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = phone ? 2 : 4; } return texCache[name]; }
+function tex(name) { if (!texCache[name]) { const t = texCache[name] = loader.load('people/' + name + '.webp?v=90', undefined, undefined, () => { console.warn('picture not loaded', name); window.__faults?.note('picture not loaded: people/' + name + '.webp'); }); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = phone ? 2 : 4; setTimeout(() => { if (t.image && !t.image.complete) { console.warn('picture still coming after 60 s', name); window.__faults?.note('picture slow: people/' + name + '.webp over 60 s'); } }, 60000); } return texCache[name]; }
 const EYE_Y = { value: H.mesh.m0[0].eyes[0][1] };
 const FACE_PARS = 'attribute vec4 aBlink, aOpen, aSmile, aBrow; uniform vec4 uFace;\n', FACE = 'transformed += 0.03 * (aBlink.xyz * uFace.x + aOpen.xyz * uFace.y + aSmile.xyz * uFace.z + aBrow.xyz * uFace.w);\n';
 // skin: the edge of the shadow turns warm, as light passes through the skin

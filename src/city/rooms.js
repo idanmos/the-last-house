@@ -17,6 +17,7 @@ function material(k) {
     const set = (dir, mean, rough, normal = 1) => {
       const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: rough, side: THREE.DoubleSide }), got = () => { m.wants--; }, put = (key, t, srgb) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = an; if (srgb) t.colorSpace = THREE.SRGBColorSpace; m[key] = t; m.needsUpdate = true; got(); }; m.wants = 2;
       const lin = mean.map((v) => Math.pow(v / 255, 2.2)), g = lin[0] * 0.3 + lin[1] * 0.59 + lin[2] * 0.11;
+      setTimeout(() => { if (m.wants > 0) { console.warn('room pictures still coming after 30 s', dir, m.wants); window.__faults?.note('picture slow: pbr/' + dir + ' over 30 s'); } }, 30000);
       L.load('pbr/' + dir + '/diff.webp', (t) => { m.color.setRGB(0.55 / lin[0] * 0.8 + 0.11 / g, 0.55 / lin[1] * 0.8 + 0.11 / g, 0.55 / lin[2] * 0.8 + 0.11 / g, THREE.LinearSRGBColorSpace); put('map', t, true); }, undefined, got);
       L.load('pbr/' + dir + '/nor.webp', (t) => { m.normalScale = new THREE.Vector2(normal, normal); put('normalMap', t); }, undefined, got);
       return m;

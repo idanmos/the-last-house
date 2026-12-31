@@ -1,12 +1,13 @@
 // Arriving at a place. Nothing may load or sharpen in front of the player, so every jump (a link, the map, a saved game, a story)
 // goes behind a curtain that opens only when the whole area is ready: ground, buildings, people, shaders and pictures.
 // Any part of the game that loads things of its own adds a function to window.__areaBusy: it returns a short word while
-// something near the player is still on its way, otherwise a false value.
+// something near the player is still on its way, otherwise a false value. Called with (x, z, true) it is only being
+// asked, for the report: it must then start nothing, fetch nothing and build nothing, only say what is on its way.
 (() => {
 const busy = window.__areaBusy ||= [], $a = (id) => document.getElementById(id), log = window.__arrivals = [], sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const LIMIT = 90000, LEAP = 120; // a place that is still not ready after 90 seconds of waiting is shown as it is
 let at = null, job = null;
-const waiting = () => { const out = []; if (window.__linkWait) return ['place']; if (!window.__regions) out.push('land'); for (const f of busy) { let w = ''; try { w = f(p.x, p.z); } catch (e) { console.warn('arrival', e); } if (w) out.push(w); } return out; };
+const waiting = () => { const out = []; if (window.__linkWait) return ['place']; if (!window.__regions) out.push('land'); for (const f of busy) { let w = ''; try { w = f(p.x, p.z); } catch (e) { console.warn('arrival', e); window.__faults?.note('still-loading check failed: ' + (e && e.message || e)); } if (w) out.push(w); } return out; };
 const frames = async (n) => { const f = framesShown, t = performance.now(); while (framesShown < f + n && performance.now() - t < 15000) await sleep(20); };
 
 // waits until nothing is on its way for a few looks in a row; writes down how long each thing was waited for
@@ -25,15 +26,16 @@ function stand(id) {
   if (!p.riding && !(q && k.look && valid(p.x, p.z, p.y))) { freeSpot(); faceOpen(); } // a spot chosen by hand, with its view, is kept: the search for open ground led out of the theatre
 }
 // one look in every direction sends all that is seen from here to the graphics chip
-async function lookRound() { const y = yaw; for (let i = 1; i <= 6; i++) { yaw = y + i * Math.PI / 3; await frames(2); if (window.__threeEng) await window.__threeEng.settled(); } yaw = y; await frames(2); }
+async function lookRound() { const y = yaw, end = performance.now() + 30000; for (let i = 1; i <= 6 && performance.now() < end; i++) { yaw = y + i * Math.PI / 3; await frames(2); if (window.__threeEng) await window.__threeEng.settled(Math.max(0, end - performance.now())); } yaw = y; await frames(2); } // capped: six looks at 15 s a frame-wait and 15 s a GPU-wait could hold the curtain for minutes
 
 window.__areaReady = (show = () => {}, move = true) => job || (job = (async () => {
   const rec = { name: '', ms: 0, parts: {}, t: performance.now(), away: window.__away ? window.__away() : 0 }; window.__arriving = true; log.push(rec); if (log.length > 12) log.shift();
   try {
     await settle(rec, (k) => show(0.6 * k)); if (move) stand(window.__arriveAt); window.__arriveAt = null;
     await settle(rec, (k) => show(0.6 + 0.15 * k)); let t = performance.now();
-    if (window.__threeEng) { window.__making = true; try { await Promise.race([window.__threeEng.warm((k) => show(0.75 + 0.15 * k)), sleep(45000)]); } finally { window.__making = false; } } rec.parts.shaders = performance.now() - t; t = performance.now();
-    await lookRound(); rec.parts.pictures = performance.now() - t; show(1);
+    if (rec.late) { /* already waited the whole limit: open as it is, as promised, instead of warming and looking round on top */ }
+    else if (window.__threeEng) { window.__making = true; try { await Promise.race([window.__threeEng.warm((k) => show(0.75 + 0.15 * k)), sleep(45000)]); } finally { window.__making = false; } } rec.parts.shaders = performance.now() - t; t = performance.now();
+    if (!rec.late) await lookRound(); rec.parts.pictures = performance.now() - t; show(1);
   } catch (e) { console.warn('arrival', e); rec.late = String(e); }
   rec.name = window.__src ? window.__src($a('here')) : ''; rec.ms = Math.round(performance.now() - rec.t); if (window.__away) { const h = window.__away() - rec.away; if (h > 500) rec.parts['page in the background'] = h; } at = [p.x, p.z]; job = null; window.__arriving = false; if (typeof resPace !== 'undefined') resPace.ring.length = 0;
 })());

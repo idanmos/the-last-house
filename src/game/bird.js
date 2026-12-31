@@ -77,7 +77,7 @@ function plan() { // each: [mesh, points it hangs on (shoulder, elbow, wrist, ha
   return L;
 }
 function build(T) {
-  seed = 7; const map = new T.TextureLoader().load('ui/feathers.webp'); map.colorSpace = T.SRGBColorSpace; map.anisotropy = 4;
+  seed = 7; const map = new T.TextureLoader().load('ui/feathers.webp', undefined, undefined, () => { console.warn('picture not loaded', 'ui/feathers.webp'); window.__faults?.note('picture not loaded: ui/feathers.webp'); }); map.colorSpace = T.SRGBColorSpace; map.anisotropy = 4;
   const down = new T.MeshStandardMaterial({ map, alphaTest: 0.42, roughness: 0.92, side: T.DoubleSide, vertexColors: true }), quill = new T.MeshStandardMaterial({ map, alphaTest: 0.42, roughness: 0.78, side: T.DoubleSide }), horn = new T.MeshStandardMaterial({ roughness: 0.34, vertexColors: true });
   const B = new T.Group(), mesh = (g, m) => { const q = new T.Mesh(g, m); q.castShadow = q.receiveShadow = true; q.frustumCulled = false; return q; }, part = (x, y, z, ...m) => { const g = new T.Group(); g.position.set(x, y, z); g.rotation.order = 'YXZ'; g.add(...m); B.add(g); return g; }; B.rotation.order = 'YXZ';
   B.add(mesh(trunk(T), down)); const [face, beak] = head(T); B.head = part(0, 0.05, -0.46, mesh(face, down), mesh(beak, horn));

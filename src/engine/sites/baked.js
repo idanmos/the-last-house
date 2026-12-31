@@ -7,7 +7,7 @@
 //@include shared/up.js
 //@include shared/unpack.js
 //@include shared/astc.js
-  const files = new Map(), lines = (url) => { let p = files.get(url); if (!p) { p = fetch(url).then((r) => { if (!r.ok) throw Error(url + ' ' + r.status); return r.text(); }).then((t) => t.split('\n')); files.set(url, p); p.catch(() => 0).then(() => setTimeout(() => files.delete(url), 30000)); } return p; };
+  const files = new Map(), lines = (url) => { let p = files.get(url); if (!p) { const ctl = new AbortController(), timer = setTimeout(() => { console.warn('file given up after 180 s', url); ctl.abort(); }, 180000); p = fetch(url, { signal: ctl.signal }).then((r) => { if (!r.ok) throw Error(url + ' ' + r.status); return r.text(); }).then((t) => t.split('\n')).finally(() => clearTimeout(timer)); files.set(url, p); p.catch(() => 0).then(() => setTimeout(() => files.delete(url), 30000)); } return p; }; // no limit before: a hung file held its pieces 'loading' for ever
   // ---- stones laid near the player. A wall that carries a pattern layer (13 field stones, 14 stucco blocks) is a flat sheet with the picture of
   // the stones; here the very same stones are laid on it as geometry, in its light. Bare ground gets loose stones. Nothing of this is in the files.
   // They are kept in squares of 8 m, so that only the squares close to the player are drawn (stream).
@@ -204,7 +204,7 @@
   }
   function stop(s) { s.on = false; if (window.__posts) delete window.__posts[s.id]; if (s.gone) s.gone(s); if (window.__avenue && __avenue.guests) __avenue.guests(s.id, null); window.__siteCols.delete('baked ' + s.id); for (const c of s.list) for (const l of [0, 1, 2]) drop(s, c, l); window.__scene.remove(s.root); for (const k of ['mat', 'fadeIn', 'fadeOut']) s[k].dispose(); if (s.art) s.art.dispose(); s.sky = s.root = s.art = s.lines = s.list = s.order = null; s.tiles.clear();
     if (![...B.sites.values()].some((q) => q.on || q.busy) && !B.kit.used && tex) { U.uMapD.value.dispose(); U.uMapN.value.dispose(); tex = null; } }
-  (window.__areaBusy ||= []).push((X, Z) => { if (B.off || !window.__siteCols) return; for (const s of B.sites.values()) { const d = Math.hypot(X - s.gx, Z - s.gz); if (s.failed || d > s.reach) continue; if (!s.on) return 'site ' + s.id; stream(s, eng().camera.position); if (s.wait) return 'stones of ' + s.id; } });
+  (window.__areaBusy ||= []).push((X, Z, peek) => { if (B.off || !window.__siteCols) return; for (const s of B.sites.values()) { const d = Math.hypot(X - s.gx, Z - s.gz); if (s.failed || d > s.reach) continue; if (!s.on) return 'site ' + s.id; if (!peek) stream(s, eng().camera.position); if (s.wait) return 'stones of ' + s.id; } });
   (window.__frameFX || (window.__frameFX = [])).push((t, camera, player, dayness, light) => {
     fading(t); if (B.off || !window.__regions || !window.__siteCols || (tick++ & 7)) return;
     B.stats.tri = Math.round(tri / 8); tri = 0; const q = light.sun; U.uDayT.value = tracedHour(q); U.uLite.value = q[1] > 0.03 ? 1 : 0;

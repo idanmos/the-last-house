@@ -24,7 +24,7 @@ const folkOf=n=>n.group==='greek'||n.kind==='soldier'?'greek':n.group==='nabatea
 const lady=n=>!n.kid&&n.kind!=='priest'&&(!n.group||n.group==='villager')&&(n.appearance??n.id)%3===1;
 const idle=o=>!o.role&&!o.goal?.with&&!o.talk&&!o.chat&&!o.combat&&!o.cv&&!o.gather&&!o.leaving&&!o.inside&&!o.run&&!o.beggar;
 // people near by, from this step's list of walkers (crowd.js)
-const round=(n,r,ok)=>{let best=null,b=r;for(const o of _walkerList){if(o===n)continue;const d=far(o,n);if(d<b&&abs(o.y-n.y)<1.3&&ok(o)){b=d;best=o}}return best};
+const round=(n,r,ok)=>{let best=null,b=r*r;for(const o of _walkerList){if(o===n)continue;const dx=o.x-n.x,dz=o.z-n.z,d2=dx*dx+dz*dz;if(d2<b&&abs(o.y-n.y)<1.3&&ok(o)){b=d2;best=o}}return best}; // squared: the whole list is scanned, and hypot is dear
 M.round=round;
 M.mates=(a,b)=>idle(a)&&idle(b)&&a.group!=='essene'&&b.group!=='essene'&&folkOf(a)===folkOf(b)&&(lady(a)===lady(b)||a.kin===b||b.kin===a)&&(!a.goal||a.goal.do==='stroll')&&(!b.goal||b.goal.do==='stroll'); // who falls into talk with whom
 const holy=n=>folkOf(n)==='samaritan'?landGame(32.2009,35.2731):[0,-20]; // Mount Gerizim or the house in Jerusalem

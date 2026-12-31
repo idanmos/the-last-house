@@ -45,7 +45,8 @@ const lightVolume = (() => {
 #endif`;
   let ready = false, far = null, eyes = null; // eyes: how much sky is seen at head height, kept for the exposure
   async function load() {
-    const r = await fetch('regions/light.bin?v=113'), d = new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()), [nx, nz, K] = new Int32Array(d.buffer, 0, 3), n = nx * nz, N = n * K;
+    const ctl = new AbortController(), timer = setTimeout(() => { console.warn('light volume given up after 120 s'); window.__faults?.note('light volume timed out'); ctl.abort(); }, 120000);
+    const r = await fetch('regions/light.bin?v=113', { signal: ctl.signal }), d = new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()); clearTimeout(timer); const [nx, nz, K] = new Int32Array(d.buffer, 0, 3), n = nx * nz, N = n * K;
     const pause = () => new Promise((f) => setTimeout(f, 0)), g = new Int16Array(d.buffer, 16, n), hh = new Uint16Array(n);
     for (let j = 0; j < nz; j++) for (let i = 0, s = 0; i < nx; i++) { s += g[j * nx + i]; hh[j * nx + i] = THREE.DataUtils.toHalfFloat(s / 20); }
     await pause(); const a = new Uint8Array(N * 4), b = new Uint8Array(N * 4), full = [42, 42, 42, 85, 51, 51, 51, 51]; let o = 16 + n * 2;

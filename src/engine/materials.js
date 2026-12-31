@@ -110,7 +110,7 @@ function createWorldMaterialLibrary(textures, waresRGB, portable) {
   // switched by a soft world-scale noise, and darkens/lightens large patches.
   // The earth road to the Mount of Olives: trodden soil and grit in metres, worn pale along the middle, its edges lost in the grass
   function dirtRoad(mat) {
-    const L = new THREE.TextureLoader(), T = 2.6, img = (n, srgb) => { const t = L.load('pbr/dirt_floor/' + n + '.webp'); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = maxAniso; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
+    const L = new THREE.TextureLoader(), T = 2.6, img = (n, srgb) => { const t = L.load('pbr/dirt_floor/' + n + '.webp', undefined, undefined, () => { console.warn('picture not loaded', 'pbr/dirt_floor/' + n); window.__faults?.note('picture not loaded: pbr/dirt_floor/' + n + '.webp'); }); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = maxAniso; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
     mat.map = img('diff', true); mat.normalMap = img('nor'); mat.bumpMap = null; mat.normalScale = new THREE.Vector2(1.3, 1.3); mat.roughness = 0.96; mat.transparent = true; mat.depthWrite = false; mat.polygonOffset = true; mat.polygonOffsetFactor = -2; mat.polygonOffsetUnits = -2;
     mat.onBeforeCompile = (sh) => {
       sh.vertexShader = 'varying float vSide;\n' + sh.vertexShader.replace('#include <uv_vertex>', `#include <uv_vertex>\n vSide = uv.x; vMapUv = position.xz / ${T.toFixed(1)}; vNormalMapUv = vMapUv;`);
@@ -165,7 +165,13 @@ function createWorldMaterialLibrary(textures, waresRGB, portable) {
     const [set, real] = e, rep = (id >= 100 ? 8 : TSIZE[id]) / real, L = new THREE.TextureLoader(), base = 'pbr/' + set + '/', street = id === 1 || id === 4, size = street ? (portable ? (id === 1 ? 1024 : 768) : 1536) : portable ? 512 : 1024;
     const prep = (t, srgb) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep, rep); t.anisotropy = maxAniso; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.needsUpdate = true; return t; };
     // street stone (made offline, pave/bake.py) is one picture: colour, normal, light and roughness side by side; slabs above, plain blocks below
-    const load = (n, f) => { const k = ['diff', 'nor', 'arm'].indexOf(n); if (!street) return L.load(base + n + '.webp', f); if (portable) return L.load(`pbr/paving_${id}_${n}.webp`, f); /* the one picture opens to 54 MB; for phones it is cut into six (raw/tests/paving-phone.py) */ (loadPBR.pic || (loadPBR.pic = new Promise((ok) => L.load('pbr/paving.webp', ok)))).then((t) => { const w = t.image.height / 2, c = document.createElement('canvas'); c.width = c.height = w; c.getContext('2d').drawImage(t.image, -k * w, id === 1 ? 0 : -w); f({ image: c, dispose() {} }); }); };
+    const load = (n, f) => { const k = ['diff', 'nor', 'arm'].indexOf(n), url = street && portable ? `pbr/paving_${id}_${n}.webp` : base + n + '.webp'; let done = false;
+      const bad = () => { done = true; console.warn('picture not loaded', url); window.__faults?.note('picture not loaded: ' + url); }; // no onError before: the material silently stayed procedural and nothing said why
+      setTimeout(() => { if (!done) { console.warn('picture still coming after 60 s', url); window.__faults?.note('picture slow: ' + url + ' over 60 s'); } }, 60000);
+      const got = (t) => { done = true; f(t); };
+      if (!street || portable) return L.load(url, got, undefined, bad);
+      /* the one picture opens to 54 MB; for phones it is cut into six (raw/tests/paving-phone.py) */
+      (loadPBR.pic || (loadPBR.pic = new Promise((ok, no) => L.load('pbr/paving.webp', ok, undefined, no)))).then((t) => { const w = t.image.height / 2, c = document.createElement('canvas'); c.width = c.height = w; c.getContext('2d').drawImage(t.image, -k * w, id === 1 ? 0 : -w); got({ image: c, dispose() {} }); }, bad); };
     const shrink = (img, f) => { const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d'); g.drawImage(img, 0, 0, size, size); if (f) { const d = g.getImageData(0, 0, size, size); f(d.data); g.putImageData(d, 0, 0); } return c; };
     load('diff', (t) => {
       // ground: take out the photo's own large light and dark patches, which would repeat as bands across a hillside

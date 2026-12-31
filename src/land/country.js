@@ -166,7 +166,7 @@ let roadMat = null, roadWait = 0;
 let sea = null, moab = null; const seaT = { value: 0 }, seaSun = { value: null }, seaDay = { value: 1 };
 // A sheet of water at height Y over the box D of the land (metres east and south of the Temple). The picture holds the depth, one pixel for 60 m, an eighth of a metre a step.
 function waterSheet(THREE, D, Y, url, out = 0, foam = 1) { // foam: how much the shallows break, 1 for the big seas, little on a lake
-  const reg = window.__regions, U0 = window.__sky.material.uniforms, tex = new THREE.TextureLoader().load(url); seaSun.value ||= new THREE.Color(); tex.generateMipmaps = false; tex.minFilter = tex.magFilter = THREE.LinearFilter; tex.flipY = false;
+  const reg = window.__regions, U0 = window.__sky.material.uniforms, tex = new THREE.TextureLoader().load(url, undefined, undefined, () => { console.warn('picture not loaded', url); window.__faults?.note('picture not loaded: ' + url); }); seaSun.value ||= new THREE.Color(); tex.generateMipmaps = false; tex.minFilter = tex.magFilter = THREE.LinearFilter; tex.flipY = false;
   const g = new THREE.BufferGeometry(), [ax, az] = reg.toGame(D.x - out, D.z), [bx, bz] = reg.toGame(D.x + D.w, D.z + D.h), mx = ax, mz = az, u0 = -out / D.w; // out: metres of open sea west of the box
   // The sheet is 70 to 85 km long. Drawn as two triangles its height came out wrong by up to a metre near the eye, a little different from every side, so it is cut finer round the player.
   const cuts = [-20000, -3000, -400, -50, 0, 50, 400, 3000, 20000], N = cuts.length + 2, P = new THREE.BufferAttribute(new Float32Array(N * N * 3), 3), V = new THREE.BufferAttribute(new Float32Array(N * N * 2), 2), ix = []; g.setAttribute('position', P); g.setAttribute('uv', V);
