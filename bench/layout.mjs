@@ -18,3 +18,4 @@ for (const side of ['right', 'left']) for (const [n, w, h, il, ir, it, ib] of S)
   bad += E.length; out[n] = { w, h, R }; console.log(E.length ? 'FAIL' : 'PASS', side, n, 'u', u.toFixed(2), 'stick', (R.zone ? R.zone[2] - R.zone[0] | 0 : 0), E.join('; '));
 }
 fs.writeFileSync(new URL('out/layout.json', import.meta.url), JSON.stringify(out));
+if (bad) { console.log(bad + ' layout faults'); process.exit(1); } // so a check that runs this can fail
