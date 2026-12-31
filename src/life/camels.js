@@ -142,7 +142,7 @@ C.draw = (list, O, place, t = 0) => { uT.value = t % 1000; for (const M of C.mes
 C.TINT = [[0.46, 0.285, 0.145], [0.54, 0.36, 0.20], [0.36, 0.20, 0.10], [0.55, 0.40, 0.25], [0.27, 0.155, 0.085], [0.50, 0.32, 0.17]]; // fawn, sand, chestnut, pale, dark brown
 // ---------- the caravans in the world ----------
 const STEP = 4.1, SPEED = 1.15, near = (a, b, r) => (a.x - b.x) ** 2 + (a.z - b.z) ** 2 < r * r, SEE = phone ? 105 : 160;
-const turnTo = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a)), ease = (a, b, k) => a + (b - a) * Math.min(1, k);
+const turnTo = (a, b) => { let d = b - a; if (d > Math.PI || d < -Math.PI) { d %= Math.PI * 2; if (d > Math.PI) d -= Math.PI * 2; else if (d < -Math.PI) d += Math.PI * 2; } return d; }, ease = (a, b, k) => a + (b - a) * Math.min(1, k);
 // a path is a line of points one metre apart
 function track(P) { const o = [], c = (a, b, d, e, t) => 0.5 * (2 * b + (d - a) * t + (2 * a - 5 * b + 4 * d - e) * t * t + (3 * b - a - 3 * d + e) * t * t * t); let left = 0;
   for (let i = 0; i + 1 < P.length; i++) { const a = P[Math.max(0, i - 1)], b = P[i], d = P[i + 1], e = P[Math.min(P.length - 1, i + 2)], L = Math.hypot(d[0] - b[0], d[1] - b[1]); for (; left < L; left++) o.push([c(a[0], b[0], d[0], e[0], left / L), c(a[1], b[1], d[1], e[1], left / L)]); left -= L; }

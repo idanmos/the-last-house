@@ -32,7 +32,7 @@ function npcDress(n){
 }
 const crowd=[];
 let conversationalist=null;
-const deltaTurn=(a,b)=>atan2(sin(b-a),cos(b-a));
+const deltaTurn=(a,b)=>{let d=b-a;if(d>PI||d<-PI){d%=TAU;if(d>PI)d-=TAU;else if(d<-PI)d+=TAU}return d}; // the same turn, wrapped by arithmetic, not by three trig calls a person a step
 function available(x,z,y){let b=height(x,z,y);return abs(b-y)<.51&&valid(x,z,b,.35)}
 function sight(x,z,y,u,v){
  let n=ceil(hypot(u-x,v-z)/.42);
@@ -184,19 +184,19 @@ function walkers(p,dt,t){
     if(d2>4900){if(((_walkerTick+n.id)&3)!==0)continue;stepDt=dt*4;}
     else{if(((_walkerTick+n.id)&1)!==0)continue;stepDt=dt*2;}
   }
-  let d=sqrt(d2),bearing=atan2(dx,-dz);
+  let d=sqrt(d2),bearing; // worked out only where it is used: most people in a step never need it
   if(d<3.23&&abs(y-p.y)<1.56){let score=d-(n.role?.58:0)+.45*(1-cos(p.heading-atan2(-dx,dz)));if(score<best&&sight(x,z,y,p.x,p.z)){best=score;selected=n}}
   n.wait=max(0,n.wait-stepDt);n.cool-=stepDt;n.talk=max(0,n.talk-stepDt);n.chat=max(0,n.chat-stepDt);
   if(n===speaking)n.talk=max(n.talk,2); // stay and face the player for the whole conversation
   if(n.talk>0&&d>5)n.talk=0;
-  if(n.cv){n.cv(bearing,d,stepDt,t);continue} // the people of the caravans walk with their camels (caravan.js)
+  if(n.cv){n.cv(bearing??=atan2(dx,-dz),d,stepDt,t);continue} // the people of the caravans walk with their camels (caravan.js)
   if(!n.chat)n.buddy=null;
   if(d<60)__mind.sense(n,d);
   if(n.tx===undefined&&n.wait<=0&&!n.chat&&!n.talk)nextStop(n);
   const goal=n.goal,sits=goal?.here&&n.house?.sit!=null;
   let vx=0,vz=0,turn=n.angle,lame=0;
   if(n.tx!==undefined&&!n.talk&&!n.chat&&n.wait<=0){
-    const go=__way.aim(n,n.tx,n.tz);let u=go[0]-x,v=go[1]-z,dist=hypot(u,v);if(n.lane!==undefined&&!n.way&&(!goal||goal.step)){u=clamp(u,-4,4);v=pilgrimZ(x+u)+n.lane-z;dist=hypot(u,v)}
+    const go=__way.aim(n,n.tx,n.tz);let u=go[0]-x,v=go[1]-z,dist=sqrt(u*u+v*v);if(n.lane!==undefined&&!n.way&&(!goal||goal.step)){u=clamp(u,-4,4);v=pilgrimZ(x+u)+n.lane-z;dist=sqrt(u*u+v*v)}
     if(dist<.38&&!n.way){
       n.tx=undefined;
       if(!__mind.arrive(n)){n.wait=range(1.55,5.5);if(n.path)n.index=(n.index+1)%n.path.length}
@@ -225,7 +225,7 @@ function walkers(p,dt,t){
   }
   if(n.chat&&n.buddy)turn=atan2(n.buddy.x-x,z-n.buddy.z);
   else if(goal?.here&&goal.face!=null)turn=goal.face;
-  if(n.talk)turn=bearing;
+  if(n.talk)turn=bearing??=atan2(dx,-dz);
   let ahead=-hx*dx-hz*dz,offset=-hz*dx+hx*dz;
   let risk=p.pace>.4&&ahead>-.23&&ahead<(p.riding?max(5,p.pace*.85):2.6)&&abs(offset)<(p.riding?1.55:.85);
   let safe=p.riding?2.03:1.02;
@@ -241,15 +241,15 @@ function walkers(p,dt,t){
   if(d<3.3&&!risk&&n.cool<=0&&!n.talk&&p.pace<1.52){
     n.grace=1.35;n.cool=19;n.wait=max(n.wait,1.67)
   }
-  if(n.grace>0){n.grace-=dt;if(!risk&&d>=safe)turn=bearing}
+  if(n.grace>0){n.grace-=dt;if(!risk&&d>=safe)turn=bearing??=atan2(dx,-dz)}
   const fixed=__mind.fixed(n); // at his stall or in his seat
   if(n.role&&fixed){vx=vz=0;n.chat=0;if(!n.talk&&n.grace<=0)turn=n.face+.28*sin(t*.9+n.id)}
   if(n.gather&&fixed&&!risk&&d>=safe){vx=vz=0;n.wait=1e7;n.tx=undefined;if(!n.talk&&!n.chat&&n.grace<=0)turn=n.face+.2*sin(t*.37+n.id*2.1)}
   if(sits&&!risk){vx=vz=0;if(!n.talk&&goal.face!=null)turn=goal.face} // who sits is not pushed along
-  let desired=hypot(vx,vz);
+  let desired=sqrt(vx*vx+vz*vz);
   if(desired>.18&&!n.talk)turn=atan2(vx,-vz);
   n.angle+=clamp(deltaTurn(n.angle,turn),-dt*3.2,dt*3.2);
-  let look=d<4.7||n.talk?clamp(deltaTurn(n.angle,bearing),-.93,.93):.129*sin(t*.98+n.id);
+  let look=d<4.7||n.talk?clamp(deltaTurn(n.angle,bearing??=atan2(dx,-dz)),-.93,.93):.129*sin(t*.98+n.id);
   n.look=mix(n.look,look,min(1,dt*5));
   let gesture=n.talk>0?.35+.47*smooth(-.44,.84,sin(t*2.53+n.id)+.31*sin(t*4.72)):n.grace>0&&!risk?.85:n.chat?.67*smooth(.05,.81,sin(t*2.36+n.id)):0;
   n.wave=mix(n.wave,gesture,min(1,dt*6));
@@ -262,7 +262,7 @@ function walkers(p,dt,t){
   n.vx=mix(n.vx,vx*factor/mag,react);n.vz=mix(n.vz,vz*factor/mag,react);
   if(!fixed&&!sits)__way.aside(n,.24,stepDt*1.6); // makes room for whoever comes
   __way.step(n,n.x+n.vx*stepDt,n.z+n.vz*stepDt,.24);
-  let walk=hypot(n.x-x,n.z-z);
+  let wx=n.x-x,wz=n.z-z,walk=sqrt(wx*wx+wz*wz);
   n.stuck=walk<.14*stepDt&&desired>.41?n.stuck+stepDt:0;
   if(n.stuck>.6&&n.tx!==undefined&&n.lane===undefined&&__way.lost(n,n.tx,n.tz,.26))n.stuck=0; // something stands in the way: he looks for a way round
   n.speed=walk/max(.001,stepDt);

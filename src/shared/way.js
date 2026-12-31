@@ -10,7 +10,7 @@
 //   __way.ask(a, b, r, done)  the same through the streets, sought a little in every frame (__way.think): done(points or null). False: too many are asking.
 //   __way.route(a, b, r)     a way round everything that stands still: [[x, z], ...] or null.   __way.aim(q, x, z, r) walks one: the next point to make for
 (() => { 'use strict';
-const C = 0.2, H4 = 4, key = (i, j) => i * 65536 + j, layers = new Map(), sources = new Map(), hand = new Map(); let quiet = 0;
+const C = 0.2, H4 = 4, key = (i, j) => i * 65536 + j, layers = new Map(), sources = new Map(), hand = new Map(); let quiet = 0, layerList = null; // the layers as a list, kept until one is added or taken away: inThings is asked for every step of every walker
 const W = window.__way = { version: 0, stats: { steps: 0, routes: 0, nodes: 0 } };
 const now = () => typeof time === 'number' ? time : performance.now() / 1000;
 
@@ -29,7 +29,7 @@ W.shapeOf = (P, I, { from = 0, to = I ? I.length : P.length / 3, s = 1, keep } =
     if (Math.max(A[1], B[1], D[1]) < 0.12 || Math.min(A[1], B[1], D[1]) > 2.2) continue;
     for (let u = 0; u <= n; u++) for (let w = 0; w <= n - u; w++) { const e = u / n, f = w / n, g = 1 - e - f; mark(A[0] * g + B[0] * e + D[0] * f, A[1] * g + B[1] * e + D[1] * f, A[2] * g + B[2] * e + D[2] * f); } }
   return { cells, R }; };
-W.things = (id, list, passing) => { layers.delete(id); if (!passing) W.version++; /* passing: things that come and go with the player, such as boulders */ if (!list || !list.length) return; const L = { bins: new Map(), x0: 1e9, x1: -1e9, z0: 1e9, z1: -1e9, n: list.length };
+W.things = (id, list, passing) => { layers.delete(id); layerList = null; if (!passing) W.version++; /* passing: things that come and go with the player, such as boulders */ if (!list || !list.length) return; const L = { bins: new Map(), x0: 1e9, x1: -1e9, z0: 1e9, z1: -1e9, n: list.length };
   for (const t of list) { if (t.shape.cells && !t.shape.cells.size) continue; const m = t.m || [1, 0, 0, 1], det = m[0] * m[3] - m[1] * m[2] || 1, k = Math.sqrt(Math.abs(det)), R = t.shape.R * Math.max(Math.hypot(m[0], m[2]), Math.hypot(m[1], m[3])), q = { s: t.shape, x: t.x, y: t.y, z: t.z, R, k, a: m[3] / det, b: -m[1] / det, c: -m[2] / det, d: m[0] / det, who: t.who };
     L.x0 = Math.min(L.x0, t.x - R); L.x1 = Math.max(L.x1, t.x + R); L.z0 = Math.min(L.z0, t.z - R); L.z1 = Math.max(L.z1, t.z + R);
     for (let i = Math.floor((t.x - R) / H4); i <= Math.floor((t.x + R) / H4); i++) for (let j = Math.floor((t.z - R) / H4); j <= Math.floor((t.z + R) / H4); j++) { const g = i * 65536 + j, b = L.bins.get(g); b ? b.push(q) : L.bins.set(g, [q]); } }
@@ -38,7 +38,7 @@ W.things = (id, list, passing) => { layers.delete(id); if (!passing) W.version++
 W.tree = (x, z, r) => { for (const [id, L] of layers) { if (!/^(trees|plants|orchard|city trees)/.test(id) || x + r < L.x0 || x - r > L.x1 || z + r < L.z0 || z - r > L.z1) continue; for (let i = Math.floor((x - r) / H4); i <= Math.floor((x + r) / H4); i++) for (let j = Math.floor((z - r) / H4); j <= Math.floor((z + r) / H4); j++) for (const q of L.bins.get(i * 65536 + j) || []) if (Math.hypot(x - q.x, z - q.z) < r + q.R) return true; } return false; };
 W.people = (id, list) => W.things('people ' + id, list && list.map(q => ({ shape: FOLK, x: q.x, y: q.y, z: q.z, who: q }))); const FOLK = W.disc(0.2, 1.7);
 // how deep a body of radius r stands in the things here; 0 = clear of them
-function inThings(x, z, y, r) { let deep = 0; for (const L of layers.values()) { if (x + r < L.x0 || x - r > L.x1 || z + r < L.z0 || z - r > L.z1) continue;
+function inThings(x, z, y, r) { let deep = 0; const list = layerList || (layerList = [...layers.values()]); for (let li = 0; li < list.length; li++) { const L = list[li]; if (x + r < L.x0 || x - r > L.x1 || z + r < L.z0 || z - r > L.z1) continue;
     const i0 = Math.floor((x - r) / H4), i1 = Math.floor((x + r) / H4), j0 = Math.floor((z - r) / H4), j1 = Math.floor((z + r) / H4);
     for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const b = L.bins.get(i * 65536 + j); if (b) for (const q of b) { if (q.who && q.who.woke) continue; /* he left his place (npc.js) */ const dx = x - q.x, dz = z - q.z, far = q.R + r, d2 = dx * dx + dz * dz; if (d2 > far * far) continue; const s = q.s, up = y - q.y;
           if (!s.cells) { if (s.hi > up + 0.3 && s.lo < up + 1.7) deep = Math.max(deep, far - Math.sqrt(d2)); continue; }
@@ -57,21 +57,21 @@ function gather() { const t = now(); if (t === at) return; at = t; bins = new Ma
   for (const f of sources.values()) f(add); for (const [id, o] of hand) o.until < t ? hand.delete(id) : one(o, o.r, 0, 0); }
 W.gather = gather;
 // calls f(body, distance between the two edges) for the bodies whose edge is nearer than r
-function near(x, z, y, r, self, f, soft) { /* soft: a call to make room, seen only by who can step aside; rope: the player may duck under it */ gather(); const i = Math.floor(x / 2), j = Math.floor(z / 2), n = r > 1.2 ? Math.ceil((r + 0.8) / 2) : 1; for (let a = -n; a <= n; a++) for (let b = -n; b <= n; b++) { const L = bins.get((i + a) * 65536 + j + b); if (L) for (const v of L) { const o = v.o; if (o === self || o.soft && !soft || Math.abs((o.y ?? y) - y) > 1.6 || self && (o.pal === self || self.pal === o || o.rider === self || self.pass || o.rope && self === p)) continue; const d = Math.hypot(x - o.x - v.dx, z - o.z - v.dz) - v.r - r; if (d < 0) f(v, d); } } }
+function near(x, z, y, r, self, f, soft) { /* soft: a call to make room, seen only by who can step aside; rope: the player may duck under it */ gather(); const i = Math.floor(x / 2), j = Math.floor(z / 2), n = r > 1.2 ? Math.ceil((r + 0.8) / 2) : 1; for (let a = -n; a <= n; a++) for (let b = -n; b <= n; b++) { const L = bins.get((i + a) * 65536 + j + b); if (L) for (const v of L) { const o = v.o; if (o === self || o.soft && !soft || Math.abs((o.y ?? y) - y) > 1.6 || self && (o.pal === self || self.pal === o || o.rider === self || self.pass || o.rope && self === p)) continue; const ex = x - o.x - v.dx, ez = z - o.z - v.dz, rr = v.r + r, d2 = ex * ex + ez * ez; if (d2 < rr * rr) f(v, Math.sqrt(d2) - rr); } } } // squared first: most bodies near by do not touch, and hypot is dear
 function inBodies(x, z, y, r, self) { let deep = 0; near(x, z, y, r, self, (v, d) => { if (-d > deep) deep = -d; }); return deep; }
 W.near = near; W.bodies = inBodies; W.depth = (x, z, y, r, self) => Math.max(inThings(x, z, y, r), inBodies(x, z, y, r, self));
 W.free = (x, z, y, r = 0.25, self = null) => !wall(x, z, y, r) && !W.depth(x, z, y, r, self);
 
 // ---------- one step. Straight on if it is clear, else along what stands there; who already stands in something may only come out of it
 const TURN = [0, 0.45, -0.45, 0.9, -0.9, 1.35, -1.35, 1.9, -1.9];
-W.step = (q, x, z, r = 0.25, up = 0.51) => { const dx = x - q.x, dz = z - q.z, d = Math.hypot(dx, dz); if (d < 1e-6) return 0; W.stats.steps++;
+W.step = (q, x, z, r = 0.25, up = 0.51) => { const dx = x - q.x, dz = z - q.z, d = Math.sqrt(dx * dx + dz * dz); if (d < 1e-6) return 0; W.stats.steps++;
   const y = q.y, t0 = inThings(q.x, q.z, y, r), b0 = inBodies(q.x, q.z, y, r, q), tight = wall(q.x, q.z, y, Math.min(r, 0.25)), stuck = tight && wall(q.x, q.z, y, 0.1), sd = q.side || 1;
   for (const a0 of TURN) { const a = a0 * sd, k = a ? Math.max(0.35, Math.cos(a)) : 1, c = Math.cos(a) * k, s = Math.sin(a) * k, X = q.x + dx * c - dz * s, Z = q.z + dx * s + dz * c, h = level(X, Z, y); if (h == null || Math.abs(h - y) > up) continue;
     if (!stuck && wall(X, Z, h, tight ? 0.1 : r)) continue; const t = inThings(X, Z, h, r); if (t > 0 && t >= t0) continue; const b = inBodies(X, Z, h, r, q); if (b > 0 && b >= b0) continue;
     if (a0) q.side = a0 < 0 ? -sd : sd; q.x = X; q.z = Z; return d * k; }
   return 0; };
 // who is pressed by a body steps aside, if there is room. Gives how deep the two still are in each other
-W.aside = (q, r = 0.25, most = 0.05) => { let px = 0, pz = 0, m = 0; near(q.x, q.z, q.y, r, q, (v, d) => { const o = v.o, dx = q.x - o.x - v.dx, dz = q.z - o.z - v.dz, l = Math.hypot(dx, dz) || 0.01; px -= dx / l * d; pz -= dz / l * d; m = Math.max(m, -d); }, true); const l = Math.hypot(px, pz), k = l > most ? most / l : 1; if (l > 1e-4) W.step(q, q.x + px * k, q.z + pz * k, r); return m; };
+W.aside = (q, r = 0.25, most = 0.05) => { let px = 0, pz = 0, m = 0; near(q.x, q.z, q.y, r, q, (v, d) => { const o = v.o, dx = q.x - o.x - v.dx, dz = q.z - o.z - v.dz, l = Math.sqrt(dx * dx + dz * dz) || 0.01; px -= dx / l * d; pz -= dz / l * d; m = Math.max(m, -d); }, true); const l = Math.sqrt(px * px + pz * pz), k = l > most ? most / l : 1; if (l > 1e-4) W.step(q, q.x + px * k, q.z + pz * k, r); return m; };
 // the nearest place with room for a body, within so many metres; null if there is none
 W.room = (x, z, y, r = 0.3, far = 8, self = null) => { for (let d = 0; d <= far; d += 0.5) for (let k = 0, n = d ? Math.ceil(d * 8) : 1; k < n; k++) { const a = k / n * 6.2832, X = x + Math.cos(a) * d, Z = z + Math.sin(a) * d, h = level(X, Z, y); if (h != null && Math.abs(h - y) < 0.5 + d * 0.5 && W.free(X, Z, h, r, self)) return [X, Z, h]; } return null; };
 
@@ -122,7 +122,7 @@ const even = (P) => { if (P.length < 2) return P.slice(); const o = []; let left
 W.path = function* (P, r, o) { const m = yield* W.mend(P, r, o); if (m.same) return { pieces: [even(P)], same: true }; const pieces = [[]]; for (const q of m.p) { if (q.jump) pieces.push([]); pieces[pieces.length - 1].push(q); }
   for (let i = 0; i < pieces.length; i++) { let Q = even(pieces[i]); if (Q.length > 4) { const soft = Q.map((_, k) => k > 1 && k < Q.length - 2 && [-3, -2, -1, 0, 1, 2, 3].some(d => Q[k + d] && Q[k + d].round)); for (let n = 0; n < 24; n++) { for (let k = 2; k < Q.length - 2; k++) if (soft[k]) { const x = (Q[k - 1][0] + Q[k][0] * 2 + Q[k + 1][0]) / 4, z = (Q[k - 1][1] + Q[k][1] * 2 + Q[k + 1][1]) / 4; if (!still(x, z, level(x, z, 1e4), r)) { Q[k][0] = x; Q[k][1] = z; } } yield; } Q = even(Q); } pieces[i] = Q; }
   return { pieces: pieces.filter(q => q.length > 1) }; };
-W.aim = (q, x, z, r = 0.28) => { let w = q.way; if (w && (Math.hypot(w.x - x, w.z - z) > 0.8 || !w.p.length)) w = q.way = null; if (!w) return [x, z]; while (w.p.length && Math.hypot(w.p[0][0] - q.x, w.p[0][1] - q.z) < 0.35) w.p.shift(); return w.p.length ? w.p[0] : [x, z]; };
+W.aim = (q, x, z, r = 0.28) => { let w = q.way; if (w && ((w.x - x) * (w.x - x) + (w.z - z) * (w.z - z) > 0.64 || !w.p.length)) w = q.way = null; if (!w) return [x, z]; while (w.p.length && (w.p[0][0] - q.x) * (w.p[0][0] - q.x) + (w.p[0][1] - q.z) * (w.p[0][1] - q.z) < 0.1225) w.p.shift(); return w.p.length ? w.p[0] : [x, z]; };
 // seconds since somebody last came nearer to the point he makes for: whoever slides to and fro before a step is moving, but gets nowhere
 W.vain = (q, w, l, dt) => { if (q.mx !== w[0] || q.mz !== w[1] || l < q.least - 0.08) { q.mx = w[0]; q.mz = w[1]; q.least = l; return q.lame = 0; } return q.lame = (q.lame || 0) + dt; };
 W.lost = (q, x, z, r = 0.28) => { const t = now(), a = [q.x, q.z, q.y]; if (q.lostAt > t - 4 || asked.length > 7) return false; q.lostAt = t; // true: a way is being sought, first through the streets, then in small squares
