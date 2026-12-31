@@ -31,9 +31,12 @@
     for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (/^(house\.|lastHouse\.)/.test(k) && k !== SLOT && k !== 'house.run') keys[k] = localStorage.getItem(k); }
     return { v: VER, seq: ++seq, t: Date.now(), pos: { ...(window.__room && (window.__room.on || window.__room.pass && window.__room.out) ? window.__room.out : window.__flight && window.__flight.on ? { x: window.__flight.from[0], y: window.__flight.from[1], z: window.__flight.from[2] } : window.__sail && window.__sail.aboard ? { x: window.__sail.shore[0], y: window.__sail.shore[1], z: window.__sail.shore[2] } : { x: p.x, y: p.y, z: p.z }), yaw, here: __src($id('here')) }, hour, keys };
   }
-  // a broken or foreign save goes back to nothing, field by field
+  // a broken or foreign save goes back to nothing, field by field.
+  // An older save (a smaller v, or none) is read the same way and written back as VER:
+  // every field is checked on its own, so a field a later version adds is simply absent.
+  // A newer save (a larger v) is left alone: this build cannot know what its fields mean.
   function check(s) {
-    if (!s || s.v !== VER || typeof s.keys !== 'object') return null;
+    if (!s || typeof s !== 'object' || typeof s.keys !== 'object' || !s.keys || (s.v !== undefined && !(num(s.v, 0, VER)))) return null;
     const pos = s.pos && num(s.pos.x, -60000, 160000) && num(s.pos.z, -60000, 60000) && num(s.pos.y, -1500, 2000) && num(s.pos.yaw, -1e4, 1e4) ? s.pos : null;
     const keys = {}; for (const k in s.keys) if (/^(house\.|lastHouse\.)/.test(k) && typeof s.keys[k] === 'string' && s.keys[k].length < 200000) keys[k] = s.keys[k];
     return { v: VER, seq: num(s.seq, 0, 1e12) ? s.seq : 0, t: num(s.t, 0, 1e14) ? s.t : 0, pos, hour: num(s.hour, 0, 24) ? s.hour : null, keys };
