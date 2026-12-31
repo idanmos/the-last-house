@@ -35,10 +35,10 @@ The owner writes in Hebrew. Answer in Hebrew, short and without jargon.
 
 | | |
 |---|---|
-| Live | **version 153** on GitHub Pages, 31 December 2026; the claude.ai artifact is still version 152 until Claude publishes 153 there |
+| Live | **version 154** on GitHub Pages, 31 December 2026; the claude.ai artifact is still version 152 until Claude publishes 153 there |
 | Where | https://claude.ai/artifact/WgfgJgLeETfBJxJiCDE2SP (public page, published by Claude) |
 | Second copy | https://idanmos.github.io/the-last-house/ : `game/` from `main`, served by GitHub Pages. `.github/workflows/pages.yml` deploys it by itself whenever `game/` changes on `main` |
-| `main` | version 153, file for file what is on GitHub Pages, except what section 12 lists |
+| `main` | version 154, file for file what is on GitHub Pages, except what section 12 lists |
 | In work | Nothing is half done. Version 153 (31 December 2026, Pixel) was a round of faults and tools: the build and the local server no longer die on malformed URLs, sibling folders, include cycles or a missing game/ file (`tools/test-build-serve.mjs` checks it); the layout check can fail; an older save is read field by field and written back as the current version, a newer one is left alone. A checks workflow for every push was written but could not be pushed: the GitHub integration here has no workflows permission (403), so `.github/workflows/checks.yml` waits for the owner or Claude to add it. Bench before 153, on 152: phone loads, right to left, no errors; heap 426 MB with the bench itself, as before. The desk test on 153 did not finish in 300 s on that machine (software graphics). Not checked on a device. Next, in this order: the memory peak while loading (section 4), a round of faults, performance again, a kit for a test with five players (the owner invites them), a short trailer (the owner has not chosen a tool). |
 
 The version number is `data-version` in `src/index.html`.
@@ -57,7 +57,7 @@ On the owner's Mac (147) the game ran at 62 in the middle of a long tour and at 
    1. Done in 151: the outside stairs of the village houses start beside the door of the side room (`village.js`, `bench/yards.js`).
    2. Caesarea and Masada are closed at the borders of their pieces, and Caesarea from the air too (`raw/caesarea/build/air/air.sh`; `holes.py` and `top.py` in `raw/game-source/baked-sites` measure what is open). Left: the finest stones of Caesarea have no roofs that only a bird sees, so `baked.js` shows the middle ones while the eagle flies. A full new packing (24 files, 185 MB) would mend that too.
 
-**3. Memory on phones.** A run of 142 on the owner's iPhone ended after 15 s without a word; the phone probably closed the page (not proven). Measured in Chromium with a phone's settings, 144 against 145: textures on the chip 298 -> 144 MB, the page in play about 985 -> 875 MB. **The peak while loading did not fall for certain** (1.2 to 1.3 GB, it differs from run to run). Next to win: `_visCells` (24 MB, but the fallback renderer reads it), the light volume (22), the horizon in `wild.js` (9), the text of the packs while they are unpacked. The first run of 145 on his iPhone was not cut off.
+**3. Memory on phones.** A run of 142 on the owner's iPhone ended after 15 s without a word; the phone probably closed the page (not proven). Measured in Chromium with a phone's settings, 144 against 145: textures on the chip 298 -> 144 MB, the page in play about 985 -> 875 MB. **The peak while loading did not fall for certain** (1.2 to 1.3 GB, it differs from run to run). 154 defers the light volume on a phone until the city is on screen (about 50 MB live while it unpacks, out of the loading peak; placeholders and fade-in cover the first seconds; not measured on a device, `bench/peak.js` added to measure the peak). Next to win: `_visCells` (24 MB, but the fallback renderer reads it), the horizon in `wild.js` (9), the text of the packs while they are unpacked. The first run of 145 on his iPhone was not cut off.
 
 **Waits for the owner:** a performance report of 146 from the market of Jerusalem on his iPhone; how the wheel of the animals feels under a finger; sound and speed on a Mac.
 
@@ -382,4 +382,5 @@ Checked on the bench only: everything since 122. Never checked: a real browser r
 | 2026-12-28 | Claude | originals of the first version; the generators run from a clone | 75f1634 to 969b587 |
 | 2026-12-27 | Claude | this file | see `git log AGENTS.md` |
 | 2026-12-28 | Claude | raw materials, research and notes in `raw/`; old versions on the branch `archive` | 9338241 to a7dd657 |
+| 2026-12-31 | Pixel (Muse by Meta) | version 154: light volume deferred on phones until the city is on screen, bench/peak.js | see `git log` |
 | 2026-12-31 | Pixel (Muse by Meta) | version 153: build/server faults, layout check can fail, older saves migrated; checks workflow written but not pushable from here (no workflows permission) | see `git log` |

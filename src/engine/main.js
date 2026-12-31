@@ -143,7 +143,13 @@ window.createThreeRenderer = function createThreeRenderer(canvas, hooks) {
 
   const hemiLight = new THREE.HemisphereLight(0xa4c8f0, 0xd8b58a, 0.95);
   scene.add(hemiLight);
-  lightVolume.load();
+  // On a phone the light volume (about 50 MB live while it unpacks) waits until the city is on
+  // screen, like the wild pack in land/wild.js, so it never adds to the peak while loading.
+  // The placeholders and the fade-in in light-volume.js cover the first seconds.
+  if (portable) {
+    const wait = setInterval(() => { const el = document.getElementById('load');
+      if (!el || el.hidden || window.__arriving) { clearInterval(wait); lightVolume.load(); } }, 400);
+  } else lightVolume.load();
 
   // Soft warm sandstone bounce fill so faces in shadow keep crisp 3D relief
   const fillLight = new THREE.DirectionalLight(0xf6dfbe, 0.55);
