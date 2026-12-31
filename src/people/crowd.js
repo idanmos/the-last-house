@@ -172,7 +172,7 @@ function walkers(p,dt,t){
    if(arr.length===0)_walkerUsedBins.push(arr);
    arr.push(n);
  }
- const bins=_walkerBins;
+ const bins=_walkerBins, hx=sin(p.heading), hz=-cos(p.heading);
  let selected=null,best=3.24;
  for(let li=0;li<_walkerList.length;li++){
   const n=_walkerList[li];
@@ -185,8 +185,7 @@ function walkers(p,dt,t){
     else{if(((_walkerTick+n.id)&1)!==0)continue;stepDt=dt*2;}
   }
   let d=sqrt(d2),bearing=atan2(dx,-dz);
-  let score=d-(n.role?.58:0)+.45*(1-cos(p.heading-atan2(-dx,dz)));
-  if(d<3.23&&score<best&&abs(y-p.y)<1.56&&sight(x,z,y,p.x,p.z)){best=score;selected=n}
+  if(d<3.23&&abs(y-p.y)<1.56){let score=d-(n.role?.58:0)+.45*(1-cos(p.heading-atan2(-dx,dz)));if(score<best&&sight(x,z,y,p.x,p.z)){best=score;selected=n}}
   n.wait=max(0,n.wait-stepDt);n.cool-=stepDt;n.talk=max(0,n.talk-stepDt);n.chat=max(0,n.chat-stepDt);
   if(n===speaking)n.talk=max(n.talk,2); // stay and face the player for the whole conversation
   if(n.talk>0&&d>5)n.talk=0;
@@ -227,7 +226,7 @@ function walkers(p,dt,t){
   if(n.chat&&n.buddy)turn=atan2(n.buddy.x-x,z-n.buddy.z);
   else if(goal?.here&&goal.face!=null)turn=goal.face;
   if(n.talk)turn=bearing;
-  let hx=sin(p.heading),hz=-cos(p.heading),ahead=-hx*dx-hz*dz,offset=-hz*dx+hx*dz;
+  let ahead=-hx*dx-hz*dz,offset=-hz*dx+hx*dz;
   let risk=p.pace>.4&&ahead>-.23&&ahead<(p.riding?max(5,p.pace*.85):2.6)&&abs(offset)<(p.riding?1.55:.85);
   let safe=p.riding?2.03:1.02;
   if(d<safe||risk){

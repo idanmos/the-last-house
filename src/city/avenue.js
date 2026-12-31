@@ -140,7 +140,7 @@
   const eng = () => window.__threeEng;
   async function piece(c, l, text) {
     const q = c.l[l], src = text ? { text } : l ? { url: `street/half${c.i / 6 | 0}.txt${PIECES}`, line: c.i % 6 } : { url: `street/c${c.i}.txt${PIECES}`, line: 0 }, { a, b, c: tints, I } = await unpack('piece', { ...src, n: q.n, ni: q.i });
-    if (l === 0) unpack('under', { a, I, sc: c.sc, org: c.org, y: -YB }).then((r) => { if (c.m[0]) window.__ground.skin('street ' + c.i, { x: -XB, z: -ZB, own: true }).add(r.P); });
+    if (l === 0) unpack('under', { a, I, sc: c.sc, org: c.org, y: -YB }).then((r) => { if (c.m[0]) window.__ground.skin('street ' + c.i, { x: -XB, z: -ZB, own: true }).add(r.P); }).catch((e) => console.warn('street ground', e));
     const g = tracedGeometry(THREE, new Int16Array(a.buffer), new Int8Array(b.buffer), tints, q.n < 65536 ? new Uint16Array(I) : I); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), c.r / c.sc); g.boundingBox = null;
     const m = new THREE.Mesh(g, mat); m.position.fromArray(c.org); m.scale.setScalar(c.sc); m.matrixAutoUpdate = false; m.updateMatrix(); m.visible = false; m.receiveShadow = true; m.castShadow = l === 1; m.userData.wet0 = null;
     const n = q.i; m.onBeforeRender = (R, S, cam) => { const main = cam === eng().camera, show = l === 0 ? main : l === c.show || l === 1 && c.show === 0 && !main; g.drawRange.count = show ? Infinity : 0; if (show && main) tri += n / 3; }; m.onBeforeShadow = () => { g.drawRange.count = Infinity; };
@@ -244,7 +244,7 @@
   A.stood = () => guests || (A.on && A.people ? extras : []); // all who stand about: npc.js wakes the ones near the player
   A.guests = (id, L) => { if (window.__way) { __way.people(id, L && L.filter((q) => !q.tour)); const T = L && L.filter((q) => q.tour); __way.movers('tour ' + id, T && T.length ? (add) => { for (const q of visitors.get(id) || []) if (q.tour) add(q, 0.2); } : null); } const col = (c) => lin(c >> 16, c >> 8 & 255, c & 255); if (L) visitors.set(id, L.map((q, i) => { const man = q.job === 'sailor' || q.job === 'soldier', female = !man && hash(i * 3.3) < (q.job === 'seller' ? 0.3 : 0.45), app = 3 * (9000 + i) + (female ? 1 : 0), w = npcDress({ id: app, group: q.group || '', kind: q.job === 'soldier' ? 'soldier' : 'local' });
       return Object.assign(dress(app, female), q, { app, t1: col(w.tunic), t2: col(w.mantle), sp: (q.a === 'talk' ? 0.1 : 0.0714) * (0.9 + hash(i) * 0.2), r: hash(i * 1.7), extra: true }, q.tour && { a: 'walk', leg: q.leg % q.tour.length, left: 0, len: 1, ox: 0, oz: 0 }); })); else visitors.delete(id);
-    guests = visitors.size ? [].concat(...visitors.values()) : null; if (guests) { THREE = window.THREE; (U.uSkin.value ? Promise.resolve() : textures()).then(folk); } };
+    guests = visitors.size ? [].concat(...visitors.values()) : null; if (guests) { THREE = window.THREE; (U.uSkin.value ? Promise.resolve() : textures()).then(folk).catch((e) => console.warn('guests', e)); } };
 
   // a visitor with a tour (closed list of [x, y, z]) walks it for ever; side: metres off its middle line
   function stroll(q, T) { const P = q.tour, n = P.length; if (window.__way && q.len > 1) { const a = P[q.leg], b = P[(q.leg + 1) % n], u = (b[0] - a[0]) / q.len, v = (b[2] - a[2]) / q.len; let stop = false; __way.near(q.x + u * 0.45, q.z + v * 0.45, q.y, 0.2, q, (o, d) => { if ((o.o.x - q.x) * u + (o.o.z - q.z) * v > 0) stop = true; }); q.held = stop ? (q.held || 0) + T : 0; if (stop && q.held < 6) { q.sp = 0; return; } } q.left -= T * q.pace; let k = 0;

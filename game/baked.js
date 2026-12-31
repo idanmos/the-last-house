@@ -237,7 +237,7 @@
   const cutOf = (s, c) => { const hulls = (s.hulls || []).filter((q) => meets(c, q[0], q[1], q[4] / 2 + 2)); return hulls.length ? { hulls, sea: s.sea0, sc: c.sc, org: c.org } : null; };
   async function piece(s, c, l, text) {
     const q = c.l[l], { sc, org, r } = { ...c, ...q }; let o = await unpack('piece', { ...(text ? { text } : { url: abs(`baked/${q.f}.txt?v=${s.v || 1}`), line: q.line }), n: q.n, ni: q.i, cut: cutOf(s, { box: c.box, sc, org }) }); if (l === 0 && s.laid) { const pat = await pattern(); if (pat) o = await unpack('stones', { o, sc, pat }); } const { a, b, c: tints, I, tiles: near } = o;
-    if (l === 0) unpack('under', { a, I, sc, org, y: s.yOff }).then((r) => { if (s.root && c.m[0]) window.__ground.skin(`baked ${s.id} ${s.list.indexOf(c)}`, { x: s.gx, z: s.gz, own: true }).add(r.P); });
+    if (l === 0) unpack('under', { a, I, sc, org, y: s.yOff }).then((r) => { if (s.root && c.m[0]) window.__ground.skin(`baked ${s.id} ${s.list.indexOf(c)}`, { x: s.gx, z: s.gz, own: true }).add(r.P); }).catch((e) => console.warn('baked ground', s.id, e));
     const g = tracedGeometry(THREE, new Int16Array(a.buffer), new Int8Array(b.buffer), tints, a.length < 65536 * 12 ? new Uint16Array(I) : I); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), r / sc);
     const m = new THREE.Mesh(g, near ? [s.mat] : s.mat); let I3 = I.length / 3;
     if (near) m.userData.reach = (x, y, z, R) => { // the body of the piece, and the laid stones within R metres

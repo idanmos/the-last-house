@@ -312,7 +312,7 @@ window.createRegions = async function createRegions(THREE, scene, o = {}) {
       t.h = t.raw = dec(c[k]); if (wild) t.sl = wild.slopes(t.h);
       if (patches.length) { const [gx, gz] = toGame(ix * T, iz * T); if (patches.some((p) => p.x + p.hw > gx - T && p.x - p.hw < gx && p.z + p.hd > gz && p.z - p.hd < gz + T)) t.h = t.raw.map((h, i) => Math.round(patched(gx - ((i / S) | 0) * ST, gz + (i % S) * ST, h / 10) * 10)); } t.mesh = tileMesh(ix, iz, t.h); if (hole) cutTile(ix, iz, t.mesh); grp.add(t.mesh);
       t.veg = vegFor(ix, iz, t.h, t.mesh.geometry.attributes.normal.array); grp.add(t.veg); trunks(k, t.veg); nearDirty = true; last = '';
-    });
+    }).catch((e) => console.warn('terrain tile', k, e)); // the tile stays marked, so a broken pack is not retried every frame
   }
   let last = '';
   const nearGrp = new THREE.Group(); grp.add(nearGrp); let nearAt = [1e9, 1e9], touched = new Set(), nearDirty = false;
