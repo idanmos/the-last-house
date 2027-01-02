@@ -19,6 +19,7 @@ const THREE = window.THREE;
 
 const ThreeHuman = window.__people.ThreeHuman; // three_people.js
 //@include engine/porticoes.js
+//@include shared/instances.js
 //@include city/houses.js
 
 //@include engine/city-cells.js

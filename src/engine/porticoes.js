@@ -171,7 +171,7 @@ const porticoes = () => porticoSet || (porticoSet = (() => { // made on first us
     for (const s of sets) for (const m of s.lod) m.visible = see && m.count > 0;
     if (!see || Math.hypot(x - lastX, z - lastZ) < 1.5) return; lastX = x; lastZ = z;
     for (const s of sets) { const n = [0, 0, 0]; for (const c of s.list) { const d = Math.hypot(c.x - x, c.z - z), l = d < near && n[0] < s.lod[0].instanceMatrix.count ? 0 : d < mid ? 1 : 2, m = s.lod[l], i = n[l]++; m.instanceMatrix.array.set(c.m, i * 16); if (!m.instanceColor || m.instanceColor.count < m.instanceMatrix.count) m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(m.instanceMatrix.count * 3), 3); m.instanceColor.array.set(c.c, i * 3); }
-      s.lod.forEach((m, l) => { m.count = n[l]; m.visible = n[l] > 0; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }); }
+      s.lod.forEach((m, l) => { publishInstances(m, n[l]); }); }
   }
   return { cut, touches, gone, build, tick, stoa, column, COLS, H };
 })());

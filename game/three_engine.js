@@ -367,11 +367,26 @@ const porticoes = () => porticoSet || (porticoSet = (() => { // made on first us
     for (const s of sets) for (const m of s.lod) m.visible = see && m.count > 0;
     if (!see || Math.hypot(x - lastX, z - lastZ) < 1.5) return; lastX = x; lastZ = z;
     for (const s of sets) { const n = [0, 0, 0]; for (const c of s.list) { const d = Math.hypot(c.x - x, c.z - z), l = d < near && n[0] < s.lod[0].instanceMatrix.count ? 0 : d < mid ? 1 : 2, m = s.lod[l], i = n[l]++; m.instanceMatrix.array.set(c.m, i * 16); if (!m.instanceColor || m.instanceColor.count < m.instanceMatrix.count) m.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(m.instanceMatrix.count * 3), 3); m.instanceColor.array.set(c.c, i * 3); }
-      s.lod.forEach((m, l) => { m.count = n[l]; m.visible = n[l] > 0; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }); }
+      s.lod.forEach((m, l) => { publishInstances(m, n[l]); }); }
   }
   return { cut, touches, gone, build, tick, stoa, column, COLS, H };
 })());
 window.__porticoes = porticoes;
+// LOD pools rewrite a contiguous prefix each time. Never transfer the unused
+// capacity, and replace pending ranges if a mesh was culled before upload.
+function publishInstances(mesh, count, extra) {
+  mesh.count = count;
+  mesh.visible = count > 0;
+  if (!count) return;
+  const update = attribute => {
+    attribute.clearUpdateRanges();
+    attribute.addUpdateRange(0, count * attribute.itemSize);
+    attribute.needsUpdate = true;
+  };
+  update(mesh.instanceMatrix);
+  if (mesh.instanceColor) update(mesh.instanceColor);
+  if (extra) update(extra);
+}
   // Jerusalem's ordinary houses. The old city is made of plain blocks (city.js, block and house). Their record in `mapped` stays, and so do their
   // colliders, but each block is drawn as households round their courts, from the town kit. Used by city-cells.js (cut) and city-mesh.js (gone).
   const houses = (() => {
@@ -2351,7 +2366,7 @@ window.createThreeRenderer = function createThreeRenderer(canvas, hooks) {
     const t = m.userData; if (!t.trees || !now && Math.hypot(x - t.tx, z - t.tz) < 15) return; t.tx = x; t.tz = z;
     for (const { M, lods, least } of t.trees) { const n = [0, 0, 0]; let near = null; if (M.length < 480) { near = 1e9; for (let i = 0; i < M.length; i += 16) near = Math.min(near, Math.hypot(M[i + 12] - x, M[i + 14] - z)); } // fewer than thirty: all as the nearest one, in one drawing
       for (let i = 0; i < M.length; i += 16) { const d = near ?? Math.hypot(M[i + 12] - x, M[i + 14] - z); let l = Math.max(least, d < 120 ? 0 : d < 320 ? 1 : 2); while (l && !lods[l]) l--; lods[l].instanceMatrix.array.set(M.subarray(i, i + 16), n[l]++ * 16); }
-      lods.forEach((im, l) => { if (im) { im.count = n[l]; im.visible = n[l] > 0; im.instanceMatrix.needsUpdate = true; } }); }
+      lods.forEach((im, l) => { if (im) { publishInstances(im, n[l]); } }); }
   }
   function updateSites(px, pz) {
     if (!regions) return; for (const m of builtSites.values()) if (m.userData) sortTrees(m, px, pz);

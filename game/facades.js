@@ -299,6 +299,21 @@ window.__stoneSets = () => sets;
 // The same modelled olives, carobs and terebinths as in the open land, on the spots of the old faceted ones (list in three_engine.js).
 (function () {
 'use strict';
+// LOD pools rewrite a contiguous prefix each time. Never transfer the unused
+// capacity, and replace pending ranges if a mesh was culled before upload.
+function publishInstances(mesh, count, extra) {
+  mesh.count = count;
+  mesh.visible = count > 0;
+  if (!count) return;
+  const update = attribute => {
+    attribute.clearUpdateRanges();
+    attribute.addUpdateRange(0, count * attribute.itemSize);
+    attribute.needsUpdate = true;
+  };
+  update(mesh.instanceMatrix);
+  if (mesh.instanceColor) update(mesh.instanceColor);
+  if (extra) update(extra);
+}
 const L = window.__cityTrees, phone = matchMedia('(pointer: coarse)').matches; let grp = null, sets = null, at = [1e9, 0], was = -1, planned = '';
 function plan(THREE) {
   const G = window.__trees, size = G.vegGeo.map((v) => v.map((g) => { g.computeBoundingBox(); return g.boundingBox.max.y; })), up = new THREE.Vector3(0, 1, 0), by = new Map(), O = window.__outskirts, trunks = [];
@@ -319,6 +334,6 @@ function plan(THREE) {
   if (!grp) plan(THREE); else if (grp.parent !== window.__scene) window.__scene.add(grp);
   const d = window.__detail ?? 1; if (Math.hypot(p.x - at[0], p.z - at[1]) < 8 && Math.abs(d - was) < 0.15) return; at = [p.x, p.z]; was = d;
   const near = phone ? 25 + 40 * d : 150, mid = phone ? 130 + 150 * d : 700, band = [[0, near], [near, mid], [mid, phone ? 1500 : 2600]];
-  for (const s of sets) { let n = 0; for (const t of s.list) { const q = Math.hypot(t.x - p.x, t.z - p.z); if (q >= band[s.lod][0] && q < band[s.lod][1]) s.im.setMatrixAt(n++, t.m); } s.im.count = n; s.im.visible = n > 0; s.im.instanceMatrix.needsUpdate = true; }
+  for (const s of sets) { let n = 0; for (const t of s.list) { const q = Math.hypot(t.x - p.x, t.z - p.z); if (q >= band[s.lod][0] && q < band[s.lod][1]) s.im.setMatrixAt(n++, t.m); } publishInstances(s.im, n); }
 });
 })();

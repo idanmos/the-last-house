@@ -65,7 +65,7 @@
     const t = m.userData; if (!t.trees || !now && Math.hypot(x - t.tx, z - t.tz) < 15) return; t.tx = x; t.tz = z;
     for (const { M, lods, least } of t.trees) { const n = [0, 0, 0]; let near = null; if (M.length < 480) { near = 1e9; for (let i = 0; i < M.length; i += 16) near = Math.min(near, Math.hypot(M[i + 12] - x, M[i + 14] - z)); } // fewer than thirty: all as the nearest one, in one drawing
       for (let i = 0; i < M.length; i += 16) { const d = near ?? Math.hypot(M[i + 12] - x, M[i + 14] - z); let l = Math.max(least, d < 120 ? 0 : d < 320 ? 1 : 2); while (l && !lods[l]) l--; lods[l].instanceMatrix.array.set(M.subarray(i, i + 16), n[l]++ * 16); }
-      lods.forEach((im, l) => { if (im) { im.count = n[l]; im.visible = n[l] > 0; im.instanceMatrix.needsUpdate = true; } }); }
+      lods.forEach((im, l) => { if (im) { publishInstances(im, n[l]); } }); }
   }
   function updateSites(px, pz) {
     if (!regions) return; for (const m of builtSites.values()) if (m.userData) sortTrees(m, px, pz);

@@ -46,7 +46,9 @@ The version number is `data-version` in `src/index.html`.
 
 ### Development branch codex/terrain-loading, 2 January 2027
 
-Version 160 is a development build only. Nearby collision layers are cached by 32 m squares and cleared on every layer change. Run node tools/test-market-layers.mjs for the controlled fixture, including boundary, removal and awakening checks. Set WALK_SECONDS=60 for sustained walking in the browser test below.
+Version 161 is a development build only. Repeated instance uploads now only update active prefixes for trees, porticoes and landscape pools. Run node tools/test-instances.mjs. The first GPU allocation still uses full capacity. Phone bench loaded without errors but still reports 450 MiB including the harness.
+
+160 changes retained. Nearby collision layers are cached by 32 m squares and cleared on every layer change. Run node tools/test-market-layers.mjs for the controlled fixture, including boundary, removal and awakening checks. Set WALK_SECONDS=60 for sustained walking in the browser test below.
 
 159 changes retained. Mixed site colliders now keep walking grids on subsequent queries. Distant sites skip exact distance checks. Run node tools/test-site-collisions.mjs. Local Chromium in SwiftShader compatibility mode reached house-playable in 4.97 s and walked.
 
@@ -81,6 +83,8 @@ On the owner's Mac (147) the game ran at 62 in the middle of a long tour and at 
    2. Caesarea and Masada are closed at the borders of their pieces, and Caesarea from the air too (`raw/caesarea/build/air/air.sh`; `holes.py` and `top.py` in `raw/game-source/baked-sites` measure what is open). Left: the finest stones of Caesarea have no roofs that only a bird sees, so `baked.js` shows the middle ones while the eagle flies. A full new packing (24 files, 185 MB) would mend that too.
 
 **3. Memory on phones.** A run of 142 on the owner's iPhone ended after 15 s without a word; the phone probably closed the page (not proven). Measured in Chromium with a phone's settings, 144 against 145: textures on the chip 298 -> 144 MB, the page in play about 985 -> 875 MB. **The peak while loading did not fall for certain** (1.2 to 1.3 GB, it differs from run to run). 154 meant to defer the light volume on a phone, but its condition included `__arriving`, so the first arrival unpacked it inside the peak; 156 waits only for the loading screen to hide (about 48 MB live while it unpacks, now after the peak; timing proved in bench, peak itself within noise; not measured on a device). 156 also keeps the wild horizon at half size on a phone (2.4 MB instead of 9.4). `_visCells` itself is small; the heavy copy is city cells 28.5 MB plus 15.4 MB buckets, kept for software-renderer recovery. Next to win: `_visCells` (24 MB, but the fallback renderer reads it), the horizon in `wild.js` (9), the text of the packs while they are unpacked. The first run of 145 on his iPhone was not cut off.
+
+**161 ongoing checks.** Verify GPU costs on hardware. The 3600 second Chromium compatibility walk started on 160 (session 55029, /tmp/night160). Check completion before reporting it. The initial market profile started before correcting the placement of the facades include, so rerun on the final build.
 
 **160 market.** Synthetic fixture: 60,000 depth checks matched a full scan exactly (141.8 vs 13.1 ms in one median comparison). Market walk bench median 39.4 ms, p95 91.8 ms, walkers including callees 6.26 ms under profiling. Whole frame improvement remains unproven. Next investigate the valid() collision path and rendering on hardware.
 
@@ -425,3 +429,4 @@ Checked on the bench only: everything since 122. Never checked: a real browser r
 | 2027-01-02 | Codex | 158 branch: renderer selection, startup and terrain memory, optional audio availability and browser walking test | see git log |
 | 2027-01-02 | Codex | 159 branch: repeated walking-grid hits, distant site rejection, market profile and walking regression | see git log |
 | 2027-01-02 | Codex | 160 branch: local collision layer cache, deterministic comparison and sustained browser walk | see git log |
+| 2027-01-02 | Codex | 161 branch: restrict repeated instance buffer uploads to active records and test with Three r170 | see git log |

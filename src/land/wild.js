@@ -5,6 +5,7 @@
 (function () {
 'use strict';
 //@include shared/pack-bytes.js
+//@include shared/instances.js
 const PH = matchMedia('(pointer: coarse)').matches;
 const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t;
 const ss = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -195,7 +196,7 @@ window.createWild = function createWild(THREE, grp, api) {
     put(c, far = 0) { const k = this.k, G = this.im.geometry.attributes; if (!k) { this.ox = Math.round(EYE.value.x); this.oz = Math.round(EYE.value.y); } M4.elements[12] -= this.ox; M4.elements[14] -= this.oz; this.im.setMatrixAt(k, M4); this.im.instanceColor.setXYZ(k, c.r, c.g, c.b); if (G.aFar) G.aFar.setX(k, far); this.k++; }
     add(x, y, z, rx, ry, rz, sx, sy, sz, c, cell, far) { if (this.k >= this.cap) return; M4.compose(V.set(x, y, z), Q.setFromEuler(E.set(rx, ry, rz)), W.set(sx, sy, sz)); if (cell) this.im.geometry.attributes.aCell.setXYZW(this.k, ...cell); this.put(c, far); }
     ground(G) { const g = this.im.geometry, A = this.im.instanceMatrix.array, s = this.shape ||= { P: window.__ground.up(g.attributes.position.array, g.index && g.index.array) }; for (let k = 0; k < this.k; k++) { const m = A.slice(k * 16, k * 16 + 16); m[12] += this.ox - G.x; m[14] += this.oz - G.z; if (Math.hypot(m[12], m[14]) < 80) G.put(s, m); } } // stones one steps on
-    done() { const i = this.im; i.count = this.k; i.visible = this.k > 0; if (under && this.k) this.ground(under); i.instanceMatrix.needsUpdate = i.instanceColor.needsUpdate = true; const A = i.geometry.attributes; (A.aCell || A.aFar).needsUpdate = true; if (this.k) i.position.set(this.ox, 0, this.oz); this.k = 0; } }
+    done() { const i = this.im; i.count = this.k; i.visible = this.k > 0; if (under && this.k) this.ground(under); const A = i.geometry.attributes; publishInstances(i, this.k, A.aCell || A.aFar); if (this.k) i.position.set(this.ox, 0, this.oz); this.k = 0; } }
   async function build() {
     let p = await loadPack();
     const names = ['rock_d', 'rock_n', PH ? 'plant_ds' : 'plant_d', 'plant_n', 'nplant'], im = {};
