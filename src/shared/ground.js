@@ -6,7 +6,7 @@
 //   __ground.skin(id, opts)     a place made of drawn triangles: .add(positions, index) now, .put(shape, matrix) many copies of one thing
 (() => {
 //@include shared/up.js
-  const STEP = 0.54, C = 1.5, places = new Map(), jobs = [], key = (i, j) => i * 131072 + j;
+  const STEP = 0.54, C = 1.5, BROAD = C * 16, places = new Map(), jobs = [], key = (i, j) => i * 131072 + j;
   // who may answer in a square of 32 m: kept, so that asking costs little however many places there are
   const D = 32, near = new Map(), shapes = new WeakMap(); let fresh = false;
   const about = (x, z) => { if (!fresh) { near.clear(); fresh = true; } const i = Math.floor(x / D), j = Math.floor(z / D), k = key(i, j); let L = near.get(k); if (!L) { if (near.size > 4000) near.clear(); near.set(k, L = [...places.values()].filter((p) => p.x0 === undefined || p.x1 > i * D && p.x0 < i * D + D && p.z1 > j * D && p.z0 < j * D + D)); } return L; };
@@ -31,14 +31,34 @@
     add(P, I = null) { const s = this.src.push({ P, I }) - 1; jobs.push({ skin: this, s, i: 0, n: I ? I.length : P.length / 3 }); return this; }
     sort(s, i) { const { P, I } = this.src[s], a = (I ? I[i] : i) * 3, b = (I ? I[i + 1] : i + 1) * 3, c = (I ? I[i + 2] : i + 2) * 3; if (!flat(P, a, b, c)) return;
       const x0 = Math.min(P[a], P[b], P[c]), x1 = Math.max(P[a], P[b], P[c]), z0 = Math.min(P[a + 2], P[b + 2], P[c + 2]), z1 = Math.max(P[a + 2], P[b + 2], P[c + 2]); if (this.keep && !this.keep((x0 + x1) / 2 + this.x, (z0 + z1) / 2 + this.z, Math.min(P[a + 1], P[b + 1], P[c + 1]))) return;
-      this.grow(x0, x1, z0, z1); for (let u = Math.floor(x0 / C); u <= Math.floor(x1 / C); u++) for (let v = Math.floor(z0 / C); v <= Math.floor(z1 / C); v++) { const k = key(u, v); let L = this.cells.get(k); if (!L) this.cells.set(k, L = []); L.push(s, a, b, c); } }
+      this.grow(x0, x1, z0, z1);
+      // A large plaza can occupy tens of thousands of small squares. Index
+      // its triangles separately, retaining the exact same surface test.
+      const wide = (x1 - x0) * (z1 - z0) >= BROAD * BROAD;
+      const size = wide ? BROAD : C;
+      const cells = wide ? (this.broad ||= new Map()) : this.cells;
+      for (let u = Math.floor(x0 / size); u <= Math.floor(x1 / size); u++) {
+        for (let v = Math.floor(z0 / size); v <= Math.floor(z1 / size); v++) {
+          const k = key(u, v);
+          let L = cells.get(k);
+          if (!L) cells.set(k, L = []);
+          L.push(s, a, b, c);
+        }
+      }
+    }
     // one more copy of a thing. shape: { P } from up(); m: its matrix, measured from x, z. Worked out only when somebody comes near it
     put(shape, m) { if (!shape.P.length) return; if (shape.r === undefined) { let r = 0; for (let i = 0; i < shape.P.length; i += 3) r = Math.max(r, Math.hypot(shape.P[i], shape.P[i + 1], shape.P[i + 2])); shape.r = r; }
       const r = shape.r * Math.max(Math.hypot(m[0], m[1], m[2]), Math.hypot(m[4], m[5], m[6]), Math.hypot(m[8], m[9], m[10])), q = { shape, m }; this.grow(m[12] - r, m[12] + r, m[14] - r, m[14] + r); if (this.keep && !this.keep(m[12] + this.x, m[14] + this.z, m[13])) return;
       for (let u = Math.floor((m[12] - r) / C); u <= Math.floor((m[12] + r) / C); u++) for (let v = Math.floor((m[14] - r) / C); v <= Math.floor((m[14] + r) / C); v++) { const k = key(u, v), L = this.wait.get(k); L ? L.push(q) : this.wait.set(k, [q]); } }
     bake(q) { q.done = true; const A = q.shape.P, m = q.m, P = new Float32Array(A.length), s = this.src.push({ P, I: null }) - 1, keep = this.keep; for (let i = 0; i < A.length; i += 3) for (let k = 0; k < 3; k++) P[i + k] = m[k] * A[i] + m[4 + k] * A[i + 1] + m[8 + k] * A[i + 2] + m[12 + k]; this.keep = null; for (let i = 0; i < P.length / 3; i += 3) this.sort(s, i); this.keep = keep; }
     at(X, Z, lim) { const x = X - this.x, z = Z - this.z, k = key(Math.floor(x / C), Math.floor(z / C)), w = this.wait.get(k); if (w) { this.wait.delete(k); for (const q of w) if (!q.done) this.bake(q); }
-      const L = this.cells.get(k); if (!L) return null; let top = null;
+      const top = this.surface(this.cells.get(k), x, z, lim, null);
+      if (!this.broad) return top;
+      const large = this.broad.get(key(Math.floor(x / BROAD), Math.floor(z / BROAD)));
+      return this.surface(large, x, z, lim, top);
+    }
+    surface(L, x, z, lim, top) {
+      if (!L) return top;
       let F = L.F; if (!F || L.n !== L.length) { L.n = L.length; F = L.F = new Float32Array(L.n / 4 * 9); for (let i = 0, j = 0; i < L.n; i += 4) { const P = this.src[L[i]].P; for (let k = 1; k < 4; k++) for (let m = 0; m < 3; m++) F[j++] = P[L[i + k] + m]; } } // the corners side by side, the first time somebody stands here
       for (let i = 0; i < F.length; i += 9) { const ax = F[i] - x, az = F[i + 2] - z, bx = F[i + 3] - x, bz = F[i + 5] - z, cx = F[i + 6] - x, cz = F[i + 8] - z, u = bx * cz - bz * cx, v = cx * az - cz * ax, w = ax * bz - az * bx; if ((u < 0 || v < 0 || w < 0) && (u > 0 || v > 0 || w > 0)) continue; const t = u + v + w; if (!t) continue; const y = (u * F[i + 1] + v * F[i + 4] + w * F[i + 7]) / t; if (y <= lim && (top === null || y > top)) top = y; }
       return top; }
