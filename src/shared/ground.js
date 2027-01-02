@@ -42,8 +42,10 @@
           const k = key(u, v);
           let L = cells.get(k);
           if (!L) cells.set(k, L = []);
-          // The source retains its indices. Only the triangle offset is needed.
-          L.push(s, i);
+          // Most street cells have a single source. Store just the offset
+          // for source zero. A negative source marker introduces a pair.
+          if (s === 0) L.push(i);
+          else { L.push(-s, i); L.markers = (L.markers || 0) + 1; }
         }
       }
     }
@@ -63,9 +65,10 @@
       let F = L.F;
       if (!F || L.n !== L.length) {
         L.n = L.length;
-        F = L.F = new Float32Array(L.n / 2 * 9);
-        for (let i = 0, j = 0; i < L.n; i += 2) {
-          const { P, I } = this.src[L[i]], offset = L[i + 1];
+        F = L.F = new Float32Array((L.n - (L.markers || 0)) * 9);
+        for (let i = 0, j = 0; i < L.n;) {
+          const token = L[i++], source = token < 0 ? -token : 0;
+          const { P, I } = this.src[source], offset = token < 0 ? L[i++] : token;
           for (let k = offset; k < offset + 3; k++) {
             const at = (I ? I[k] : k) * 3;
             F[j++] = P[at]; F[j++] = P[at + 1]; F[j++] = P[at + 2];

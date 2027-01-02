@@ -35,14 +35,18 @@ The owner writes in Hebrew. Answer in Hebrew, short and without jargon.
 
 | | |
 |---|---|
-| Live | **Version 170** on GitHub Pages, 2 January 2027 |
+| Live | **Version 171** on GitHub Pages, 2 January 2027 |
 | Where | https://idanmos.github.io/the-last-house/ |
-| Deployment | The Site workflow publishes game/ from main. Run [53252099596](https://github.com/idanmos/the-last-house/actions/runs/53252099596) succeeded for 19604e9. |
-| `main` | Includes the game development through version 170. All 548 tracked game files matched the release tree. |
+| Deployment | The Site workflow publishes game/ from main. [Latest deployments](https://github.com/idanmos/the-last-house/actions/workflows/pages.yml) |
+| `main` | Includes the game development through version 171. |
 | Other copy | https://claude.ai/artifact/WgfgJgLeETfBJxJiCDE2SP is maintained separately by Claude. Last recorded version 152. |
 | Next checks | Physical phone load peaks and market frame pacing, see section 4. |
 
 The version number is `data-version` in `src/index.html`.
+
+### Public release 171, 2 January 2027
+
+Stream the city lighting into a reusable slice. Three confirms the first upload before the same staging buffer is reused for the second texture. The fallback retains separate buffers. Nearby pack animals upload during arrival. Single-source ground offsets omit the repeated source identifier. Run tools/test-light-volume.mjs, tools/test-gait-rings.mjs and tools/test-ground-index.mjs with Node. The Shiloah bench now waits for city lighting to activate.
 
 ### Public release 170, 2 January 2027
 
@@ -82,7 +86,7 @@ Historical handoff for version 156. Read sections 3 and 4 in full before changin
 
 ## 4. Open list, in order
 
-Release 170 is deployed. The device checks below remain open. The cloud network denied the direct Pages fetch with HTTP 403. Deployment was verified through GitHub Actions and the Pages deployment status.
+171 mobile bench. Three isolated phone runs passed at 393, 398 and 397 MiB with harness. Simulated load times 27.7, 28.6 and 25.6 seconds. The isolated lighting decoder with simulated upload sampled 41.4 MiB median peak ArrayBuffers against 51.2 on 170. Earlier animal upload can increase early GPU residency. Check physical device peak and first turns in a crowd. The device checks below remain open. The cloud network denied the direct Pages fetch with HTTP 403. Deployment was verified through GitHub Actions and the Pages deployment status.
 
 **0. The processor, for weak phones** (the owner's son has a Xiaomi 15C). 151, on the bench: the script of one picture 26.5 -> 17 ms in the market, 15.8 -> 10.4 at Tekoa, 13.4 -> 9.9 in the theatre of Caesarea. Next to win there (`bench/cpu.js`): the people near the player (`walkers`, 3 of the 17), Three.js itself (4.3), heights and walls (2). 156 (live on `main`, commit `6b24734`) takes the cheap arithmetic out of `walkers`, the far crowd and `__way` (section 3); what it gives in a frame is unmeasured - the next bench run should say how much of the 3 is left, then Three.js itself and heights and walls.
 
@@ -465,3 +469,4 @@ Checked on the bench only: everything since 122. Never checked: a real browser r
 | 2027-01-02 | Codex | 170 branch: stream decoded pack responses and cover fallback, abort and missing data | see git log |
 | 2027-01-02 | Codex | 170 verification: one-hour Chromium walk passed, repeated market profile without Chromium | see git log |
 | 2027-01-02 | Codex | Published versions 157–170 on GitHub Pages from main, Site run 53252099596 succeeded | 19604e9 |
+| 2027-01-02 | Codex | 171 streamed city lighting, staged animal uploads, compact ground offsets and lighting regression checks | see git log |

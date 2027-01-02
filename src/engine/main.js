@@ -145,15 +145,15 @@ window.createThreeRenderer = function createThreeRenderer(canvas, hooks) {
 
   const hemiLight = new THREE.HemisphereLight(0xa4c8f0, 0xd8b58a, 0.95);
   scene.add(hemiLight);
-  // On a phone the light volume (about 50 MB live while it unpacks) waits until the city is on
+  // On a phone the light volume (uploaded one texture at a time) waits until the city is on
   // screen, so it never adds to the peak while loading. The placeholders and the fade-in in
   // light-volume.js cover the first seconds. Not __arriving, unlike the wild pack in
   // land/wild.js: the first arrival runs behind the loading screen, so that would unpack it
   // inside the peak, and nothing waits for the light volume behind the curtain.
   if (portable) {
     const wait = setInterval(() => { const el = document.getElementById('load');
-      if (!el || el.hidden) { clearInterval(wait); lightVolume.load(); } }, 400);
-  } else lightVolume.load();
+      if (!el || el.hidden) { clearInterval(wait); lightVolume.load(renderer); } }, 400);
+  } else lightVolume.load(renderer);
 
   // Soft warm sandstone bounce fill so faces in shadow keep crisp 3D relief
   const fillLight = new THREE.DirectionalLight(0xf6dfbe, 0.55);

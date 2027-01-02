@@ -31,3 +31,8 @@ for(let x=-153;x<=153;x+=1.5) for(let z=-153;z<=153;z+=1.5){
   checks++;
 }
 console.log('PASS',checks,'height checks. Bins:',fine.cells.size,'to',cells);
+// At the centre the broad grid contains three pairs of triangles. The
+// first pair uses bare offsets and the other four have source markers.
+const centre=actual.broad.get(0);
+assert.deepEqual(Array.from(centre),[0,3,-1,0,-1,3,-3,0,-3,3]);
+assert.equal(centre.F.length,6*9);

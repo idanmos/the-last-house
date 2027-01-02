@@ -24,3 +24,28 @@ for (const {states} of Object.values(LOOKS)) {
   }
 }
 console.log('PASS', checked, 'pose samples across standing, riding and cargo rings');
+
+// Arrival may warm finished textures, but polling and ordinary gameplay must not.
+const animal = {x:0,z:0,beast:'donkey',ready:true,data:new Uint16Array(8),tex:{}};
+const distant = {...animal,x:101};
+let now=0, uploads=0;
+const w={__arriving:true,__threeEng:{renderer:{initTexture(tex){
+  assert.equal(tex,animal.tex);
+  animal.data=null;
+  uploads++;
+}}}};
+const G={on:true};
+new Function('G','window','beasts','want','performance',source.slice(source.indexOf('G.near ='),source.indexOf('(window.__areaBusy')))(
+  G,w,[animal,distant],b=>b,{now:()=>now++});
+assert.equal(G.near(0,0,90,0),false);
+assert.equal(uploads,0);
+w.__arriving=false;
+assert.equal(G.near(0,0,90,150),false);
+assert.equal(uploads,0);
+w.__arriving=true;
+assert.equal(G.near(0,0,90,1),true);
+assert.equal(uploads,0);
+assert.equal(G.near(0,0,90,150),false);
+assert.equal(G.near(0,0,90,150),false);
+assert.equal(uploads,1);
+console.log('PASS nearby animal single upload within arrival budget');

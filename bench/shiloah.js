@@ -10,6 +10,8 @@ const prefix = process.argv[2] || path.join(require('node:os').tmpdir(), 'shiloa
   assert.equal(B.d.getElementById('load').hidden, true, 'loading timed out');
   assert.deepEqual(B.errs, []);
   assert.ok(window.__avenue?.on, 'street missing');
+  await B.go(90000, () => window.__lv?.U[12] > 0);
+  assert.ok(window.__lv?.U[12] > 0, 'city lighting did not activate');
   assert.ok(Math.hypot(p.x + 876, p.z + 164.5) < 1, 'expected to start by the pool');
   for (const [name, minute] of [['night', 21*60], ['morning', 9*60]]) {
     B.blind(true);

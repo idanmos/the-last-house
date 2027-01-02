@@ -117,7 +117,16 @@ G.ready = (k) => { const K = kinds.get(k); return !!K && !!K.ready; };
 // The pack animals within R metres of a place, made ready before anyone sees them. The old way of drawing one costs 10 ms and 5 MB in
 // every frame, and it used to begin when the camera first turned to the animal. ms = time to spend now; true while some are missing.
 G.near = (x, z, R, ms = 0) => { if (!G.on || typeof beasts === 'undefined') return false; const t = performance.now(), L = new Set(); for (const b of beasts) if (b.beast !== 'camel' && Math.hypot(b.x - x, b.z - z) < R) L.add(want(b));
-  const left = () => [...L].some((K) => !K.ready); while (left() && performance.now() - t < ms) bakeOne(); return left(); };
+  const left = () => [...L].some((K) => !K.ready); while (left() && performance.now() - t < ms) bakeOne();
+  // Use the arrival budget to upload a completed pack animal before the
+  // first turn of the camera. Never allocate textures on a readiness probe.
+  if (ms > 0 && window.__arriving) {
+    for (const K of L) {
+      if (performance.now() - t >= ms) return true;
+      if (K.ready && K.data) window.__threeEng.renderer.initTexture(K.tex);
+    }
+  }
+  return left(); };
 (window.__areaBusy ||= []).push((x, z, peek) => window.__threeEng && window.THREE && framesShown > 3 && G.near(x, z, 90, peek ? 0 : window.__arriving ? 150 : 0) && 'animals'); // peek: say what is missing, bake nothing
 G.start = () => { G.drawn = 0; for (const M of meshes.values()) M.n = 0; if (!$('load').hidden || framesShown < 60) return; if (!kinds.has('horse')) want({}); if (framesShown % 60 === 0) G.near(p.x, p.z, 200); if (G.rate > 1 || framesShown % 3 === 0) for (let i = 0; i < G.rate; i++) bakeOne(); }; // one pose in three frames, long before the animal is reached
 G.warm = (ms) => { if (!kinds.has('horse')) want({}); const t = performance.now(); while (performance.now() - t < ms && !G.ready('horse')) bakeOne(); }; // behind the loading screen, as fast as it goes
