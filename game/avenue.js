@@ -155,7 +155,7 @@ function packBytes(text) {
 
   const A = window.__avenue = { on: false, off: false, stats: {} }, YB = 732.2, XB = 866.5, ZB = 164.5, END = 803.4;
   let G = null, H = [], list = [], order = [], root = null, THREE = null, mat = null, tri = 0;
-  const U = { uMapD: { value: null }, uMapN: { value: null }, uDayT: { value: 0.5 }, uLite: { value: 0 }, uSkin: { value: null }, uSkinA: { value: null } };
+  const U = { uBreeze: { value: 0 }, uMapD: { value: null }, uMapN: { value: null }, uDayT: { value: 0.5 }, uLite: { value: 0 }, uSkin: { value: null }, uSkinA: { value: null } };
 
   // ---- the ground: baked height grids of the new stones
   const bend = (s) => { if (!G) return 0; const f = clamp((s + 100) / 2, 0, G.bend.length - 1.001), i = f | 0; return mix(G.bend[i], G.bend[i + 1], f - i); };
@@ -276,17 +276,37 @@ function packBytes(text) {
     m.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, U); const rep = replacer(sh, 'street material');
       rep('vertexShader', '#include <common>', `#include <common>
+  uniform float uBreeze;
   attribute float aL, aW0; attribute vec4 aT, aS, aG; attribute vec2 aUV;
   varying vec3 vWp; centroid varying vec4 vTint, vSuns, vLean; varying vec2 vTx; centroid varying float vW0; flat varying float vLay;`);
       rep('vertexShader', '#include <begin_vertex>', `#include <begin_vertex>
-  vLay = mod(aL, 16.0); vTx = aUV / (aL > 15.5 ? 200.0 : 1500.0); vTint = vec4(pow(aT.rgb, vec3(2.2)), aT.a); vSuns = aS * aS; vW0 = aW0; vLean = vec4(normalMatrix * aG.xyz, aG.w); vLean.xyz *= length(aG.xyz) / max(length(vLean.xyz), 1e-4); vWp = (modelMatrix * vec4(position, 1.0)).xyz;`);
+  vLay = mod(aL, 16.0); vTx = aUV / (aL > 15.5 ? 200.0 : 1500.0); vTint = vec4(pow(aT.rgb, vec3(2.2)), aT.a); vSuns = aS * aS; vW0 = aW0; vLean = vec4(normalMatrix * aG.xyz, aG.w); vLean.xyz *= length(aG.xyz) / max(length(vLean.xyz), 1e-4); vWp = (modelMatrix * vec4(position, 1.0)).xyz;
+  // Hanging fabric only. Leave the seam pinned, displace the loose hem
+  // by at most four centimetres in world space, independent of cell scale.
+  if (vLay == 9.0 && uBreeze > 0.0) {
+    float hem = smoothstep(0.0, 0.52, vTx.y);
+    float phase = 1.6 * uBreeze + dot(vWp.xz,vec2(0.83,0.41));
+    float sway = hem * (0.029 * sin(phase) + 0.009 * sin(2.3 * phase + vWp.y));
+    transformed.x += sway / length(modelMatrix[0].xyz);
+    vWp.z += sway;
+  }`);
       rep('fragmentShader', '#include <common>', '#include <common>' + HEAD);
       rep('fragmentShader', '#include <map_fragment>', `
   float LY = floor(vLay + 0.5); vec4 avD = texture(uMapD, vec3(vTx, LY)); avMap = texture(uMapN, vec3(vTx, LY)).xyz;
   float avBig = texture(uMapD, vec3(vWp.xz * 0.021 + vWp.y * 0.017, 3.0)).g;
   diffuseColor.rgb *= min(vTint.rgb * pow(avD.rgb, vec3(2.2)) * 2.2 * (0.72 + 1.12 * pow(avBig, 1.5)), vec3(0.88)); avSky = vTint.a; avSoft = mix(0.55, 1.0, smoothstep(0.1, 0.5, avD.g));
+  // Damp limestone at the pool, drying above the waterline and broken
+  // by the existing mineral texture. No additional texture lookup.
+  float damp = 0.0;
+  if (LY == 0.0 && vWp.y < -95.8) {
+    vec2 edge = abs(vWp.xz - vec2(-903.0,-164.5)) - vec2(24.5,33.0);
+    float above = vWp.y + 98.48;
+    damp = (1.0 - smoothstep(0.0, 1.6, max(edge.x,edge.y) + avD.r * 0.5))
+         * (1.0 - smoothstep(1.5, 2.65, above + 0.5 * (avBig - 0.5)));
+    diffuseColor.rgb *= mix(vec3(1.0), vec3(0.51,0.62,0.56), damp);
+  }
   bool avCloth = LY == 5.0 || LY == 9.0;`);
-      rep('fragmentShader', '#include <roughnessmap_fragment>', 'float roughnessFactor = roughness * clamp(avMap.z, 0.3, 1.0) * (LY == 0.0 ? 0.72 : 1.0);');
+      rep('fragmentShader', '#include <roughnessmap_fragment>', 'float roughnessFactor = roughness * clamp(avMap.z, 0.3, 1.0) * (LY == 0.0 ? 0.72 : 1.0) * (1.0 - 0.55 * damp);');
       rep('fragmentShader', '#include <normal_fragment_maps>', `avN0 = normal; {
     vec3 P = -vViewPosition, d1 = dFdx(P), d2 = dFdy(P); vec2 u1 = dFdx(vTx), u2 = dFdy(vTx); vec3 q1 = cross(d2, normal), q2 = cross(normal, d1), Tg = q1 * u1.x + q2 * u2.x, Bt = q1 * u1.y + q2 * u2.y;
     float iv = inversesqrt(max(max(dot(Tg, Tg), dot(Bt, Bt)), 1e-20)); vec2 t = avMap.xy * 2.0 - 1.0; normal = normalize(Tg * iv * t.x * 1.25 + Bt * iv * t.y * 1.25 + normal); }
@@ -468,6 +488,7 @@ function packBytes(text) {
   (window.__frameFX || (window.__frameFX = [])).push((t, camera, player, dayness, light) => {
     if (!A.on && !guests) { taken.length = 0; if (!started && (tick++ & 63) === 0 && !window.__linkWait && player.x < 60 && player.x > -1300 && Math.abs(player.z + ZB) < 420) A.start(); return; }
     A.list = list; A.mat = mat; A.stats.tri = Math.round(tri); tri = 0; if (A.on) curtain(camera); if (A.on && (tick++ & 7) === 0) stream((window.__lodAt || camera.position).x, (window.__lodAt || camera.position).z);
+    U.uBreeze.value = window.__calm || window.__lowFx ? 0 : t;
     { const s = light.sun; U.uDayT.value = tracedHour(s); U.uLite.value = window.__lowFx && s[1] > 0.03 ? 1 : 0; }
     { const far = Math.hypot(Math.max(-1000 - player.x, 0, player.x - 350), Math.max(-900 - player.z, 0, player.z - 700)); if (far > 500 && root) root.visible = false; else if (far < 250 && root && A.on) root.visible = true; if (far > 500 && !guests && A.people && !folkBusy && !window.__arriving) folkGone(); else if ((far < 250 && A.on || guests) && !A.people) folk(); }
     if (!(Math.hypot(player.x - A.px, player.z - A.pz) < 25)) A.jump = t + 0.5; A.px = player.x; A.pz = player.z; // after a jump everyone may change dress at once
