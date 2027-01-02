@@ -46,7 +46,8 @@ The version number is `data-version` in `src/index.html`.
 
 ### Development branch codex/terrain-loading, 2 January 2027
 
-Version 165 is a development build only. Ground buckets retain triangle offsets, the pose scratch buffer is released after coat generation, and the street prefetch drains responses without keeping decoded text. Run node tools/test-street-cache.mjs. The real GL bench now loads gl after installing jsdom Event and requests full rendering explicitly. The avenue cut preserves the four east pool lamp posts with collision. Verified the near post under its flame in a 640x360 night render. Run node tools/test-pool-lamps.mjs.
+Version 166 is a development build only. Ground buckets retain triangle offsets, the pose scratch buffer is released after coat generation, and the street prefetch drains responses without keeping decoded text. Run node tools/test-street-cache.mjs. The real GL bench now loads gl after installing jsdom Event and requests full rendering explicitly. The avenue cut preserves the four east pool lamp posts with collision. Verified the near post under its flame in a 640x360 night render. Run node tools/test-pool-lamps.mjs.
+166 shares the return half of the first standing ring in the gait texture. Seven fewer poses per kind. Run node tools/test-gait-rings.mjs (352 samples). Full GL bench start rendered with zero errors.
 
 163 changes retained. Triangles with a projected bounding box of at least 576 square metres use a 24 m grid. Both grid sizes still use the same height and limit test. Run node tools/test-ground-index.mjs.
 
@@ -90,7 +91,7 @@ On the owner's Mac (147) the game ran at 62 in the middle of a long tour and at 
 
 **3. Memory on phones.** A run of 142 on the owner's iPhone ended after 15 s without a word; the phone probably closed the page (not proven). Measured in Chromium with a phone's settings, 144 against 145: textures on the chip 298 -> 144 MB, the page in play about 985 -> 875 MB. **The peak while loading did not fall for certain** (1.2 to 1.3 GB, it differs from run to run). 154 meant to defer the light volume on a phone, but its condition included `__arriving`, so the first arrival unpacked it inside the peak; 156 waits only for the loading screen to hide (about 48 MB live while it unpacks, now after the peak; timing proved in bench, peak itself within noise; not measured on a device). 156 also keeps the wild horizon at half size on a phone (2.4 MB instead of 9.4). `_visCells` itself is small; the heavy copy is city cells 28.5 MB plus 15.4 MB buckets, kept for software-renderer recovery. Next to win: `_visCells` (24 MB, but the fallback renderer reads it), the horizon in `wild.js` (9), the text of the packs while they are unpacked. The first run of 145 on his iPhone was not cut off.
 
-**164 phone.** 409 MiB with harness, zero loading errors. Pool posts restored in 165. Investigate retained heap and buffers.
+**164 phone.** 409 MiB with harness, zero loading errors. Pool posts restored in 165. 166 measured 402 MiB with harness, still above the target. Mount traversal in progress.
 
 **163 memory.** In one market sample after 5 seconds of simulated play, total ground bins 167127 to 37849 and Node heap used after collection 267158752 to 223225400 bytes. Live scenery differs between samples. Phone test measured 414 MiB, above target. The fixed plaza test matched all 42025 heights, 40401 bins down to 221.
 
@@ -446,3 +447,4 @@ Checked on the bench only: everything since 122. Never checked: a real browser r
 | 2027-01-02 | Codex | 163 branch: broad ground triangles in separate grid, height equivalence and memory checks | see git log |
 | 2027-01-02 | Codex | 164 branch: ground offsets, pose scratch, street reads and full GL bench | see git log |
 | 2027-01-02 | Codex | 165 branch: preserve pool lamp supports through the avenue cut and block walking through them | see git log |
+| 2027-01-02 | Codex | 166 branch: mirror standing poses and shrink the animal textures | see git log |

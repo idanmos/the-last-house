@@ -4,6 +4,11 @@
 // the vertex shader blends between them, and an animal then costs one instance. Until a kind is ready the old way draws it.
 (() => { 'use strict';
 const N = 16, W = 2048, R = 3, TAU = Math.PI * 2, CAP = 10; // poses in a ring, texture width, half size of the box that holds an animal (m), animals of one look
+// State zero stands still. Its cosine clock visits frames 7..1 twice.
+// Store 0..8 once, followed by the complete rings for the other states.
+const STAND = N / 2 + 1, SAVED = N - STAND;
+function logicalFrame(at) { return at < STAND ? at : at + SAVED; }
+function ringBase(state) { return state ? state * N - SAVED : 0; }
 const LOOKS = {
   horse: { states: [[0, 0], [1.5, 1], [4, 1], [7.3, 1], [10, 1], [0, 0, true]], paces: [0, 1.5, 4, 7.3, 10] }, // [pace, gait, resting]
   ass: { states: [[0, 0, true], [1.6, 1], [4.6, 1]], paces: [0, 1.6, 4.6] }, // a donkey that is ridden
@@ -35,7 +40,7 @@ function begin(K, v) { // join the loose triangles into shared points, sorted by
   K.index = new THREE.BufferAttribute(K.V > 65535 ? new Uint32Array(ix) : new Uint16Array(ix), 1);
   const P = new Float32Array(K.V * 3), U = new Float32Array(K.V * 2), I = new Float32Array(K.V); first.forEach((i, j) => { P.set(v.subarray(i * 10, i * 10 + 3), j * 3); U[j * 2] = v[i * 10 + 3]; U[j * 2 + 1] = v[i * 10 + 4]; I[j] = j; });
   K.pos = new THREE.BufferAttribute(P, 3); K.uv = new THREE.BufferAttribute(U, 2); K.idAttr = new THREE.BufferAttribute(I, 1);
-  K.F = K.look.states.length * N; K.data = new Uint16Array(W * Math.ceil(K.F * K.V / W) * 4); K.nrm = new Float32Array(K.V * 3);
+  K.F = K.look.states.length * N - SAVED; K.data = new Uint16Array(W * Math.ceil(K.F * K.V / W) * 4); K.nrm = new Float32Array(K.V * 3);
 }
 function store(K, f, v) { // one pose into the texture: place in 16 bits a side, the normal folded into the fourth value
   const S = K.nrm, D = K.data, q = (x) => Math.round(cl((x + R) / (2 * R), 0, 1) * 65535); S.fill(0);
@@ -50,7 +55,7 @@ function colours(K, v) { const c = new Float32Array(K.V * 3), n = new Uint16Arra
 
 function bakeOne() { // one pose per frame, so nothing stutters
   const K = queue[0]; if (!K) return;
-  const v = pose(K, (K.at / N) | 0, K.at % N, K.coat);
+  const frame = logicalFrame(K.at), v = pose(K, (frame / N) | 0, frame % N, K.coat);
   if (!K.at) begin(K, v); if (v.length / 10 === K.n) store(K, K.at, v); else if (K.at) K.data.copyWithin(K.at * K.V * 4, (K.at - 1) * K.V * 4, K.at * K.V * 4); // a pose that does not match repeats the one before
   if (++K.at < K.F) return; if (queue.length === 1) big = null;
   K.tex = new THREE.DataTexture(K.data, W, K.data.length / 4 / W, THREE.RGBAIntegerFormat, THREE.UnsignedShortType); K.tex.internalFormat = 'RGBA16UI'; K.tex.minFilter = K.tex.magFilter = THREE.NearestFilter; K.tex.generateMipmaps = false; K.tex.unpackAlignment = 1; K.tex.needsUpdate = true;
@@ -63,7 +68,9 @@ vec3 gAt(float f, out vec3 n) { int i = int(f + 0.5) * gV + int(aId + 0.5); uvec
   vec2 o = vec2(float(t.a >> 8u), float(t.a & 255u)) / 127.5 - 1.0; n = vec3(o, 1.0 - abs(o.x) - abs(o.y)); float k = max(-n.z, 0.0); n.x += n.x >= 0.0 ? -k : k; n.y += n.y >= 0.0 ? -k : k;
   return vec3(t.xyz) / 65535.0 * ${(2 * R).toFixed(1)} - ${R.toFixed(1)}; }
 void gPose(out vec3 P, out vec3 M) { float a = floor(aG0.w), f = aG0.w - a, b = mod(a + 1.0, ${N}.0); vec3 n0, n1, n2, n3;
-  P = mix(gAt(aG0.x + a, n0), gAt(aG0.x + b, n1), f); M = mix(n0, n1, f);
+  vec2 first = vec2(a, b);
+  if (aG0.x == 0.0) first = min(first, ${N}.0 - first);
+  P = mix(gAt(aG0.x + first.x, n0), gAt(aG0.x + first.y, n1), f); M = mix(n0, n1, f);
   if (aG0.z > 0.001) { vec3 Q = mix(gAt(aG0.y + a, n2), gAt(aG0.y + b, n3), f); P = mix(P, Q, aG0.z); M = mix(M, mix(n2, n3, f), aG0.z); }
   M = normalize(M + vec3(1e-5)); P /= aG1.w;                                         // aG1: lean into a turn, look aside, slope, size
   P.x -= aG1.x * max(0.0, P.y - 0.24) * 0.6;
@@ -92,7 +99,7 @@ function put(p, t) { if (!G.on || !window.__threeEng || !window.THREE) return fa
   const M = meshOf(K, lookOf(p)[2]); if (M.n >= CAP) return true; const i = M.n++, q = cl(p.gait || 0, 0, 1), a = p.phase || 0;
   let [s0, s1, k] = blend(K, p.pace || 0, q); if (!K.beast && p.idle && q < 0.05) { s0 = 5; k = 0; }
   const ring = ((a / TAU % 1) + 1) % 1, still = (t / 9 + (p.x * 0.37 + p.z * 0.11)) % 1, w = q > 0.02 ? ring : (still + 1) % 1; // standing, the ring turns with time
-  M.a0.array.set([s0 * N, s1 * N, k, Math.min(N - 1e-3, w * N)], i * 4);
+  M.a0.array.set([ringBase(s0), ringBase(s1), k, Math.min(N - 1e-3, w * N)], i * 4);
   M.a1.array.set([p.bank || 0, cl((p.turn || 0) * 0.135, -0.21, 0.21) + 0.024 * Math.sin(0.86 * t) * (1 - q) + 0.011 * q * Math.sin(a), cl(p.grade || 0, -0.52, 0.52), p.beast === 'donkey' ? 0.74 : p.beast === 'mule' ? 0.9 : 1], i * 4);
   const c = Math.cos(p.heading), s = Math.sin(p.heading); M.m.instanceMatrix.array.set([c, 0, s, 0, 0, 1, 0, 0, -s, 0, c, 0, p.x, p.y, p.z, 1], i * 16); return true; }
 
