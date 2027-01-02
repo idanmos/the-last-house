@@ -13,7 +13,9 @@ const prefix = process.argv[2] || path.join(require('node:os').tmpdir(), 'shiloa
   await B.go(90000, () => window.__lv?.U[12] > 0);
   assert.ok(window.__lv?.U[12] > 0, 'city lighting did not activate');
   assert.ok(Math.hypot(p.x + 876, p.z + 164.5) < 1, 'expected to start by the pool');
-  for (const [name, minute] of [['night', 21*60], ['morning', 9*60]]) {
+  const views = [['night', 21*60], ['morning', 9*60], ['pool', 9*60]];
+  for (const [name, minute] of views) {
+    if (name === 'pool') { yaw = -Math.PI / 2; pitch = -.33; }
     B.blind(true);
     chooseTime(minute);
     await B.go(4500);

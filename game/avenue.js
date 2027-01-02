@@ -239,6 +239,38 @@ function packBytes(text) {
   uniform highp sampler2DArray uMapD, uMapN; uniform float uDayT, uLite;
   varying vec3 vWp; centroid varying vec4 vTint, vSuns, vLean; varying vec2 vTx; centroid varying float vW0; flat varying float vLay; // centroid: a sliver of stone must not take colour from beyond its edge
   vec3 avN0, avMap; float avSky, avSoft;`;
+  // This pool is a single 49 by 66 metre plane with unit UVs, unlike the
+  // tiled city basins. Keep their material and normal texture unmodified.
+  function poolWater(base) {
+    const m = base.clone();
+    m.customProgramCacheKey = () => 'siloam-water';
+    m.onBeforeCompile = (sh, renderer) => {
+      base.onBeforeCompile(sh, renderer);
+      sh.vertexShader = 'varying vec2 vBasin;\n' + sh.vertexShader.replace('#include <begin_vertex>',
+        '#include <begin_vertex>\n vBasin = uv * vec2(49.0, 66.0);');
+      // Three expands includes after onBeforeCompile. Insert the two
+      // crosswind ripples at the include itself, in metres per texture tile.
+      sh.fragmentShader = 'varying vec2 vBasin;\n' + sh.fragmentShader
+        .replace('#include <normal_fragment_maps>', `
+          vec2 rippleUV = vBasin * 0.095;
+          vec2 ripple = texture2D(normalMap, rippleUV + vec2(0.009,0.016) * uWaterT).xy * 2.0 - 1.0;
+          vec2 crosswave = texture2D(normalMap, rippleUV.yx * 1.83 + vec2(-0.022,0.011) * uWaterT).yx * 2.0 - 1.0;
+          vec2 slope = ripple + 0.48 * crosswave;
+          normal = normalize(tbn * vec3(slope * normalScale, 1.0));
+        `)
+        .replace('gl_FragColor.rgb *= uWaterK;', `
+          vec2 bank = min(vBasin, vec2(49.0,66.0) - vBasin);
+          float depth = smoothstep(0.0, 6.5, min(bank.x,bank.y) + 0.5 * slope.x);
+          float shimmer = smoothstep(0.13,0.32,dot(ripple,crosswave));
+          gl_FragColor.rgb *= mix(vec3(0.98,1.12,0.96), vec3(0.46,0.83,0.89),depth);
+          gl_FragColor.rgb += vec3(0.12,0.16,0.11) * (1.0-depth) * (0.25 + shimmer) * uWaterK;
+          gl_FragColor.rgb *= uWaterK;
+        `)
+        .replace('0.34 + 0.6 * fres','0.34 + 0.28 * depth + 0.6 * fres');
+    };
+    return m;
+  }
+
   function streetMat() {
     const m = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0, side: THREE.FrontSide }), C = THREE.ShaderChunk;
     m.onBeforeCompile = (sh) => {
@@ -407,7 +439,7 @@ function packBytes(text) {
     const { z } = await unpack('raw', { text: L[1] }); let o = 0; for (const g of G.grids) { const n = g.w * g.h, a = new Int16Array(n); for (let r = 0; r < g.h; r++) { let p = 0; for (let c = 0; c < g.w; c++) { const i = r * g.w + c; p = (p + (z[o + i] | z[o + n + i] << 8)) << 16 >> 16; a[i] = p; } } o += 2 * n; H.push({ ...g, a }); }
     A.step = 'ground'; mat = streetMat(); root = new THREE.Group(); root.rotation.y = -Math.PI / 2; root.position.set(-XB, -YB, -ZB); root.matrixAutoUpdate = false; root.updateMatrix(); root.updateMatrixWorld(true); root.visible = false; root.name = 'stepped street'; window.__scene.add(root);
     list = G.cells; order = list.slice(); list.forEach((c, i) => { c.i = i; c.m = []; c.busy = []; c.w = 2; c.show = 2; }); await Promise.all(list.map((c, i) => want(c, 2, L[2 + i])));
-    A.step = 'far'; const pool = new THREE.Mesh(new THREE.PlaneGeometry(49, 66).rotateX(-Math.PI / 2), window.__matLib.get(7)); pool.position.set(-61 + 24.5 - XB, 633.72 - YB, -ZB); pool.updateMatrixWorld(true); pool.name = 'pool water'; pool.renderOrder = 2;
+    A.step = 'far'; const pool = new THREE.Mesh(new THREE.PlaneGeometry(49, 66).rotateX(-Math.PI / 2), poolWater(window.__matLib.get(7))); pool.position.set(-61 + 24.5 - XB, 633.72 - YB, -ZB); pool.updateMatrixWorld(true); pool.name = 'pool water'; pool.renderOrder = 2;
     backing(); makeHoles(); stream(p.x, p.z); const t0 = performance.now(); while (Math.abs(p.z + ZB) < 60 && p.x < -40 && !stream(p.x, p.z) && performance.now() - t0 < 9000) await new Promise((r) => setTimeout(r, 40));
     A.step = 'near'; A.ivory = typeof ivory === 'undefined' ? -1 : ivory; A.on = true; root.visible = A.wall.visible = true; window.__scene.add(pool); A.gone = null;
     for (const c of [...window.__cells.keys()]) if (A.touches(c.x, c.z, c.X, c.Z)) window.__cells.delete(c); if (window.__recut) window.__recut();
