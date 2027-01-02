@@ -28,11 +28,12 @@ function noise(x, z) { const i = Math.floor(x), k = Math.floor(z); let u = x - i
 
 // the stones, plants and ground pictures (8 MB) come after the city is on screen, so they never hold up the start
 const shown = new Promise((ok) => { const el = document.getElementById('load'), t = setInterval(() => { if (!el || el.hidden || window.__arriving) { clearInterval(t); ok(); } }, 400); });
-let pack = shown.then(() => { const ctl = new AbortController(), timer = setTimeout(() => { console.warn('wild pack given up after 180 s'); window.__faults?.note('wild pack timed out'); ctl.abort(); }, 180000); return fetch('wild.pack.txt?v=110', { signal: ctl.signal }).then((r) => { if (!r.ok) throw Error('wild.pack ' + r.status); return r.text(); }).finally(() => clearTimeout(timer)); }).then((t) => {
+// The software renderer never creates terrain. It needs no landscape pack.
+const loadPack = () => shown.then(() => { const ctl = new AbortController(), timer = setTimeout(() => { console.warn('wild pack given up after 180 s'); window.__faults?.note('wild pack timed out'); ctl.abort(); }, 180000); return fetch('wild.pack.txt?v=110', { signal: ctl.signal }).then((r) => { if (!r.ok) throw Error('wild.pack ' + r.status); return r.text(); }).finally(() => clearTimeout(timer)); }).then((t) => {
   const n = t.indexOf('\n'), head = JSON.parse(t.slice(0, n)), u = packBytes(t.slice(n + 1));
   const img = (k) => createImageBitmap(new Blob([u.subarray(head[k][0], head[k][0] + head[k][1])], { type: 'image/webp' }), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
   return { head, u, img }; });
-pack.catch((e) => console.warn('wild', e));
+
 
 // ---------- shared by the land and the sky ----------
 window.__noiseTex = () => { if (window.__nz) return window.__nz; const T = window.THREE, d = new Uint8Array(256 * 256 * 4); for (let i = 0; i < d.length; i++) d[i] = hash(i, 77) * 256;
@@ -211,11 +212,21 @@ window.createWild = function createWild(THREE, grp, api) {
     ground(G) { const g = this.im.geometry, A = this.im.instanceMatrix.array, s = this.shape ||= { P: window.__ground.up(g.attributes.position.array, g.index && g.index.array) }; for (let k = 0; k < this.k; k++) { const m = A.slice(k * 16, k * 16 + 16); m[12] += this.ox - G.x; m[14] += this.oz - G.z; if (Math.hypot(m[12], m[14]) < 80) G.put(s, m); } } // stones one steps on
     done() { const i = this.im; i.count = this.k; i.visible = this.k > 0; if (under && this.k) this.ground(under); i.instanceMatrix.needsUpdate = i.instanceColor.needsUpdate = true; const A = i.geometry.attributes; (A.aCell || A.aFar).needsUpdate = true; if (this.k) i.position.set(this.ox, 0, this.oz); this.k = 0; } }
   async function build() {
-    const p = await pack, names = ['ground_d', 'ground_n', 'rock_d', 'rock_n', PH ? 'plant_ds' : 'plant_d', 'plant_n', 'nplant'], im = {}; await Promise.all(names.map(async (n) => { im[n === 'plant_ds' ? 'plant_d' : n] = await p.img(n); }));
+    let p = await loadPack();
+    const names = ['rock_d', 'rock_n', PH ? 'plant_ds' : 'plant_d', 'plant_n', 'nplant'], im = {};
     const GS = PH ? 512 : 1024, cv = document.createElement('canvas'), g = cv.getContext('2d', { willReadFrequently: true }), aniso = PH ? 2 : 4;
     const layers = (b) => { cv.width = GS; cv.height = GS * 5; g.drawImage(b, 0, 0, GS, GS * 5); const t = new THREE.DataArrayTexture(new Uint8Array(g.getImageData(0, 0, GS, GS * 5).data.buffer), GS, GS, 5); b.close();
-      t.format = THREE.RGBAFormat; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = aniso; t.needsUpdate = true; return t; };
-    U.uGD.value = layers(im.ground_d); U.uGN.value = layers(im.ground_n); U.uOn.value = 1;
+      t.format = THREE.RGBAFormat; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = aniso; t.needsUpdate = true;
+      // The GPU owns the layers after upload. As for the light volume,
+      // renderer recovery uses the separate software terrain.
+      t.onUpdate = () => { t.image.data = null; t.onUpdate = null; };
+      return t; };
+    // Close each full-resolution bitmap before opening the next one.
+    const diffuse = layers(await p.img('ground_d'));
+    const normal = layers(await p.img('ground_n'));
+    cv.width = 1;
+    U.uGD.value = diffuse; U.uGN.value = normal; U.uOn.value = 1;
+    await Promise.all(names.map(async (n) => { im[n === 'plant_ds' ? 'plant_d' : n] = await p.img(n); }));
     const tex = (b, srgb, half = PH) => { let s = b; if (half) { s = document.createElement('canvas'); s.width = b.width / 2; s.height = b.height / 2; s.getContext('2d').drawImage(b, 0, 0, s.width, s.height); b.close(); } const t = new THREE.Texture(s); t.flipY = false; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = aniso; t.needsUpdate = true; return t; };
     const rockMat = new THREE.MeshStandardMaterial({ map: tex(im.rock_d, true), normalMap: tex(im.rock_n, false), roughness: 0.95, metalness: 0, envMapIntensity: 0.6 });
     rockMat.onBeforeCompile = (sh) => { Object.assign(sh.uniforms, { uBounce: U.uBounce, uEye: EYE }, sunU);
@@ -297,6 +308,7 @@ window.createWild = function createWild(THREE, grp, api) {
       shrub: new Pool(card(3, SC), plantMat, SC, true), grass: new Pool(card(2, GC), plantMat, GC, false), kerb: { geometry: geos[by([1])[0]].lod[1], material: rockMat } }; W0.kerb = kit.kerb;
     window.__noDepth = (window.__noDepth || []).concat([kit.grass, kit.shrub, ...kit.litter, ...kit.twin, ...kit.mid.flat()].map((q) => q.im)); // they shrink in their own shader, which the depth pass does not know
     window.__noProbe = Object.values(kit).flat(3).filter((q) => q.im && !kit.big.flat().includes(q)).map((q) => q.im); // too small to see in the water's mirror
+    p = null; // retained shader callbacks share this scope, all geometry now owns its bytes
     return kit; }
 
   const stoneTint = (x, z, k, out) => { const a = ss(3500, 9000, EA(x, z)), b = window.__basalt(x, z); out.setRGB(lerp(1.42, 2.5, a) * k, lerp(1.35, 2.08, a) * k, lerp(1.17, 1.48, a) * k); return b > 0 ? out.lerp(BLACK.setRGB(0.62 * k, 0.58 * k, 0.55 * k), b) : out; }, BLACK = new THREE.Color(); // field stones are of the rock they lie on: limestone, desert chalk or basalt
@@ -388,7 +400,7 @@ window.createWild = function createWild(THREE, grp, api) {
   const big4 = () => kit.big[0].length;
   const MOVE = { big: PH ? 25 : 35, face: 35, mid: 9, houses: PH ? 9 : 14, litter: 3, verge: PH ? 12 : 20, walls: PH ? 5 : 8, twin: PH ? 2 : 2.5, shrub: PH ? 20 : 35, grass: PH ? 6 : 11 }, was = {};
 
-  let building = null, active = false; const start = () => { const b = building = build().then(() => { pack = null; }).catch((e) => { console.warn('wild', e); b.failed = true; }); };
+  let building = null, active = false; const start = () => { const b = building = build().catch((e) => { console.warn('wild', e); b.failed = true; }); };
   let wallsAt = null;
   let floors = 0; const grow = (px, pz) => { EYE.value.set(px, pz); if (floors !== __ground.built && !__ground.busy) { floors = __ground.built; was.grass = null; } // a place was built since: grass off its floors
     if (!wallJob && (!wallsAt || Math.hypot(px - wallsAt[0], pz - wallsAt[1]) > 26)) { wallJob = wallLines(px, pz); wallsAt = [px, pz]; }

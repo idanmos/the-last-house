@@ -135,7 +135,7 @@ function unlockAudio(){
   }catch{}
   // Recorded-style ambience beds (wind, birds, night insects, cicadas, water), mixed by place and hour.
   audio._beds={};
-  for(const name of ['wind','birds','night','cicadas','water']){
+  for(const name of window.__ambientBeds??['wind','birds','night','cicadas','water']){
     const g=audio.createGain();g.gain.value=0;g.connect(audio._amb);audio._beds[name]=g;
     fetch('amb_'+name+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>audio.decodeAudioData(b)).then(buf=>{
       // grains (after Magic Carpet Wizard): 9 to 13 s from a random place in the recording, cross-faded, so no loop is heard
@@ -216,7 +216,7 @@ function sounds(){
        cicadas:out&&!isRain&&open?day*day*.12:0,
        night:out?(1-day)*(open?.3:.16):0,
        water:nearWater?.3:0};
-     for(const k in mix)audio._beds[k].gain.setTargetAtTime(mix[k]*(window.__ambVol??1),audio.currentTime,1.2);
+     for(const k in audio._beds)audio._beds[k].gain.setTargetAtTime(mix[k]*(window.__ambVol??1),audio.currentTime,1.2);
    }
  }
 }

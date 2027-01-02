@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="he" dir="rtl" data-version="157">
+<html lang="he" dir="rtl" data-version="158">
 <head>
 <meta charset="utf-8"><script>// where the link opens the game: #caravan, #market, #huldah, #pools, #theatre (in Caesarea), or #at-<id of a place in land/sites.json>. claude.ai passes on only a plain #name
 window.__at=()=>{const h=location.hash.slice(1).replace(/^eagle-/,'');return(new URLSearchParams(location.search).get('at')||(/^at[-=]/.test(h)?h.slice(3):/^(caravan|market|huldah|pools|glass|theatre|theatre-seats|sail-[a-z0-9-]+)$/.test(h)?h:'')).toLowerCase()};
@@ -207,45 +207,7 @@ window.__soon={};if(location.hash==='#remote')document.write('<script src="pad.j
     <a id="safeLaunch" hidden href="?safe=1">פתיחה במצב תאימות</a>
   </div>
 </div>
-<script>
-// The host serves only web file types, so binary packs ship as base64 text.
-// This shim turns a request for a .bin pack or rider.glb back into the raw bytes.
-(()=>{
- const raw=window.fetch.bind(window),early={};
- const packed=u=>{const m=/(?:^|\/)((?:regions\/[\w-]+\.bin)|rider\.glb)(?:\?|$)/.exec(String(u&&u.url||u));return m&&m[1]};
- const PV='?pv=110'; // bump with every pack re-bake so phones drop cached packs
- const bytes=(p,signal)=>raw(p+'.txt'+PV,{signal}).then(r=>{if(!r.ok)throw Error(p+' '+r.status);return r.text()}).then(t=>{
-  const s=atob(t),b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return b});
- for(const p of ['regions/start.bin','regions/first.bin'])early[p]=bytes(p).catch(()=>null);
- // World packs travel in bundles of 3x3 grid squares: one text file, one "id<TAB>base64" line per pack.
- const bundles=new Map();
- const decode=t=>{const s=atob(t),b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return b};
- const fromBundle=(id,signal)=>{
-  const [t,gx,gz]=id.split('_').map(Number),name=`regions/b${t}_${Math.floor(gx/3)}_${Math.floor(gz/3)}.txt`;
-  let got=bundles.get(name);
-  if(!got){got=raw(name+PV).then(r=>{if(!r.ok)throw Error(name+' '+r.status);return r.text()}).then(txt=>{
-    const m=new Map();for(const line of txt.split('\n')){const k=line.indexOf('\t');if(k>0)m.set(line.slice(0,k),line.slice(k+1))}return m});
-   got.catch(()=>bundles.delete(name));bundles.set(name,got);
-   if(bundles.size>8)bundles.delete(bundles.keys().next().value);}
-  return got.then(m=>{if(signal&&signal.aborted)throw new DOMException('aborted','AbortError');const t=m.get(id);if(!t)throw Error(id);return decode(t)});
- };
- window.fetch=(u,init={})=>{
-  const p=packed(u);if(!p)return raw(u,init);
-  const got=early[p];delete early[p];
-  const id=/^regions\/([12]_-?\d+_-?\d+_\d+)\.bin$/.exec(p);
-  if(id)return fromBundle(id[1],init.signal).then(b=>new Response(b,{status:200}),e=>{if(e&&e.name==='AbortError')throw e;return new Response(null,{status:404})});
-  return (got||bytes(p,init.signal)).then(b=>b?b:bytes(p,init.signal))
-   .then(b=>new Response(b,{status:200}),e=>{if(e&&e.name==='AbortError')throw e;return new Response(null,{status:404})});
- };
-})();
-</script>
 <script type="text/javascript" src="boot.js?v=86"></script>
-<script>
-// Computers build the whole city in the browser (every pool, garden and building).
-// Phones and tablets keep streaming the lighter prebuilt packs.
-(()=>{const mobile=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||navigator.maxTouchPoints>1;
- if(!mobile&&window.houseLaunch&&!/[?&]packs=1/.test(location.search))Object.defineProperty(window.houseLaunch,'stream',{value:false});})();
-</script>
 <script src="three.min.js?v=74" defer></script>
 <script src="three_humans_data.js?v=90" defer></script>
 <script src="three_people.js?v=108" defer></script>

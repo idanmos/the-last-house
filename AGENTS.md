@@ -46,7 +46,10 @@ The version number is `data-version` in `src/index.html`.
 
 ### Development branch codex/terrain-loading, 2 January 2027
 
-Version 157 is a development build only. Shared pack decoding now uses native bytes or a bounded atob fallback. Terrain drops pending tiles after fast travel. Run node tools/test-pack-bytes.mjs and node tools/test-terrain-travel.mjs alongside the loading and build checks.
+Version 158 is a development build only. Software WebGL (including SwiftShader) now selects compatibility mode and the lighter city at launch. Keep ?gpu=1 to request full rendering. A phone-shaped viewport alone does not select the mobile game. The old desktop SwiftShader test timed out after 150 seconds. On this branch Chromium reached the menu and walked in software mode, with no page errors or HTTP errors. Real phones still need testing.
+Run node tools/test-launch-policy.mjs and node tools/test-city-memory.mjs after node make.mjs. Run node serve.mjs and, separately, CHROMIUM=/usr/bin/chromium node tools/test-startup-browser.cjs with Playwright available. Local builds list only available optional ambience recordings. Rebuild after adding licensed replacements.
+
+157 changes retained. Shared pack decoding now uses native bytes or a bounded atob fallback. Terrain drops pending tiles after fast travel. Run node tools/test-pack-bytes.mjs and node tools/test-terrain-travel.mjs alongside the loading and build checks.
 
 ### Handoff, 31 December 2026 (Pixel, Muse by Meta)
 
@@ -74,6 +77,8 @@ On the owner's Mac (147) the game ran at 62 in the middle of a long tour and at 
    2. Caesarea and Masada are closed at the borders of their pieces, and Caesarea from the air too (`raw/caesarea/build/air/air.sh`; `holes.py` and `top.py` in `raw/game-source/baked-sites` measure what is open). Left: the finest stones of Caesarea have no roofs that only a bird sees, so `baked.js` shows the middle ones while the eagle flies. A full new packing (24 files, 185 MB) would mend that too.
 
 **3. Memory on phones.** A run of 142 on the owner's iPhone ended after 15 s without a word; the phone probably closed the page (not proven). Measured in Chromium with a phone's settings, 144 against 145: textures on the chip 298 -> 144 MB, the page in play about 985 -> 875 MB. **The peak while loading did not fall for certain** (1.2 to 1.3 GB, it differs from run to run). 154 meant to defer the light volume on a phone, but its condition included `__arriving`, so the first arrival unpacked it inside the peak; 156 waits only for the loading screen to hide (about 48 MB live while it unpacks, now after the peak; timing proved in bench, peak itself within noise; not measured on a device). 156 also keeps the wild horizon at half size on a phone (2.4 MB instead of 9.4). `_visCells` itself is small; the heavy copy is city cells 28.5 MB plus 15.4 MB buckets, kept for software-renderer recovery. Next to win: `_visCells` (24 MB, but the fallback renderer reads it), the horizon in `wild.js` (9), the text of the packs while they are unpacked. The first run of 145 on his iPhone was not cut off.
+
+**158 memory.** The start pack reuses its parsed header space, avoiding a separate 11,438,868-byte vertex allocation. All 2,243 cells matched the separate decoder. The software renderer skips wild.pack.txt. Full terrain builds decode ground layers sequentially and release their CPU pixels after upload. Bench phone still fails the 400 MiB limit (450 MiB including the harness). Do not treat the software browser run as proof of GPU speed or iPhone stability.
 
 **157 branch measurement.** One bench/peak.js pair on Node 24: sampled heap + buffers 602 → 558 MiB, RSS 1775.7 → 1737 MiB, bench loading 41.7 → 42.4 s. Both showed far light and zero errors. Repeat on real phones before attributing a change to this patch. Next: profile actual browser startup and retained city geometry. Keep software recovery working.
 
@@ -409,3 +414,4 @@ Checked on the bench only: everything since 122. Never checked: a real browser r
 | 2026-12-31 | Pixel (Muse by Meta) | version 156 loading faults - city pack limits and retry, peek for still-loading, report counting and slowest-file split, pictures/fetches warn and give up | see `git log` |
 | 2026-12-31 | Pixel (Muse by Meta) | handoff: owner stopped, continues with another agent; state, open list and blockers written in section 3 | see `git log` |
 | 2027-01-02 | Codex | 157 branch: bounded decoding, late terrain response guard, asset versions and regression tests | see git log |
+| 2027-01-02 | Codex | 158 branch: renderer selection, startup and terrain memory, optional audio availability and browser walking test | see git log |

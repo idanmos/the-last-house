@@ -21,8 +21,11 @@ const hash = (f) => { // a file the build does not make (three.min.js, stars.js.
   return crypto.createHash('sha256').update(data).digest('hex').slice(0, 8);
 };
 const page = made['index.html'].replace(/((?:src|href)=["'])([\w./-]+\.(?:js|css))\?v=[\w.]+/g, (_, a, f) => `${a}${f}?v=${hash(f)}`); // a phone fetches a new copy exactly when a file changed
-const withStore = (ids) => page.replace('<meta charset="utf-8">', () => `<meta charset="utf-8"><script>window.__store=${JSON.stringify(ids)}</script>`);
-made['index.html'] = withStore({});
+// Optional recordings are absent from public checkouts. The hosted artifact
+// supplies its own files, so only filter the local static build.
+const beds = ['wind','birds','night','cicadas','water'].filter(name => fs.existsSync(path.join(out, 'amb_' + name + '.mp3')));
+const withStore = (ids, available = null) => page.replace('<meta charset="utf-8">', () => `<meta charset="utf-8"><script>window.__ambientBeds=${JSON.stringify(available)};window.__store=${JSON.stringify(ids)}</script>`);
+made['index.html'] = withStore({}, beds);
 const write = (to, s) => { fs.mkdirSync(path.dirname(to), { recursive: true }); fs.writeFileSync(to, s); };
 for (const [name, s] of Object.entries(made)) write(path.join(out, name), s);
 if (process.argv.includes('--artifact')) write(path.join(root, 'dist-artifact/index.html'), withStore(Object.fromEntries(Object.entries(store).map(([f, v]) => [f, v.id]))));

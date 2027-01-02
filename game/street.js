@@ -148,7 +148,7 @@ const interrupted=(()=>{try{return Date.now()-Number(sessionStorage.getItem(boot
 // retry a failed context, even when Chrome restores the previous page.
 const basicOnly=launchOptions.get('lite')==='1';
 const isIOS=typeof navigator!=='undefined'&&/iPhone|iPad|iPod/i.test(navigator.userAgent);
-const safeView=basicOnly||launchOptions.get('safe')==='1'||interrupted;
+const safeView=!!globalThis.houseLaunch?.compatibility||basicOnly||launchOptions.get('safe')==='1'||interrupted;
 const portable=safeView||typeof navigator!=='undefined'&&(/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||navigator.maxTouchPoints>1);
 const canStream=typeof window!=='undefined'&&!!window.houseLaunch?.stream;
 const iosLiteWorld=isIOS&&!canStream;
@@ -9300,13 +9300,21 @@ const districtStream=(()=>{
      const res=await fetch('regions/'+id+'.bin?v=30',{signal:ctl.signal,priority:urgent?'high':'low'});
      check(res.ok&&res.body);
      const reader=res.body.pipeThrough(new DecompressionStream('gzip')).getReader();
+     // Grow the large start pack in place instead of retaining all the
+     // decompressed chunks alongside their concatenated copy.
+     const direct=id==='start'&&typeof ArrayBuffer.prototype.transferToFixedLength==='function'
+       ?new Uint8Array(new ArrayBuffer(0,{maxByteLength:limit})):null;
      let parts=[],size=0;
      while(true){
        const {done,value}=await reader.read();if(done)break;arm();
        size+=value.length;size0=size;
        if(size>limit){await reader.cancel();throw Error('Scenery over budget')}
-       parts.push(value)
+       if(direct){
+         if(size>direct.length)direct.buffer.resize(min(limit,Math.ceil(size/MiB)*MiB));
+         direct.set(value,size-value.length)
+       }else parts.push(value)
      }
+     if(direct)return new Uint8Array(direct.buffer.transferToFixedLength(size));
      const data=new Uint8Array(size);let i=0;
      for(const part of parts){data.set(part,i);i+=part.length}
      return data
@@ -9319,7 +9327,13 @@ const districtStream=(()=>{
    check(meta.id===id&&meta.v===19&&Array.isArray(meta.rows));
    const n=(data.length-4-header)/27;
    check(n>0&&n%3===0&&(!expected||expected===n*28));
-   const b=new Uint8Array(n*28);
+   // The start pack's parsed header leaves room to expand 27 bytes per
+   // vertex to 28. At block i the gap is header+4-i. Even the final block
+   // must finish writing before its first unread channel. Keep the separate
+   // allocation for smaller headers, non-owned views and all other packs.
+   const reuse=id==='start'&&data.byteOffset===0&&data.byteLength===data.buffer.byteLength
+     &&header+4>=n+27*1024;
+   const b=reuse?data.subarray(0,n*28):new Uint8Array(n*28);
    let src=4+header;
    for(let i=0;i<n;i+=1024){
      const count=min(1024,n-i);
@@ -9344,7 +9358,7 @@ const districtStream=(()=>{
      spatialRuns(c);parts.push(c);offset+=count
    }
    check(offset===n);
-   return {meta,parts,size:b.length}
+   return {meta,parts,size:b.buffer.byteLength}
  }
  function mips(data,step=1,force=false){
    const chain=[data];
@@ -9678,7 +9692,7 @@ const $=id=>document.getElementById(id);
 // Measuring: one test tells whether pixels are what holds it back. If they are, resolution goes first; if not, detail. Only when both are spent
 // does it settle for 30. window.__lowFx (no AO, far shadow and bloom, see three_post.js) is for devices that miss 30 even at the lowest setting.
 const resPace={scale:1,aim:60,trying:false,before:0,again:false,helps:null,top:9,dTop:9,last:'',ring:[],wait:0,ms:0,V:1460,left:25000,held:false,bad:0,stepped:false,cap:null,
- init(){let s=1,d=portable?.6:1;try{const g=document.createElement('canvas').getContext('webgl2')||document.createElement('canvas').getContext('webgl'),e=g&&g.getExtension('WEBGL_debug_renderer_info'),n=e?String(g.getParameter(e.UNMASKED_RENDERER_WEBGL)):'';
+ init(){let s=1,d=portable?.6:1;try{const n=window.houseLaunch?.renderer||'';
    if(/Mali-(T|G[1-5]\d)|Adreno \(TM\) [3-5]\d\d|PowerVR/i.test(n)){s=.72;d=.3}else if(/Mali|Adreno \(TM\) 6/i.test(n)){s=.84;d=.45}else if(/Intel/i.test(n)){s=.88;d=.7}
    const k=JSON.parse(localStorage.getItem('house.pace')||'null');if(k&&k.v===this.V){s=clamp(k.s,.64,1.2);this.aim=k.aim===30?30:60;d=clamp(k.d,0,1);this.left=8000;if(k.cap){this.cap=k.cap;this.top=k.cap[0]+.001;this.dTop=k.cap[1]+.001}window.__lowFx0=!!k.low}}catch{}window.__lowFx=!!window.__lowFx0;window.__detail=d;this.scale=s},
  set(s,aim=this.aim,low=!!window.__lowFx,d=window.__detail){this.last=d>window.__detail?'d':s>this.scale?'s':'';this.wait=d===window.__detail?20:45;this.scale=s;this.aim=aim;window.__lowFx=low;window.__detail=d;this.ring.length=0;
@@ -11002,7 +11016,7 @@ function unlockAudio(){
   }catch{}
   // Recorded-style ambience beds (wind, birds, night insects, cicadas, water), mixed by place and hour.
   audio._beds={};
-  for(const name of ['wind','birds','night','cicadas','water']){
+  for(const name of window.__ambientBeds??['wind','birds','night','cicadas','water']){
     const g=audio.createGain();g.gain.value=0;g.connect(audio._amb);audio._beds[name]=g;
     fetch('amb_'+name+'.mp3').then(r=>r.ok?r.arrayBuffer():Promise.reject()).then(b=>audio.decodeAudioData(b)).then(buf=>{
       // grains (after Magic Carpet Wizard): 9 to 13 s from a random place in the recording, cross-faded, so no loop is heard
@@ -11083,7 +11097,7 @@ function sounds(){
        cicadas:out&&!isRain&&open?day*day*.12:0,
        night:out?(1-day)*(open?.3:.16):0,
        water:nearWater?.3:0};
-     for(const k in mix)audio._beds[k].gain.setTargetAtTime(mix[k]*(window.__ambVol??1),audio.currentTime,1.2);
+     for(const k in audio._beds)audio._beds[k].gain.setTargetAtTime(mix[k]*(window.__ambVol??1),audio.currentTime,1.2);
    }
  }
 }

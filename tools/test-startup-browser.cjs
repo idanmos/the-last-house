@@ -1,0 +1,29 @@
+// Run node serve.mjs first. Requires Playwright and Chromium.
+const assert = require('node:assert/strict');
+const {chromium} = require('playwright');
+(async()=>{
+  const browser = await chromium.launch({executablePath:process.env.CHROMIUM, args:['--enable-unsafe-swiftshader','--use-angle=swiftshader','--ignore-gpu-blocklist']});
+  try {
+    const page = await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
+    const errors = [];
+    page.on('request', r => { if(new URL(r.url()).pathname.endsWith('/wild.pack.txt')) errors.push('unneeded landscape download'); });
+    page.on('pageerror', e => errors.push(e.message));
+    page.on('response', r => { if (r.status() >= 400) errors.push(r.status()+' '+r.url()); });
+    await page.goto(process.argv[2] || 'http://localhost:8080/', {waitUntil:'domcontentloaded'});
+    await page.waitForFunction(()=>document.getElementById('load')?.hidden, null, {timeout:60000});
+    const state = await page.evaluate(()=>({
+      ms:Math.round(performance.getEntriesByName('house-playable')[0].startTime),
+      compatibility:houseLaunch.compatibility, streamed:districtStream.active
+    }));
+    console.log(state);
+    assert.ok(state.compatibility && state.streamed);
+    await page.locator('#jPause button.first').click();
+    await page.waitForSelector('#jPause',{state:'hidden'});
+    const origin = await page.evaluate(()=>[p.x,p.z]);
+    await page.keyboard.down('ArrowUp');
+    await page.waitForFunction(([x,z])=>Math.hypot(p.x-x,p.z-z)>.1,origin,{timeout:15000});
+    await page.keyboard.up('ArrowUp');
+    assert.deepEqual(errors,[]);
+    console.log('PASS reached the city and walked');
+  } finally { await browser.close(); }
+})().catch(e=>{console.error(e);process.exitCode=1});

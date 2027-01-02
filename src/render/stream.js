@@ -34,13 +34,21 @@ const districtStream=(()=>{
      const res=await fetch('regions/'+id+'.bin?v=30',{signal:ctl.signal,priority:urgent?'high':'low'});
      check(res.ok&&res.body);
      const reader=res.body.pipeThrough(new DecompressionStream('gzip')).getReader();
+     // Grow the large start pack in place instead of retaining all the
+     // decompressed chunks alongside their concatenated copy.
+     const direct=id==='start'&&typeof ArrayBuffer.prototype.transferToFixedLength==='function'
+       ?new Uint8Array(new ArrayBuffer(0,{maxByteLength:limit})):null;
      let parts=[],size=0;
      while(true){
        const {done,value}=await reader.read();if(done)break;arm();
        size+=value.length;size0=size;
        if(size>limit){await reader.cancel();throw Error('Scenery over budget')}
-       parts.push(value)
+       if(direct){
+         if(size>direct.length)direct.buffer.resize(min(limit,Math.ceil(size/MiB)*MiB));
+         direct.set(value,size-value.length)
+       }else parts.push(value)
      }
+     if(direct)return new Uint8Array(direct.buffer.transferToFixedLength(size));
      const data=new Uint8Array(size);let i=0;
      for(const part of parts){data.set(part,i);i+=part.length}
      return data
@@ -53,7 +61,13 @@ const districtStream=(()=>{
    check(meta.id===id&&meta.v===19&&Array.isArray(meta.rows));
    const n=(data.length-4-header)/27;
    check(n>0&&n%3===0&&(!expected||expected===n*28));
-   const b=new Uint8Array(n*28);
+   // The start pack's parsed header leaves room to expand 27 bytes per
+   // vertex to 28. At block i the gap is header+4-i. Even the final block
+   // must finish writing before its first unread channel. Keep the separate
+   // allocation for smaller headers, non-owned views and all other packs.
+   const reuse=id==='start'&&data.byteOffset===0&&data.byteLength===data.buffer.byteLength
+     &&header+4>=n+27*1024;
+   const b=reuse?data.subarray(0,n*28):new Uint8Array(n*28);
    let src=4+header;
    for(let i=0;i<n;i+=1024){
      const count=min(1024,n-i);
@@ -78,7 +92,7 @@ const districtStream=(()=>{
      spatialRuns(c);parts.push(c);offset+=count
    }
    check(offset===n);
-   return {meta,parts,size:b.length}
+   return {meta,parts,size:b.buffer.byteLength}
  }
  function mips(data,step=1,force=false){
    const chain=[data];

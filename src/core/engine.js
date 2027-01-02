@@ -144,7 +144,7 @@ const interrupted=(()=>{try{return Date.now()-Number(sessionStorage.getItem(boot
 // retry a failed context, even when Chrome restores the previous page.
 const basicOnly=launchOptions.get('lite')==='1';
 const isIOS=typeof navigator!=='undefined'&&/iPhone|iPad|iPod/i.test(navigator.userAgent);
-const safeView=basicOnly||launchOptions.get('safe')==='1'||interrupted;
+const safeView=!!globalThis.houseLaunch?.compatibility||basicOnly||launchOptions.get('safe')==='1'||interrupted;
 const portable=safeView||typeof navigator!=='undefined'&&(/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||navigator.maxTouchPoints>1);
 const canStream=typeof window!=='undefined'&&!!window.houseLaunch?.stream;
 const iosLiteWorld=isIOS&&!canStream;

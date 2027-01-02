@@ -9,7 +9,7 @@ const $=id=>document.getElementById(id);
 // Measuring: one test tells whether pixels are what holds it back. If they are, resolution goes first; if not, detail. Only when both are spent
 // does it settle for 30. window.__lowFx (no AO, far shadow and bloom, see three_post.js) is for devices that miss 30 even at the lowest setting.
 const resPace={scale:1,aim:60,trying:false,before:0,again:false,helps:null,top:9,dTop:9,last:'',ring:[],wait:0,ms:0,V:1460,left:25000,held:false,bad:0,stepped:false,cap:null,
- init(){let s=1,d=portable?.6:1;try{const g=document.createElement('canvas').getContext('webgl2')||document.createElement('canvas').getContext('webgl'),e=g&&g.getExtension('WEBGL_debug_renderer_info'),n=e?String(g.getParameter(e.UNMASKED_RENDERER_WEBGL)):'';
+ init(){let s=1,d=portable?.6:1;try{const n=window.houseLaunch?.renderer||'';
    if(/Mali-(T|G[1-5]\d)|Adreno \(TM\) [3-5]\d\d|PowerVR/i.test(n)){s=.72;d=.3}else if(/Mali|Adreno \(TM\) 6/i.test(n)){s=.84;d=.45}else if(/Intel/i.test(n)){s=.88;d=.7}
    const k=JSON.parse(localStorage.getItem('house.pace')||'null');if(k&&k.v===this.V){s=clamp(k.s,.64,1.2);this.aim=k.aim===30?30:60;d=clamp(k.d,0,1);this.left=8000;if(k.cap){this.cap=k.cap;this.top=k.cap[0]+.001;this.dTop=k.cap[1]+.001}window.__lowFx0=!!k.low}}catch{}window.__lowFx=!!window.__lowFx0;window.__detail=d;this.scale=s},
  set(s,aim=this.aim,low=!!window.__lowFx,d=window.__detail){this.last=d>window.__detail?'d':s>this.scale?'s':'';this.wait=d===window.__detail?20:45;this.scale=s;this.aim=aim;window.__lowFx=low;window.__detail=d;this.ring.length=0;
