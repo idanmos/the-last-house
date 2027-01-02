@@ -10775,6 +10775,7 @@ function frame(now){
      graphics.flush();
      if(graphics.isContextLost()||graphics.getError()!==graphics.NO_ERROR)throw Error('No first frame')
    }
+   window.__recordFrame?.(); // both renderers, once per completed frame
    if(++framesShown===1){
      rememberBoot(false);
      warmUp().catch(e=>console.warn('warm up',e)).then(()=>{

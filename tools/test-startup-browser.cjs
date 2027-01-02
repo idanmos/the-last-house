@@ -43,6 +43,10 @@ const {chromium} = require('playwright');
         }
       }
     }
+    await page.waitForFunction(()=>window.__report().includes("frame gaps under 500 ms: p50"),null,{timeout:10000});
+    const report = await page.evaluate(()=>window.__report());
+    assert.match(report,/playable [0-9]+ ms/);
+    assert.match(report,/frame gaps under 500 ms: p50\/p95\/p99/);
     assert.deepEqual(errors,[]);
     console.log('PASS reached the city and walked');
   } finally { await browser.close(); }

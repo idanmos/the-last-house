@@ -77,9 +77,32 @@ document.addEventListener('visibilitychange', () => { const t = performance.now(
 const news = () => { const t = performance.now(); lastNews = t; for (const q of stops) if (t - q.end < 1500) q.gone = true; }; let lastNews = -1e9;
 for (const e of ['blur', 'focus', 'pagehide', 'pageshow']) addEventListener(e, news); document.addEventListener('visibilitychange', news);
 // how even the frames are: an average of 60 hides one long frame in every twenty
+// Frame gaps below 500 ms during play. Longer pauses have their own report.
+// Fixed bins keep the cost independent of the length of the session.
+function frameHistogram() {
+  const bins = new Uint32Array(501);
+  let total = 0;
+  function add(ms) {
+    if (ms > 0 && ms < 500) { bins[Math.ceil(ms)]++; total++; }
+  }
+  function percentile(fraction) {
+    let left = Math.ceil(total * fraction);
+    for (let i = 1; i < bins.length; i++) if ((left -= bins[i]) <= 0) return i;
+  }
+  function summary() {
+    return total ? 'p50/p95/p99 (ms) ' + [0.5,0.95,0.99].map(percentile).join('/') + ' (' + total + ' frames)' : 'no samples';
+  }
+  return {add,summary};
+}
+const playGaps = frameHistogram(), turnGaps = frameHistogram();
+function timingReport() {
+  const playable = performance.getEntriesByName('house-playable')[0];
+  return 'playable ' + (playable ? Math.round(playable.startTime) + ' ms' : 'pending') +
+    '\nframe gaps under 500 ms: ' + playGaps.summary() + '\nturning: ' + turnGaps.summary();
+}
 const even = { n: 0, long: 0, turn: 0, turnLong: 0, yaw: 0, usual: 16.7 };
 const pace = [], stops = []; let n5 = 0, t5 = 0, tl = 0; // stops: pauses of over half a second (loading, or the page was in the background)
-(window.__frameFX || (window.__frameFX = [])).push(() => { const t = performance.now(), gap = t - tl; tl = t; { const turning = Math.abs(yaw - even.yaw) > 0.002; even.yaw = yaw; if (gap < 500 && !document.hidden && !window.__arriving && document.getElementById('load')?.hidden) { even.usual += (Math.min(gap, 50) - even.usual) * 0.01; const l = gap > even.usual * 1.6; even.n++; even.long += l; if (turning) { even.turn++; even.turnLong += l; } } } if (gap > 500) { if (t5 && !document.hidden && stops.length < 50) stops.push({ end: t, gone: lastNews > t - gap - 1500, ms: Math.round(gap), at: Math.round((t - gap) / 1000), arriving: !!window.__arriving || !document.getElementById('load')?.hidden, x: Math.round(p.x), z: Math.round(p.z), did: did.filter((q) => q[0] > t - gap - 50).map((q) => q[1] + ' ' + q[2]).slice(-4), files: onWay().slice(0, 3) }); t5 = t; n5 = 0; return; } if (!t5 || t - t5 > 9000 || document.hidden || window.__arriving) { t5 = t; n5 = 0; return; } n5++; if (t - t5 >= 5000) { pace.push([Math.round(n5 * 10000 / (t - t5)) / 10, typeof p !== 'undefined' ? Math.round(p.x) + ',' + Math.round(p.z) : '']); if (pace.length > 120) pace.shift(); t5 = t; n5 = 0; } });
+window.__recordFrame = () => { const t = performance.now(), gap = t - tl; tl = t; { const turning = Math.abs(yaw - even.yaw) > 0.002; even.yaw = yaw; if (gap < 500 && !document.hidden && !window.__arriving && document.getElementById('load')?.hidden) { playGaps.add(gap); if (turning) turnGaps.add(gap); even.usual += (Math.min(gap, 50) - even.usual) * 0.01; const l = gap > even.usual * 1.6; even.n++; even.long += l; if (turning) { even.turn++; even.turnLong += l; } } } if (gap > 500) { if (t5 && !document.hidden && stops.length < 50) stops.push({ end: t, gone: lastNews > t - gap - 1500, ms: Math.round(gap), at: Math.round((t - gap) / 1000), arriving: !!window.__arriving || !document.getElementById('load')?.hidden, x: Math.round(p.x), z: Math.round(p.z), did: did.filter((q) => q[0] > t - gap - 50).map((q) => q[1] + ' ' + q[2]).slice(-4), files: onWay().slice(0, 3) }); t5 = t; n5 = 0; return; } if (!t5 || t - t5 > 9000 || document.hidden || window.__arriving) { t5 = t; n5 = 0; return; } n5++; if (t - t5 >= 5000) { pace.push([Math.round(n5 * 10000 / (t - t5)) / 10, typeof p !== 'undefined' ? Math.round(p.x) + ',' + Math.round(p.z) : '']); if (pace.length > 120) pace.shift(); t5 = t; n5 = 0; } };
 // The run is written down every five seconds, so after a restart the report can still tell about the run before it and how it ended
 const RUN = 'house.run'; let past = null, left = ''; try { past = JSON.parse(localStorage.getItem(RUN)); } catch {}
 const born = Date.now(), note = () => { if (document.getElementById('load')?.hidden) LS(RUN, JSON.stringify({ t: Date.now(), born, left, text: now().join('\n') })); }, clock = (t) => new Date(t).toISOString().slice(11, 19) + ' UTC';
@@ -91,11 +114,12 @@ const report = window.__report = () => [...now(), 'this run began ' + clock(born
 const now = () => {
   const E = window.__threeEng, c = E && E.renderer && E.renderer.domElement, S = pace.map((q) => q[0]).sort((a, b) => a - b), slow = [...pace].sort((a, b) => a[0] - b[0]).slice(0, 4), R = window.__perf || {};
   return ['The Last House, version ' + document.documentElement.dataset.version, navigator.userAgent, 'screen ' + innerWidth + 'x' + innerHeight + ' @' + devicePixelRatio + ', drawn ' + (c ? c.width + 'x' + c.height : '?'),
+    timingReport(),
     S.length ? 'frames per second: middle ' + S[S.length >> 1] + ', highest ' + S[S.length - 1] + ' (' + S.length * 5 + ' s of play)\nslowest: ' + slow.map((q) => q[0] + ' at ' + q[1]).join(', ') + '\nuneven frames: ' + (100 * even.long / Math.max(1, even.n)).toFixed(1) + '% of all, ' + (100 * even.turnLong / Math.max(1, even.turn)).toFixed(1) + '% while the view turns' + (window.__shaderGate ? '; shaders made in play: ' + (window.__shaderGate.stats.late.length ? window.__shaderGate.stats.late.length + ' (' + window.__shaderGate.stats.late.slice(-6).join(', ') + ')' : 'none') : '') + '; graphics ' + chip() + '\npauses: ' + pauses() + '\nscript ' + (R.js || 0).toFixed(1) + ' ms a frame, ' + (typeof resPace !== 'undefined' ? 'aim ' + resPace.aim + ', scale ' + resPace.scale.toFixed(2) + ', detail ' + (window.__detail ?? 0).toFixed(2) + ', level ' + level + (window.__lowFx ? ', low effects' : '') : '') + ', animals ' + (window.__gait ? window.__gait.drawn : '?') : 'frames per second: play for a few seconds first',
     'place ' + (typeof p !== 'undefined' ? [p.x, p.y, p.z].map(Math.round).join(',') : '?') + ', hour ' + (typeof hour !== 'undefined' ? hour.toFixed(1) : '?'), ...where(), 'faults: ' + (window.__faults.list.map((f) => f.at + ' ' + f.m + (f.n > 1 ? ' x' + f.n : '')).join('\n  ') || 'none'), 'saved ' + (window.__saving ? window.__saving() : '?') + ', graphics ' + (R0() || '?')];
 };
 let chipName = ''; const chip = () => { if (!chipName) try { const g = window.__threeEng.renderer.getContext(), e = g.getExtension('WEBGL_debug_renderer_info'); chipName = String(g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER)); } catch { return '?'; } return chipName; };
-let mine = false; window.__frameFX.push(() => { const E = window.__threeEng, i = E && E.renderer && E.renderer.info; if (!i || !i.autoReset && !mine || /[?&]debug/.test(location.search)) return; if (mine) window.__drawn = i.render.calls + ' draws, ' + Math.round(i.render.triangles / 1000) + ' thousand triangles a frame'; mine = true; i.autoReset = false; i.reset(); });
+let mine = false; (window.__frameFX ||= []).push(() => { const E = window.__threeEng, i = E && E.renderer && E.renderer.info; if (!i || !i.autoReset && !mine || /[?&]debug/.test(location.search)) return; if (mine) window.__drawn = i.render.calls + ' draws, ' + Math.round(i.render.triangles / 1000) + ' thousand triangles a frame'; mine = true; i.autoReset = false; i.reset(); });
 const pauses = () => { const A = stops.filter((q) => !q.arriving && !q.gone), B = stops.filter((q) => q.arriving && !q.gone).length, top = [...A].sort((a, b) => b.ms - a.ms).slice(0, 5).sort((a, b) => a.at - b.at);
   return (A.length ? A.length + ' in play' : 'none in play') + (B ? ', ' + B + ' behind the curtain' : '') + top.map((q) => '\n  ' + q.ms + ' ms at second ' + q.at + ', ' + q.x + ',' + q.z + (q.did.length ? ', ' + q.did.join(', ') : '') + (q.files.length ? ', files on the way: ' + q.files.join(' ') : '')).join(''); };
 // the place, who is there, what is loaded and how long each arrival took
