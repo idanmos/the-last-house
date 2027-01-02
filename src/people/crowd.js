@@ -154,6 +154,17 @@ __way.movers('crowd',add=>{for(const n of _walkerList)if(!n.rider)add(n,.22);add
 const _walkerList=[],_walkerBins=new Map(),_walkerUsedBins=[];
 let _walkerTick=0;
 let garrisonFrame=0;
+// Reuse a short sight check while both people are nearly stationary.
+// Moving between floors or crossing a doorway forces a fresh check.
+function noticesPlayer(n,p,tick){
+ if(abs(n.y-p.y)>=1.56)return false;
+ const q=n._sightCheck;
+ if(q&&tick-q.tick<6&&abs(q.x-n.x)+abs(q.z-n.z)+abs(q.y-n.y)+
+    abs(q.px-p.x)+abs(q.pz-p.z)+abs(q.py-p.y)<.32)return q.clear;
+ const a=q||(n._sightCheck={});
+ a.x=n.x;a.y=n.y;a.z=n.z;a.px=p.x;a.py=p.y;a.pz=p.z;a.tick=tick;
+ return a.clear=sight(n.x,n.z,n.y,p.x,p.z)
+}
 function walkers(p,dt,t){
  _walkerTick++;__mind.step();
  for(let i=0;i<_walkerUsedBins.length;i++)_walkerUsedBins[i].length=0;
@@ -185,7 +196,8 @@ function walkers(p,dt,t){
     else{if(((_walkerTick+n.id)&1)!==0)continue;stepDt=dt*2;}
   }
   let d=sqrt(d2),bearing; // worked out only where it is used: most people in a step never need it
-  if(d<3.23&&abs(y-p.y)<1.56){let score=d-(n.role?.58:0)+.45*(1-cos(p.heading-atan2(-dx,dz)));if(score<best&&sight(x,z,y,p.x,p.z)){best=score;selected=n}}
+  const visible=d<4.7&&noticesPlayer(n,p,_walkerTick);
+  if(d<3.23&&visible){let score=d-(n.role?.58:0)+.45*(1-cos(p.heading-atan2(-dx,dz)));if(score<best&&sight(x,z,y,p.x,p.z)){best=score;selected=n}}
   n.wait=max(0,n.wait-stepDt);n.cool-=stepDt;n.talk=max(0,n.talk-stepDt);n.chat=max(0,n.chat-stepDt);
   if(n===speaking)n.talk=max(n.talk,2); // stay and face the player for the whole conversation
   if(n.talk>0&&d>5)n.talk=0;
@@ -215,7 +227,7 @@ function walkers(p,dt,t){
      const u=x-b.x,v=z-b.z,d2b=u*u+v*v;
      if(d2b>5.5696)continue;
      const L=sqrt(d2b)||.001;
-     if(L<1.79&&L>1.1&&n.cool<0&&b.cool<0&&!n.buddy&&!b.buddy&&n.kind===b.kind&&__mind.mates(n,b)&&rand()<dt*.13&&d>4){
+     if(L<1.79&&L>1.1&&n.cool<0&&b.cool<0&&!n.buddy&&!b.buddy&&n.kind===b.kind&&__mind.mates(n,b)&&rand()<dt*.13&&d>4&&sight(x,z,y,b.x,b.z)){
        n.chat=b.chat=range(3.7,8);n.buddy=b;b.buddy=n;n.cool=b.cool=36
      }
      let ahead=(u*vx+v*vz)<-.15,F=max(0,.94-L)*3.6/L;
@@ -228,7 +240,8 @@ function walkers(p,dt,t){
   if(n.talk)turn=bearing??=atan2(dx,-dz);
   let ahead=-hx*dx-hz*dz,offset=-hz*dx+hx*dz;
   let risk=p.pace>.4&&ahead>-.23&&ahead<(p.riding?max(5,p.pace*.85):2.6)&&abs(offset)<(p.riding?1.55:.85);
-  let safe=p.riding?2.03:1.02;
+  if(risk)risk=d<4.7?visible:noticesPlayer(n,p,_walkerTick);
+  const safe=visible?(p.riding?2.03:1.02):0;
   if(d<safe||risk){
     n.chat=0;
     if(risk){
@@ -238,10 +251,10 @@ function walkers(p,dt,t){
     let F=3.25*max(0,safe-d)/max(.01,d);vx-=dx*F;vz-=dz*F;
     if(p.riding)n.grace=1.4
   }
-  if(d<3.3&&!risk&&n.cool<=0&&!n.talk&&p.pace<1.52){
+  if(visible&&d<3.3&&!risk&&n.cool<=0&&!n.talk&&p.pace<1.52){
     n.grace=1.35;n.cool=19;n.wait=max(n.wait,1.67)
   }
-  if(n.grace>0){n.grace-=dt;if(!risk&&d>=safe)turn=bearing??=atan2(dx,-dz)}
+  if(n.grace>0){n.grace-=dt;if(visible&&!risk&&d>=safe)turn=bearing??=atan2(dx,-dz)}
   const fixed=__mind.fixed(n); // at his stall or in his seat
   if(n.role&&fixed){vx=vz=0;n.chat=0;if(!n.talk&&n.grace<=0)turn=n.face+.28*sin(t*.9+n.id)}
   if(n.gather&&fixed&&!risk&&d>=safe){vx=vz=0;n.wait=1e7;n.tx=undefined;if(!n.talk&&!n.chat&&n.grace<=0)turn=n.face+.2*sin(t*.37+n.id*2.1)}
@@ -249,9 +262,9 @@ function walkers(p,dt,t){
   let desired=sqrt(vx*vx+vz*vz);
   if(desired>.18&&!n.talk)turn=atan2(vx,-vz);
   n.angle+=clamp(deltaTurn(n.angle,turn),-dt*3.2,dt*3.2);
-  let look=d<4.7||n.talk?clamp(deltaTurn(n.angle,bearing??=atan2(dx,-dz)),-.93,.93):.129*sin(t*.98+n.id);
+  let look=visible||n.talk?clamp(deltaTurn(n.angle,bearing??=atan2(dx,-dz)),-.93,.93):.129*sin(t*.98+n.id);
   n.look=mix(n.look,look,min(1,dt*5));
-  let gesture=n.talk>0?.35+.47*smooth(-.44,.84,sin(t*2.53+n.id)+.31*sin(t*4.72)):n.grace>0&&!risk?.85:n.chat?.67*smooth(.05,.81,sin(t*2.36+n.id)):0;
+  let gesture=n.talk>0?.35+.47*smooth(-.44,.84,sin(t*2.53+n.id)+.31*sin(t*4.72)):visible&&n.grace>0&&!risk?.85:n.chat?.67*smooth(.05,.81,sin(t*2.36+n.id)):0;
   n.wave=mix(n.wave,gesture,min(1,dt*6));
   n.nod=(n.talk||n.chat ? .011*sin(6.48*t+n.id):0);
   n.busy=n.role&&fixed&&!n.talk&&!n.grace?smooth(-.67,.13,cos(t*.65+n.id)):0;
