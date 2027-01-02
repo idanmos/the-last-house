@@ -565,7 +565,7 @@ function createWorldMaterialLibrary(textures, waresRGB, portable) {
   const cache = new Map();
   const maxAniso = portable ? 2 : 4;
 
-  function makeTex(id) {
+  function pixelsFor(id) {
     const layer = textures?.[id]?.[0];
     const rgb = typeof waresRGB !== 'undefined' ? waresRGB?.[id]?.[0] : null;
     if (!layer && !rgb) return null;
@@ -588,7 +588,20 @@ function createWorldMaterialLibrary(textures, waresRGB, portable) {
       }
       data[4 * j + 3] = 255;
     }
-    const tex = new THREE.DataTexture(data, 256, 256, THREE.RGBAFormat);
+    return data;
+  }
+
+  // Keep the original luminance/RGB layers for software recovery. Expand
+  // only when Three asks for upload bytes, including a later re-upload.
+  function makeTex(id) {
+    if (!textures?.[id]?.[0] && !waresRGB?.[id]?.[0]) return null;
+    const tex = new THREE.DataTexture(null, 256, 256, THREE.RGBAFormat);
+    let pixels = null;
+    Object.defineProperty(tex.image, 'data', {
+      enumerable: true, configurable: true,
+      get() { return pixels ||= pixelsFor(id); }
+    });
+    tex.onUpdate = () => { pixels = null; };
     tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
     tex.generateMipmaps = true;
     tex.minFilter = THREE.LinearMipmapLinearFilter;

@@ -46,10 +46,11 @@ The version number is `data-version` in `src/index.html`.
 
 ### Development branch codex/terrain-loading, 2 January 2027
 
-Version 168 is a development build only. Ground buckets retain triangle offsets, the pose scratch buffer is released after coat generation, and the street prefetch drains responses without keeping decoded text. Run node tools/test-street-cache.mjs. The real GL bench now loads gl after installing jsdom Event and requests full rendering explicitly. The avenue cut preserves the four east pool lamp posts with collision. Verified the near post under its flame in a 640x360 night render. Run node tools/test-pool-lamps.mjs.
+Version 169 is a development build only. Ground buckets retain triangle offsets, the pose scratch buffer is released after coat generation, and the street prefetch drains responses without keeping decoded text. Run node tools/test-street-cache.mjs. The real GL bench now loads gl after installing jsdom Event and requests full rendering explicitly. The avenue cut preserves the four east pool lamp posts with collision. Verified the near post under its flame in a 640x360 night render. Run node tools/test-pool-lamps.mjs.
 166 shares the return half of the first standing ring in the gait texture. Seven fewer poses per kind. Run node tools/test-gait-rings.mjs (352 samples). Full GL bench start rendered with zero errors.
 167 streams decompression directly into geometry attributes and indices in street and baked sites. Run node tools/test-piece-stream.mjs (90 real pieces, malformed lengths and zero indices).
 168 avoids fallback horse geometry while the load screen is opaque. Run node tools/test-mount-loading.mjs. From bench run node shiloah.js /tmp/show for the 21:00 and 09:00 street views.
+169 expands the world luminance and RGB layers into RGBA only for upload. The original layers support re-upload and software recovery. Run node tools/test-world-textures.mjs.
 
 163 changes retained. Triangles with a projected bounding box of at least 576 square metres use a 24 m grid. Both grid sizes still use the same height and limit test. Run node tools/test-ground-index.mjs.
 
@@ -95,6 +96,7 @@ On the owner's Mac (147) the game ran at 62 in the middle of a long tour and at 
 
 **164 phone.** 409 MiB with harness, zero loading errors. Pool posts restored in 165. 166 measured 402 MiB with harness, still above the target. 167 measured 419 MiB while the mount bench ran. Largest intermediate avoided in the street test is 4,555,468 bytes per piece. Repeat without competing bench jobs.
 **168 phone.** Under the same simulated start the stream stayed at 1 MiB instead of 8. Three phone tests with GC measured 406, 397 and 400 MiB. 166 mount traversal ended with zero failures but no donkey came in the north.
+**169 phone.** Three independent node --expose-gc tests.js phone runs passed at 395, 395 and 381 MiB. The full GL bench also rendered both Shiloah views. Verify peak memory and frame pacing on physical phones.
 
 **163 memory.** In one market sample after 5 seconds of simulated play, total ground bins 167127 to 37849 and Node heap used after collection 267158752 to 223225400 bytes. Live scenery differs between samples. Phone test measured 414 MiB, above target. The fixed plaza test matched all 42025 heights, 40401 bins down to 221.
 
@@ -453,3 +455,4 @@ Checked on the bench only: everything since 122. Never checked: a real browser r
 | 2027-01-02 | Codex | 166 branch: mirror standing poses and shrink the animal textures | see git log |
 | 2027-01-02 | Codex | 167 branch: stream street and site geometry into its final buffers, full GL start and 15 regression scripts passed | see git log |
 | 2027-01-02 | Codex | 168 branch: skip hidden fallback mounts, add Shiloah day and night render check | see git log |
+| 2027-01-02 | Codex | 169 branch: material upload buffers made temporary, retain software recovery layers | see git log |
