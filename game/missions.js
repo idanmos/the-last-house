@@ -118,6 +118,36 @@
   const beam = (l, r = 0.09) => new THREE.CylinderGeometry(r * 0.86, r, l, 9);
   const wheel = (g, x, y, z) => { add(g, new THREE.TorusGeometry(y, 0.045, 6, 18), 'wood', x, y, z, 0, Math.PI / 2); for (let i = 0; i < 4; i++) add(g, beam(y * 2, 0.028), 'wood', x, y, z, i * Math.PI / 4); };
   const build = {
+    fishnet(g) {
+      for (const x of [-1.12, 1.12]) add(g, beam(1.7,.054), 'wood', x,.85,0);
+      // A hanging net sags between its posts. Batch its twine into two
+      // meshes so the missing patch can appear when the player mends it.
+      const point = (i,j) => {
+        const x = i/10-1, sag = 1-x*x;
+        return new THREE.Vector3(1.1*x,1.58-.082*j-.22*sag,.08*sag*Math.sin(j*.4));
+      };
+      const parts = [[],[]];
+      function tie(i,j,di) {
+        const a=point(i,j), b=point(i+di,j+1);
+        const target=parts[Math.abs(i+di*.5-10)<3 && j>=4 && j<9 ? 1 : 0];
+        const side=new THREE.Vector3(b.y-a.y,a.x-b.x,0).normalize().multiplyScalar(.006);
+        const edge=(p,k)=>[p.x+k*side.x,p.y+k*side.y,p.z];
+        const u=edge(a,1),v=edge(a,-1),w=edge(b,1),z=edge(b,-1);
+        target.push(...u,...v,...w,...w,...v,...z,...w,...v,...u,...z,...v,...w);
+      }
+      for(let j=0;j<14;j++)for(let i=j%2;i<=20;i+=2){
+        if(i>0)tie(i,j,-1);
+        if(i<20)tie(i,j,1);
+      }
+      for(const [i,vertices] of parts.entries()){
+        const geo=new THREE.BufferGeometry();
+        geo.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));
+        geo.computeVertexNormals();
+        const net=add(g,geo,'rope');
+        net.castShadow=false;
+        if(i){net.visible=false;net.name='repair';}
+      }
+    },
     pile(g) { for (let i = 0; i < 9; i++) { const r = i < 4 ? 0 : i < 7 ? 1 : 2, c = i - [0, 4, 7][r]; add(g, beam(2.1 + (i % 3) * 0.12, 0.1), 'wood', (c - (3 - r) / 2) * 0.23, 0.11 + r * 0.19, (i % 2) * 0.07, Math.PI / 2, 0, i); } },
     log(g) { add(g, beam(2.3, 0.1), 'wood', 0.27, 1.5, 0, Math.PI / 2 - 0.05); },
     mine(g) { for (const x of [-0.85, 0.85]) add(g, beam(2, 0.12), 'wood', x, 1, 0); add(g, beam(2.1, 0.12), 'wood', 0, 2, 0, 0, 0, Math.PI / 2); add(g, new THREE.PlaneGeometry(1.6, 1.95), 'hide', 0, 0.98, -0.04); g.children.at(-1).material = new THREE.MeshBasicMaterial({ color: 0x060403, side: THREE.DoubleSide }); },

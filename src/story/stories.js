@@ -1,5 +1,5 @@
 'use strict';
-// Eight stories, one for each part of the land outside the city. They run on the steps of missions.js (__mission).
+// Stories of the land outside the city. They run on the steps of missions.js (__mission).
 // The setting of each comes from a source named on its last page. The people and what they say are invented.
 (() => {
 const M = window.__mission, P = window.__prog, KEY = 'house.stories'; let done = {}; try { done = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
@@ -128,6 +128,35 @@ const S = window.__storyList = [
       return ['השודד שוחרר.', 'השודד הצטרף אל אנשיו של שמעון.', 'השודד נמסר לזקני חברון.'][r];
     } },
 
+  { id: 'net', site: 'magdala', title: 'הקשר האחרון', where: 'מגדל שעל הכינרת', hour: 6.5,
+    src: 'יוסף בן מתתיהו, מלחמת היהודים ג׳, 462–466. מרקוס א׳, 16–20.',
+    brief: 'רשת אחת נקרעה. שני צוותים טוענים שהבוקר תורם לצאת לדיג.',
+    truth: 'יוסף בן מתתיהו מתאר סירות בחוף טריכאי, המזוהה לרוב עם מגדל. הבשורה על פי מרקוס מזכירה דייגים המתקנים רשתות בכינרת. המריבה וסדר התורנות הומצאו למשחק.',
+    async play() {
+      const {at}=spot(36,6,12);
+      const fisher=npc(at[0],'local',{name:'יונה הדייג',appearance:15});
+      const mender=npc(at[3],'local',{name:'מרים קולעת הרשתות',appearance:7});
+      const rack=prop('fishnet',at[2],Math.atan2(at[0].x-at[2].x,at[0].z-at[2].z));
+      await meet(fisher,'גשו אל יונה',(n)=>tell(n,
+        'כל הלילה משכנו בחבל. עם אור ראשון יצאה הרשת, ובאמצע שלה חור בגודל של סל.',
+        'שילמתי למרים מראש על התיקון. אם תעזור לה, נספיק עוד לצאת.'));
+      await doAt('בדקו את הקרע ברשת','בדיקה',at[2],1.2);
+      await meet(mender,'שאלו את מרים על הרשת',(n)=>tell(n,
+        'יונה שילם על החוט. הסירה השנייה הביאה את הרשת. שניהם חושבים שזה קונה להם את הבוקר.',
+        'קח את החוט ולך לקשור. תשאיר בין העיניים מקום לשתי אצבעות.'));
+      await doAt('חברו את קצות הקרע','קשירה',at[2],3);
+      rack.getObjectByName('repair').visible=true;
+      const choice=await choose(fisher,'חזרו אל יונה','הרשת שוב שלמה. למי אתה מוסר אותה?',
+        ['לך. שילמת על החוט.', 'לבעלי הרשת. היא שלהם.', 'צאו יחד וחלקו את השלל.'],
+        ['הנה שכרך. את החשבון איתם אסגור בערב.', 'אז מה נשאר לי? לגלגל את החבל ולחכות.', 'שתי סירות ורשת אחת. נקיף את הלהקה משני הצדדים.']);
+      if(!done.net){
+        P.add('craft',10);
+        if(choice===0)P.pay(5);
+        if(choice===2)P.add('speech',4);
+        P.rep('people',[-2,4,7][choice]);
+      }
+      return ['יונה קיבל את הרשת ויצא לדיג לבדו.', 'הרשת הוחזרה לבעליה. יונה נשאר בחוף.', 'שתי הסירות יצאו יחד לדיג. השלל יחולק בין הצוותים.'][choice];
+    } },
   { id: 'flock', site: 'bethlehem', title: 'הכבשים של מגדל עדר', where: 'בית לחם', hour: 18.5, src: 'משנה, שקלים ז, ד', brief: 'שלוש כבשים אבדו לפני החשכה. מקשיבים בחושך, ומוצאים אותן.',
     truth: 'לפי המשנה, בהמה שנמצאה בין ירושלים למגדל עדר נחשבת לקרבן: זכרים לעולות, נקבות לזבחי שלמים. מכאן למדו חוקרים שעדרים למקדש רעו באזור בית לחם. הסיפור עצמו בדוי.',
     async play() {
@@ -161,7 +190,7 @@ const built = (id) => !!window.__builtSites?.has(id) || !!window.__baked?.sites.
 const town = (id) => (window.__siteBuild || {})[id] || (window.__landSites || []).some((s) => s.id === id && (s.file || s.asked)), here = (s) => !s.group || !!town(s.site);
 const of = (g) => S.filter((s) => (s.group || '') === (g || '') && here(s)), NAME = (st) => st.group ? 'המרד בצפון' : 'סיפורי הארץ', ALL = (st) => st.group ? 'לכל משימות הפרק' : 'לכל סיפורי הארץ', open = (st) => { const a = here(st) && st.after && S.find((s) => s.id === st.after); return here(st) && (!a || (here(a) ? !!done[a.id] : open(a))); };
 function page(g) {
-  const L = of(g), { add, go } = sheetPage(NAME({ group: g })), n = L.filter((s) => done[s.id]).length; add('p', g ? 'משימות מאייר 66 ועד תשרי 67.' : 'סיפור אחד לכל חבל ארץ.'); add('p', n + ' מתוך ' + L.length + ' הושלמו.', 'muted');
+  const L = of(g), { add, go } = sheetPage(NAME({ group: g })), n = L.filter((s) => done[s.id]).length; add('p', g ? 'משימות מאייר 66 ועד תשרי 67.' : 'סיפורים ברחבי הארץ.'); add('p', n + ' מתוך ' + L.length + ' הושלמו.', 'muted');
   for (const st of L) { const b = go(st.title, () => one(st), 'questCard'), m = document.createElement('small'); m.textContent = st.where + ' · ' + (done[st.id] ? 'הושלם' : st.brief); b.append(m); } go('לכל המשימות', () => adventureBook(), 'secondary');
 }
 function one(st) { const { add, go } = sheetPage(NAME(st)); add('span', st.where, 'muted'); add('h2', st.title); add('p', st.brief); if (done[st.id]) add('p', done[st.id]);
@@ -170,7 +199,7 @@ window.__stories = { page, one, begin, list: S, done: () => done, track: (id) =>
 // a direct link, ?story=<id>: travels there and begins as soon as the place stands
 window.__storyLink = (id) => { const q = S.find((s) => s.id === id); if (!q) return; const go = setInterval(() => { if (!window.__landSites || !window.__regions || !$('load')?.hidden || !where(q)) return; clearInterval(go); if (!here(q)) return; track = q; travelLand(q.s.he, q.s.lat, q.s.lon); window.__arriveAt = null; const on = setInterval(() => { if (M.on || track !== q) clearInterval(on); else if (built(q.site) && (!q.site_ready || q.site_ready())) { clearInterval(on); begin(q); } }, 500); }, 500); };
 const book0 = adventureBook; adventureBook = function () { book0(); const view = $('quests'), first = view.querySelector('.questCard'); if (!first) return; const card = (t, m, f) => { const b = document.createElement('button'), s = document.createElement('small'); b.className = 'questCard'; b.textContent = t; s.textContent = m; b.append(s); b.onclick = f; return b; };
-  first.after(card('סיפורי הארץ', of('').filter((s) => done[s.id]).length + ' מתוך ' + of('').length + ' · סיפור אחד לכל חבל ארץ', () => page()), ...(of('north').length ? [card('המרד בצפון', of('north').filter((s) => done[s.id]).length + ' מתוך ' + of('north').length + ' · קיסריה, יודפת, מגדל וגמלא', () => page('north'))] : []), card('ציוד והתקדמות', 'כישורים, מוניטין וציוד', P.page)); };
+  first.after(card('סיפורי הארץ', of('').filter((s) => done[s.id]).length + ' מתוך ' + of('').length + ' · סיפורים ברחבי הארץ', () => page()), ...(of('north').length ? [card('המרד בצפון', of('north').filter((s) => done[s.id]).length + ' מתוך ' + of('north').length + ' · קיסריה, יודפת, מגדל וגמלא', () => page('north'))] : []), card('ציוד והתקדמות', 'כישורים, מוניטין וציוד', P.page)); };
 // the offer stands while the player is in the village for a few seconds: by then its houses are in place
 window.__room.extra = () => { if (M.on || staging || tour || !window.__landSites) return null; const t = performance.now(); if (t - at > 1000) { at = t; const c = S.find((s) => (!done[s.id] && open(s) || track === s) && where(s) && Math.hypot(s.xz[0] - p.x, s.xz[1] - p.z) < 130 && built(s.site) && (!s.site_ready || s.site_ready())); if (c !== close) { close = c; since = t; } } return close && t - since > 1500 ? { label: 'סיפור: ' + close.title, run: () => begin(close) } : null; };
 const hud0 = revoltHud; revoltHud = function () {
