@@ -1,9 +1,19 @@
 const visibleCrowd=[];
-function idleMount(a,t,gait){const q=window.__mounts?__mounts.shape(a):a;if(q&&!(gait&&gait.put(q,t)))horse(q,t)} // a camel is drawn by life/camels.js
+// put() queues poses even before the first frame. Building the fallback
+// horse behind the opaque loading screen grows the live stream by megabytes.
+function drawMount(q,t,gait,riddenHere=false,hide=false){
+ if(gait&&gait.put(q,t)){if(riddenHere)ridden(q,t,hide,gait);return}
+ if(gait&&gait.on&&window.__threeEng){
+  const splash=$('load');
+  if(!splash.hidden&&!splash.classList.contains('done'))return
+ }
+ horse(q,t,hide)
+}
+function idleMount(a,t,gait){const q=window.__mounts?__mounts.shape(a):a;if(q)drawMount(q,t,gait)} // a camel is drawn by life/camels.js
 function actors(p,t,cam,show){
  const limited=economy(),gait=gpu&&window.__gait;dynamic=streamMesh;dynamic.used=0;if(gait)gait.start();
  const me=window.__flight?.body||p; // where the player stood when the bird took off, and where it lets them down
- if(me.riding&&!(window.__mounts&&__mounts.draw(me,t,!show,gait))){if(gait&&gait.put(me,t))ridden(me,t,!show,gait);else horse(me,t,!show)}
+ if(me.riding&&!(window.__mounts&&__mounts.draw(me,t,!show,gait)))drawMount(me,t,gait,true,!show);
  else if(show&&!window.__THREE_ACTIVE__)person(p.x,p.y,p.z,p.heading,p.phase,p.gait,1,white,true,t,0,p);
  if(restingHorse){const rx=restingHorse.x-p.x,rz=restingHorse.z-p.z;if(rx*rx+rz*rz<(window.__flight?.on?14400:2209))idleMount(restingHorse,t,gait)}
  for(const a of window.__mounts?.loose||[])idleMount(a,t,gait);
