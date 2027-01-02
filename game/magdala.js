@@ -3,12 +3,28 @@
 (() => {
   const boats = (v, X0, Z0) => v.map(([e, n, turn]) => [X0 + n, Z0 + e, turn]);
   const TOWN = { id: 'magdala', data: 'magdala.txt', at: [32.8253, 35.5163], row: [32.8253, 35.5163], arrive: [-2, -10, 3.1], folk: [-60, 10, 230, 90], states: { war: 2 }, empty: 0, soil: ['0.33, 0.26, 0.19', '0.27, 0.215, 0.16'], kit: { boats } };
+// Decode directly into bytes. Older phones only need a small temporary
+// binary string, even for the multi-megabyte landscape pack.
+function packBytes(text) {
+  if (Uint8Array.fromBase64) return Uint8Array.fromBase64(text);
+  const data = text.replace(/[\t\n\f\r ]+/g, '');
+  const size = 65536; // whole groups of four base64 characters
+  const out = new Uint8Array(Math.floor(data.replace(/=+$/, '').length * 3 / 4));
+  let offset = 0;
+  for (let start = 0; start < data.length; start += size) {
+    const part = data.slice(start, start + size);
+    if (start + size < data.length && part.includes('=')) throw Error('Invalid pack padding');
+    const bytes = atob(part);
+    for (let i = 0; i < bytes.length; i++) out[offset++] = bytes.charCodeAt(i);
+  }
+  return out;
+}
   // ---- shared/unpack.js: opens the packed pictures and pieces of stone. Runs in a page and in a worker, so it must not touch window or document.
   async function inflate(t) {
-    let a; if (Uint8Array.fromBase64) a = Uint8Array.fromBase64(t); else { const s = atob(t); a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); }
+    const a = packBytes(t);
     return new Uint8Array(await new Response(new Blob([a]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
   }
-  const img = (b64) => createImageBitmap(new Blob([Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))]), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
+  const img = (b64) => createImageBitmap(new Blob([packBytes(b64)]), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
   // whole numbers kept as differences, their four bytes in four rows
   function indices(z, o, n) { const I = new Uint32Array(n); let p = 0; for (let i = 0; i < n; i++) { p = (p + (z[o + i] | z[o + n + i] << 8 | z[o + 2 * n + i] << 16 | z[o + 3 * n + i] << 24)) | 0; I[i] = p; } return I; }
   const AT = [...'aaaaaaaabbbbccccaaaaccccbbbb'].map((q, k, all) => ['abc'.indexOf(q), all.slice(0, k).filter((w) => w === q).length]); // which of the three buffers each of the 28 bytes goes to

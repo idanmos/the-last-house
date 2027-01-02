@@ -299,8 +299,9 @@ window.createRegions = async function createRegions(THREE, scene, o = {}) {
   const TRUNK = [0.34, 0.3, 0.2, 0, 0.3, 0.26, 0.42, 0.22]; // metres from the middle of the trunk; one walks through the low bushes
   const trunks = (k, veg) => { if (!window.__way) return; const L = []; if (veg) for (const e of veg.userData.lists) if (TRUNK[e.kind]) for (let j = 0; j < e.n; j++) L.push({ shape: SHAPES[e.kind] ||= __way.disc(TRUNK[e.kind]), x: e.P[j * 2], y: e.M[j * 16 + 13], z: e.P[j * 2 + 1], m: [e.M[j * 16 + 5], 0, 0, e.M[j * 16 + 5]] }); __way.things('trees ' + k, L, true); }, SHAPES = [];
   window.__trunk = TRUNK; const chunks = new Map(), tiles = new Map();
+//@include shared/pack-bytes.js
   async function unpack({ list, z }) { // a pack as build.mjs writes it: all its tiles in one compressed run, a flat tile as "=height"
-    const b = Uint8Array.from(atob(z), (c) => c.charCodeAt(0)), all = new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()), out = {}; let at = 0;
+    const b = packBytes(z), all = new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()), out = {}; let at = 0;
     for (const [k, n] of list) out[k] = typeof n === 'string' ? n : all.subarray(at, at += n);
     return out; }
   const chunk = (cx, cz) => { const k = cx + '_' + cz; if (!chunks.has(k)) chunks.set(k, J(`packs/${k}.json?v=113`).then(unpack).catch(() => { chunks.delete(k); return {}; })); return chunks.get(k); };
@@ -392,7 +393,12 @@ window.createRegions = async function createRegions(THREE, scene, o = {}) {
     for (let a2 = -radius; a2 <= radius; a2++) for (let b2 = -radius; b2 <= radius; b2++) load(ix + a2, iz + b2);
     for (const [k, t] of tiles) if (t.veg) { const [tx, tz] = k.split('_').map(Number); t.veg.visible = Math.max(Math.abs(tx - ix), Math.abs(tz - iz)) <= 1; }
     for (const [k, t] of tiles) { const [tx, tz] = k.split('_').map(Number);
-      if (Math.max(Math.abs(tx - ix), Math.abs(tz - iz)) > radius + 1 && t.mesh) { grp.remove(t.mesh); t.mesh.geometry.dispose(); if (t.veg) { grp.remove(t.veg); t.veg.children.forEach((im) => im.dispose()); trunks(k); nearDirty = true; } tiles.delete(k); } }
+      if (Math.max(Math.abs(tx - ix), Math.abs(tz - iz)) > radius + 1) {
+        // Drop pending requests too. Their completion checks tile identity
+        // before building meshes at a location the player has already left.
+        tiles.delete(k);
+        if (!t.mesh) continue;
+        grp.remove(t.mesh); t.mesh.geometry.dispose(); if (t.veg) { grp.remove(t.veg); t.veg.children.forEach((im) => im.dispose()); trunks(k); nearDirty = true; } } }
     for (const [k] of chunks) { const [cx, cz] = k.split('_').map(Number);   // drop chunk text far away
       if (Math.max(Math.abs(cx - packOf(ix)), Math.abs(cz - packOf(iz))) > 1) chunks.delete(k); }
   }
@@ -402,7 +408,7 @@ window.createRegions = async function createRegions(THREE, scene, o = {}) {
     const c = (x - ix * T) / ST, r = (z - iz * T) / ST, c0 = Math.min(S - 2, c | 0), r0 = Math.min(S - 2, r | 0), fc = c - c0, fr = r - r0, h = t.h, i = r0 * S + c0;
     return blend(gx, gz, tri(h[i], h[i + 1], h[i + S], h[i + S + 1], fc, fr) / 10);
   }
-  const sites = await J('sites.json?v=147'); if (sites.sea) window.__seaLevel = SEA = sites.sea.level + yOff; sites.hamlets = await J('hamlets.json?v=121').catch(() => []); // [id, lat, lon, houses, people, name]
+  const sites = await J('sites.json?v=157'); if (sites.sea) window.__seaLevel = SEA = sites.sea.level + yOff; sites.hamlets = await J('hamlets.json?v=121').catch(() => []); // [id, lat, lon, houses, people, name]
   for (const s of sites.sites) { [s.gx, s.gz] = toGame(s.x, s.z); s.gy = blend(s.gx, s.gz, s.y); }
   // the shore path stops at the foot of Masada's western ascent: no caravan goes up to the fortress, which has its own paths
   const toMasada = sites.roads.find((r) => r.id === 'r_engedi').xyz; if (toMasada.length === 2706) toMasada.splice(2682, 24, [10974.6, -38.4, 51195.9]);

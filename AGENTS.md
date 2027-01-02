@@ -44,9 +44,13 @@ The owner writes in Hebrew. Answer in Hebrew, short and without jargon.
 
 The version number is `data-version` in `src/index.html`.
 
+### Development branch codex/terrain-loading, 2 January 2027
+
+Version 157 is a development build only. Shared pack decoding now uses native bytes or a bounded atob fallback. Terrain drops pending tiles after fast travel. Run node tools/test-pack-bytes.mjs and node tools/test-terrain-travel.mjs alongside the loading and build checks.
+
 ### Handoff, 31 December 2026 (Pixel, Muse by Meta)
 
-The owner stopped here and continues with another agent. Nothing is in progress; no agent is working on this game. Read sections 3 and 4 in full before changing anything; this block is only the short map.
+Historical handoff for version 156. Read sections 3 and 4 in full before changing anything; this block is only the short map.
 
 - **Version / head:** version **156** live on GitHub Pages from `main` at commit **`6b24734`** ("Version 156: processor, loading faults and memory peak joined", 31 December 2026). The claude.ai artifact is still **version 152**; only Claude, working for the owner, can publish 156 there (section 11).
 - **Done (31 December, versions 153-156):** 153 build/server faults fixed and checked (`tools/test-build-serve.mjs`), layout check can fail, older saves migrated field by field. 154 light volume deferred on phones until the city is on screen (`bench/peak.js`). 155 numeric grid keys in `shared/way.js`, `walkers` trig only where used, four unheard promises now warn. 156 three rounds joined: processor (turns wrapped by arithmetic, bearing only where used, squared distances in `walkers`, the far crowd and `__way`; micro-bench ratios only, no frame number claimed), loading faults (city pack limits and retry, peek for "still loading", report counts files on the way and splits slowest files into queued / waiting / coming, pictures and fetches warn and give up in bounded time; `tools/test-loading-faults.mjs`), and memory (light volume waits only for the loading screen to hide, wild horizon at half size on a phone).
@@ -70,6 +74,8 @@ On the owner's Mac (147) the game ran at 62 in the middle of a long tour and at 
    2. Caesarea and Masada are closed at the borders of their pieces, and Caesarea from the air too (`raw/caesarea/build/air/air.sh`; `holes.py` and `top.py` in `raw/game-source/baked-sites` measure what is open). Left: the finest stones of Caesarea have no roofs that only a bird sees, so `baked.js` shows the middle ones while the eagle flies. A full new packing (24 files, 185 MB) would mend that too.
 
 **3. Memory on phones.** A run of 142 on the owner's iPhone ended after 15 s without a word; the phone probably closed the page (not proven). Measured in Chromium with a phone's settings, 144 against 145: textures on the chip 298 -> 144 MB, the page in play about 985 -> 875 MB. **The peak while loading did not fall for certain** (1.2 to 1.3 GB, it differs from run to run). 154 meant to defer the light volume on a phone, but its condition included `__arriving`, so the first arrival unpacked it inside the peak; 156 waits only for the loading screen to hide (about 48 MB live while it unpacks, now after the peak; timing proved in bench, peak itself within noise; not measured on a device). 156 also keeps the wild horizon at half size on a phone (2.4 MB instead of 9.4). `_visCells` itself is small; the heavy copy is city cells 28.5 MB plus 15.4 MB buckets, kept for software-renderer recovery. Next to win: `_visCells` (24 MB, but the fallback renderer reads it), the horizon in `wild.js` (9), the text of the packs while they are unpacked. The first run of 145 on his iPhone was not cut off.
+
+**157 branch measurement.** One bench/peak.js pair on Node 24: sampled heap + buffers 602 → 558 MiB, RSS 1775.7 → 1737 MiB, bench loading 41.7 → 42.4 s. Both showed far light and zero errors. Repeat on real phones before attributing a change to this patch. Next: profile actual browser startup and retained city geometry. Keep software recovery working.
 
 **Waits for the owner:** a performance report of 146 from the market of Jerusalem on his iPhone; how the wheel of the animals feels under a finger; sound and speed on a Mac.
 
@@ -402,3 +408,4 @@ Checked on the bench only: everything since 122. Never checked: a real browser r
 | 2026-12-31 | Pixel (Muse by Meta) | version 156: processor, loading faults and memory joined; turns wrapped by arithmetic, bearing only where used, squared distances in walkers, the far crowd and __way; micro-bench ratios only, no frame number, live on GitHub Pages | `6b24734` |
 | 2026-12-31 | Pixel (Muse by Meta) | version 156 loading faults - city pack limits and retry, peek for still-loading, report counting and slowest-file split, pictures/fetches warn and give up | see `git log` |
 | 2026-12-31 | Pixel (Muse by Meta) | handoff: owner stopped, continues with another agent; state, open list and blockers written in section 3 | see `git log` |
+| 2027-01-02 | Codex | 157 branch: bounded decoding, late terrain response guard, asset versions and regression tests | see git log |

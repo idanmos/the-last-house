@@ -4,6 +4,22 @@
 // Axes: 1 unit = 1 m, +X north, +Z east. Scans: Poly Haven (CC0), packed in wild.pack.txt.
 (function () {
 'use strict';
+// Decode directly into bytes. Older phones only need a small temporary
+// binary string, even for the multi-megabyte landscape pack.
+function packBytes(text) {
+  if (Uint8Array.fromBase64) return Uint8Array.fromBase64(text);
+  const data = text.replace(/[\t\n\f\r ]+/g, '');
+  const size = 65536; // whole groups of four base64 characters
+  const out = new Uint8Array(Math.floor(data.replace(/=+$/, '').length * 3 / 4));
+  let offset = 0;
+  for (let start = 0; start < data.length; start += size) {
+    const part = data.slice(start, start + size);
+    if (start + size < data.length && part.includes('=')) throw Error('Invalid pack padding');
+    const bytes = atob(part);
+    for (let i = 0; i < bytes.length; i++) out[offset++] = bytes.charCodeAt(i);
+  }
+  return out;
+}
 const PH = matchMedia('(pointer: coarse)').matches;
 const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t;
 const ss = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -13,7 +29,7 @@ function noise(x, z) { const i = Math.floor(x), k = Math.floor(z); let u = x - i
 // the stones, plants and ground pictures (8 MB) come after the city is on screen, so they never hold up the start
 const shown = new Promise((ok) => { const el = document.getElementById('load'), t = setInterval(() => { if (!el || el.hidden || window.__arriving) { clearInterval(t); ok(); } }, 400); });
 let pack = shown.then(() => { const ctl = new AbortController(), timer = setTimeout(() => { console.warn('wild pack given up after 180 s'); window.__faults?.note('wild pack timed out'); ctl.abort(); }, 180000); return fetch('wild.pack.txt?v=110', { signal: ctl.signal }).then((r) => { if (!r.ok) throw Error('wild.pack ' + r.status); return r.text(); }).finally(() => clearTimeout(timer)); }).then((t) => {
-  const n = t.indexOf('\n'), head = JSON.parse(t.slice(0, n)), s = atob(t.slice(n + 1)), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
+  const n = t.indexOf('\n'), head = JSON.parse(t.slice(0, n)), u = packBytes(t.slice(n + 1));
   const img = (k) => createImageBitmap(new Blob([u.subarray(head[k][0], head[k][0] + head[k][1])], { type: 'image/webp' }), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
   return { head, u, img }; });
 pack.catch((e) => console.warn('wild', e));
