@@ -35,7 +35,7 @@ The owner writes in Hebrew. Answer in Hebrew, short and without jargon.
 
 | | |
 |---|---|
-| Live | **Version 171** on GitHub Pages, 2 January 2027 |
+| Live | Version 171 sent to GitHub Pages, deployment 53256550361 needs confirmation, 2 January 2027 |
 | Where | https://idanmos.github.io/the-last-house/ |
 | Deployment | The Site workflow publishes game/ from main. [Latest deployments](https://github.com/idanmos/the-last-house/actions/workflows/pages.yml) |
 | `main` | Includes the game development through version 171. |
@@ -44,7 +44,11 @@ The owner writes in Hebrew. Answer in Hebrew, short and without jargon.
 
 The version number is `data-version` in `src/index.html`.
 
-### Public release 171, 2 January 2027
+### Release candidate 172
+
+Automatic resolution restores the actual previous scale after an unsuccessful trial. Low-end devices switch to 30 with a smaller pixel budget. Invalid saved scale/detail values are ignored. Run node tools/test-frame-pace.mjs and node bench/pace.js.
+
+### Release 171, 2 January 2027
 
 Stream the city lighting into a reusable slice. Three confirms the first upload before the same staging buffer is reused for the second texture. The fallback retains separate buffers. Nearby pack animals upload during arrival. Single-source ground offsets omit the repeated source identifier. Run tools/test-light-volume.mjs, tools/test-gait-rings.mjs and tools/test-ground-index.mjs with Node. The Shiloah bench now waits for city lighting to activate.
 
@@ -85,6 +89,8 @@ Historical handoff for version 156. Read sections 3 and 4 in full before changin
 - **Blocked / waiting:** (1) CI: `.github/workflows/checks.yml` was written but could not be pushed - the GitHub integration here has no workflows permission (403); it waits for the owner or Claude to add it. (2) Waiting for the owner: an iPhone performance report from the market of Jerusalem (steady 60, memory peak, "still loading: city", the 291 s picture), how the wheel of the animals feels under a finger, sound and speed on a Mac. (3) The artifact stays on 152 until Claude publishes 156 there.
 
 ## 4. Open list, in order
+
+172 passed 20 scripts, compatibility startup and movement, phone bench at 394 MiB and the two Shiloah renders. Weak simulated device 27 to 30 fps. Very weak still 26 fps. Recheck real phones.
 
 171 mobile bench. Three isolated phone runs passed at 393, 398 and 397 MiB with harness. Simulated load times 27.7, 28.6 and 25.6 seconds. The isolated lighting decoder with simulated upload sampled 41.4 MiB median peak ArrayBuffers against 51.2 on 170. Earlier animal upload can increase early GPU residency. Check physical device peak and first turns in a crowd. The device checks below remain open. The cloud network denied the direct Pages fetch with HTTP 403. Deployment was verified through GitHub Actions and the Pages deployment status.
 
@@ -470,3 +476,4 @@ Checked on the bench only: everything since 122. Never checked: a real browser r
 | 2027-01-02 | Codex | 170 verification: one-hour Chromium walk passed, repeated market profile without Chromium | see git log |
 | 2027-01-02 | Codex | Published versions 157–170 on GitHub Pages from main, Site run 53252099596 succeeded | 19604e9 |
 | 2027-01-02 | Codex | 171 streamed city lighting, staged animal uploads, compact ground offsets and lighting regression checks | see git log |
+| 2027-01-02 | Codex | 172 automatic resolution probe and weak device frame budget | see git log |

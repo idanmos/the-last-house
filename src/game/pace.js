@@ -11,7 +11,7 @@ const $=id=>document.getElementById(id);
 const resPace={scale:1,aim:60,trying:false,before:0,again:false,helps:null,top:9,dTop:9,last:'',ring:[],wait:0,ms:0,V:1460,left:25000,held:false,bad:0,stepped:false,cap:null,
  init(){let s=1,d=portable?.6:1;try{const n=window.houseLaunch?.renderer||'';
    if(/Mali-(T|G[1-5]\d)|Adreno \(TM\) [3-5]\d\d|PowerVR/i.test(n)){s=.72;d=.3}else if(/Mali|Adreno \(TM\) 6/i.test(n)){s=.84;d=.45}else if(/Intel/i.test(n)){s=.88;d=.7}
-   const k=JSON.parse(localStorage.getItem('house.pace')||'null');if(k&&k.v===this.V){s=clamp(k.s,.64,1.2);this.aim=k.aim===30?30:60;d=clamp(k.d,0,1);this.left=8000;if(k.cap){this.cap=k.cap;this.top=k.cap[0]+.001;this.dTop=k.cap[1]+.001}window.__lowFx0=!!k.low}}catch{}window.__lowFx=!!window.__lowFx0;window.__detail=d;this.scale=s},
+   const k=JSON.parse(localStorage.getItem('house.pace')||'null');if(k&&k.v===this.V&&Number.isFinite(k.s)&&Number.isFinite(k.d)){s=clamp(k.s,.64,1.2);this.aim=k.aim===30?30:60;d=clamp(k.d,0,1);this.left=8000;if(Array.isArray(k.cap)&&k.cap.length===2&&k.cap.every(Number.isFinite)){this.cap=k.cap;this.top=k.cap[0]+.001;this.dTop=k.cap[1]+.001}window.__lowFx0=!!k.low}}catch{}window.__lowFx=!!window.__lowFx0;window.__detail=d;this.scale=s},
  set(s,aim=this.aim,low=!!window.__lowFx,d=window.__detail){this.last=d>window.__detail?'d':s>this.scale?'s':'';this.wait=d===window.__detail?20:45;this.scale=s;this.aim=aim;window.__lowFx=low;window.__detail=d;this.ring.length=0;
   if(!this.trying)this.save()},
  save(){try{localStorage.setItem('house.pace',JSON.stringify({v:this.V,s:+this.scale.toFixed(3),aim:this.aim,d:+window.__detail.toFixed(2),low:!!window.__lowFx,cap:this.cap}))}catch{}},
@@ -23,20 +23,21 @@ const resPace={scale:1,aim:60,trying:false,before:0,again:false,helps:null,top:9
  add(ms){if(!(ms>0&&ms<250))return;this.left-=ms;if(this.wait>0){this.wait--;return}const r=this.ring;r.push(ms);if(r.length<45)return;
   const m=this.ms=[...r].sort((a,b)=>a-b).slice(0,40).reduce((a,b)=>a+b)/40,s=this.scale,d=window.__detail;r.length=0;
   if(this.held)return this.watch(m);
-  if(this.left<=0&&!this.trying&&(m<=38||this.left<-25000)){this.held=true;this.save();return}
-  if(this.trying){this.trying=false;this.helps=m<=20.5||m<this.before*.8;this.set(m>20.5?1:s);return}
+  if(this.left<=0&&!this.trying&&(m<=(this.aim===30?34.5:38)||this.left<-25000)){this.held=true;this.save();return}
+  // Retain a useful reduction or restore the actual pre-probe scale.
+  if(this.trying){this.trying=false;this.helps=m<=20.5||m<this.before*.8;this.set(this.helps?s:this.beforeScale);return}
   if(this.aim===60){
    if(m>20.5){
     if(this.last==='d'){this.dTop=d-.01;this.less(.1);return}            // the last bit of detail was too much
     this.top=s-.02;
-    if(this.helps===null&&m>27&&s>.8){this.trying=true;this.before=m;this.set(.64)}  // the one test
+    if(this.helps===null&&m>27&&s>.8){this.trying=true;this.beforeScale=s;this.before=m;this.set(.64)}  // the one test
     else if(this.helps!==false&&s>.8)this.set(max(.64,s*.92));
     else if(d>.01){this.dTop=d-.01;this.less()}
-    else if(this.helps!==false&&s>.64)this.set(max(.64,s*.92));else this.set(1,30,false,.5)}
+    else if(this.helps!==false&&s>.64)this.set(max(.64,s*.92));else this.set(min(s,.88),30,false,.3)}
    else if(m<18.4){this.last='';if(s+.068<min(1.2,this.top))this.set(s+.068);else if(!this.more()){this.top+=.001;this.dTop+=.002}} // what was too much a while ago may fit now
   }else if(m<18.4){this.top=this.dTop=9;this.set(s,60,false)}
   // between 38 and 55 pictures a second with a sharp picture: a little less sharp may give the full 60, so that is tried once before more pixels are
   else if(m<27&&s>.8&&!this.again&&!window.__lowFx){this.again=true;this.helps=true;this.top=this.dTop=9;this.left=max(this.left,15000);this.set(max(.8,s*.85),60,false)}
-  else if(m>38){if(this.last==='d')this.dTop=d-.01;if(d>.01)this.less();else if(s>.64)this.set(max(.64,s*.88));else if(!window.__lowFx)this.set(s,30,true)}
-  else if(m<35&&!window.__lowFx){this.last='';if(s<1.2)this.set(min(1.2,s+.068));else if(!this.more())this.dTop+=.002}}};
+  else if(m>34.5){if(this.last==='d')this.dTop=d-.01;if(d>.01)this.less();else if(s>.64)this.set(max(.64,s*.88));else if(!window.__lowFx)this.set(s,30,true)}
+  else if(m<31.5&&!window.__lowFx){this.last='';if(s<1.2)this.set(min(1.2,s+.068));else if(!this.more())this.dTop+=.002}}};
 resPace.init();
