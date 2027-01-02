@@ -23,6 +23,26 @@ const {chromium} = require('playwright');
     await page.keyboard.down('ArrowUp');
     await page.waitForFunction(([x,z])=>Math.hypot(p.x-x,p.z-z)>.1,origin,{timeout:15000});
     await page.keyboard.up('ArrowUp');
+    // Optional sustained run. Check actual simulation progress, not just a live tab.
+    const seconds = Number(process.env.WALK_SECONDS || 0);
+    if (seconds > 0) {
+      const cdp = await page.context().newCDPSession(page);
+      const start = Date.now();
+      let last = await page.evaluate(()=>framesShown), turns=0;
+      while (Date.now()-start < seconds*1000) {
+        const key = turns++ % 2 ? 'ArrowLeft' : 'ArrowUp';
+        await page.keyboard.down(key);
+        await page.waitForTimeout(3000);
+        await page.keyboard.up(key);
+        const [frames,x,z] = await page.evaluate(()=>[framesShown,p.x,p.z]);
+        assert.ok(frames>last && Number.isFinite(x+z),'stalled game or invalid position');
+        last=frames;
+        if(turns%5===0) {
+          const {usedSize}=await cdp.send('Runtime.getHeapUsage');
+          console.log({frames,x,z,heapMiB:Math.round(usedSize/1048576)});
+        }
+      }
+    }
     assert.deepEqual(errors,[]);
     console.log('PASS reached the city and walked');
   } finally { await browser.close(); }

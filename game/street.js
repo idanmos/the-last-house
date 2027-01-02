@@ -6726,7 +6726,7 @@ W.shapeOf = (P, I, { from = 0, to = I ? I.length : P.length / 3, s = 1, keep } =
     if (Math.max(A[1], B[1], D[1]) < 0.12 || Math.min(A[1], B[1], D[1]) > 2.2) continue;
     for (let u = 0; u <= n; u++) for (let w = 0; w <= n - u; w++) { const e = u / n, f = w / n, g = 1 - e - f; mark(A[0] * g + B[0] * e + D[0] * f, A[1] * g + B[1] * e + D[1] * f, A[2] * g + B[2] * e + D[2] * f); } }
   return { cells, R }; };
-W.things = (id, list, passing) => { layers.delete(id); layerList = null; if (!passing) W.version++; /* passing: things that come and go with the player, such as boulders */ if (!list || !list.length) return; const L = { bins: new Map(), x0: 1e9, x1: -1e9, z0: 1e9, z1: -1e9, n: list.length };
+W.things = (id, list, passing) => { layers.delete(id); layerList = null; nearby.clear(); if (!passing) W.version++; /* passing: things that come and go with the player, such as boulders */ if (!list || !list.length) return; const L = { bins: new Map(), x0: 1e9, x1: -1e9, z0: 1e9, z1: -1e9, n: list.length };
   for (const t of list) { if (t.shape.cells && !t.shape.cells.size) continue; const m = t.m || [1, 0, 0, 1], det = m[0] * m[3] - m[1] * m[2] || 1, k = Math.sqrt(Math.abs(det)), R = t.shape.R * Math.max(Math.hypot(m[0], m[2]), Math.hypot(m[1], m[3])), q = { s: t.shape, x: t.x, y: t.y, z: t.z, R, k, a: m[3] / det, b: -m[1] / det, c: -m[2] / det, d: m[0] / det, who: t.who };
     L.x0 = Math.min(L.x0, t.x - R); L.x1 = Math.max(L.x1, t.x + R); L.z0 = Math.min(L.z0, t.z - R); L.z1 = Math.max(L.z1, t.z + R);
     for (let i = Math.floor((t.x - R) / H4); i <= Math.floor((t.x + R) / H4); i++) for (let j = Math.floor((t.z - R) / H4); j <= Math.floor((t.z + R) / H4); j++) { const g = i * 65536 + j, b = L.bins.get(g); b ? b.push(q) : L.bins.set(g, [q]); } }
@@ -6734,8 +6734,24 @@ W.things = (id, list, passing) => { layers.delete(id); layerList = null; if (!pa
 // does a tree stand there? Asked by the stones of the open land, so that no trunk grows out of a wall or a boulder
 W.tree = (x, z, r) => { for (const [id, L] of layers) { if (!/^(trees|plants|orchard|city trees)/.test(id) || x + r < L.x0 || x - r > L.x1 || z + r < L.z0 || z - r > L.z1) continue; for (let i = Math.floor((x - r) / H4); i <= Math.floor((x + r) / H4); i++) for (let j = Math.floor((z - r) / H4); j <= Math.floor((z + r) / H4); j++) for (const q of L.bins.get(i * 65536 + j) || []) if (Math.hypot(x - q.x, z - q.z) < r + q.R) return true; } return false; };
 W.people = (id, list) => W.things('people ' + id, list && list.map(q => ({ shape: FOLK, x: q.x, y: q.y, z: q.z, who: q }))); const FOLK = W.disc(0.2, 1.7);
+// Most queries during a walk revisit the same few streets. Cache only the
+// candidate layers, never collision results (a stationary person can wake up).
+const nearby = new Map();
+function localLayers(x, z, r) {
+  const all = layerList || (layerList = [...layers.values()]);
+  if (r > 2 || all.length < 12) return all;
+  const i = Math.floor(x / 32), j = Math.floor(z / 32), id = key(i, j);
+  let list = nearby.get(id);
+  if (!list) {
+    const X = i * 32, Z = j * 32;
+    list = all.filter(L => L.x1 >= X - 2 && L.x0 <= X + 34 && L.z1 >= Z - 2 && L.z0 <= Z + 34);
+    if (nearby.size >= 256) nearby.clear();
+    nearby.set(id, list);
+  }
+  return list;
+}
 // how deep a body of radius r stands in the things here; 0 = clear of them
-function inThings(x, z, y, r) { let deep = 0; const list = layerList || (layerList = [...layers.values()]); for (let li = 0; li < list.length; li++) { const L = list[li]; if (x + r < L.x0 || x - r > L.x1 || z + r < L.z0 || z - r > L.z1) continue;
+function inThings(x, z, y, r) { let deep = 0; const list = localLayers(x, z, r); for (let li = 0; li < list.length; li++) { const L = list[li]; if (x + r < L.x0 || x - r > L.x1 || z + r < L.z0 || z - r > L.z1) continue;
     const i0 = Math.floor((x - r) / H4), i1 = Math.floor((x + r) / H4), j0 = Math.floor((z - r) / H4), j1 = Math.floor((z + r) / H4);
     for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) { const b = L.bins.get(i * 65536 + j); if (b) for (const q of b) { if (q.who && q.who.woke) continue; /* he left his place (npc.js) */ const dx = x - q.x, dz = z - q.z, far = q.R + r, d2 = dx * dx + dz * dz; if (d2 > far * far) continue; const s = q.s, up = y - q.y;
           if (!s.cells) { if (s.hi > up + 0.3 && s.lo < up + 1.7) deep = Math.max(deep, far - Math.sqrt(d2)); continue; }
