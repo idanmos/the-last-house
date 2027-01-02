@@ -35,14 +35,18 @@ The owner writes in Hebrew. Answer in Hebrew, short and without jargon.
 
 | | |
 |---|---|
-| Live | Version 173 on GitHub Pages, 2 January 2027 |
+| Live | Version 174 on GitHub Pages, 2 January 2027 |
 | Where | https://idanmos.github.io/the-last-house/ |
 | Deployment | The Site workflow publishes game/ from main. [Latest deployments](https://github.com/idanmos/the-last-house/actions/workflows/pages.yml) |
-| `main` | Includes the game development through version 173. |
+| `main` | Includes the game development through version 174. |
 | Other copy | https://claude.ai/artifact/WgfgJgLeETfBJxJiCDE2SP is maintained separately by Claude. Last recorded version 152. |
 | Next checks | Physical phone load peaks and market frame pacing, see section 4. |
 
 The version number is `data-version` in `src/index.html`.
+
+### Release 174
+
+Cancel stalled early city loads and release a shared bundle when its last reader leaves.
 
 ### Release 173
 
@@ -93,6 +97,8 @@ Historical handoff for version 156. Read sections 3 and 4 in full before changin
 - **Blocked / waiting:** (1) CI: `.github/workflows/checks.yml` was written but could not be pushed - the GitHub integration here has no workflows permission (403); it waits for the owner or Claude to add it. (2) Waiting for the owner: an iPhone performance report from the market of Jerusalem (steady 60, memory peak, "still loading: city", the 291 s picture), how the wheel of the animals feels under a finger, sound and speed on a Mac. (3) The artifact stays on 152 until Claude publishes 156 there.
 
 ## 4. Open list, in order
+
+174 verification. 22 scripts passed including abort, concurrent use and immediate retries. Chromium walk, 394 MiB phone bench and both full GL street views passed.
 
 173 verification. 21 scripts and Chromium walk passed. Market CPU median 32.4 ms, p95 64.1 ms. At sustained rates below 10 fps simulation slows. Mount bench now separately verifies arrival before timing a call because the map freezes motion. Five locations passed including the lower city donkey.
 
@@ -484,3 +490,4 @@ Checked on the bench only: everything since 122. Never checked: a real browser r
 | 2027-01-02 | Codex | 171 streamed city lighting, staged animal uploads, compact ground offsets and lighting regression checks | see git log |
 | 2027-01-02 | Codex | 172 automatic resolution probe and weak device frame budget | see git log |
 | 2027-01-02 | Codex | 173 Limit motion catch-up to 100 ms while preserving the interpolation phase. | see git log |
+| 2027-01-02 | Codex | 174 Cancel stalled early city loads and release a shared bundle when its last reader leaves. | see git log |

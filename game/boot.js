@@ -64,18 +64,62 @@ function packBytes(text) {
  const packed=u=>{const m=/(?:^|\/)((?:regions\/[\w-]+\.bin)|rider\.glb)(?:\?|$)/.exec(String(u&&u.url||u));return m&&m[1]};
  const PV='?pv=110'; // bump with every pack re-bake so phones drop cached packs
  const bytes=(p,signal)=>raw(p+'.txt'+PV,{signal}).then(r=>{if(!r.ok)throw Error(p+' '+r.status);return r.text()}).then(packBytes);
- if(window.houseLaunch.stream) for(const p of ['regions/start.bin','regions/first.bin'])early[p]=bytes(p).catch(()=>null);
- // World packs travel in bundles of 3x3 grid squares: one text file, one "id<TAB>base64" line per pack.
+ // A prefetched pack has no caller signal until the game consumes it.
+ // A bundle can have several callers, so abort its fetch only when the last
+ // one leaves. Delete a stale entry only if it still owns the cache slot.
+ function request(start){
+  const ctl=new AbortController();
+  const task={ctl,users:0,done:false};
+  task.result=start(ctl.signal).finally(()=>{task.done=true});
+  return task;
+ }
+ const cancelled=()=>new DOMException('aborted','AbortError');
+ function consume(task,signal){
+  task.users++;
+  return new Promise((resolve,reject)=>{
+   const abort=()=>{
+    if(--task.users===0&&!task.done)task.ctl.abort();
+    reject(cancelled());
+   };
+   if(signal?.aborted){abort();return}
+   signal?.addEventListener('abort',abort,{once:true});
+   const finish=fn=>value=>{
+    if(signal?.aborted)return;
+    task.users--;
+    signal?.removeEventListener('abort',abort);
+    fn(value);
+   };
+   task.result.then(finish(resolve),finish(reject));
+  });
+ }
+ if(window.houseLaunch.stream) for(const p of ['regions/start.bin','regions/first.bin']){
+  early[p]=request(signal=>bytes(p,signal).catch(()=>null));
+ }
  const bundles=new Map();
- const fromBundle=(id,signal)=>{
+ function fromBundle(id,signal){
   const [t,gx,gz]=id.split('_').map(Number),name=`regions/b${t}_${Math.floor(gx/3)}_${Math.floor(gz/3)}.txt`;
   let got=bundles.get(name);
-  if(!got){got=raw(name+PV).then(r=>{if(!r.ok)throw Error(name+' '+r.status);return r.text()}).then(txt=>{
-    const m=new Map();for(const line of txt.split('\n')){const k=line.indexOf('\t');if(k>0)m.set(line.slice(0,k),line.slice(k+1))}return m});
-   got.catch(()=>bundles.delete(name));bundles.set(name,got);
-   if(bundles.size>8)bundles.delete(bundles.keys().next().value);}
-  return got.then(m=>{if(signal&&signal.aborted)throw new DOMException('aborted','AbortError');const t=m.get(id);if(!t)throw Error(id);return packBytes(t)});
- };
+  if(!got||got.ctl.signal.aborted){
+   got=request(async signal=>{
+    const r=await raw(name+PV,{signal});
+    if(!r.ok)throw Error(name+' '+r.status);
+    const m=new Map();
+    for(const line of (await r.text()).split('\n')){
+     const k=line.indexOf('\t');
+     if(k>0)m.set(line.slice(0,k),line.slice(k+1));
+    }
+    return m;
+   });
+   got.result.catch(()=>{if(bundles.get(name)===got)bundles.delete(name)});
+   bundles.set(name,got);
+   if(bundles.size>8)bundles.delete(bundles.keys().next().value);
+  }
+  return consume(got,signal).then(m=>{
+   const t=m.get(id);
+   if(!t)throw Error(id);
+   return packBytes(t);
+  });
+ }
  // Response copies a BufferSource. Hand the freshly decoded, single-use
  // bytes to the decompressor through a stream instead.
  function packResponse(bytes){
@@ -86,10 +130,11 @@ function packBytes(text) {
  }
  window.fetch=(u,init={})=>{
   const p=packed(u);if(!p)return raw(u,init);
+  if(init.signal?.aborted)return Promise.reject(cancelled());
   const got=early[p];delete early[p];
   const id=/^regions\/([12]_-?\d+_-?\d+_\d+)\.bin$/.exec(p);
   if(id)return fromBundle(id[1],init.signal).then(packResponse,e=>{if(e&&e.name==='AbortError')throw e;return new Response(null,{status:404})});
-  return (got||bytes(p,init.signal)).then(b=>b?b:bytes(p,init.signal))
+  return (got?consume(got,init.signal):bytes(p,init.signal)).then(b=>b?b:bytes(p,init.signal))
    .then(packResponse,e=>{if(e&&e.name==='AbortError')throw e;return new Response(null,{status:404})});
  };
 })();
