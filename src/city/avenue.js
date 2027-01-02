@@ -77,7 +77,22 @@
   }
   A.height = (X, Z, lev) => { if (!A.on || X < -930 || X > -62 || Z < -200 || Z > -129) return; const q = at(Z + ZB, X + XB, lev === undefined ? -1e9 : lev + YB); return q && q[0] - YB; };
   const D4 = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]];
+  // The east-side pool lamps in placeLamps() also exist in the packed city.
+  // Their flames are drawn separately. Preserve the posts when cutting out
+  // the old pavement, and give the new walking surface matching obstacles.
+  const poolPosts = [-186, -168, -150, -132];
+  function postTriangle(P, o) {
+    if (Math.abs(P[o] + 876) > .36) return false;
+    const z = poolPosts.find(q => Math.abs(q - P[o + 2]) <= .36);
+    if (z === undefined) return false;
+    for (let j = o; j < o + 9; j += 3) {
+      if (Math.abs(P[j] + 876) > .36 || Math.abs(P[j + 2] - z) > .36 ||
+          P[j + 1] < -96.5 || P[j + 1] > -93.8) return false;
+    }
+    return true;
+  }
   A.valid = (X, Z, y, m = 0.31) => { if (!A.on || X < -930 || X > -62 || Z < -200 || Z > -129) return; m = Math.min(m, 0.45); let mine = false;
+    if (Math.abs(X + 876) < .17 + m && y < -94 && poolPosts.some(z => Math.abs(Z - z) < .17 + m)) return false;
     for (const [a, b] of D4) { const q = at(Z + ZB + a * m, X + XB + b * m, y + YB); if (!q) { if (!a && !b) return; continue; } if (!a && !b) mine = true; const h = q[0] - YB; if (q[1] === true || q[1] && h + q[1] > y + 0.08) return false; if (!a && !b && h > y + 0.9) return false; }
     if (m > 0.2) for (const p of extras) if (p.near && Math.abs(p.x - X) < 0.36 && Math.abs(p.z - Z) < 0.36) return false;
     return mine || undefined; };
@@ -107,6 +122,7 @@
   A.cut = (buckets) => { if (!A.on) return; for (const b of buckets.values()) { const n = b.pos.length / 9; let O = null; const add = (v) => { O.pos.push(v[0], v[1], v[2]); O.norm.push(v[3], v[4], v[5]); O.uv.push(v[6], v[7]); O.col.push(v[8], v[9], v[10]); }, vert = (i) => [b.pos[i * 3], b.pos[i * 3 + 1], b.pos[i * 3 + 2], b.norm[i * 3], b.norm[i * 3 + 1], b.norm[i * 3 + 2], b.uv[i * 2], b.uv[i * 2 + 1], b.col[i * 3], b.col[i * 3 + 1], b.col[i * 3 + 2]];
       const copy = (k) => { for (let i = k * 3; i < k * 3 + 3; i++) add(vert(i)); };
       for (let k = 0; k < n; k++) { const o = k * 9, p = b.pos; if (Math.max(p[o], p[o + 3], p[o + 6]) < -929.6 || Math.min(p[o], p[o + 3], p[o + 6]) > -62 || Math.max(p[o + 2], p[o + 5], p[o + 8]) < -188.3 || Math.min(p[o + 2], p[o + 5], p[o + 8]) > -109.2) { if (O) copy(k); continue; }
+        if (postTriangle(p, o)) { if (O) copy(k); continue; }
         const left = [], T = [vert(k * 3), vert(k * 3 + 1), vert(k * 3 + 2)]; if (!cutTri(T, left)) { if (O) copy(k); continue; }
         if (!O) { O = { pos: b.pos.slice(0, o), norm: b.norm.slice(0, o), uv: b.uv.slice(0, k * 6), col: b.col.slice(0, o) }; } left.forEach(add); }
       if (O) Object.assign(b, O); } };
