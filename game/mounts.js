@@ -30,6 +30,16 @@ R.why = (kind) => { if (p.fall || window.__battle?.on) return 'קודם מסיי
 R.now = () => (window.__flight?.on ? 'eagle' : p.riding ? p.mount || 'horse' : '');
 
 // ---------- calling, getting on, getting off ----------
+// A call can finish while the wheel is open. Only cancel the same animal
+// that was approaching when the player opened it, never a completed ride.
+R.approaching = () => !p.riding && plan?.a ? plan.a : null;
+R.cancelCall = (animal) => {
+  if (!animal || animal !== R.approaching()) return false;
+  plan = null;
+  leave(animal);
+  toast('הקריאה בוטלה');
+  return true;
+};
 R.call = (kind) => {
   const no = R.why(kind); if (no) { toast(no + '.'); return; } if (kind === 'eagle') { plan = null; R.loose.length = 0; window.__flight.toggle(); return; }
   if (R.now() === kind) return R.off(); if (p.riding) return R.off(() => R.call(kind)); if (plan && plan.kind === kind) return;
