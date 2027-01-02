@@ -76,12 +76,20 @@ function packBytes(text) {
    if(bundles.size>8)bundles.delete(bundles.keys().next().value);}
   return got.then(m=>{if(signal&&signal.aborted)throw new DOMException('aborted','AbortError');const t=m.get(id);if(!t)throw Error(id);return packBytes(t)});
  };
+ // Response copies a BufferSource. Hand the freshly decoded, single-use
+ // bytes to the decompressor through a stream instead.
+ function packResponse(bytes){
+  if(typeof ReadableStream!=='function')return new Response(bytes);
+  return new Response(new ReadableStream({
+   start(controller){controller.enqueue(bytes);controller.close()}
+  }))
+ }
  window.fetch=(u,init={})=>{
   const p=packed(u);if(!p)return raw(u,init);
   const got=early[p];delete early[p];
   const id=/^regions\/([12]_-?\d+_-?\d+_\d+)\.bin$/.exec(p);
-  if(id)return fromBundle(id[1],init.signal).then(b=>new Response(b,{status:200}),e=>{if(e&&e.name==='AbortError')throw e;return new Response(null,{status:404})});
+  if(id)return fromBundle(id[1],init.signal).then(packResponse,e=>{if(e&&e.name==='AbortError')throw e;return new Response(null,{status:404})});
   return (got||bytes(p,init.signal)).then(b=>b?b:bytes(p,init.signal))
-   .then(b=>new Response(b,{status:200}),e=>{if(e&&e.name==='AbortError')throw e;return new Response(null,{status:404})});
+   .then(packResponse,e=>{if(e&&e.name==='AbortError')throw e;return new Response(null,{status:404})});
  };
 })();
