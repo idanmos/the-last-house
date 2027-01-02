@@ -36,15 +36,16 @@ function advanceSimulation(){
  backToStep();
  const now=performance.now();
  if(!simMark||document.hidden||panel.open||window.__arriving){simMark=now;simAcc=0;gliding=[];return}
- simAcc+=clamp(.001*(now-simMark),0,.32);
+ // After a stall, replay at most 100 ms of input. Preserve the fractional
+ // step so the interpolation phase does not reset on a slow frame.
+ simAcc+=clamp(.001*(now-simMark),0,.1);
  simMark=now;
  let n=0;
- while(simAcc>=SIM_H&&n<12){
-  if(simAcc<2*SIM_H||n===11)rememberStep();
+ while(simAcc>=SIM_H){
+  if(simAcc<2*SIM_H)rememberStep();
   time+=SIM_H;move(SIM_H);fordCheck();walkers(p,SIM_H,time);ghostStep(SIM_H);beastsStep(SIM_H);flockStep(SIM_H);animalCalls(SIM_H);updateTour();if((++garrisonFrame&63)===0){garrisonTick();flockTick();banditTick();villageFolk();villageLife()}
   simAcc-=SIM_H;n++
  }
- if(n===12)simAcc=0; // a long stall is not repaid as motion
  if(n){tickSeal();updateJourney()}
  if(gliding.length)showBetween(simAcc/SIM_H)
 }
