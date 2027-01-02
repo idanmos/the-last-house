@@ -1153,11 +1153,29 @@ window.createThreeRenderer = function createThreeRenderer(canvas, hooks) {
   // Shapes: b = rotated box, c = circle, a = ring arc; floors: d = disc, r = ramp.
   const siteCols = window.__siteCols = new Map(); let curCols = null, curFloors = null;
   const NONE = []; // the shapes of a place by squares of 8 m, so that a town of thousands costs no more than a farm
-  function nearCols(s, x, z, m) { if (s.cols.length < 12 || m > 2) return s.cols; if (s.byN !== s.cols.length) { s.byN = s.cols.length; s.by = new Map(); const all = []; for (const k of s.cols) { if (k.t === 'g') { all.push(k); continue; } const e = 2 + (k.t === 'b' ? Math.hypot(k.hw, k.hd) : k.t === 'c' ? k.r : k.r1); for (let i = Math.floor((k.x - e) / 8); i <= Math.floor((k.x + e) / 8); i++) for (let j = Math.floor((k.z - e) / 8); j <= Math.floor((k.z + e) / 8); j++) { const q = i * 65536 + j, L = s.by.get(q); L ? L.push(k) : s.by.set(q, [k]); } } if (all.length) return s.cols; }
+  function nearCols(s, x, z, m) {
+    if (s.cols.length < 12 || m > 2) return s.cols;
+    if (s.byN !== s.cols.length) {
+      s.byN = s.cols.length;
+      // A walking grid has no single square. Remember the full scan for
+      // subsequent queries too, until the collider collection changes.
+      if (s.cols.some(k => k.t === 'g')) { s.by = null; return s.cols; }
+      s.by = new Map();
+      for (const k of s.cols) {
+        const e = 2 + (k.t === 'b' ? Math.hypot(k.hw, k.hd) : k.t === 'c' ? k.r : k.r1);
+        for (let i = Math.floor((k.x - e) / 8); i <= Math.floor((k.x + e) / 8); i++) for (let j = Math.floor((k.z - e) / 8); j <= Math.floor((k.z + e) / 8); j++) { const q = i * 65536 + j, L = s.by.get(q); L ? L.push(k) : s.by.set(q, [k]); }
+      }
+    }
+    if (!s.by) return s.cols;
     return s.by.get(Math.floor(x / 8) * 65536 + Math.floor(z / 8)) || NONE; }
+  // Reject distant towns before calculating an exact distance for each walker.
+  function outsideSite(s, x, z) {
+    const dx = x - s.x, dz = z - s.z;
+    return Math.abs(dx) > s.R || Math.abs(dz) > s.R || Math.hypot(dx, dz) > s.R;
+  }
   window.__siteHit = (x, z, m = 0.3) => {
     for (const s of siteCols.values()) {
-      if (Math.hypot(x - s.x, z - s.z) > s.R) continue;
+      if (outsideSite(s, x, z)) continue;
       for (const k of nearCols(s, x, z, m)) {
         if (k.t === 'g') { if (k.hit(x, z, m)) return true; continue; } // a walking grid (baked.js)
         const dx = x - k.x, dz = z - k.z;
@@ -1171,7 +1189,7 @@ window.createThreeRenderer = function createThreeRenderer(canvas, hooks) {
   window.__siteFloor = (x, z) => {
     let best = null;
     for (const s of siteCols.values()) {
-      if (Math.hypot(x - s.x, z - s.z) > s.R) continue;
+      if (outsideSite(s, x, z)) continue;
       for (const f of s.floors) {
         let y = null;
         if (f.t === 'g') y = f.floor(x, z);
