@@ -64,16 +64,36 @@ function inThings(x, z, y, r) { let deep = 0; const list = localLayers(x, z, r);
 W.thing = (x, z, y, r) => !quiet && inThings(x, z, y, Math.min(r, 0.45)) > 0; // asked by valid()
 
 // ---------- bodies: everyone who moves, gathered once for every step of time
+// Stable registration order lets successive steps reuse contact records.
+// Never mutate a record: callers may still hold a previous result.
+const contacts = [], squares = [], nextContact = [];
 let bins = new Map(), at = -1; const bk = (x, z) => Math.floor(x / 2) * 65536 + Math.floor(z / 2);
 W.movers = (id, f) => { f ? sources.set(id, f) : sources.delete(id); };
 W.put = (id, x, z, r, y) => { hand.set(id, { x, z, y: y ?? level(x, z), r, until: now() + 1 }); };
-function gather() { const t = now(); if (t === at) return; at = t; bins = new Map();
+function gather() { const t = now(); if (t === at) return; at = t; bins = new Map(); let count = 0;
   const add = (o, r, along, head) => { if (!along) return one(o, r, 0, 0); const s = Math.sin(head), c = -Math.cos(head); for (const f of along) one(o, r, s * f, c * f); };
-  const one = (o, r, dx, dz) => { const k = bk(o.x + dx, o.z + dz), b = bins.get(k), v = { o, r, dx, dz }; b ? b.push(v) : bins.set(k, [v]); };
-  for (const f of sources.values()) f(add); for (const [id, o] of hand) o.until < t ? hand.delete(id) : one(o, o.r, 0, 0); }
+  const one = (o, r, dx, dz) => {
+    squares[count] = bk(o.x + dx, o.z + dz);
+    let v = contacts[count];
+    if (!v || v.o !== o || v.r !== r || v.dx !== dx || v.dz !== dz)
+      contacts[count] = v = { o, r, dx, dz };
+    count++;
+  };
+  for (const f of sources.values()) f(add); for (const [id, o] of hand) o.until < t ? hand.delete(id) : one(o, o.r, 0, 0);
+  contacts.length = count;
+  // Link from the back so that each square visits movers in registration
+  // order, without allocating an array per occupied square every tick.
+  for (let i = count - 1; i >= 0; i--) {
+    const k = squares[i];
+    nextContact[i] = bins.get(k) ?? -1;
+    bins.set(k, i);
+  }
+}
 W.gather = gather;
 // calls f(body, distance between the two edges) for the bodies whose edge is nearer than r
-function near(x, z, y, r, self, f, soft) { /* soft: a call to make room, seen only by who can step aside; rope: the player may duck under it */ gather(); const i = Math.floor(x / 2), j = Math.floor(z / 2), n = r > 1.2 ? Math.ceil((r + 0.8) / 2) : 1; for (let a = -n; a <= n; a++) for (let b = -n; b <= n; b++) { const L = bins.get((i + a) * 65536 + j + b); if (L) for (const v of L) { const o = v.o; if (o === self || o.soft && !soft || Math.abs((o.y ?? y) - y) > 1.6 || self && (o.pal === self || self.pal === o || o.rider === self || self.pass || o.rope && self === p)) continue; const ex = x - o.x - v.dx, ez = z - o.z - v.dz, rr = v.r + r, d2 = ex * ex + ez * ez; if (d2 < rr * rr) f(v, Math.sqrt(d2) - rr); } } } // squared first: most bodies near by do not touch, and hypot is dear
+function near(x, z, y, r, self, f, soft) { /* soft: a call to make room, seen only by who can step aside; rope: the player may duck under it */ gather(); const i = Math.floor(x / 2), j = Math.floor(z / 2), n = r > 1.2 ? Math.ceil((r + 0.8) / 2) : 1; for (let a = -n; a <= n; a++) for (let b = -n; b <= n; b++) { const first = bins.get((i + a) * 65536 + j + b);
+    for (let index = first; index >= 0; index = nextContact[index]) {
+      const v = contacts[index], o = v.o; if (o === self || o.soft && !soft || Math.abs((o.y ?? y) - y) > 1.6 || self && (o.pal === self || self.pal === o || o.rider === self || self.pass || o.rope && self === p)) continue; const ex = x - o.x - v.dx, ez = z - o.z - v.dz, rr = v.r + r, d2 = ex * ex + ez * ez; if (d2 < rr * rr) f(v, Math.sqrt(d2) - rr); } } } // squared first: most bodies near by do not touch, and hypot is dear
 function inBodies(x, z, y, r, self) { let deep = 0; near(x, z, y, r, self, (v, d) => { if (-d > deep) deep = -d; }); return deep; }
 W.near = near; W.bodies = inBodies; W.depth = (x, z, y, r, self) => Math.max(inThings(x, z, y, r), inBodies(x, z, y, r, self));
 W.free = (x, z, y, r = 0.25, self = null) => !wall(x, z, y, r) && !W.depth(x, z, y, r, self);
