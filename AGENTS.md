@@ -52,6 +52,7 @@ Version 170 is a development build only. Ground buckets retain triangle offsets,
 168 avoids fallback horse geometry while the load screen is opaque. Run node tools/test-mount-loading.mjs. From bench run node shiloah.js /tmp/show for the 21:00 and 09:00 street views.
 169 expands the world luminance and RGB layers into RGBA only for upload. The original layers support re-upload and software recovery. Run node tools/test-world-textures.mjs.
 170 passes fresh pack bytes into a response stream to avoid another copy. Test with node tools/test-pack-response.mjs. All 18 tools/test-*.mjs scripts and the two full GL Shiloah shots passed.
+170 passed a fresh one-hour compatibility walk with WALK_SECONDS=3600 in Chromium at a 390x844 mobile viewport. Hardware performance and peak memory remain unverified.
 
 163 changes retained. Triangles with a projected bounding box of at least 576 square metres use a 24 m grid. Both grid sizes still use the same height and limit test. Run node tools/test-ground-index.mjs.
 
@@ -99,12 +100,13 @@ On the owner's Mac (147) the game ran at 62 in the middle of a long tour and at 
 **168 phone.** Under the same simulated start the stream stayed at 1 MiB instead of 8. Three phone tests with GC measured 406, 397 and 400 MiB. 166 mount traversal ended with zero failures but no donkey came in the north.
 **169 phone.** Three independent node --expose-gc tests.js phone runs passed at 395, 395 and 381 MiB. The full GL bench also rendered both Shiloah views. Verify peak memory and frame pacing on physical phones.
 **170 phone and market.** 398, 411 and 390 MiB with harness. One of three failed the 400 MiB target. Market CPU walk during concurrent Chromium load measured 42.0 ms median and 154.2 ms p95, walkers 6.93 ms including callees. No sustained speedup established.
+**170 isolated market.** After Chromium exited, the same non-rasterizing CPU walk measured 33.1 ms median, 77.6 ms p95 and 3.878 ms profiled walkers including callees. Run-to-run contention prevents attributing this difference to the code.
 
 **163 memory.** In one market sample after 5 seconds of simulated play, total ground bins 167127 to 37849 and Node heap used after collection 267158752 to 223225400 bytes. Live scenery differs between samples. Phone test measured 414 MiB, above target. The fixed plaza test matched all 42025 heights, 40401 bins down to 221.
 
-**162 memory.** Phone bench 461 MiB. Market sample had 167127 ground bins, including two wide skins with 37791 each. Investigate broad triangles separately.
+**162 memory.** Phone bench 461 MiB. Market sample had 167127 ground bins, including two wide skins with 37791 each. Addressed by 163.
 
-**Browser walk.** The 160 Chromium compatibility walk was interrupted by environment restart after 29,001 frames (about 48 min). A new 3600 s run started on 170. Verify hardware performance separately.
+**Browser walk.** The 160 Chromium compatibility walk was interrupted by environment restart after 29,001 frames (about 48 min). A fresh 3600 s run on 170 passed. Playable at 7159 ms. Across 222 samples, JS heap was 23 to 84 MiB and ended at 41 MiB with 50,669 frames shown at the last sample. This covers the local walk and turns near spawn only. Verify full renderer and hardware performance separately.
 
 **160 market.** Synthetic fixture: 60,000 depth checks matched a full scan exactly (141.8 vs 13.1 ms in one median comparison). Market walk bench median 39.4 ms, p95 91.8 ms, walkers including callees 6.26 ms under profiling. Whole frame improvement remains unproven. Next investigate the valid() collision path and rendering on hardware.
 
@@ -459,3 +461,4 @@ Checked on the bench only: everything since 122. Never checked: a real browser r
 | 2027-01-02 | Codex | 168 branch: skip hidden fallback mounts, add Shiloah day and night render check | see git log |
 | 2027-01-02 | Codex | 169 branch: material upload buffers made temporary, retain software recovery layers | see git log |
 | 2027-01-02 | Codex | 170 branch: stream decoded pack responses and cover fallback, abort and missing data | see git log |
+| 2027-01-02 | Codex | 170 verification: one-hour Chromium walk passed, repeated market profile without Chromium | see git log |
