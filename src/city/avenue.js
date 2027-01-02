@@ -5,7 +5,33 @@
 (() => {
 //@include shared/up.js
 //@include shared/unpack.js
-  const texts = new Map(), get = (url) => { let p = texts.get(url); if (!p) { const ctl = new AbortController(), timer = setTimeout(() => { console.warn('file given up after 180 s', url); ctl.abort(); }, 180000); texts.set(url, p = fetch(url, { signal: ctl.signal }).then((r) => { if (!r.ok) throw Error(url + ' ' + r.status); return r.text(); }).finally(() => clearTimeout(timer))); p.catch(() => 0).then(() => setTimeout(() => texts.delete(url), 15000)); } return p; }; // several pieces share a file; no limit before: a hung file held 'stones of the street' for ever
+  // A single-use file lives only as long as its consumer. Only the six
+  // neighbouring pieces in each half pack need to share decoded text.
+  const texts = new Map();
+  async function readStreet(url, preload = false) {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => { console.warn('file given up after 180 s', url); ctl.abort(); }, 180000);
+    try {
+      const response = await fetch(url, { signal: ctl.signal });
+      if (!response.ok) throw Error(url + ' ' + response.status);
+      if (!preload) return await response.text();
+      // Populate the HTTP cache without retaining another 26 MiB of text.
+      if (!response.body) return;
+      const reader = response.body.getReader();
+      try {
+        while (!(await reader.read()).done) { /* discard after each chunk */ }
+      } finally { reader.releaseLock(); }
+    } finally { clearTimeout(timer); }
+  }
+  function get(url) {
+    if (!/\/half\d+\.txt/.test(url)) return readStreet(url);
+    if (!texts.has(url)) {
+      const job = readStreet(url);
+      texts.set(url, job);
+      job.then(() => setTimeout(() => texts.delete(url), 15000), () => texts.delete(url));
+    }
+    return texts.get(url);
+  }
   const jobs = {
     async piece({ url, line, text, n, ni }) { return unpackPiece(await inflate(text || (await get(url)).split('\n')[line]), n, ni); },
     async person({ url, W, half }) {
@@ -234,7 +260,7 @@
   // people live in memory only while the player is in or near the city
   let folkBusy = false;
   async function folk() { if (folkBusy || A.people || !window.THREE || !eng()) return; folkBusy = true; THREE = window.THREE;
-    try { for (const n of ['m1', 'f0', 'm2', 'f1', 'm3']) if (!kinds[n]) await person(n); /* one after another: unpacking takes much memory */ A.settled = false; A.people = true; setTimeout(() => { A.settled = true; }, 1500); if (!A.stored && A.on) { A.stored = true; for (let i = 0; i * 6 < list.length; i++) await get(`street/half${i}.txt${PIECES}`); } } // in the browser's store, for a jump to anywhere on the street
+    try { for (const n of ['m1', 'f0', 'm2', 'f1', 'm3']) if (!kinds[n]) await person(n); /* one after another: unpacking takes much memory */ A.settled = false; A.people = true; setTimeout(() => { A.settled = true; }, 1500); if (!A.stored && A.on) { A.stored = true; for (let i = 0; i * 6 < list.length; i++) await readStreet(`street/half${i}.txt${PIECES}`, true); } } // in the browser's store, for a jump to anywhere on the street
     catch (e) { console.warn('street people', e); } folkBusy = false; }
   function folkGone() { A.people = false; taken.length = 0; for (const k in kinds) { const K = kinds[k]; for (const l of K.lod) for (const o of [l.see, l.cast]) { window.__scene.remove(o.q); o.g.dispose(); const L = window.__noDepth, i = L.indexOf(o.q); if (i >= 0) L.splice(i, 1); } K.free(); delete kinds[k]; } }
 

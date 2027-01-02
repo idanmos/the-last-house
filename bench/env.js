@@ -1,10 +1,12 @@
 // Runs the built game in Node: jsdom for the page, headless-gl (SwiftShader, WebGL2) for the picture, worker threads for the workers. Not a browser: a test bench.
 const fs = require('fs'), path = require('path'), vm = require('vm'), R = path.join(__dirname, 'node_modules/');
-const { JSDOM } = require(R + 'jsdom'), C = require(R + '@napi-rs/canvas'), createGL = require(R + 'gl');
+const { JSDOM } = require(R + 'jsdom'), C = require(R + '@napi-rs/canvas');
 module.exports = function boot({ out = path.join(__dirname, '../game'), stand = path.join(__dirname, 'stand'), fake = false, W = 800, H = 480, search = '?notitle', hash = '', phone = false, log = true }) {
   const page = fs.readFileSync(path.join(out, 'index.html'), 'utf8'), errs = [], missing = new Set(), store = {};
   const ids = JSON.parse(/window\.__store=(\{.*?\})<\/script>/.exec(page)[1]); for (const [f, id] of Object.entries(ids)) store[id] = f;
   const find = (u) => { let p = String(u).replace(/^file:\/\/\/|^https?:\/\/[^/]+\//, '').replace(/^\.?\//, '').split(/[?#]/)[0]; const m = /_blob\/([0-9a-f]+)/.exec(p); if (m) p = store[m[1]]; for (const d of [out, stand]) { const f = path.join(d, p); if (fs.existsSync(f)) return f; } missing.add(p); return null; };
+  // Rendering checks explicitly request the full renderer on SwiftShader.
+  if (!fake && !/[?&](gpu|lite|safe)=/.test(search)) search += (search ? '&' : '?') + 'gpu=1';
   const url = 'http://localhost/index.html' + search + hash, dom = new JSDOM(page.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, ''), { url, pretendToBeVisual: false }), w = dom.window, d = w.document, g = globalThis;
   const ua = phone ? 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Mobile' : 'Mozilla/5.0 (X11; Linux x86_64)';
   // ---- time and frames, driven by the test
@@ -13,6 +15,9 @@ module.exports = function boot({ out = path.join(__dirname, '../game'), stand = 
   // ---- the page
   const def = (k, v) => Object.defineProperty(g, k, { value: v, writable: true, configurable: true }); def('window', g); def('self', g); def('top', g); def('parent', g); def('document', d);
   for (const k of ['Node', 'Element', 'HTMLElement', 'HTMLCanvasElement', 'HTMLImageElement', 'HTMLMediaElement', 'Event', 'CustomEvent', 'KeyboardEvent', 'MouseEvent', 'PointerEvent', 'TouchEvent', 'MutationObserver', 'DOMParser', 'getComputedStyle', 'localStorage', 'sessionStorage', 'location', 'history', 'NodeFilter', 'XMLSerializer', 'SVGElement', 'HashChangeEvent', 'Range']) if (w[k] !== undefined) def(k, k === 'getComputedStyle' ? w[k].bind(w) : w[k]);
+  // WebGLContextEvent extends the Event constructor present at module load.
+  // Canvas dispatch requires the same Event realm as this jsdom document.
+  const createGL = require(R + 'gl');
   def('navigator', { userAgent: ua, language: 'he', languages: ['he'], maxTouchPoints: phone ? 5 : 0, hardwareConcurrency: 4, getGamepads: () => [], onLine: true, vibrate() {}, userActivation: { hasBeenActive: false }, platform: '' });
   Object.assign(g, { innerWidth: W, innerHeight: H, outerWidth: W, outerHeight: H, devicePixelRatio: 1, scrollX: 0, scrollY: 0, screen: { width: W, height: H, orientation: { type: 'landscape-primary', addEventListener() {} } }, isSecureContext: true, scrollTo() {}, focus() {}, alert() {}, confirm: () => true });
   g.matchMedia = (q) => ({ matches: /coarse|hover: none/.test(q) ? phone : /fine/.test(q) ? !phone : false, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} });

@@ -46,7 +46,9 @@ The version number is `data-version` in `src/index.html`.
 
 ### Development branch codex/terrain-loading, 2 January 2027
 
-Version 163 is a development build only. Triangles with a projected bounding box of at least 576 square metres use a 24 m grid. Both grid sizes still use the same height and limit test. Run node tools/test-ground-index.mjs.
+Version 164 is a development build only. Ground buckets retain triangle offsets, the pose scratch buffer is released after coat generation, and the street prefetch drains responses without keeping decoded text. Run node tools/test-street-cache.mjs. The real GL bench now loads gl after installing jsdom Event and requests full rendering explicitly. A real rendered start showed a floating lamp flame at the pool.
+
+163 changes retained. Triangles with a projected bounding box of at least 576 square metres use a 24 m grid. Both grid sizes still use the same height and limit test. Run node tools/test-ground-index.mjs.
 
 162 changes retained. Movers link contacts per square in registration order and reuse unchanged records. Compare with 161 by passing its src/shared/way.js to node tools/test-mover-grid.mjs. All 8496 replay contacts matched, 1616 distinct records versus 7470. No CPU speedup established.
 
@@ -87,6 +89,8 @@ On the owner's Mac (147) the game ran at 62 in the middle of a long tour and at 
    2. Caesarea and Masada are closed at the borders of their pieces, and Caesarea from the air too (`raw/caesarea/build/air/air.sh`; `holes.py` and `top.py` in `raw/game-source/baked-sites` measure what is open). Left: the finest stones of Caesarea have no roofs that only a bird sees, so `baked.js` shows the middle ones while the eagle flies. A full new packing (24 files, 185 MB) would mend that too.
 
 **3. Memory on phones.** A run of 142 on the owner's iPhone ended after 15 s without a word; the phone probably closed the page (not proven). Measured in Chromium with a phone's settings, 144 against 145: textures on the chip 298 -> 144 MB, the page in play about 985 -> 875 MB. **The peak while loading did not fall for certain** (1.2 to 1.3 GB, it differs from run to run). 154 meant to defer the light volume on a phone, but its condition included `__arriving`, so the first arrival unpacked it inside the peak; 156 waits only for the loading screen to hide (about 48 MB live while it unpacks, now after the peak; timing proved in bench, peak itself within noise; not measured on a device). 156 also keeps the wild horizon at half size on a phone (2.4 MB instead of 9.4). `_visCells` itself is small; the heavy copy is city cells 28.5 MB plus 15.4 MB buckets, kept for software-renderer recovery. Next to win: `_visCells` (24 MB, but the fallback renderer reads it), the horizon in `wild.js` (9), the text of the packs while they are unpacked. The first run of 145 on his iPhone was not cut off.
+
+**164 phone.** 409 MiB with harness, zero loading errors. Check the missing lamp supports by the pool.
 
 **163 memory.** In one market sample after 5 seconds of simulated play, total ground bins 167127 to 37849 and Node heap used after collection 267158752 to 223225400 bytes. Live scenery differs between samples. Phone test measured 414 MiB, above target. The fixed plaza test matched all 42025 heights, 40401 bins down to 221.
 
@@ -440,3 +444,4 @@ Checked on the bench only: everything since 122. Never checked: a real browser r
 | 2027-01-02 | Codex | 161 branch: restrict repeated instance buffer uploads to active records and test with Three r170 | see git log |
 | 2027-01-02 | Codex | 162 branch: mover grid allocation and replay | see git log |
 | 2027-01-02 | Codex | 163 branch: broad ground triangles in separate grid, height equivalence and memory checks | see git log |
+| 2027-01-02 | Codex | 164 branch: ground offsets, pose scratch, street reads and full GL bench | see git log |

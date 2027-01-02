@@ -42,7 +42,8 @@
           const k = key(u, v);
           let L = cells.get(k);
           if (!L) cells.set(k, L = []);
-          L.push(s, a, b, c);
+          // The source retains its indices. Only the triangle offset is needed.
+          L.push(s, i);
         }
       }
     }
@@ -59,7 +60,18 @@
     }
     surface(L, x, z, lim, top) {
       if (!L) return top;
-      let F = L.F; if (!F || L.n !== L.length) { L.n = L.length; F = L.F = new Float32Array(L.n / 4 * 9); for (let i = 0, j = 0; i < L.n; i += 4) { const P = this.src[L[i]].P; for (let k = 1; k < 4; k++) for (let m = 0; m < 3; m++) F[j++] = P[L[i + k] + m]; } } // the corners side by side, the first time somebody stands here
+      let F = L.F;
+      if (!F || L.n !== L.length) {
+        L.n = L.length;
+        F = L.F = new Float32Array(L.n / 2 * 9);
+        for (let i = 0, j = 0; i < L.n; i += 2) {
+          const { P, I } = this.src[L[i]], offset = L[i + 1];
+          for (let k = offset; k < offset + 3; k++) {
+            const at = (I ? I[k] : k) * 3;
+            F[j++] = P[at]; F[j++] = P[at + 1]; F[j++] = P[at + 2];
+          }
+        }
+      }
       for (let i = 0; i < F.length; i += 9) { const ax = F[i] - x, az = F[i + 2] - z, bx = F[i + 3] - x, bz = F[i + 5] - z, cx = F[i + 6] - x, cz = F[i + 8] - z, u = bx * cz - bz * cx, v = cx * az - cz * ax, w = ax * bz - az * bx; if ((u < 0 || v < 0 || w < 0) && (u > 0 || v > 0 || w > 0)) continue; const t = u + v + w; if (!t) continue; const y = (u * F[i + 1] + v * F[i + 4] + w * F[i + 7]) / t; if (y <= lim && (top === null || y > top)) top = y; }
       return top; }
   }
