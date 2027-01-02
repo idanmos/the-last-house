@@ -33,7 +33,7 @@
     return texts.get(url);
   }
   const jobs = {
-    async piece({ url, line, text, n, ni }) { return unpackPiece(await inflate(text || (await get(url)).split('\n')[line]), n, ni); },
+    async piece({ url, line, text, n, ni }) { return unpackPiece(text || (await get(url)).split('\n')[line], n, ni); },
     async person({ url, W, half }) {
       const t = await get(url), k = t.indexOf('\n'), m = JSON.parse(t.slice(0, k)), { nv, nf, idx } = m, keep = [], clips = []; { let o = 0; for (const [q, c] of m.clips) { const st = half && q !== 'talk' ? 2 : 1; for (let i = 0; i < c; i += st) keep.push(o + i); clips.push([q, Math.ceil(c / st)]); o += c; } }
       const z = await inflate(t.slice(k + 1)), N = nv * nf, H = Math.ceil(nv * keep.length / W), all = new Int16Array(N * 4), P = new Int16Array(W * H * 4);

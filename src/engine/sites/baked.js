@@ -55,7 +55,7 @@
   }
   const jobs = {
     async piece({ url, line, text, n, ni, cut }) {
-      const o = unpackPiece(await inflate(text || (await lines(url))[line]), n, ni); if (!cut) return o;
+      const o = await unpackPiece(text || (await lines(url))[line], n, ni); if (!cut) return o;
       // ships that the game sails itself (shared/sail.js): of wood, cloth and clay, inside the hull or high up round the mast
       const A = new Int16Array(o.a.buffer), { sc, org } = cut; o.I = o.I.filter((_, i, I) => { const t = i - i % 3, w = A[I[t] * 6 + 3]; if (w !== 4 && w !== 5 && w !== 7) return true; const m = [0, 1, 2].map((k) => (A[I[t] * 6 + k] + A[I[t + 1] * 6 + k] + A[I[t + 2] * 6 + k]) / 3 * sc + org[k]);
         return !cut.hulls.some(([x, z, dx, dz, len, wide]) => { const u = m[0] - x, v = m[2] - z, a = Math.abs(u * dx + v * dz), b = Math.abs(u * dz - v * dx); return a < len / 2 + 1.6 && b < wide / 2 + 0.6 || m[1] > cut.sea + len * 0.28 && Math.hypot(u, v) < len * 0.42; }); }); return o;
