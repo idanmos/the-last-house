@@ -222,3 +222,11 @@ body #jHint{bottom:auto;top:calc(env(safe-area-inset-top,0px) + var(--u)*66);max
 body.calm #jReveal i{transform:none!important}
 
 body.mission #jHint,#jhud.fight~#jHint{display:none}
+
+/* Regional leads in the travel journal */
+.journalRoutes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:8px;margin:12px 0 20px}
+.journalRoutes h3{grid-column:1/-1;margin:0}
+html body #panel .jParch .journalRoutes button{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;text-align:start;gap:5px;min-height:65px;margin:0;padding:12px;white-space:normal;width:100%;line-height:1.4}
+.journalRoutes small{font-size:14px}
+.journalRoutes button:focus-visible{outline:3px solid #69451d;outline-offset:2px}
+#journal .entry{gap:12px} #journal .entry span:last-child{flex-shrink:0}

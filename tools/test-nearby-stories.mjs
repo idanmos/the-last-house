@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+const src=readFileSync('src/story/journey.js','utf8');
+const w={__landSites:[[0,10],[1,0],[2,0],[0,-20],[-5,0],[0,1],[0,2]].map(([lat,lon],id)=>({id,lat,lon}))};
+const book={list:w.__landSites.map(({id})=>({id,site:id,group:id===5?'locked':''})),done:()=>({1:'done'})};
+const find=new Function('window','landReachable','landGame',src.slice(src.indexOf('function nearbyStories'),src.indexOf('function journalRoutes'))+'return nearbyStories')(w,(_,lon)=>lon!==2,(x,z)=>[x,z]);
+assert.deepEqual(find(book,0,0).map(r=>[r.story.id,r.meters,r.direction]),[[2,2,'צפון'],[4,5,'דרום'],[0,10,'מזרח']]);
+assert.equal(find(book,0,-20)[0].story.id,3);
+w.__mission={on:true};
+assert.deepEqual(find(book,0,0),[]);
+delete w.__mission;
+delete w.__landSites;
+assert.deepEqual(find(book,0,0),[]);
+console.log('PASS regional leads, directions, availability and distance');

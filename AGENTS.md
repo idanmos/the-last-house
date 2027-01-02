@@ -35,14 +35,20 @@ The owner writes in Hebrew. Answer in Hebrew, short and without jargon.
 
 | | |
 |---|---|
-| Live | Version 180 on GitHub Pages, 2 January 2027 |
+| Live | Version 181 on GitHub Pages, 2 January 2027 |
 | Where | https://idanmos.github.io/the-last-house/ |
 | Deployment | The Site workflow publishes game/ from main. [Latest deployments](https://github.com/idanmos/the-last-house/actions/workflows/pages.yml) |
-| `main` | Includes the game development through version 180. |
+| `main` | Includes the game development through version 181. |
 | Other copy | https://claude.ai/artifact/WgfgJgLeETfBJxJiCDE2SP is maintained separately by Claude. Last recorded version 152. |
 | Next checks | Physical phone load peaks and market frame pacing, see section 4. |
 
 The version number is `data-version` in `src/index.html`.
+
+### Release 181
+
+Sort city discoveries by distance and show compass directions. Offer three nearby unfinished stories in the journal when regional data is available.
+
+Engine decision. Keep Three.js for the public game. Run `node bench/engine-probe.mjs` with Node 24 and Godot 4.7.2 to check street cell 4. A Godot ArrayMesh and generated collision shape accepted all 15,847 triangles. Mesh bounds matched Three.js within 1 mm on each axis. This checks geometry transfer only. Lighting, streaming, controls, save compatibility, gameplay and device performance would need separate work. No Unreal measurements are available. Before committing to a port, compare cold launches, process memory peaks, frame gaps on market turns and sustained thermal behaviour on the same Android and iOS devices.
 
 ### Release 180
 
@@ -121,6 +127,8 @@ Historical handoff for version 156. Read sections 3 and 4 in full before changin
 - **Blocked / waiting:** (1) CI: `.github/workflows/checks.yml` was written but could not be pushed - the GitHub integration here has no workflows permission (403); it waits for the owner or Claude to add it. (2) Waiting for the owner: an iPhone performance report from the market of Jerusalem (steady 60, memory peak, "still loading: city", the 291 s picture), how the wheel of the animals feels under a finger, sound and speed on a Mac. (3) The artifact stays on 152 until Claude publishes 156 there.
 
 ## 4. Open list, in order
+
+181 verification. All 28 test scripts and a Chromium mobile walk passed. From bench run node journal-routes.js for the full game with simulated graphics. The phone bench measured 386 MB including the harness before the final local list layout.
 
 180 verification. Chromium walk passed. The net-story bench played the shared catch ending, saved the outcome and cleared the actors. Phone bench 391 MB including harness.
 
@@ -533,3 +541,4 @@ Checked on the bench only: everything since 122. Never checked: a real browser r
 | 2027-01-02 | Codex | 178 Use sight and height for crowd reactions, greetings and conversations. | see git log |
 | 2027-01-02 | Codex | 179 Cancel approaching mounts from the wheel centre or with a quick H press. | see git log |
 | 2027-01-02 | Codex | 180 Add The Last Knot in Magdala with a mendable fishing net and three endings. | see git log |
+| 2027-01-02 | Codex | 181 Sort city discoveries by distance and show compass directions. Offer three nearby unfinished stories in the journal when regional data is available. | see git log |

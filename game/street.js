@@ -11359,9 +11359,52 @@ $('riderStart').onclick=()=>rideFromGate(false);
 $('guidedRide').onclick=()=>rideFromGate(true);
 $('follow').onclick=()=>trailSwitch();
 $('diary').onclick=()=>openPanel('journal');
+// Only independent stories can be offered out of order. Do not reveal
+// locked northern chapters or interrupt an active mission.
+function nearbyStories(book,x,z){
+ if(!book||window.__mission?.on||!window.__landSites)return [];
+ const done=book.done(),choices=[];
+ for(const story of book.list){
+  if(story.group||done[story.id])continue;
+  const site=window.__landSites.find(s=>s.id===story.site);
+  if(!site||!landReachable(site.lat,site.lon))continue;
+  const [north,east]=landGame(site.lat,site.lon);
+  const meters=Math.hypot(north-x,east-z);
+  if(!Number.isFinite(meters))continue;
+  const direction=journalBearing(north-x,east-z);
+  choices.push({story,meters,direction});
+ }
+ return choices.sort((a,b)=>a.meters-b.meters).slice(0,3)
+}
+function journalBearing(north,east){
+  const sector=Math.round(Math.atan2(east,north)*4/Math.PI);
+  return ['צפון','צפון־מזרח','מזרח','דרום־מזרח','דרום','דרום־מערב','מערב','צפון־מערב'][(sector+8)%8];
+}
+function journalRoutes(){
+ const book=window.__stories, routes=nearbyStories(book,p.x,p.z);
+ if(!routes.length)return;
+ const section=document.createElement('section');
+ section.className='journalRoutes';
+ const heading=document.createElement('h3');
+ heading.textContent='סיפורים בסביבה';
+ section.append(heading);
+ for(const {story,meters,direction} of routes){
+  const button=document.createElement('button'),title=document.createElement('b'),meta=document.createElement('small');
+  title.textContent=story.title;
+  const range=meters<80?'כאן':(meters<1000?Math.round(meters)+' מ׳':(meters/1000).toFixed(1)+' ק״מ')+' · '+direction;
+  meta.textContent=story.where+' · '+range;
+  button.append(title,meta);
+  button.onclick=()=>book.one(story);
+  section.append(button);
+ }
+ $('journal').prepend(section)
+}
 function drawJournal(){
  $('panelTitle').textContent='יומן מסע';
- $('journal').innerHTML='<div class="sub">הבית האחרון · ירושלים</div><p>גילית '+explored.size+' מתוך '+sites.length+' מקומות. עברת '+round(p.pedometer)+' מטרים במסע הנוכחי.</p><p class="muted">המרחקים בקו אווירי. תוכל להיעזר בשיחות עם אנשי העיר כדי למצוא את הדרך.</p>'+sites.map(([name,x,z],i)=>'<div class="entry"><span>'+(explored.has(i)?'◆ ':'◇ ')+name+'</span><span>'+round(hypot(x-p.x,z-p.z))+' מ׳</span></div>').join('')+'<button class="primary" id="diaryMap">מפת העיר</button>';
+ $('journal').innerHTML='<div class="sub">הבית האחרון · ירושלים</div><p>גילית '+explored.size+' מתוך '+sites.length+' מקומות. עברת '+round(p.pedometer)+' מטרים במסע הנוכחי.</p><p class="muted">המרחקים בקו אווירי. תוכל להיעזר בשיחות עם אנשי העיר כדי למצוא את הדרך.</p>'+sites.map(([name,x,z],i)=>({name,i,meters:round(hypot(x-p.x,z-p.z)),direction:journalBearing(x-p.x,z-p.z)}))
+ .sort((a,b)=>a.meters-b.meters)
+ .map(({name,i,meters,direction})=>'<div class="entry"><span>'+(explored.has(i)?'◆ ':'◇ ')+name+'</span><span>'+(meters<5?'כאן':meters+' מ׳ · '+direction)+'</span></div>').join('')+'<button class="primary" id="diaryMap">מפת העיר</button>';
+ journalRoutes();
  $('diaryMap').onclick=()=>openPanel('chart');
  const b=document.createElement('button');b.className='secondary';b.textContent='איגרת להר הזיתים · '+trip.step+' מתוך 7';b.onclick=writeCaravan;$('journal').prepend(b)
 }
